@@ -6,7 +6,7 @@ fastapi>=0.165.0,<1.0.0
 uvicorn[standard]>=0.54.0,<1.0.0
 
 # OpenAI API client
-openai>=3.58.0,<4.0.0
+openai>=3.60.0,<4.0.0
 
 # HTTP client (src/ntfy.py)
 requests>=2.34.2,<3.0.0
