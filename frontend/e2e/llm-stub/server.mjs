@@ -1,14 +1,13 @@
 /**
- * Static, dependency-free stand-in for the OpenAI-compatible LLM API and the ntfy push endpoint.
+ * Static, dependency-free stand-in for the OpenAI-compatible LLM API.
  *
  * Why: E2E journeys must assert on known data, and no test may ever reach a real LLM (cost,
- * latency, nondeterminism) or the real ntfy topic. global-setup starts this server, then spawns
- * the backend with OPENAI_BASE_URL / NTFY_URL pinned to it.
+ * latency, nondeterminism). global-setup starts this server, then spawns
+ * the backend with OPENAI_BASE_URL pinned to it.
  *
  * Endpoints (127.0.0.1 only):
  *   POST /v1/chat/completions   canned OpenAI chat-completion envelope; content from fixtures/
- *   POST /ntfy                  records a push notification
- *   GET  /__requests            recorded calls; optional ?student=ID&kind=scaffold|day|ntfy|...
+ *   GET  /__requests            recorded calls; optional ?student=ID&kind=scaffold|day|...
  *   POST /__reset               clears the recorded calls
  *
  * Classification is by prompt content (see src/agent.py for the prompts):
@@ -186,23 +185,11 @@ async function handleChat(req, res) {
   }
 }
 
-async function handleNtfy(req, res) {
-  const message = await readBody(req);
-  record({
-    kind: 'ntfy',
-    title: req.headers.title ?? null,
-    priority: req.headers.priority ?? null,
-    message,
-  });
-  sendJson(res, 200, { id: `e2e-stub-${counter}`, event: 'message' });
-}
-
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://${HOST}`);
   try {
     if (req.method === 'POST' && url.pathname === '/v1/chat/completions')
       return await handleChat(req, res);
-    if (req.method === 'POST' && url.pathname === '/ntfy') return await handleNtfy(req, res);
     if (req.method === 'GET' && url.pathname === '/__requests') {
       const student = url.searchParams.get('student');
       const kind = url.searchParams.get('kind');
