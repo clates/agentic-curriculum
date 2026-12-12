@@ -8,9 +8,6 @@ uvicorn[standard]>=0.54.0,<1.0.0
 # OpenAI API client
 openai>=3.58.0,<4.0.0
 
-# HTTP client (src/ntfy.py)
-requests>=2.34.2,<3.0.0
-
 # Pydantic is a dependency of FastAPI but explicitly listed for clarity
 pydantic>=2.14.4,<3.0.0
 
