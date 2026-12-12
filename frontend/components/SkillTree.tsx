@@ -46,7 +46,7 @@ const StandardNode = memo(({ data }: any) => {
       }}
     >
       <Handle type="target" position={Position.Top} className="w-3 h-3 !bg-neutral-400" />
-      <div className="font-bold text-sm leading-tight mb-1 overflow-hidden line-clamp-3">
+      <div className="font-bold text-sm leading-tight mb-1 overflow-hidden line-clamp-2">
         {data.label}
       </div>
       <div className="text-xs font-medium">{STATE_LABELS[state]}</div>
