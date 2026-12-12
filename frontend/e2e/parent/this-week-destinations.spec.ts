@@ -83,7 +83,7 @@ test.describe('This week: where each card’s button leads', () => {
       await expect(page).toHaveURL(new RegExp(`/week/${s.segment}/${kid.id}$`), {
         timeout: 30_000,
       });
-      await expect(page.getByRole('heading', { name: 'Page not found' })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: /couldn.t find that page/ })).toHaveCount(0);
       if (s.arrives) await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.arrives);
     });
   }
