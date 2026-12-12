@@ -88,9 +88,9 @@ export async function submitFeedback(
 /**
  * Wait until the background trio generator has finished a child's plans: the usage ledger holds
  * one scaffold row and five lesson rows per subject (a row is written when its model call
- * returns), and the plans have been saved (a generated week is on the child's packet list beyond
- * the `seeded` ones the test created; the three subjects share one week, so they share one
- * packet). Saving is the last step, straight after the final model call returns.
+ * returns), and a generated packet exists beyond the `seeded` ones the test created. The three
+ * subjects share one packet, so the packet check is true after the first save; the ledger rows
+ * are what prove every call finished, and the packet check catches a save that fails for all.
  */
 export async function waitForGeneratedPlans(
   request: APIRequestContext,
