@@ -358,3 +358,27 @@ def test_an_admin_removes_a_request(client):
     assert rows("SELECT COUNT(*) FROM invite_request") == [(0,)]
     assert boss.delete(f"/admin-api/invite-requests/{req['id']}").status_code == 404
     assert boss.post(f"/admin-api/invite-requests/{req['id']}/invite").status_code == 404
+
+
+def test_admin_actions_on_requests_are_audited_without_the_email(client):
+    ask(client)
+    boss = admin_client()
+    [req] = boss.get("/admin-api/invite-requests").json()["requests"]
+    boss.get("/admin-api/invite-requests")  # a refetch within ten minutes adds no row
+    boss.post(f"/admin-api/invite-requests/{req['id']}/invite")
+    boss.delete(f"/admin-api/invite-requests/{req['id']}")
+    boss.delete(f"/admin-api/invite-requests/{req['id']}")  # 404: nothing done, nothing logged
+    [(boss_id,)] = rows("SELECT id FROM app_user WHERE username='boss'")
+    logged = rows("SELECT family_id, user_id, action, target, detail_json FROM audit_log")
+    assert logged == [
+        (None, boss_id, "invite_requests.list", None, '{"requests": 1}'),
+        (None, boss_id, "invite_requests.invite", req["id"], None),
+        (None, boss_id, "invite_requests.remove", req["id"], None),
+    ]
+    assert EMAIL not in repr(rows("SELECT * FROM audit_log"))
+
+
+def test_an_empty_list_is_not_audited(client):
+    boss = admin_client()
+    assert boss.get("/admin-api/invite-requests").json()["requests"] == []
+    assert rows("SELECT COUNT(*) FROM audit_log") == [(0,)]

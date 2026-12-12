@@ -1,8 +1,17 @@
-"""Admin tools (``/admin-api/*``): behind the login gate, 404 without the ``admin`` permission."""
+"""Admin tools (``/admin-api/*``): behind the login gate, 404 without the ``admin`` permission.
+
+The invite-request routes show and act on strangers' email addresses, so like the loop console's
+looks at another family they write ``audit_log`` rows (ids and counts only, never an email):
+``invite_requests.list`` at most once per admin per ``LIST_AUDIT_EVERY_S`` (the admin page refetches
+the list), ``invite_requests.invite`` and ``invite_requests.remove`` once per action done.
+"""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+import json
+import sqlite3
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
@@ -29,12 +38,57 @@ def make_invite(
     return {"code": code, "expires_at": datetime.fromtimestamp(expires, UTC).isoformat()}
 
 
+LIST_AUDIT_EVERY_S = 600
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")  # the same text as jobs.iso
+
+
+def _audit(
+    conn: sqlite3.Connection,
+    request: Request,
+    action: str,
+    target: str | None,
+    detail: dict[str, Any] | None = None,
+) -> None:
+    """One ``audit_log`` row for an admin action on invite requests. Ids and counts only."""
+    user = getattr(request.state, "user", None)
+    conn.execute(
+        "INSERT INTO audit_log (family_id, user_id, action, target, detail_json, created_at) "
+        "VALUES (NULL,?,?,?,?,?)",
+        (
+            getattr(user, "id", None),
+            action,
+            target,
+            json.dumps(detail) if detail is not None else None,
+            _now_iso(),
+        ),
+    )
+
+
+def _list_audited_lately(conn: sqlite3.Connection, request: Request) -> bool:
+    user = getattr(getattr(request.state, "user", None), "id", None)
+    since = (datetime.now(UTC) - timedelta(seconds=LIST_AUDIT_EVERY_S)).strftime(
+        "%Y-%m-%dT%H:%M:%S.%fZ"
+    )
+    row = conn.execute(
+        "SELECT 1 FROM audit_log WHERE action='invite_requests.list' AND user_id IS ? "
+        "AND created_at > ? LIMIT 1",
+        (user, since),
+    ).fetchone()
+    return row is not None
+
+
 @router.get("/invite-requests")
-def invite_requests(_family: str = Depends(current_family)):
+def invite_requests(request: Request, _family: str = Depends(current_family)):
     """Families who asked for an invite on the landing page: waiting ones first."""
     conn = store.connect()
     try:
-        return {"mode": signup.signup_mode(), "requests": signup.list_requests(conn)}
+        requests = signup.list_requests(conn)
+        if requests and not _list_audited_lately(conn, request):
+            _audit(conn, request, "invite_requests.list", None, {"requests": len(requests)})
+        return {"mode": signup.signup_mode(), "requests": requests}
     finally:
         conn.close()
 
@@ -52,16 +106,25 @@ def send_requested_invite(
         conn.close()
     if made is None:
         raise HTTPException(404, "Not Found")
+    conn = store.connect()
+    try:
+        _audit(conn, request, "invite_requests.invite", request_id)
+    finally:
+        conn.close()
     email, code, expires = made
     signup.mail_invite_later(email, code, expires, f"{site_origin(request)}/signup")
     return {"email": email, "expires_at": datetime.fromtimestamp(expires, UTC).isoformat()}
 
 
 @router.delete("/invite-requests/{request_id}")
-def remove_invite_request(request_id: str, _family: str = Depends(current_family)):
+def remove_invite_request(
+    request_id: str, request: Request, _family: str = Depends(current_family)
+):
     conn = store.connect()
     try:
         removed = signup.remove_request(conn, request_id)
+        if removed:
+            _audit(conn, request, "invite_requests.remove", request_id)
     finally:
         conn.close()
     if not removed:
