@@ -63,6 +63,25 @@ With `LOOP_JOBS_ENABLED` on, the week is started: the check-in is skipped and th
 queued. With it off, only the plan is made, and nothing is queued or paid for. If starting the
 week fails, the child is still saved and "This week" makes the plan on its next read.
 
+## Limits on the older student routes
+
+`POST /students` and `PUT /student/{student_id}` take looser limits than `/children`, so older
+profiles still save, but every field is bounded:
+
+| Field | Limit |
+|---|---|
+| `name` | 1 to 80 characters |
+| `birthday` | at most 10 characters |
+| `notes` | at most 2,000 characters |
+| `interests` | at most 20, each at most 80 characters |
+| `avatar_url` | an `https://` link of at most 500 characters |
+
+Anything past a limit gets a 422 and nothing is changed.
+
+A profile saved before these limits existed still loads and lists. A `PUT` that sends only other
+fields saves. A `PUT` that sends the over-limit value again gets a 422, so the "Edit" form on
+`/students`, which sends every field, asks for a shorter value first.
+
 ## Limits
 
 - At most 5 children per family. The count and the insert happen in one write transaction.

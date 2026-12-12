@@ -333,3 +333,82 @@ def test_delete_student_propagates_non_missing_table_errors(tmp_path, monkeypatc
     conn = sqlite3.connect(db_path)
     assert conn.execute("SELECT COUNT(*) FROM student_profiles").fetchone()[0] == 1
     conn.close()
+
+
+class TestLegacyProfileLimits:
+    """The older /student routes bound what goes into prompts and into an <img src>."""
+
+    @pytest.mark.parametrize(
+        "metadata",
+        [
+            {"name": "", "birthday": "2019-05-01"},
+            {"name": "A" * 81, "birthday": "2019-05-01"},
+            {"name": "Ann", "birthday": "x" * 11},
+            {"name": "Ann", "birthday": "2019-05-01", "notes": "n" * 2001},
+            {"name": "Ann", "birthday": "2019-05-01", "interests": ["i"] * 21},
+            {"name": "Ann", "birthday": "2019-05-01", "interests": ["i" * 81]},
+            {"name": "Ann", "birthday": "2019-05-01", "avatar_url": "http://example.com/a.png"},
+            {"name": "Ann", "birthday": "2019-05-01", "avatar_url": "javascript:alert(1)"},
+        ],
+    )
+    def test_create_rejects_out_of_bounds_metadata(self, test_client, metadata):
+        response = test_client.post("/students", json={"metadata": metadata})
+        assert response.status_code == 422
+
+    def test_create_accepts_fields_at_the_limits(self, test_client):
+        metadata = {
+            "name": "A" * 80,
+            "birthday": "2019-05-01",
+            "notes": "n" * 2000,
+            "interests": ["i" * 80] * 20,
+            "avatar_url": "https://example.com/a.png",
+        }
+        response = test_client.post("/students", json={"metadata": metadata})
+        assert response.status_code == 201
+
+    def test_update_rejects_long_notes(self, test_client):
+        response = test_client.put(
+            "/student/existing_student", json={"metadata": {"notes": "n" * 2001}}
+        )
+        assert response.status_code == 422
+        stored = json.loads(test_client.get("/student/existing_student").json()["metadata_blob"])
+        assert "notes" not in stored
+
+
+class TestStoredProfilesOverTheLimits:
+    """A profile saved before the limits existed still loads; changing one field still saves."""
+
+    OLD = {
+        "name": "N" * 120,
+        "birthday": "2019-05-01",
+        "notes": "n" * 3000,
+        "avatar_url": "http://example.com/a.png",
+    }
+
+    def _store(self):
+        import db_utils
+
+        conn = sqlite3.connect(db_utils.DB_FILE)
+        conn.execute(
+            "UPDATE student_profiles SET metadata_blob = ? WHERE student_id = 'existing_student'",
+            (json.dumps(self.OLD),),
+        )
+        conn.commit()
+        conn.close()
+
+    def test_it_loads(self, test_client):
+        self._store()
+        assert test_client.get("/student/existing_student").status_code == 200
+        assert test_client.get("/students").status_code == 200
+
+    def test_a_partial_update_of_another_field_saves(self, test_client):
+        self._store()
+        response = test_client.put(
+            "/student/existing_student", json={"metadata": {"birthday": "2018-01-01"}}
+        )
+        assert response.status_code == 200
+
+    def test_resending_the_over_limit_values_is_refused(self, test_client):
+        self._store()
+        response = test_client.put("/student/existing_student", json={"metadata": self.OLD})
+        assert response.status_code == 422
