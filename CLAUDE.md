@@ -54,7 +54,7 @@ always runs them).
 - `src/main.py` — FastAPI app; students, weekly packets, feedback, artifacts endpoints
 - `src/llm/` — model layer (OpenRouter provider, per-task models in `models.json`, retry/fallback, structured output, usage ledger and caps, key redaction)
 - `src/agent.py` — LLM-driven weekly plan generation through `src/llm` (needs `OPENROUTER_API_KEY`)
-- `src/trio_generator.py` — generates 3 plans per student post-feedback; NTFY notify via `src/ntfy.py`
+- `src/trio_generator.py` — generates 3 plans per student post-feedback
 - `src/worksheet_html_renderer.py` — HTML print-packet engine (preferred for printables)
 - `src/worksheet_html_renderer.py` — HTML engine (all 24 types, browser-printable)
 - `src/worksheets/` — 22 worksheet types; `factory.py` is the unified entry point
