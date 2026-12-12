@@ -14,11 +14,12 @@ import ReactFlow, {
 import dagre from 'dagre';
 import 'reactflow/dist/style.css';
 
-// [background, text, border]: green for mastered, blue for ready, grey for locked.
+// [background, text, border], from the Ruled Paper palette: sage for mastered, rule blue for
+// ready, ink grey for locked.
 const COLORS: Record<string, [string, string, string]> = {
-  mastered: ['#dcfce7', '#166534', '#86efac'],
-  ready: ['#dbeafe', '#1e40af', '#93c5fd'],
-  locked: ['#f3f4f6', '#6b7280', '#d1d5db'],
+  mastered: ['var(--color-sage-100)', 'var(--color-sage-800)', 'var(--color-sage-300)'],
+  ready: ['var(--color-primary-100)', 'var(--color-primary-800)', 'var(--color-primary-300)'],
+  locked: ['var(--color-neutral-100)', 'var(--color-neutral-600)', 'var(--color-neutral-300)'],
 };
 
 const StandardNode = memo(({ data }: any) => {
