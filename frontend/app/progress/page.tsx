@@ -27,9 +27,9 @@ export default function ProgressPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <h1 className="text-foreground text-3xl font-bold">Curriculum Progress Map</h1>
+          <h1 className="text-foreground text-3xl font-bold">Progress map</h1>
           <p className="text-neutral-600 mt-2">
-            Visualize standard dependencies and track student mastery across the curriculum.
+            Which skills each child has, and which ones come next.
           </p>
         </div>
 
@@ -55,9 +55,7 @@ export default function ProgressPage() {
               </select>
             </div>
             <div>
-              <label className="text-secondary-700 mb-1 block text-sm font-medium">
-                Subject Area
-              </label>
+              <label className="text-secondary-700 mb-1 block text-sm font-medium">Subject</label>
               <select
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
@@ -80,7 +78,7 @@ export default function ProgressPage() {
               className="h-4 w-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
             />
             <label htmlFor="show-full-graph" className="ml-2 block text-sm text-neutral-700">
-              Show full curriculum graph (disables pruning)
+              Show every skill for this subject, not only the ones near your child
             </label>
           </div>
         </Card>
@@ -88,12 +86,12 @@ export default function ProgressPage() {
         {/* Legend */}
         <div className="mb-4 flex space-x-6">
           {[
-            ['Mastered', 'bg-green-100', 'border-green-300'],
-            ['Ready to Learn', 'bg-blue-100', 'border-blue-300'],
-            ['Locked', 'bg-gray-100', 'border-gray-300'],
-          ].map(([label, bg, border]) => (
+            ['Has it', 'bg-sage-100 border-sage-300 border-solid'],
+            ['Ready to learn', 'bg-primary-100 border-primary-300 border-solid'],
+            ['Not yet', 'bg-neutral-100 border-neutral-300 border-dashed'],
+          ].map(([label, swatch]) => (
             <div key={label} className="flex items-center space-x-2">
-              <div className={`w-4 h-4 rounded ${bg} border ${border}`}></div>
+              <div className={`w-4 h-4 rounded border-2 ${swatch}`}></div>
               <span className="text-sm font-medium text-neutral-700">{label}</span>
             </div>
           ))}
