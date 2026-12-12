@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -180,11 +181,61 @@ def test_a_request_keeps_the_email_and_grades_only(client, now):
 
 def test_asking_again_answers_the_same_and_keeps_one_row(client, now):
     ask(client, grades=["K"])
-    now.t += 60
+    now.t += signup.REASK_QUIET_S
     r = ask(client)
     assert r.status_code == 202 and r.json() == {"status": "received"}
     assert rows("SELECT grades, times_asked FROM invite_request") == [("K", 2)]
     assert now.told == [1]  # the operator hears about a new request once
+
+
+def test_asking_again_within_the_quiet_time_changes_nothing(client, now):
+    ask(client, grades=["K"])
+    for _ in range(5):
+        now.t += 60
+        r = ask(client, grades=["8"])
+        assert r.status_code == 202 and r.json() == {"status": "received"}
+    assert rows("SELECT grades, times_asked FROM invite_request") == [("K", 1)]
+
+
+def test_the_answer_reads_nothing_about_the_email(monkeypatch):
+    """Body, status and time can't depend on the email: before answering, the route only checks
+    the form and counts the caller's address. Storing the request happens after the answer."""
+    seen = []
+    connect = store.connect
+
+    def traced():
+        conn = connect()
+        conn.set_trace_callback(seen.append)
+        return conn
+
+    monkeypatch.setattr(store, "connect", traced)
+    result = signup.request_invite(EMAIL, ["1"], "203.0.113.9")
+    assert (result.kind, result.address, result.grades) == ("ok", EMAIL, "1")
+    assert seen and not [sql for sql in seen if "invite_request" in sql or "app_user" in sql]
+    assert not [sql for sql in seen if EMAIL in sql]
+
+
+def test_known_new_and_repeat_emails_get_identical_answers(client):
+    conn = store.connect()
+    try:
+        store.create_user(conn, "known@example.com", PW)
+    finally:
+        conn.close()
+    ask(client, email="asked@example.com")
+    answers = [
+        ask(client, email=e) for e in ("known@example.com", "asked@example.com", "new@example.com")
+    ]
+    assert len({(r.status_code, r.content, r.headers.get("content-length")) for r in answers}) == 1
+
+
+def test_a_failure_while_storing_is_logged_without_the_email(client, monkeypatch, caplog):
+    def broken(*_a):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(signup, "_save_request", broken)
+    r = ask(client)
+    assert r.status_code == 202 and r.json() == {"status": "received"}
+    assert "OperationalError" in caplog.text and EMAIL not in caplog.text
 
 
 def test_an_email_with_an_account_answers_the_same_and_stores_nothing(client, now):

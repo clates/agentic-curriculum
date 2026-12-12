@@ -7,8 +7,8 @@ a try without the account's password (which can never succeed) does not use one 
 Verifying needs the code AND the account's password, so re-registering a pending email cannot
 hand the attacker the victim's verification. Register and resend answer the same whether or not
 the email has an account; every accepted registration spends its invite. With sign-up open (no
-invite), every registration also counts against the caller's address, like a resend. Failed registers and
-verifies count against the login lockout keyed per email (``register:<email>``,
+invite), every registration also counts against the caller's address, like a resend. Failed
+registers and verifies count against the login lockout keyed per email (``register:<email>``,
 ``verify:<email>``), so failures pile up on the email across resends and one email's trouble
 never touches another's. Every resend counts against the address's login lockout.
 Mail goes out on a daemon thread, after the response.

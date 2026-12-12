@@ -7,7 +7,7 @@ import os
 from collections.abc import Callable
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -298,8 +298,9 @@ INVITE_REQUESTED = {"status": "received"}
 
 
 @router.post("/request-invite", status_code=202)
-def request_invite(body: InviteRequestBody, request: Request):
-    """The same answer whether or not the email asked before or has an account."""
+def request_invite(body: InviteRequestBody, request: Request, background: BackgroundTasks):
+    """The same answer whether or not the email asked before or has an account. Nothing about the
+    email is read before answering: the request is stored by a background task afterwards."""
     if body.website.strip():
         return INVITE_REQUESTED
     try:
@@ -308,8 +309,7 @@ def request_invite(body: InviteRequestBody, request: Request):
         raise HTTPException(400, str(exc)) from None
     if held := _held_back(result):
         return held
-    if result.new:
-        signup.tell_operator_later()
+    background.add_task(signup.keep_request, result.address, result.grades)
     return INVITE_REQUESTED
 
 

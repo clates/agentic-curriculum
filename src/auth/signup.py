@@ -8,9 +8,11 @@
 
 An invite request keeps only an email and, if given, the grades the family teaches. It is deleted
 when that email confirms an account, or when an admin removes it. The request route answers the
-same whether or not the email asked before, and every request counts against the caller's address
-(the same limit as resending a sign-in code), so it can't be used to test addresses or flood mail:
-no mail goes out until an admin presses "Send an invite".
+same whether or not the email asked before or has an account, in body, status and time: it checks
+the form and counts the request against the caller's address (the same limit as resending a
+sign-in code) before it answers, and only stores the request after the answer has gone
+(``keep_request``). An email that asks again within ``REASK_QUIET_S`` changes nothing. No mail goes
+out until an admin presses "Send an invite".
 """
 
 from __future__ import annotations
@@ -35,6 +37,9 @@ GRADES = ("K", "1", "2", "3", "4", "5", "6", "7", "8")
 # Past this many waiting requests, new ones are dropped (the answer stays the same). A guard
 # against a flood from many addresses, far above what a pilot needs.
 MAX_WAITING = 5000
+# A quiet limit per email: asking again within this many seconds of the last counted ask changes
+# nothing (the answer is the same), so repeats can't run up times_asked or keep rewriting grades.
+REASK_QUIET_S = 3600
 
 INVITE_SUBJECT = "Your CurricuLearn invite"
 INVITE_BODY = (
@@ -61,7 +66,8 @@ def invite_required() -> bool:
 class Result:
     kind: str  # "ok" | "locked"
     retry_after: int = 0
-    new: bool = False  # a first request from this email: worth a note to the operator
+    address: str = ""  # with "ok": the normalized email and grades to hand to keep_request
+    grades: str = ""
 
 
 def clean_grades(raw: list[str]) -> str:
@@ -73,6 +79,8 @@ def clean_grades(raw: list[str]) -> str:
 
 
 def request_invite(email: str, grades: list[str], ip: str) -> Result:
+    """Check the form and count the request against the caller's address. Reads nothing about the
+    email, so the answer can't depend on it; ``keep_request`` stores it after the answer."""
     address = registration.normalize_email(email)
     if not address:
         raise registration.RegistrationError("Enter a valid email address.")
@@ -80,29 +88,45 @@ def request_invite(email: str, grades: list[str], ip: str) -> Result:
     conn = store.connect()
     try:
         wait = lockout.reserve_ip(conn, ip, clock.now())
-        if wait > 0:
-            return Result("locked", retry_after=int(wait))
-        now = clock.now()
-        conn.execute("BEGIN IMMEDIATE")
-        try:
-            new = _save_request(conn, address, picked, now)
-            conn.execute("COMMIT")
-        except BaseException:
-            conn.execute("ROLLBACK")
-            raise
-        return Result("ok", new=new)
     finally:
         conn.close()
+    if wait > 0:
+        return Result("locked", retry_after=int(wait))
+    return Result("ok", address=address, grades=picked)
+
+
+def keep_request(address: str, grades: str) -> None:
+    """Store a checked request. Runs as a background task after the answer has been sent, so how
+    long this takes (a write or none, a known email or not) says nothing to the caller. A failure
+    is logged by type only. A new request sends the operator a note."""
+    try:
+        conn = store.connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                new = _save_request(conn, address, grades, clock.now())
+                conn.execute("COMMIT")
+            except BaseException:
+                conn.execute("ROLLBACK")
+                raise
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001 - the answer is gone; nothing to tell the caller
+        logger.warning("invite request not kept: %s", type(exc).__name__)
+        return
+    if new:
+        tell_operator_later()
 
 
 def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: float) -> bool:
     """Inside the transaction: True when this is a new, stored request."""
     found = conn.execute("SELECT 1 FROM invite_request WHERE email=?", (address,)).fetchone()
-    if found:
+    if found:  # counted again only when the last counted ask is over REASK_QUIET_S old
         conn.execute(
             "UPDATE invite_request SET last_requested_at=?, times_asked=times_asked+1, "
-            "grades=CASE WHEN ?='' THEN grades ELSE ? END WHERE email=?",
-            (now, grades, grades, address),
+            "grades=CASE WHEN ?='' THEN grades ELSE ? END "
+            "WHERE email=? AND last_requested_at <= ?",
+            (now, grades, grades, address, now - REASK_QUIET_S),
         )
         return False
     if store.get_user(conn, address):  # already has an account: nothing to keep
