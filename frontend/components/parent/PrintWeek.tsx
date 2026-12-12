@@ -165,7 +165,6 @@ export function PrintWeek({ card }: { card: ChildCard }) {
                     onRetry={confirm}
                   />
                 ) : null}
-                <p className="text-sm text-neutral-700">{c.confirmHint}</p>
                 <button
                   type="button"
                   onClick={confirm}

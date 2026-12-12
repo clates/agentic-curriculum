@@ -12,9 +12,11 @@ test.describe('Admin', () => {
     account,
   }) => {
     await page.goto('/login');
+    await expect(page.getByText('Running build')).toHaveCount(0);
     await signIn(page, account);
     await expect(page).toHaveURL(/\/week$/);
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    await expect(page.getByText('Running build')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
 
     for (const path of ['/admin', '/loop']) {
@@ -61,6 +63,8 @@ test.describe('Admin', () => {
     await expect(page).toHaveURL(/\/week$/);
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: 'Loop console' })).toBeVisible();
+    // The build line is the operator's; it shows here only. Wait for it so axe sees it.
+    await expect(page.getByText(/^Running build /)).toBeVisible();
     await expectNoViolations(page);
     await page.setViewportSize({ width: 360, height: 800 });
     await expectNoHorizontalScroll(page);
