@@ -254,6 +254,18 @@ class AddChildRequest(BaseModel):
     notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
 
 
+class ChildPatch(BaseModel):
+    """Edit a child from the parent screens. Same limits as AddChildRequest; every field optional."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: ChildText | None = None
+    interests: list[ChildText] | None = Field(default=None, max_length=8)
+    math_grade: Grade | None = None
+    la_grade: Grade | None = None
+    notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
 def utc_now() -> datetime:
     """The clock for routes that care about the date (tests override it)."""
     return datetime.now(UTC)
@@ -475,6 +487,21 @@ def add_child_endpoint(
     finally:
         conn.close()
     return {"student_id": row["student_id"], "week_start": week_start}
+
+
+@app.patch("/children/{student_id}")
+def edit_child_endpoint(request: ChildPatch, student_id: str = Depends(owned_student_id)):
+    """Change a child's name, interests, grades or notes. Only the fields sent change. The new
+    grades and interests shape the next week that is planned; a week already written stays as is."""
+    changes = request.model_dump(exclude_unset=True)
+    if any(v is None for v in changes.values()):
+        raise HTTPException(status_code=422, detail="A field was sent empty")
+    if "la_grade" in changes:
+        changes["grade_level"] = changes["la_grade"]  # the reading grade, as POST /children sets it
+    student = update_student(student_id=student_id, metadata=changes)
+    if student is None:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return {"student_id": student_id, "metadata": json.loads(student["metadata_blob"] or "{}")}
 
 
 @app.put("/student/{student_id}", response_model=StudentResponse)
