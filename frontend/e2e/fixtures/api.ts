@@ -1,4 +1,4 @@
-import { APIRequestContext } from '@playwright/test';
+import { APIRequestContext, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import { resolve } from 'path';
 
@@ -83,6 +83,34 @@ export async function submitFeedback(
   if (!res.ok()) {
     throw new Error(`submitFeedback failed: ${res.status()} ${await res.text()}`);
   }
+}
+
+/**
+ * Wait until the background trio generator has finished a child's plans: the usage ledger holds
+ * one scaffold row and five lesson rows per subject (a row is written when its model call
+ * returns), and the plans have been saved (a generated week is on the child's packet list beyond
+ * the `seeded` ones the test created; the three subjects share one week, so they share one
+ * packet). Saving is the last step, straight after the final model call returns.
+ */
+export async function waitForGeneratedPlans(
+  request: APIRequestContext,
+  studentId: string,
+  { seeded = 1, subjects = 3 }: { seeded?: number; subjects?: number } = {}
+): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const usage = llmUsage(studentId).filter((u) => u.status === 'ok');
+        const done =
+          usage.filter((u) => u.task === 'scaffold').length === subjects &&
+          usage.filter((u) => u.task === 'lesson').length === subjects * 5;
+        if (!done) return false;
+        const res = await request.get(`${BACKEND}/students/${studentId}/weekly-packets`);
+        return res.ok() && ((await res.json()).items as unknown[]).length > seeded;
+      },
+      { timeout: 60_000, message: `${studentId}: trio generation did not finish` }
+    )
+    .toBe(true);
 }
 
 export function backdateFeedback(packetId: string, isoTimestamp: string): void {
