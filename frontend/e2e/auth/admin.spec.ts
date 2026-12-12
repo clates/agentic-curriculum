@@ -19,7 +19,7 @@ test.describe('Admin', () => {
 
     for (const path of ['/admin', '/loop']) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/dashboard$/); // "/" redirects there
+      await expect(page).toHaveURL(/\/week$/); // "/" redirects there
       await expect(page.getByRole('heading', { name: 'Loop console' })).toHaveCount(0);
     }
   });

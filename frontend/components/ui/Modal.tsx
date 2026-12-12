@@ -29,11 +29,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      {/* Backdrop - Blurred semi-transparent */}
-      <div
-        className="fixed inset-0 bg-neutral-900/20 backdrop-blur-md transition-all"
-        onClick={onClose}
-      ></div>
+      <div className="fixed inset-0 bg-neutral-900/40" onClick={onClose}></div>
 
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
@@ -41,7 +37,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-title"
-          className="relative w-full max-w-2xl rounded-lg bg-white p-6 shadow-lg"
+          className="relative w-full max-w-2xl rounded-md bg-white p-6 shadow-lg"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -52,7 +48,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
             <button
               onClick={onClose}
               className="hover:text-foreground text-neutral-500 transition-colors"
-              aria-label="Close modal"
+              aria-label="Close"
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
