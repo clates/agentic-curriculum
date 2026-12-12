@@ -17,6 +17,7 @@ Background: [Why the login needs HTTPS and a proxy](../explanation/login-and-htt
 | `AUTH_BACKOFF_SCALE` | 1 | multiplies every lockout duration and the resend wait. Tests use it to shorten them |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | none, 587 | the mail relay for sign-in codes. STARTTLS, or implicit TLS on port 465. With `SMTP_HOST` unset nothing is sent |
 | `SMTP_FROM` | `SMTP_USER` | the sender address of sign-in codes |
+| `SIGNUP_MODE` | `invite` | `open` lets `POST /auth/register` work without an invite code. Any other value, or unset, means `invite` |
 | `MAILER_OUTBOX` | unset | a file path. Every message is appended to it as one JSON line (`to`, `subject`, `body`). For development and tests |
 
 ## Commands
@@ -40,8 +41,8 @@ Passwords: at least 12 characters, never accepted as a command-line argument.
 
 ## Public routes
 
-Everything needs a session except `/health`, `/version`, sign-in, sign-out and the three
-registration routes (`auth.web.PUBLIC_PATHS`). A route-inventory test fails if a new route is left
+Everything needs a session except `/health`, `/version`, sign-in, sign-out, the three
+registration routes and `POST /auth/request-invite` (`auth.web.PUBLIC_PATHS`). A route-inventory test fails if a new route is left
 public.
 
 ## Registration
@@ -52,9 +53,10 @@ different email needs a new invite code, and links back to sign-in.
 
 | Route | Body | Answer |
 |---|---|---|
-| `POST /auth/register` | `email`, `password`, `family_name`, `invite_code` | 202 `{"status": "check_email"}`. 400 for a bad email, family name or password, or `invalid_invite` |
+| `POST /auth/register` | `email`, `password`, `family_name`, `invite_code` (ignored, and may be left out, with `SIGNUP_MODE=open`) | 202 `{"status": "check_email"}`. 400 for a bad email, family name or password, or `invalid_invite` |
 | `POST /auth/verify` | `email`, `code`, `password` | the session cookie and `user` on success. 400 `invalid_code` otherwise |
 | `POST /auth/resend` | `email` | 202 `{"status": "check_email"}`, unless the address is held (429) |
+| `POST /auth/request-invite` | `email`, `grades` (optional list of `K` and `1` to `8`), `website` (must be empty) | 202 `{"status": "received"}`. 400 for a bad email or grade. 422 for more than 9 grades |
 
 429 `too_many_attempts` and 503 `busy` can answer any of them, with `retry_after` in seconds.
 Sign-in to an unverified account with the right password answers 403 `email_not_verified` and
@@ -72,7 +74,25 @@ always issues a new code (and replaces that account's password and family name).
 | Made by | `python -m auth invite`, or the "Invite a family" card in the admin panel |
 
 Every accepted registration uses up its invite, including one for an email that already has an
-account (nothing is created and no mail is sent).
+account (nothing is created and no mail is sent). With `SIGNUP_MODE=open` no invite is needed or
+used, and every registration counts against the address's sign-in limit, like a resend.
+
+### Invite requests
+
+Stored in the `invite_request` table (migration 0014).
+
+| Property | Value |
+|---|---|
+| Kept | the email, the grades, when it was first and last asked, how many times, when an invite was sent |
+| Answer | the same body, status and timing whether the email is new, asked before or has an account. The request is stored after the answer is sent |
+| Email with an account | nothing is stored |
+| Asked again | counts again, and replaces the grades if any are given, only when the last counted ask is over an hour old. Otherwise nothing changes |
+| Per address | every request counts against the address's sign-in limit (20 in 10 minutes holds it for 10 minutes), whatever the email |
+| `website` filled in | answered 202 and dropped |
+| Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same |
+| Mail | none until an admin sends the invite. The operator's ntfy topic gets a note, naming no one, for each new request |
+| Sending | makes a 14-day invite code and mails it with a link to `/signup`. The code is never in an answer |
+| Removed | when its email verifies an account, or when an admin removes it |
 
 ### Sign-in codes
 
@@ -146,6 +166,7 @@ Stored in the `user_permission` table. The only permission is `admin`.
 | `/loop` | admin only. Non-admins are sent home |
 | `/loop-admin/*` | admin only. Everyone else gets 404 |
 | `/admin-api/invites` | admin only. `POST` makes an invite and returns `code` and `expires_at` |
+| `/admin-api/invite-requests` | admin only. `GET` returns `mode` (the sign-up mode) and `requests`, waiting ones first. `POST …/{id}/invite` mails a code and returns `email` and `expires_at`. `DELETE …/{id}` removes the request. 404 for an unknown id |
 | Header | the "Admin" link shows only for admins |
 
 ## The loop console and the audit log
@@ -162,5 +183,9 @@ The console lists every family, the admin's own first. For another family's data
 - Rows hold ids and the action only, never names or content. The `console.overview` row also
   holds `{"families": N}`.
 - A job's error shows only its exception type.
+
+The invite-request routes write `audit_log` rows with no family id: `invite_requests.list` with
+`{"requests": N}` (at most once per admin per 10 minutes, and only when there are requests),
+`invite_requests.invite` and `invite_requests.remove` with the request id. Never the email.
 
 Looks at the admin's own family are not logged. The demo child is always the admin's own.
