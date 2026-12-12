@@ -1,21 +1,18 @@
 import Link from 'next/link';
+import { primaryButton } from '@/components/parent/states';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4">
-      <div className="text-center max-w-md">
-        <h1 className="text-6xl font-bold text-neutral-200 mb-4">404</h1>
-        <h2 className="text-2xl font-semibold text-neutral-800 mb-2">Page not found</h2>
-        <p className="text-neutral-500 mb-8">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-        >
-          Back to Dashboard
+    <main className="bg-background flex min-h-screen flex-col items-center justify-center px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-foreground mb-2 text-2xl font-semibold">
+          We couldn&rsquo;t find that page
+        </h1>
+        <p className="mb-8 text-neutral-700">The link may be old, or the page may have moved.</p>
+        <Link href="/week" className={primaryButton}>
+          Go to this week
         </Link>
       </div>
-    </div>
+    </main>
   );
 }
