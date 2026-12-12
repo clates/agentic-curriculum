@@ -94,14 +94,14 @@ _PLACEHOLDER = re.compile(
     re.I,
 )
 _SENTENCE_BREAK = re.compile(r"[.!?]['\")\]]*\s+\S")
-# A parent reads these on a phone, so no emoji and no sales words (see the LLM UI Smells rules
-# in docs/explanation/plain-copy.md). Emoji are judged by code point: pictographs, symbols and the
+# A parent reads these on a phone, so no emoji and no sales words (see
+# docs/explanation/plain-copy.md). Emoji are judged by code point: pictographs, symbols and the
 # variation selector that turns a character into an emoji.
 _EMOJI = re.compile("[\U0001f000-\U0001faff\u2600-\u27bf\u2b00-\u2bff\ufe0f]")
 # Sales words, with their verb endings: "elevate" and "elevating" fail, "elevator" passes.
 HYPE = (
     r"unleash(es|ed|ing)?", r"supercharg(e|es|ed|ing)", r"elevat(e|es|ed|ing)",
-    r"empower(s|ed|ing|ment)?", r"unlock(s|ed|ing)?", r"streamlin(e|es|ed|ing)",
+    r"empower(s|ed|ing|ment)?",
     r"seamless(ly)?", r"cutting-edge", r"next-level", r"game-chang(er|ers|ing)",
     r"revolutioni[sz](e|es|ed|ing)",
 )  # fmt: skip

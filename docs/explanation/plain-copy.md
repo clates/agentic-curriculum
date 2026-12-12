@@ -27,12 +27,16 @@ the "LLM UI smells" checklist the project adopted in December 2026.
 
 ## Where the rules are enforced
 
-| What | How |
-| --- | --- |
-| Words the parent screens may not use | `frontend/lib/bannedWords.ts`, checked by `npm run lint:copy` over the parent screens |
-| All parent wording in one place | `frontend/lib/copy.ts` |
-| Model-written week ideas (titles, hooks) | `_clean_text` in `src/outline_generator.py` rejects jargon, emoji and sales words, so the model is asked to try again |
-| Model-written weeks | rule 2 in `src/authoring/prompts/rules.md` |
+Four places hold these rules. The words the parent screens may not use sit in
+`frontend/lib/bannedWords.ts`, and `npm run lint:copy` checks the parent screens against them. All
+parent wording lives in one file, `frontend/lib/copy.ts`. Model-written week ideas (titles and
+hooks) go through `_clean_text` in `src/outline_generator.py`, which rejects jargon, emoji and
+sales words so the model is asked to try again. Model-written weeks follow rule 2 in
+`src/authoring/prompts/rules.md`.
+
+The sales-word list is short on purpose. It leaves out words that are ordinary in a child's topic
+("unlocking ciphers", "streamlined boats"). It still refuses "seamless", so "Seamless patterns"
+costs one retry and the model says "repeating patterns" instead.
 
 The older desktop screens (Dashboard, Students, Plans, Progress Map) are only reachable when the
 login is off. They follow the same habits, but `lint:copy` doesn't cover them yet.

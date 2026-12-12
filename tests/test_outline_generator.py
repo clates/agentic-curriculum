@@ -207,8 +207,36 @@ def test_a_provider_failure_is_not_hidden_by_the_template_fallback():
         "Lock and key puzzles",
         "Elevators and pulleys",
         "Measure the elevation of hills",
+        "Unlocking ciphers",
+        "Streamlined boats",
     ],
 )
 def test_ordinary_words_near_the_sales_words_pass(text):
     assert outline_generator._HYPE.search(text) is None
     assert outline_generator._EMOJI.search(text) is None
+
+
+def test_seamless_is_refused_even_for_tessellations():
+    # Known, accepted: "Seamless patterns" costs one retry; the model can say "repeating patterns".
+    assert outline_generator._HYPE.search("Seamless patterns")
+
+
+def test_a_model_that_always_answers_with_an_emoji_title_ends_on_the_curated_list():
+    provider, go = run(*[good_reply(o0={"title": "Weather Watchers \U0001f326"})] * 20)
+    result = go()
+    assert result.outlines.source == "template" and result.model is None
+    assert len(provider.requests) == outline_generator.MAX_REPAIRS + 1
+
+
+def test_every_curated_template_passes_the_gate():
+    from topic_gate import TOPICS
+
+    assert TOPICS
+    for t in TOPICS:
+        for text in (
+            t.label,
+            *t.titles,
+            t.hook.format(name="Sam"),
+            t.activities.format(name="Sam"),
+        ):
+            outline_generator._clean_text("text", text)
