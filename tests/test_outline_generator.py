@@ -8,6 +8,7 @@ import pytest
 from candidate_selector import StandardInfo, select_week_standards
 from llm import LLMClient
 from model_context import ModelStudentContext, build_model_context
+import outline_generator
 from outline_generator import build_messages, generate_outlines
 from tests.llm_provider_fakes import ScriptedProvider
 
@@ -117,6 +118,10 @@ def test_the_prompt_has_the_childs_first_name_interests_and_notes_and_nothing_el
         ({"0": {"hook": "A fun week. It is also long."}}, "ONE sentence"),
         ({"0": {"topic": "A very long topic name here"}}, "1-3 words"),
         ({"0": {"activities": ""}}, "empty"),
+        ({"0": {"title": "Volcano Week \U0001f30b"}}, "emoji"),
+        ({"0": {"hook": "Build a volcano that really erupts \u2728"}}, "emoji"),
+        ({"0": {"hook": "Unleash your inner scientist with a real eruption."}}, "sales word"),
+        ({"0": {"activities": "Supercharging reading with volcano facts."}}, "sales word"),
         ({"0": {"standard_ids": ["X"]}}, "Extra inputs"),
     ],
 )
@@ -193,3 +198,17 @@ def test_a_provider_failure_is_not_hidden_by_the_template_fallback():
     client = LLMClient(Down(), env={}, sleep=lambda s: None)
     with pytest.raises(LLMBadRequest):
         generate_outlines(CTX, STDS, client=client)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Watch a caterpillar transform",
+        "Lock and key puzzles",
+        "Elevators and pulleys",
+        "Measure the elevation of hills",
+    ],
+)
+def test_ordinary_words_near_the_sales_words_pass(text):
+    assert outline_generator._HYPE.search(text) is None
+    assert outline_generator._EMOJI.search(text) is None
