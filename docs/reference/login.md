@@ -89,8 +89,9 @@ Stored in the `invite_request` table (migration 0014).
 | Asked again | counts again, and replaces the grades if any are given, only when the last counted ask is over an hour old. Otherwise nothing changes |
 | Per address | every request counts against the address's sign-in limit (20 in 10 minutes holds it for 10 minutes), whatever the email |
 | `website` filled in | answered 202 and dropped |
-| Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same. The first drop sends the operator's ntfy topic a note that the list is full |
-| Mail | none until an admin sends the invite. The operator's ntfy topic gets a note naming no one, at most once per 10 minutes, with the number of new requests since the last note |
+| Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same, and the drop is logged |
+| Mail | none until an admin sends the invite |
+| Operator notification | none. Waiting requests are listed by `GET /admin-api/invite-requests` |
 | Sending | makes a 14-day invite code and mails it with a link to `/signup`. The code is never in an answer |
 | Removed | when its email verifies an account, or when an admin removes it |
 

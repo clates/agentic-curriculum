@@ -14,9 +14,9 @@ removes it.
 The request route checks the form and counts the request against the caller's address (the same
 limit as resending a sign-in code), then answers; the email is read and stored only after the
 answer has been sent (``keep_request``). An email that asks again within ``REASK_QUIET_S`` changes
-nothing. Past ``MAX_WAITING`` waiting requests new ones are dropped. No mail goes to the person
-who asked until an admin sends the invite. The operator gets an ntfy note that names no one, at
-most once per ``NOTIFY_EVERY_S``, and one note when the waiting list first fills.
+nothing. Past ``MAX_WAITING`` waiting requests new ones are dropped (logged, same answer). No
+mail goes to the person who asked until an admin sends the invite. Nothing notifies the operator:
+waiting requests are seen in the admin list.
 """
 
 from __future__ import annotations
@@ -31,7 +31,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 import mailer
-import ntfy
 
 from . import clock, lockout, registration, store
 
@@ -45,8 +44,6 @@ MAX_WAITING = 5000
 # A quiet limit per email: asking again within this many seconds of the last counted ask changes
 # nothing (the answer is the same), so repeats can't run up times_asked or keep rewriting grades.
 REASK_QUIET_S = 3600
-# At most one note to the operator per this many seconds; requests in between are counted into it.
-NOTIFY_EVERY_S = 600
 
 INVITE_SUBJECT = "Your CurricuLearn invite"
 INVITE_BODY = (
@@ -104,14 +101,13 @@ def request_invite(email: str, grades: list[str], ip: str) -> Result:
 
 def keep_request(address: str, grades: str) -> None:
     """Store a checked request. Runs as a background task after the answer has been sent, so the
-    answer goes out before the email is read. A failure is logged by type only. A new request
-    counts toward the operator's next note; the first drop at a full list sends its own note."""
+    answer goes out before the email is read. A failure is logged by type only."""
     try:
         conn = store.connect()
         try:
             conn.execute("BEGIN IMMEDIATE")
             try:
-                outcome = _save_request(conn, address, grades, clock.now())
+                _save_request(conn, address, grades, clock.now())
                 conn.execute("COMMIT")
             except BaseException:
                 conn.execute("ROLLBACK")
@@ -120,16 +116,10 @@ def keep_request(address: str, grades: str) -> None:
             conn.close()
     except Exception as exc:  # noqa: BLE001 - the answer is gone; nothing to tell the caller
         logger.warning("invite request not kept: %s", type(exc).__name__)
-        return
-    if outcome == "new":
-        _note_new_request()
-    elif outcome == "full":
-        _note_list_full()
 
 
-def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: float) -> str | None:
-    """Inside the transaction: "new" for a new, stored request, "full" when it was dropped because
-    the waiting list is full, else None."""
+def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: float) -> None:
+    """Inside the transaction: store a new request, count a repeat, or drop it."""
     found = conn.execute("SELECT 1 FROM invite_request WHERE email=?", (address,)).fetchone()
     if found:  # counted again only when the last counted ask is over REASK_QUIET_S old
         conn.execute(
@@ -138,26 +128,25 @@ def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: floa
             "WHERE email=? AND last_requested_at <= ?",
             (now, grades, grades, address, now - REASK_QUIET_S),
         )
-        return None
+        return
     if store.get_user(conn, address):  # already has an account: nothing to keep
-        return None
+        return
     (waiting,) = conn.execute(
         "SELECT COUNT(*) FROM invite_request WHERE invited_at IS NULL"
     ).fetchone()
     if waiting >= MAX_WAITING:
         logger.warning("invite request dropped: %d already waiting", waiting)
-        return "full"
+        return
     conn.execute(
         "INSERT INTO invite_request (request_id, email, grades, requested_at, last_requested_at) "
         "VALUES (?,?,?,?,?)",
         (uuid.uuid4().hex, address, grades, now, now),
     )
-    return "new"
 
 
 def _iso(seconds: float | None) -> str | None:
     if seconds is None:
-        return None
+        return
     return datetime.fromtimestamp(seconds, UTC).isoformat(timespec="seconds")
 
 
@@ -203,7 +192,7 @@ def send_invite(
         ).fetchone()
         if row is None:
             conn.execute("ROLLBACK")
-            return None
+            return
         if store.get_user(conn, row[0]):
             raise HasAccount
         code, expires = store.create_invite(conn, created_by)
@@ -245,77 +234,3 @@ def mail_invite_later(email: str, code: str, expires: float, signup_url: str) ->
     )
     thread.start()
     return thread
-
-
-# Notes to the operator, per process. ``waiting`` counts new requests not yet in a note; a timer
-# sends them when the quiet time ends. ``full`` is set once a drop at a full list has been noted,
-# and cleared when a request is stored again.
-_notes_lock = threading.Lock()
-_notes: dict = {"last": float("-inf"), "waiting": 0, "timer": None, "full": False}
-
-
-def _reset_notes() -> None:
-    """For tests: forget past notes and cancel a pending one."""
-    with _notes_lock:
-        if _notes["timer"] is not None:
-            _notes["timer"].cancel()
-        _notes.update(last=float("-inf"), waiting=0, timer=None, full=False)
-
-
-def _note_new_request() -> None:
-    with _notes_lock:
-        _notes["waiting"] += 1
-        _notes["full"] = False
-        now = clock.now()
-        if now - _notes["last"] >= NOTIFY_EVERY_S:
-            _send_waiting_locked(now)
-        elif _notes["timer"] is None:
-            timer = threading.Timer(_notes["last"] + NOTIFY_EVERY_S - now, _flush_notes)
-            timer.daemon = True
-            _notes["timer"] = timer
-            timer.start()
-
-
-def _flush_notes() -> None:
-    """The quiet time is over: send what was counted in it."""
-    with _notes_lock:
-        _notes["timer"] = None
-        if _notes["waiting"]:
-            _send_waiting_locked(clock.now())
-
-
-def _send_waiting_locked(now: float) -> None:
-    count, _notes["waiting"], _notes["last"] = _notes["waiting"], 0, now
-    tell_operator_later(count)
-
-
-def _note_list_full() -> None:
-    with _notes_lock:
-        if _notes["full"]:
-            return
-        _notes["full"] = True
-    tell_operator_full_later()
-
-
-def _push(title: str, message: str) -> threading.Thread:
-    thread = threading.Thread(target=ntfy.notify, args=(title, message), daemon=True)
-    thread.start()
-    return thread
-
-
-def tell_operator_later(count: int) -> threading.Thread:
-    """A push to the operator's topic. It names no one: the emails stay on the admin page."""
-    if count == 1:
-        return _push("New invite request", "A family asked for an invite. Open Admin to see it.")
-    return _push(
-        f"{count} new invite requests", f"{count} families asked for an invite. Open Admin to see."
-    )
-
-
-def tell_operator_full_later() -> threading.Thread:
-    """The waiting list is full: new requests are being dropped until some are sent or removed."""
-    return _push(
-        "Invite requests are full",
-        f"{MAX_WAITING} requests are waiting, so new ones are dropped. Open Admin to send or "
-        "remove some.",
-    )

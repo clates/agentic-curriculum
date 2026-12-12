@@ -55,14 +55,8 @@ def now(tmp_path, monkeypatch):
     monkeypatch.setattr(registration, "send_later", lambda *a: send_later(*a).join())
     mail_invite = signup.mail_invite_later
     monkeypatch.setattr(signup, "mail_invite_later", lambda *a: mail_invite(*a).join())
-    told, full = [], []
-    monkeypatch.setattr(signup, "tell_operator_later", told.append)
-    monkeypatch.setattr(signup, "tell_operator_full_later", lambda: full.append(1))
-    fake.told, fake.full = told, full
-    signup._reset_notes()
     apply_migrations(db)
     yield fake
-    signup._reset_notes()
     clock.set_source(None)
 
 
@@ -179,7 +173,6 @@ def test_a_request_keeps_the_email_and_grades_only(client, now):
     assert rows("SELECT email, grades, times_asked, invited_at FROM invite_request") == [
         (EMAIL, "K,1,2", 1, None)
     ]
-    assert now.told == [1]
     assert outbox() == []  # nothing is mailed until an admin sends the invite
 
 
@@ -189,7 +182,6 @@ def test_asking_again_answers_the_same_and_keeps_one_row(client, now):
     r = ask(client)
     assert r.status_code == 202 and r.json() == {"status": "received"}
     assert rows("SELECT grades, times_asked FROM invite_request") == [("K", 2)]
-    assert now.told == [1]  # the operator hears about a new request once
 
 
 def test_asking_again_within_the_quiet_time_changes_nothing(client, now):
@@ -281,7 +273,7 @@ def test_too_many_grades_is_refused(client):
 def test_the_hidden_field_drops_the_request_quietly(client, now):
     r = ask(client, website="https://spam.example")
     assert r.status_code == 202 and r.json() == {"status": "received"}
-    assert rows("SELECT COUNT(*) FROM invite_request") == [(0,)] and now.told == []
+    assert rows("SELECT COUNT(*) FROM invite_request") == [(0,)]
 
 
 def test_requests_from_one_address_are_held(client):
@@ -392,48 +384,6 @@ def test_an_empty_list_is_not_audited(client):
     boss = admin_client()
     assert boss.get("/admin-api/invite-requests").json()["requests"] == []
     assert rows("SELECT COUNT(*) FROM audit_log") == [(0,)]
-
-
-# --- notes to the operator -----------------------------------------------------------------
-
-
-def test_notes_to_the_operator_come_at_most_once_per_quiet_time(client, now, monkeypatch):
-    timers = []
-
-    class FakeTimer:
-        def __init__(self, delay, fn):
-            self.delay, self.fn, self.daemon = delay, fn, False
-            timers.append(self)
-
-        def start(self):
-            pass
-
-        def cancel(self):
-            pass
-
-    monkeypatch.setattr(signup.threading, "Timer", FakeTimer)
-    ask(client, email="p0@example.com")
-    assert now.told == [1]
-    for i in range(1, 4):
-        now.t += 60
-        ask(client, email=f"p{i}@example.com")
-    assert now.told == [1] and len(timers) == 1  # counted, one note scheduled
-    assert timers[0].delay == signup.NOTIFY_EVERY_S - 60
-    now.t += signup.NOTIFY_EVERY_S
-    timers[0].fn()
-    assert now.told == [1, 3]
-    timers[0].fn()  # nothing new since: no empty note
-    assert now.told == [1, 3]
-
-
-def test_a_full_list_is_noted_once(client, now, monkeypatch):
-    monkeypatch.setattr(signup, "MAX_WAITING", 1)
-    ask(client, email="one@example.com")
-    for i in range(3):
-        now.t += 1
-        ask(client, email=f"dropped{i}@example.com")
-    assert now.full == [1]
-    assert rows("SELECT email FROM invite_request") == [("one@example.com",)]
 
 
 def test_an_invite_is_not_sent_to_an_email_with_an_account(client, now):
