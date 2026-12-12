@@ -86,12 +86,12 @@ export default function ProgressPage() {
         {/* Legend */}
         <div className="mb-4 flex space-x-6">
           {[
-            ['Has it', 'bg-sage-100', 'border-sage-300'],
-            ['Ready to learn', 'bg-primary-100', 'border-primary-300'],
-            ['Not yet', 'bg-neutral-100', 'border-neutral-300'],
-          ].map(([label, bg, border]) => (
+            ['Has it', 'bg-sage-100 border-sage-300 border-solid'],
+            ['Ready to learn', 'bg-primary-100 border-primary-300 border-solid'],
+            ['Not yet', 'bg-neutral-100 border-neutral-300 border-dashed'],
+          ].map(([label, swatch]) => (
             <div key={label} className="flex items-center space-x-2">
-              <div className={`w-4 h-4 rounded ${bg} border ${border}`}></div>
+              <div className={`w-4 h-4 rounded border-2 ${swatch}`}></div>
               <span className="text-sm font-medium text-neutral-700">{label}</span>
             </div>
           ))}

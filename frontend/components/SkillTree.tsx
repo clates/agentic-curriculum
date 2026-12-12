@@ -22,8 +22,17 @@ const COLORS: Record<string, [string, string, string]> = {
   locked: ['var(--color-neutral-100)', 'var(--color-neutral-600)', 'var(--color-neutral-300)'],
 };
 
+// Colour is never the only signal: each state also has a word on the node and a border style
+// (dashed for "not yet"), and the legend on the progress page uses the same words and borders.
+const STATE_LABELS: Record<string, string> = {
+  mastered: 'Has it',
+  ready: 'Ready to learn',
+  locked: 'Not yet',
+};
+
 const StandardNode = memo(({ data }: any) => {
-  const [background, color, borderColor] = COLORS[data.state] ?? COLORS.locked;
+  const state = COLORS[data.state] ? data.state : 'locked';
+  const [background, color, borderColor] = COLORS[state];
   return (
     <div
       className="px-4 py-2 shadow-md rounded-xl border-2 transition-all flex flex-col justify-center items-center text-center"
@@ -31,6 +40,7 @@ const StandardNode = memo(({ data }: any) => {
         background,
         color,
         borderColor,
+        borderStyle: state === 'locked' ? 'dashed' : 'solid',
         width: '220px',
         height: '100px',
       }}
@@ -39,6 +49,7 @@ const StandardNode = memo(({ data }: any) => {
       <div className="font-bold text-sm leading-tight mb-1 overflow-hidden line-clamp-3">
         {data.label}
       </div>
+      <div className="text-xs font-medium">{STATE_LABELS[state]}</div>
       {data.idLabel && <div className="text-[10px] opacity-60 font-mono">{data.idLabel}</div>}
       <Handle type="source" position={Position.Bottom} className="w-3 h-3 !bg-neutral-400" />
     </div>
