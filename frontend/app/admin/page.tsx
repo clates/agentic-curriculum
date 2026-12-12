@@ -4,7 +4,7 @@ import { AdminOnly } from '@/components/admin/AdminOnly';
 import { Card } from '@/components/ui/Card';
 import { InviteCard } from '@/components/admin/InviteCard';
 import { copy } from '@/lib/copy';
-import { VersionFooter } from '@/components/VersionFooter';
+import { BuildLine } from '@/components/BuildLine';
 
 export const metadata: Metadata = { title: copy.admin.title };
 
@@ -24,7 +24,7 @@ export default function AdminPage() {
           </Link>
         </Card>
         <InviteCard />
-        <VersionFooter />
+        <BuildLine />
       </main>
     </AdminOnly>
   );

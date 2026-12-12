@@ -140,7 +140,7 @@ CLI) are in `tests/test_auth.py`. Open-redirect variants (`%09`, `%0a`, `%0d`, `
 | `GET /students/{id}/weekly-packets` (+ detail) | `/plans` journeys | covered | |
 | `GET /students/{id}/weekly-packets/{pid}/worksheets`, `GET /students/{id}/worksheet-artifacts/{aid}` | nothing | **gap** | Worksheet manifest and artifact download are not exercised in a browser; backend pytest covers them. |
 | `GET /curriculum/graph/{subject}`, `GET /students/{id}/progress-map/{subject}` | journey 4.4 (draws a node) | partial | |
-| `GET /system/options`, `/version`, `/health` | indirectly (modal options, footer, readiness polling) | partial | No direct assertion. |
+| `GET /system/options`, `/version`, `/health` | indirectly (modal options, the admin page build line, readiness polling) | partial | No direct assertion. |
 | `GET /students/{id}/week-plan`, `POST .../week-plan/pick`, `POST .../week-plan/regenerate` | `parent/pick.spec.ts` (screens and direct API calls, real, outlines from the LLM stub) | covered | The week author and print endpoints stay a gap (stream A/D). |
 | Week authoring, print endpoints for the new loop | nothing | **gap** | Not built (M10.7, stream A/D). |
 
