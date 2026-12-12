@@ -282,7 +282,6 @@ export const copy = {
     legacyNote: 'This older week only has your child\u2019s pages.',
     confirm: 'I\u2019ve printed it',
     confirming: 'Saving\u2026',
-    confirmHint: 'Tap this once everything is printed, so we know you\u2019re set.',
     confirmErrorTitle: 'We couldn\u2019t save that',
     confirmErrorBody: 'Nothing was lost. Please try again.',
     doneTitle: 'You\u2019re all set',

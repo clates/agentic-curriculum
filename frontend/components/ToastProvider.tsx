@@ -15,9 +15,9 @@ interface ToastContextType {
 }
 
 const STYLE: Record<ToastType, { bg: string; icon: string }> = {
-  success: { bg: 'bg-green-600', icon: 'M5 13l4 4L19 7' },
-  error: { bg: 'bg-red-600', icon: 'M6 18L18 6M6 6l12 12' },
-  info: { bg: 'bg-blue-600', icon: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+  success: { bg: 'bg-sage-700', icon: 'M5 13l4 4L19 7' },
+  error: { bg: 'bg-danger-600', icon: 'M6 18L18 6M6 6l12 12' },
+  info: { bg: 'bg-primary-700', icon: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
 };
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
-    const id = Math.random().toString(36).substr(2, 9);
+    const id = Math.random().toString(36).slice(2, 11);
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="alert"
-            className={`min-w-80 transform rounded-lg px-4 py-3 text-white shadow-lg transition-all duration-300 ease-in-out ${STYLE[toast.type].bg}`}
+            className={`min-w-80 rounded-md px-4 py-3 text-white shadow-lg ${STYLE[toast.type].bg}`}
           >
             <div className="flex items-start space-x-3">
               <svg
