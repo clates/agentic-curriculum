@@ -1,4 +1,4 @@
-"""Self-registration: an invite code, then a 6-digit code by email.
+"""Self-registration: an invite code (unless ``SIGNUP_MODE=open``), then a 6-digit code by email.
 
 Codes live in ``auth_challenge`` (purpose 'verify_email', subject the email, only a SHA-256 kept).
 Only the newest code for an email works: issuing one retires the others, which are kept for a day
@@ -6,8 +6,9 @@ so that at most 10 codes go to one email in 24 hours. A code lasts 15 minutes an
 a try without the account's password (which can never succeed) does not use one up.
 Verifying needs the code AND the account's password, so re-registering a pending email cannot
 hand the attacker the victim's verification. Register and resend answer the same whether or not
-the email has an account; every accepted registration spends its invite. Failed registers and
-verifies count against the login lockout keyed per email (``register:<email>``,
+the email has an account; every accepted registration spends its invite. With sign-up open (no
+invite), every registration also counts against the caller's address, like a resend. Failed
+registers and verifies count against the login lockout keyed per email (``register:<email>``,
 ``verify:<email>``), so failures pile up on the email across resends and one email's trouble
 never touches another's. Every resend counts against the address's login lockout.
 Mail goes out on a daemon thread, after the response.
@@ -93,11 +94,16 @@ def _new_code(conn, email: str, now: float) -> str | None:
     return code
 
 
-def _apply(conn, email: str, password_hash: str, family_name: str, invite_code: str):
-    """Inside the transaction: (invite spent?, code to mail or None)."""
+def _apply(conn, email: str, password_hash: str, family_name: str, invite_code: str | None):
+    """Inside the transaction: (invite spent?, code to mail or None). ``invite_code`` None means
+    sign-up is open: there is nothing to spend, so it always counts as spent."""
+
+    def spend(user_id: str | None) -> bool:
+        return True if invite_code is None else store.consume_invite(conn, invite_code, user_id)
+
     user = store.get_user(conn, email)
     if user and (user.verified or user.disabled):
-        return store.consume_invite(conn, invite_code, None), None  # nothing created, no mail
+        return spend(None), None  # nothing created, no mail
     if user:  # still pending: the new registration replaces it
         store.replace_hash(conn, user.id, password_hash)
         conn.execute("UPDATE family SET name=? WHERE family_id=?", (family_name, user.family_id))
@@ -105,10 +111,13 @@ def _apply(conn, email: str, password_hash: str, family_name: str, invite_code: 
     else:
         family_id = store.create_family(conn, family_name)
         user_id = store.insert_user(conn, email, password_hash, family_id, verified=False)
-    return store.consume_invite(conn, invite_code, user_id), _new_code(conn, email, clock.now())
+    return spend(user_id), _new_code(conn, email, clock.now())
 
 
-def register(email: str, password: str, family_name: str, invite_code: str, ip: str) -> Result:
+def register(
+    email: str, password: str, family_name: str, invite_code: str | None, ip: str
+) -> Result:
+    """``invite_code`` None registers without one (sign-up open); the caller decides which."""
     address = normalize_email(email)
     if not address:
         raise RegistrationError("Enter a valid email address.")
@@ -124,6 +133,10 @@ def register(email: str, password: str, family_name: str, invite_code: str, ip: 
             return Result("busy", retry_after=service.BUSY_RETRY_AFTER_S)
         conn = store.connect()
         try:
+            # Open sign-up: each registration counts against the address, so one address can't
+            # make accounts without limit. With invites, the code itself is the limit.
+            if invite_code is None and (wait := lockout.reserve_ip(conn, ip, clock.now())) > 0:
+                return Result("locked", retry_after=int(wait))
             wait = lockout.reserve(conn, f"register:{address}", ip, clock.now())
             if wait > 0:
                 return Result("locked", retry_after=int(wait))
@@ -202,6 +215,8 @@ def _use_code(conn, address, code, password_ok, user, now, user_agent) -> str | 
         "UPDATE app_user SET email_verified_at=COALESCE(email_verified_at, ?) WHERE id=?",
         (datetime.fromtimestamp(now, UTC).isoformat(timespec="seconds"), user.id),
     )
+    # The family is in: an invite request from this email is no longer needed (auth.signup).
+    conn.execute("DELETE FROM invite_request WHERE email=?", (address,))
     return store.create_session(conn, user.id, user_agent)
 
 

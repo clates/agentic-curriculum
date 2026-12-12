@@ -500,7 +500,7 @@ def test_every_route_is_public_on_purpose_or_protected(required, client):
     assert ("GET", "/students") in seen and ("POST", "/auth/login") in seen
     assert PUBLIC_PATHS == {
         "/auth/login", "/auth/logout", "/auth/register", "/auth/verify", "/auth/resend",
-        "/health", "/version",
+        "/auth/request-invite", "/health", "/version",
     }  # fmt: skip
 
 

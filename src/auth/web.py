@@ -7,11 +7,11 @@ import os
 from collections.abc import Callable
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import registration, service, store
+from . import registration, service, signup, store
 
 COOKIE_NAME = "curriculum_session"
 CLIENT_IP_HEADER = "x-curriculum-client-ip"
@@ -21,11 +21,12 @@ UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 #   /auth/login   you have no session yet
 #   /auth/logout  harmless and must work with a stale cookie
 #   /auth/register, /auth/verify, /auth/resend  signing up happens before there is an account
+#   /auth/request-invite  the landing page's "ask for an invite" form, before there is an account
 #   /health       the container healthcheck and deploy.sh poll it through the app (/api/health)
 #   /version      the version footer on the login page, and deploy checks
 PUBLIC_PATHS = frozenset(
-    {"/auth/login", "/auth/logout", "/auth/register", "/auth/verify", "/auth/resend", "/health",
-     "/version"}
+    {"/auth/login", "/auth/logout", "/auth/register", "/auth/verify", "/auth/resend",
+     "/auth/request-invite", "/health", "/version"}
 )  # fmt: skip
 
 
@@ -74,6 +75,18 @@ def _own_host(request: Request) -> str:
     if _trusted_proxy(request) and request.headers.get("x-forwarded-host"):
         return request.headers["x-forwarded-host"].split(",")[0].strip().lower()
     return request.headers.get("host", "").strip().lower()
+
+
+def site_origin(request: Request) -> str:
+    """This site's origin as the caller reached it, e.g. ``https://example.com``. For links in
+    mail sent on a signed-in request. With AUTH_ALLOWED_HOSTS set, the host must be one of them
+    (else the first listed is used), so a request's Host header can't put another site in a mail."""
+    host = _own_host(request)
+    listed = [h.strip().lower() for h in os.environ.get("AUTH_ALLOWED_HOSTS", "").split(",")]
+    listed = [h for h in listed if h]
+    if listed and host not in listed:
+        host = listed[0]
+    return f"{'https' if _is_https(request) else 'http'}://{host}"
 
 
 def check_origin(request: Request) -> None:
@@ -218,14 +231,15 @@ class RegisterBody(BaseModel):
     email: str = Field(max_length=320)
     password: str = Field(max_length=1024)
     family_name: str = Field(max_length=200)
-    invite_code: str = Field(max_length=64)
+    invite_code: str = Field(default="", max_length=64)  # ignored when sign-up is open
 
 
 @router.post("/register", status_code=202)
 def register(body: RegisterBody, request: Request):
+    invite_code = body.invite_code if signup.invite_required() else None
     try:
         result = registration.register(
-            body.email, body.password, body.family_name, body.invite_code, client_ip(request)
+            body.email, body.password, body.family_name, invite_code, client_ip(request)
         )
     except registration.RegistrationError as exc:
         raise HTTPException(400, str(exc)) from None
@@ -271,6 +285,32 @@ def resend(body: ResendBody, request: Request):
         return held
     _mail_later(result.mail)
     return CHECK_EMAIL
+
+
+class InviteRequestBody(BaseModel):
+    email: str = Field(max_length=320)
+    grades: list[str] = Field(default_factory=list, max_length=len(signup.GRADES))
+    # Hidden on the form. People leave it empty; form-filling bots don't.
+    website: str = Field(default="", max_length=200)
+
+
+INVITE_REQUESTED = {"status": "received"}
+
+
+@router.post("/request-invite", status_code=202)
+def request_invite(body: InviteRequestBody, request: Request, background: BackgroundTasks):
+    """The same answer whether or not the email asked before or has an account. Nothing about the
+    email is read before answering: the request is stored by a background task afterwards."""
+    if body.website.strip():
+        return INVITE_REQUESTED
+    try:
+        result = signup.request_invite(body.email, body.grades, client_ip(request))
+    except registration.RegistrationError as exc:
+        raise HTTPException(400, str(exc)) from None
+    if held := _held_back(result):
+        return held
+    background.add_task(signup.keep_request, result.address, result.grades)
+    return INVITE_REQUESTED
 
 
 @router.post("/logout")
