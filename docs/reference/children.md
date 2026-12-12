@@ -57,6 +57,10 @@ profiles still save, but every field is bounded:
 
 Anything past a limit gets a 422 and nothing is changed.
 
+A profile saved before these limits existed still loads and lists. A `PUT` that sends only other
+fields saves. A `PUT` that sends the over-limit value again gets a 422, so the "Edit" form on
+`/students`, which sends every field, asks for a shorter value first.
+
 ## Limits
 
 - At most 5 children per family. The count and the insert happen in one write transaction.

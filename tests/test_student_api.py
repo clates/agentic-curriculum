@@ -374,3 +374,41 @@ class TestLegacyProfileLimits:
         stored = json.loads(test_client.get("/student/existing_student").json()["metadata_blob"])
         assert "notes" not in stored
 
+
+class TestStoredProfilesOverTheLimits:
+    """A profile saved before the limits existed still loads; changing one field still saves."""
+
+    OLD = {
+        "name": "N" * 120,
+        "birthday": "2019-05-01",
+        "notes": "n" * 3000,
+        "avatar_url": "http://example.com/a.png",
+    }
+
+    def _store(self):
+        import db_utils
+
+        conn = sqlite3.connect(db_utils.DB_FILE)
+        conn.execute(
+            "UPDATE student_profiles SET metadata_blob = ? WHERE student_id = 'existing_student'",
+            (json.dumps(self.OLD),),
+        )
+        conn.commit()
+        conn.close()
+
+    def test_it_loads(self, test_client):
+        self._store()
+        assert test_client.get("/student/existing_student").status_code == 200
+        assert test_client.get("/students").status_code == 200
+
+    def test_a_partial_update_of_another_field_saves(self, test_client):
+        self._store()
+        response = test_client.put(
+            "/student/existing_student", json={"metadata": {"birthday": "2018-01-01"}}
+        )
+        assert response.status_code == 200
+
+    def test_resending_the_over_limit_values_is_refused(self, test_client):
+        self._store()
+        response = test_client.put("/student/existing_student", json={"metadata": self.OLD})
+        assert response.status_code == 422
