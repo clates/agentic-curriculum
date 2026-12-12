@@ -24,10 +24,15 @@ function parseInterests(raw: string | undefined): string[] {
 }
 
 const studentSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format: YYYY-MM-DD'),
-  avatar_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
-  notes: z.string().optional(),
+  name: z.string().trim().min(1, 'Add a first name').max(80, 'Keep the name under 80 characters'),
+  birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a birthday'),
+  avatar_url: z
+    .string()
+    .url('Use a full link to a picture')
+    .startsWith('https://', 'Use a link that starts with https://')
+    .optional()
+    .or(z.literal('')),
+  notes: z.string().max(2000, 'Keep notes under 2,000 characters').optional(),
   interests: z.string().optional(),
 });
 

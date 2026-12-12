@@ -209,24 +209,35 @@ class WorksheetArtifactManifest(BaseModel):
     items: list[WorksheetArtifactGroup]
 
 
+# Limits for the older /student routes. They are looser than /children's (older profiles may hold
+# a full name or long notes) but bounded, because these fields go into model prompts and the
+# avatar is loaded by the parent's browser.
+LegacyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+LegacyBirthday = Annotated[str, StringConstraints(strip_whitespace=True, max_length=10)]
+LegacyNotes = Annotated[str, StringConstraints(max_length=2000)]
+LegacyInterest = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
+AvatarUrl = Annotated[str, StringConstraints(max_length=500, pattern=r"^https://\S+$")]
+
+
 class StudentMetadata(BaseModel):
     """Model containing student metadata."""
 
-    name: str
-    birthday: str
-    avatar_url: str | None = None
-    notes: str | None = None
-    interests: list[str] | None = None  # what the child likes; themes the week topics
+    name: LegacyName
+    birthday: LegacyBirthday
+    avatar_url: AvatarUrl | None = None
+    notes: LegacyNotes | None = None
+    # what the child likes; themes the week topics
+    interests: list[LegacyInterest] | None = Field(default=None, max_length=20)
 
 
 class StudentMetadataPatch(BaseModel):
     """Model for partial updates to student metadata."""
 
-    name: str | None = None
-    birthday: str | None = None
-    avatar_url: str | None = None
-    notes: str | None = None
-    interests: list[str] | None = None
+    name: LegacyName | None = None
+    birthday: LegacyBirthday | None = None
+    avatar_url: AvatarUrl | None = None
+    notes: LegacyNotes | None = None
+    interests: list[LegacyInterest] | None = Field(default=None, max_length=20)
 
 
 class CreateStudentRequest(BaseModel):
