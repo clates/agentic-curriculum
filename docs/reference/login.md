@@ -84,13 +84,13 @@ Stored in the `invite_request` table (migration 0014).
 | Property | Value |
 |---|---|
 | Kept | the email, the grades, when it was first and last asked, how many times, when an invite was sent |
-| Answer | the same body, status and timing whether the email is new, asked before or has an account. The request is stored after the answer is sent |
+| Answer | the same body and status whether the email is new, asked before or has an account. The answer is sent before the email is looked at; the request is stored afterwards |
 | Email with an account | nothing is stored |
 | Asked again | counts again, and replaces the grades if any are given, only when the last counted ask is over an hour old. Otherwise nothing changes |
 | Per address | every request counts against the address's sign-in limit (20 in 10 minutes holds it for 10 minutes), whatever the email |
 | `website` filled in | answered 202 and dropped |
-| Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same |
-| Mail | none until an admin sends the invite. The operator's ntfy topic gets a note, naming no one, for each new request |
+| Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same. The first drop sends the operator's ntfy topic a note that the list is full |
+| Mail | none until an admin sends the invite. The operator's ntfy topic gets a note naming no one, at most once per 10 minutes, with the number of new requests since the last note |
 | Sending | makes a 14-day invite code and mails it with a link to `/signup`. The code is never in an answer |
 | Removed | when its email verifies an account, or when an admin removes it |
 
@@ -166,7 +166,7 @@ Stored in the `user_permission` table. The only permission is `admin`.
 | `/loop` | admin only. Non-admins are sent home |
 | `/loop-admin/*` | admin only. Everyone else gets 404 |
 | `/admin-api/invites` | admin only. `POST` makes an invite and returns `code` and `expires_at` |
-| `/admin-api/invite-requests` | admin only. `GET` returns `mode` (the sign-up mode) and `requests`, waiting ones first. `POST …/{id}/invite` mails a code and returns `email` and `expires_at`. `DELETE …/{id}` removes the request. 404 for an unknown id |
+| `/admin-api/invite-requests` | admin only. `GET` returns `mode` (the sign-up mode) and `requests`, waiting ones first. `POST …/{id}/invite` mails a code and returns `email` and `expires_at`, or 409 `has_account` (nothing made or mailed) when the email already has an account. `DELETE …/{id}` removes the request. 404 for an unknown id |
 | Header | the "Admin" link shows only for admins |
 
 ## The loop console and the audit log
