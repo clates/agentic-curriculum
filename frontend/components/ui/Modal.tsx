@@ -48,7 +48,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
             <button
               onClick={onClose}
               className="hover:text-foreground text-neutral-500 transition-colors"
-              aria-label="Close"
+              aria-label="Close modal"
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
