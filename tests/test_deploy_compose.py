@@ -157,6 +157,7 @@ def test_compose_renders_and_caddyfile_validates(tmp_path):
         pytest.skip(f"caddy image could not be pulled: {v.stderr[-200:]}")
     # `docker compose config` works without a daemon; `docker run` doesn't (CI sandboxes, laptops
     # with Docker stopped). That is an environment gap, not a broken Caddyfile.
-    if v.returncode != 0 and ("docker daemon" in v.stderr or "docker API" in v.stderr):
+    err = v.stderr.lower()  # Docker prints "Cannot connect to the Docker daemon"
+    if v.returncode != 0 and ("docker daemon" in err or "docker api" in err):
         pytest.skip("no Docker daemon to run caddy validate")
     assert v.returncode == 0, v.stderr
