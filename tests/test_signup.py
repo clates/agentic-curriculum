@@ -42,7 +42,6 @@ def now(tmp_path, monkeypatch):
     monkeypatch.setattr(db_utils, "DB_FILE", str(db))
     monkeypatch.setenv("AUTH_REQUIRED", "1")
     monkeypatch.setenv("MAILER_OUTBOX", str(tmp_path / "outbox.jsonl"))
-    monkeypatch.setenv("NTFY_URL", "")
     for k in ("SMTP_HOST", "AUTH_BACKOFF_SCALE", "AUTH_ALLOWED_HOSTS", "SIGNUP_MODE"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(passwords, "CURRENT", passwords.ScryptParams(n=2**10, r=8, p=1))
