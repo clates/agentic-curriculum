@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import admin_api  # noqa: E402
 import db_utils  # noqa: E402
 import mailer  # noqa: E402
 from auth import clock, lockout, passwords, registration, service, signup, store  # noqa: E402
@@ -54,11 +55,14 @@ def now(tmp_path, monkeypatch):
     monkeypatch.setattr(registration, "send_later", lambda *a: send_later(*a).join())
     mail_invite = signup.mail_invite_later
     monkeypatch.setattr(signup, "mail_invite_later", lambda *a: mail_invite(*a).join())
-    told = []
-    monkeypatch.setattr(signup, "tell_operator_later", lambda: told.append(1))
-    fake.told = told
+    told, full = [], []
+    monkeypatch.setattr(signup, "tell_operator_later", told.append)
+    monkeypatch.setattr(signup, "tell_operator_full_later", lambda: full.append(1))
+    fake.told, fake.full = told, full
+    signup._reset_notes()
     apply_migrations(db)
     yield fake
+    signup._reset_notes()
     clock.set_source(None)
 
 
@@ -197,10 +201,15 @@ def test_asking_again_within_the_quiet_time_changes_nothing(client, now):
     assert rows("SELECT grades, times_asked FROM invite_request") == [("K", 1)]
 
 
-def test_the_answer_reads_nothing_about_the_email(monkeypatch):
-    """Body, status and time can't depend on the email: before answering, the route only checks
-    the form and counts the caller's address. Storing the request happens after the answer."""
-    seen = []
+def test_the_answer_reads_nothing_about_the_email(client, monkeypatch):
+    """The answer is sent before the email is read: through the whole route, up to the background
+    task that stores the request (stubbed here), only the caller's address is counted."""
+    conn = store.connect()
+    try:
+        store.create_user(conn, EMAIL, PW)
+    finally:
+        conn.close()
+    seen, kept = [], []
     connect = store.connect
 
     def traced():
@@ -209,8 +218,9 @@ def test_the_answer_reads_nothing_about_the_email(monkeypatch):
         return conn
 
     monkeypatch.setattr(store, "connect", traced)
-    result = signup.request_invite(EMAIL, ["1"], "203.0.113.9")
-    assert (result.kind, result.address, result.grades) == ("ok", EMAIL, "1")
+    monkeypatch.setattr(signup, "keep_request", lambda *a: kept.append(a))
+    r = ask(client, grades=["1"])
+    assert r.status_code == 202 and kept == [(EMAIL, "1")]
     assert seen and not [sql for sql in seen if "invite_request" in sql or "app_user" in sql]
     assert not [sql for sql in seen if EMAIL in sql]
 
@@ -382,3 +392,76 @@ def test_an_empty_list_is_not_audited(client):
     boss = admin_client()
     assert boss.get("/admin-api/invite-requests").json()["requests"] == []
     assert rows("SELECT COUNT(*) FROM audit_log") == [(0,)]
+
+
+# --- notes to the operator -----------------------------------------------------------------
+
+
+def test_notes_to_the_operator_come_at_most_once_per_quiet_time(client, now, monkeypatch):
+    timers = []
+
+    class FakeTimer:
+        def __init__(self, delay, fn):
+            self.delay, self.fn, self.daemon = delay, fn, False
+            timers.append(self)
+
+        def start(self):
+            pass
+
+        def cancel(self):
+            pass
+
+    monkeypatch.setattr(signup.threading, "Timer", FakeTimer)
+    ask(client, email="p0@example.com")
+    assert now.told == [1]
+    for i in range(1, 4):
+        now.t += 60
+        ask(client, email=f"p{i}@example.com")
+    assert now.told == [1] and len(timers) == 1  # counted, one note scheduled
+    assert timers[0].delay == signup.NOTIFY_EVERY_S - 60
+    now.t += signup.NOTIFY_EVERY_S
+    timers[0].fn()
+    assert now.told == [1, 3]
+    timers[0].fn()  # nothing new since: no empty note
+    assert now.told == [1, 3]
+
+
+def test_a_full_list_is_noted_once(client, now, monkeypatch):
+    monkeypatch.setattr(signup, "MAX_WAITING", 1)
+    ask(client, email="one@example.com")
+    for i in range(3):
+        now.t += 1
+        ask(client, email=f"dropped{i}@example.com")
+    assert now.full == [1]
+    assert rows("SELECT email FROM invite_request") == [("one@example.com",)]
+
+
+def test_an_invite_is_not_sent_to_an_email_with_an_account(client, now):
+    ask(client)
+    conn = store.connect()
+    try:
+        store.create_user(conn, EMAIL, PW)
+    finally:
+        conn.close()
+    boss = admin_client()
+    [req] = boss.get("/admin-api/invite-requests").json()["requests"]
+    r = boss.post(f"/admin-api/invite-requests/{req['id']}/invite")
+    assert r.status_code == 409 and r.json() == {"detail": "has_account"}
+    assert outbox() == [] and rows("SELECT COUNT(*) FROM invite") == [(0,)]
+    assert rows("SELECT invited_at FROM invite_request") == [(None,)]
+    assert rows("SELECT action FROM audit_log") == [("invite_requests.list",)]
+
+
+def test_a_failed_audit_row_undoes_the_invite(client, monkeypatch):
+    ask(client)
+    boss = admin_client()
+    [req] = boss.get("/admin-api/invite-requests").json()["requests"]
+
+    def broken(conn, *_a):
+        conn.execute("INSERT INTO no_such_table VALUES (1)")
+
+    monkeypatch.setattr(admin_api, "_audit", broken)
+    with pytest.raises(sqlite3.OperationalError):
+        boss.post(f"/admin-api/invite-requests/{req['id']}/invite")
+    assert rows("SELECT COUNT(*) FROM invite") == [(0,)] and outbox() == []
+    assert rows("SELECT invited_at FROM invite_request") == [(None,)]

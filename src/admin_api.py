@@ -97,20 +97,23 @@ def invite_requests(request: Request, _family: str = Depends(current_family)):
 def send_requested_invite(
     request_id: str, request: Request, _family: str = Depends(current_family)
 ):
-    """Make a code for the request and email it. The code itself is never in the response."""
+    """Make a code for the request and email it. The code itself is never in the response.
+    409 ``has_account`` when the email already has an account: nothing is made or mailed."""
     user = getattr(request.state, "user", None)
     conn = store.connect()
     try:
-        made = signup.send_invite(conn, request_id, user.id if user else None)
+        made = signup.send_invite(
+            conn,
+            request_id,
+            user.id if user else None,
+            audit=lambda c: _audit(c, request, "invite_requests.invite", request_id),
+        )
+    except signup.HasAccount:
+        raise HTTPException(409, "has_account") from None
     finally:
         conn.close()
     if made is None:
         raise HTTPException(404, "Not Found")
-    conn = store.connect()
-    try:
-        _audit(conn, request, "invite_requests.invite", request_id)
-    finally:
-        conn.close()
     email, code, expires = made
     signup.mail_invite_later(email, code, expires, f"{site_origin(request)}/signup")
     return {"email": email, "expires_at": datetime.fromtimestamp(expires, UTC).isoformat()}
