@@ -29,7 +29,7 @@ function killOnPort(port: number): void {
   }
 }
 
-/** Start the static LLM/ntfy stub (127.0.0.1 only) and wait until it answers. */
+/** Start the static LLM stub (127.0.0.1 only) and wait until it answers. */
 async function startLlmStub(): Promise<void> {
   killOnPort(STUB_PORT);
   const log = openSync(STUB_LOG_FILE, 'w');
@@ -102,7 +102,7 @@ export default async function globalSetup(): Promise<void> {
         ...process.env,
         CURRICULUM_DB_PATH: DB_FILE,
         // Hermetic by construction: these OVERRIDE anything inherited from the developer's shell
-        // (a real OpenRouter/OpenAI key, the real ntfy topic). The backend can only reach the stub.
+        // (a real OpenRouter/OpenAI key). The backend can only reach the stub.
         LLM_BASE_URL: `${STUB_BASE_URL}/v1`,
         OPENROUTER_API_KEY: 'e2e-stub-not-a-real-key',
         LLM_MODEL: 'e2e-stub',
@@ -112,7 +112,6 @@ export default async function globalSetup(): Promise<void> {
         OPENAI_MODEL: 'e2e-stub',
         // No cap in E2E (self-hoster default).
         LLM_CAP_FAMILY_MONTH_USD: '',
-        NTFY_URL: `${STUB_BASE_URL}/ntfy`,
       },
       detached: true,
       stdio: ['ignore', backendLog, backendLog],

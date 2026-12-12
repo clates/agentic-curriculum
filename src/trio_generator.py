@@ -8,7 +8,6 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from agent import generate_weekly_plan
 from db_utils import get_student_profile
-from ntfy import notify
 from packet_store import list_weekly_packets
 from subject_picker import pick_subjects
 
@@ -31,10 +30,9 @@ def _get_grade_level(
 
 
 def generate_trio_for_student(student_id: str, family_id: str = "fam_local") -> None:
-    """Generate 3 lesson plans for a student and push NTFY on completion or failure."""
+    """Generate 3 lesson plans for a student and log completion or failure."""
     profile = get_student_profile(student_id)
     metadata = json.loads(profile.get("metadata_blob") or "{}") if profile else {}
-    name = metadata.get("name", student_id)
 
     try:
         grade_level = _get_grade_level(student_id, metadata_fallback=metadata, family_id=family_id)
@@ -58,8 +56,7 @@ def generate_trio_for_student(student_id: str, family_id: str = "fam_local") -> 
                     raise exc
                 logger.info("trio_generator: plan generated for %s / %s", student_id, subject)
 
-        notify(f"Plans ready for {name}!", "Math, Reading & more packets are in the queue.")
+        logger.info("trio_generator: all plans generated for %s", student_id)
     except Exception as exc:
         logger.error("trio_generator: failed for %s: %s", student_id, exc)
-        notify(f"Plan generation FAILED for {name}", str(exc), priority="high")
         raise
