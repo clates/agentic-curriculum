@@ -43,7 +43,7 @@ export function extractCopy(file, source) {
   return out;
 }
 
-function walk(dir) {
+export function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
     return statSync(p).isDirectory() ? walk(p) : [p];

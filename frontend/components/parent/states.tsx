@@ -59,6 +59,7 @@ export function DonePanel({
 /** Shown while data loads. Announces itself politely to screen readers. */
 export function LoadingState({ label = copy.states.loadingLabel }: { label?: string }) {
   return (
+    // design-rules: allow, the pulse runs only while the data is loading.
     <div role="status" aria-live="polite" className="animate-pulse space-y-4 py-4">
       <span className="sr-only">{label}</span>
       <div className="h-8 w-40 rounded bg-neutral-200" aria-hidden="true" />

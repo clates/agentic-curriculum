@@ -44,6 +44,7 @@ Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [Included weeks and worksheet types](reference/included-weeks.md)
 - [Development: commands, code map, API, settings](reference/development.md)
 - [Children: adding a child, fields, limits, the child page, coverage](reference/children.md)
+- [Design rules for screens and copy](reference/design-rules.md)
 - [Login: sessions, registration, lockouts, commands](reference/login.md)
 - [Deleting a child or a family: what goes, what stays](reference/deleting-data.md)
 - [Worker and scheduler: commands, settings, job states, windows](reference/worker-and-scheduler.md)

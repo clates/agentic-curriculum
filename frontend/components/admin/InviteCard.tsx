@@ -35,6 +35,7 @@ export function InviteCard() {
       )}
       {invite && (
         <div className="mt-4" data-testid="invite-result">
+          {/* design-rules: allow, the spacing keeps a code someone copies by hand readable. */}
           <p className="text-2xl font-semibold tracking-widest text-neutral-900">{invite.code}</p>
           <p className="mt-1 text-sm text-neutral-700">{copy.admin.inviteShownOnce}</p>
           <p className="text-sm text-neutral-700">

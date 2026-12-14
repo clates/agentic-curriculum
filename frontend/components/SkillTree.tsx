@@ -50,7 +50,6 @@ const StandardNode = memo(({ data }: any) => {
         {data.label}
       </div>
       <div className="text-xs font-medium">{STATE_LABELS[state]}</div>
-      {data.idLabel && <div className="text-[10px] opacity-60 font-mono">{data.idLabel}</div>}
       <Handle type="source" position={Position.Bottom} className="w-3 h-3 !bg-neutral-400" />
     </div>
   );
