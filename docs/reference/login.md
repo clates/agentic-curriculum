@@ -17,7 +17,7 @@ Background: [Why the login needs HTTPS and a proxy](../explanation/login-and-htt
 | `AUTH_BACKOFF_SCALE` | 1 | multiplies every lockout duration and the resend wait. Tests use it to shorten them |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | none, 587 | the mail relay for sign-in codes. STARTTLS, or implicit TLS on port 465. With `SMTP_HOST` unset nothing is sent |
 | `SMTP_FROM` | `SMTP_USER` | the sender address of sign-in codes |
-| `SIGNUP_MODE` | `invite` | `open` lets `POST /auth/register` work without an invite code. Any other value, or unset, means `invite` |
+| `SIGNUP_MODE` | `invite` | `open` lets `POST /auth/register` work without an invite code. Any other value, or unset, means `invite`. Read by the backend only |
 | `MAILER_OUTBOX` | unset | a file path. Every message is appended to it as one JSON line (`to`, `subject`, `body`). For development and tests |
 
 ## Commands
@@ -43,8 +43,12 @@ Passwords: at least 12 characters, never accepted as a command-line argument.
 ## Public routes
 
 Everything needs a session except `/health`, `/version`, sign-in, sign-out, the three
-registration routes and `POST /auth/request-invite` (`auth.web.PUBLIC_PATHS`). A route-inventory test fails if a new route is left
-public.
+registration routes and `POST /auth/request-invite` (`auth.web.PUBLIC_PATHS`). A route-inventory
+test fails if a new route is left public.
+
+The public pages are `/` (the front page), `/login`, `/signup`, `/privacy`, `/terms` and the files
+under `/sample-week/` (`PUBLIC_PAGES` in `frontend/lib/auth.ts`). With a session, `/` goes to
+`/week`. With the login off, `/` goes to `/week` for everyone.
 
 ## Older screens
 
@@ -64,8 +68,9 @@ family) all four older screens open.
 ## Registration
 
 On the sign-in page, "Create an account" asks for a family name, an email, a password twice and an
-invite code. Then "Check your email" asks for the 6-digit code. "Wrong email?" there says that a
-different email needs a new invite code, and links back to sign-in.
+invite code (`/signup` opens that step directly). The invite code is sent only when filled in, and
+the backend decides whether it is needed. Then "Check your email" asks for the 6-digit code.
+"Wrong email?" there says that a different email needs a new invite code, and links back to sign-in.
 
 | Route | Body | Answer |
 |---|---|---|
@@ -107,7 +112,7 @@ Stored in the `invite_request` table (migration 0014).
 | `website` filled in | answered 202 and dropped |
 | Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same, and the drop is logged |
 | Mail | none until an admin sends the invite |
-| Operator notification | none. Waiting requests are listed by `GET /admin-api/invite-requests` |
+| Operator notification | none. Waiting requests are listed in the admin panel's "Invite requests" card |
 | Sending | makes a 14-day invite code and mails it with a link to `/signup`. The code is never in an answer |
 | Removed | when its email verifies an account, or when an admin removes it |
 

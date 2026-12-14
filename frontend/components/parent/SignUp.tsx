@@ -1,19 +1,22 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
 import { copy } from '@/lib/copy';
-import { primaryButton } from '@/components/parent/states';
+import { field, primaryButton } from '@/components/parent/classes';
 
-const field =
-  'mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
 const linkButton =
   'text-primary-700 min-h-11 font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
 
 /** What to tell the person for a refused call. A 400 may carry a plain sentence from the server;
  * a 503 means the server is up but busy, which is not the same as not reaching it. */
-function problemFor(error: unknown, whenBad: (detail: unknown) => string): string {
+export function problemFor(
+  error: unknown,
+  whenBad: (detail: unknown) => string,
+  unreachable: string = copy.login.couldNotReach
+): string {
   const response = isAxiosError(error) ? error.response : undefined;
   if (response?.status === 400) return whenBad(response.data?.detail);
   if (response?.status === 429) {
@@ -21,14 +24,16 @@ function problemFor(error: unknown, whenBad: (detail: unknown) => string): strin
     return copy.login.wait(Number.isFinite(header) && header > 0 ? Math.ceil(header) : 15);
   }
   if (response?.status === 503) return copy.login.busy;
-  return copy.login.couldNotReach;
+  return unreachable;
 }
 
 function Page({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
     <div className="bg-background min-h-screen">
       <main id="main" className="mx-auto max-w-sm px-4 py-12">
-        <p className="text-primary-700 text-xl font-semibold">{copy.app.name}</p>
+        <Link href="/" className="text-primary-700 text-xl font-semibold">
+          {copy.app.name}
+        </Link>
         <h1 className="text-foreground mt-6 text-2xl font-semibold">{title}</h1>
         <p className="mt-2 text-neutral-700">{intro}</p>
         {children}
@@ -45,6 +50,7 @@ function Field(props: {
   autoComplete?: string;
   hint?: string;
   inputMode?: 'numeric';
+  optional?: boolean;
 }) {
   const id = `signup-${props.label.replace(/\W+/g, '-').toLowerCase()}`;
   return (
@@ -61,7 +67,7 @@ function Field(props: {
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        required
+        required={!props.optional}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         className={field}
@@ -70,7 +76,8 @@ function Field(props: {
   );
 }
 
-/** Family name, email, the password twice and an invite code. Hands the password up for the code step. */
+/** Family name, email, the password twice and an invite code. The code is optional here: the
+ * server decides whether sign-up needs one (SIGNUP_MODE). Hands the password up for the code step. */
 export function CreateAccount({
   onRegistered,
   onBack,
@@ -78,6 +85,8 @@ export function CreateAccount({
   onRegistered: (email: string, password: string) => void;
   onBack: () => void;
 }) {
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => form.current?.querySelector('input')?.focus(), []);
   const [values, setValues] = useState({
     family: '',
     email: '',
@@ -102,14 +111,16 @@ export function CreateAccount({
         email,
         password: values.password,
         family_name: values.family.trim(),
-        invite_code: values.invite.trim().toUpperCase(),
+        ...(values.invite.trim() ? { invite_code: values.invite.trim().toUpperCase() } : {}),
       });
       onRegistered(email, values.password);
     } catch (error) {
       setProblem(
         problemFor(error, (detail) =>
           detail === 'invalid_invite'
-            ? copy.signUp.badInvite
+            ? values.invite.trim()
+              ? copy.signUp.badInvite
+              : copy.signUp.needInvite
             : typeof detail === 'string'
               ? detail
               : copy.login.couldNotReach
@@ -121,7 +132,10 @@ export function CreateAccount({
 
   return (
     <Page title={copy.signUp.title} intro={copy.signUp.intro}>
-      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+      <Link href="/#request" className={`${linkButton} inline-flex items-center`}>
+        {copy.signUp.askInvite}
+      </Link>
+      <form ref={form} onSubmit={submit} className="mt-6 space-y-4" noValidate>
         <Field label={copy.signUp.familyName} value={values.family} onChange={set('family')} />
         <Field
           label={copy.signUp.email}
@@ -145,13 +159,18 @@ export function CreateAccount({
           value={values.again}
           onChange={set('again')}
         />
-        <Field label={copy.signUp.inviteCode} value={values.invite} onChange={set('invite')} />
+        <Field
+          label={copy.signUp.inviteCode}
+          optional
+          value={values.invite}
+          onChange={set('invite')}
+        />
         <div role="alert" className="min-h-6 text-neutral-900">
           {problem}
         </div>
         <button
           type="submit"
-          disabled={sending || Object.values(values).some((v) => !v.trim())}
+          disabled={sending || Object.entries(values).some(([k, v]) => k !== 'invite' && !v.trim())}
           className={`${primaryButton} w-full disabled:cursor-not-allowed disabled:opacity-60`}
         >
           {sending ? copy.signUp.submitting : copy.signUp.submit}

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SESSION_COOKIE, loginRequired } from '@/lib/auth';
+import { PUBLIC_PAGES, SESSION_COOKIE, loginRequired } from '@/lib/auth';
 
 /**
  * The older desktop screens that send a family to the parent screen that replaces them when login is on. The path itself and
@@ -20,7 +20,8 @@ function parentScreenFor(pathname: string): string | undefined {
 }
 
 /**
- * Sends a visitor without a session to /login, remembering where they were going.
+ * Sends a visitor without a session to /login, remembering where they were going. The pages in
+ * PUBLIC_PAGES (the front page, sign-in, sign-up) stay open.
  *
  * Only active when AUTH_REQUIRED is on (read here on the server, at request time). It checks that
  * the cookie exists, nothing more: the backend is the one that says whether a session is real, and
@@ -31,7 +32,7 @@ export function proxy(request: NextRequest) {
   if (!loginRequired()) return NextResponse.next();
 
   const { pathname, search } = request.nextUrl;
-  if (pathname === '/login' || pathname.startsWith('/api/')) return NextResponse.next();
+  if (PUBLIC_PAGES.includes(pathname) || pathname.startsWith('/api/')) return NextResponse.next();
 
   // With login on, families use the parent screens; the older ones stay for a self-hosted server
   // without login (returned above). Someone without a session goes via /week on to /login.
