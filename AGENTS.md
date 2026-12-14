@@ -204,6 +204,10 @@ For science or nature topics, include a brief teacher-led outdoor observation ac
 ### Character Hook (Consistent Narrator)
 For multi-day series, a recurring character grounding each passage improves engagement and continuity. Introduce the character explicitly on Day 1 with a "meet X" sentence before the science content begins. The character should be a living thing themselves when the topic is biology (e.g., Finn the Frog for a "What Is Life?" unit). See `generate_biomes_week_series.py` (Minecraft Steve) and `generate_life_week_series.py` (Finn the Frog) as examples.
 
+### Words and Decoration on Printed Pages
+Follow `docs/reference/design-rules.md` (emoji only as things the child counts, sorts or reads as a
+picture) and rule 14 in `src/authoring/prompts/rules.md`.
+
 ---
 
 ## 5. The "Great Worksheet" Prompt Template

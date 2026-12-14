@@ -8,6 +8,13 @@ import { primaryButton } from '@/components/parent/classes';
 // The class strings live in a plain module so server components (the front page) can use them.
 export { linkClass, primaryButton, secondaryButton } from '@/components/parent/classes';
 
+export const dangerButton =
+  'inline-flex min-h-11 items-center justify-center rounded-md bg-danger-600 px-6 py-3 font-medium text-white hover:bg-danger-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600 disabled:cursor-not-allowed disabled:opacity-60';
+
+/** A text input or select, full width. */
+export const field =
+  'mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
+
 /** The quiet link back to This week, above a screen's heading. */
 export function BackLink({ label, href = '/week' }: { label: string; href?: string }) {
   return (
@@ -46,6 +53,7 @@ export function DonePanel({
 /** Shown while data loads. Announces itself politely to screen readers. */
 export function LoadingState({ label = copy.states.loadingLabel }: { label?: string }) {
   return (
+    // design-rules: allow, the pulse runs only while the data is loading.
     <div role="status" aria-live="polite" className="animate-pulse space-y-4 py-4">
       <span className="sr-only">{label}</span>
       <div className="h-8 w-40 rounded bg-neutral-200" aria-hidden="true" />

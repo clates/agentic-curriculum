@@ -2,13 +2,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { PUBLIC_PAGES, SESSION_COOKIE, loginRequired } from '@/lib/auth';
 
 /**
- * The older desktop screens that send a family to This week when login is on. The path itself and
- * anything under it (`/plans/abc`) go; the query string is dropped. /students and /progress are
- * not here: they stay reachable (the Children page and the progress map are decided elsewhere).
+ * The older desktop screens that send a family to the parent screen that replaces them when login is on. The path itself and
+ * anything under it (`/plans/abc`) go; the query string is dropped. /progress is not here: it
+ * stays reachable.
  */
 export const OLD_SCREENS: Record<string, string> = {
   '/dashboard': '/week',
   '/plans': '/week',
+  '/students': '/children',
 };
 
 function parentScreenFor(pathname: string): string | undefined {

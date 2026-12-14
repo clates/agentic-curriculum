@@ -8,12 +8,14 @@ import { ChildForm } from '@/components/parent/ChildForm';
 import { useChildCount } from '@/components/parent/useChildGate';
 import { BackLink, LoadingState } from '@/components/parent/states';
 
-/** Opened from Children (`?from=students`), the way back and the way on lead there; else This week. */
+/** Opened from Children (`?from=children`, or `students` on the older page), the way back and the
+ * way on lead there; else This week. */
 function AddChild() {
-  const fromStudents = useSearchParams().get('from') === 'students';
-  const back = fromStudents
-    ? { href: '/students', label: copy.nav.children }
-    : { href: '/week', label: copy.nav.thisWeek };
+  const from = useSearchParams().get('from');
+  const back =
+    from === 'children' || from === 'students'
+      ? { href: `/${from}`, label: copy.nav.children }
+      : { href: '/week', label: copy.nav.thisWeek };
   const { count, isLoading } = useChildCount();
   const full = (count ?? 0) >= MAX_CHILDREN;
 

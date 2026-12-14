@@ -54,7 +54,7 @@ export default function HowItsGoingPage() {
             title={p.emptyTitle}
             body={p.emptyBody}
             action={
-              <Link href="/students" className={primaryButton}>
+              <Link href="/children/new" className={primaryButton}>
                 {p.emptyAction}
               </Link>
             }

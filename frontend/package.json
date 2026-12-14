@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
-    "lint:copy": "node scripts/lint-copy.mjs"
+    "lint:copy": "node scripts/lint-copy.mjs",
+    "lint:ui": "node scripts/lint-ui.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
@@ -40,6 +41,6 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "~7.0.2"
+    "typescript": "~6.0.3"
   }
 }

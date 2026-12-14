@@ -36,6 +36,7 @@ Background: [Why the login needs HTTPS and a proxy](../explanation/login-and-htt
 | `grant <username> <permission>` | gives the user a permission. Known permissions: `admin` |
 | `revoke <username> <permission>` | takes it away |
 | `list-users` | one line per user: username, family id, `enabled` or `disabled`, comma-separated permissions (`-` for none). Never prints password hashes |
+| `delete-family <username> [--yes <family_id>]` | erases the user's family; without the matching `--yes` only shows what would go ([details](deleting-data.md)) |
 
 Passwords: at least 12 characters, never accepted as a command-line argument.
 
@@ -51,7 +52,7 @@ under `/sample-week/` (`PUBLIC_PAGES` in `frontend/lib/auth.ts`). With a session
 
 ## Older screens
 
-With the login on, the frontend sends two older desktop screens to the parent screen that replaces
+With the login on, the frontend sends three older desktop screens to the parent screen that replaces
 each one (`OLD_SCREENS` in `frontend/proxy.ts`). The path and anything under it match; the query
 string is dropped.
 
@@ -59,9 +60,10 @@ string is dropped.
 |---|---|
 | `/dashboard` | `/week` |
 | `/plans` | `/week` |
+| `/students` | `/children` |
 
-`/students` and `/progress` (the progress map) still open. With the login off (a self-hosted
-server for one family) all four older screens open.
+`/progress` (the progress map) still opens. With the login off (a self-hosted server for one
+family) all four older screens open.
 
 ## Registration
 

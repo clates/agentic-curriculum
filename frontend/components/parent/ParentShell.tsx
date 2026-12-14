@@ -15,7 +15,7 @@ const TABS = [
     icon: 'M4 19V9m6 10V5m6 14v-7m4 7H2',
   },
   {
-    href: '/students',
+    href: '/children',
     label: copy.nav.children,
     icon: 'M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0',
   },

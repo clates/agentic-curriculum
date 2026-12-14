@@ -67,6 +67,7 @@ supports an optional `columns` layout key; `matchingWorksheet` items may be stri
   Vary the application kinds across the week. Keep feature matrices to ≤6 properties so the
   printed table stays readable.
 - Friday: a capstone that synthesizes the whole arc.
+- Words on the page follow `docs/reference/design-rules.md`.
 - Final page: a **Parent Feedback & Teaching Notes** page (a `readingWorksheet` whose questions ask
   the parent about comprehension, curiosity, and topics to revisit).
 - Annotate each day with its verified standards IDs in the script docstring (see §1 — not

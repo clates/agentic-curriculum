@@ -43,7 +43,7 @@ export function extractCopy(file, source) {
   return out;
 }
 
-function walk(dir) {
+export function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
     return statSync(p).isDirectory() ? walk(p) : [p];
@@ -55,6 +55,8 @@ const TARGETS = [
   'lib/copy.ts',
   'components/parent',
   'app/week',
+  'app/children',
+  'app/welcome',
   'app/this-week',
   'app/how-its-going',
   'app/login',

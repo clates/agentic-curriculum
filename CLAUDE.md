@@ -28,6 +28,7 @@ venv/bin/python src/ingest_standards.py   # creates curriculum.db (one-time)
 | E2E tests | `cd frontend && npm run test:e2e` | self-contained, see below |
 | Type check | `cd frontend && npm run type-check` | |
 | Format check | `cd frontend && npm run format:check` | Prettier |
+| Copy and design checks | `cd frontend && npm run lint:copy && npm run lint:ui` | banned words; decoration the design rules keep out |
 | Python lint/format | ruff + black, 100-char lines | pre-commit enforces |
 | Generate a week packet | `venv/bin/python scripts/generate_<theme>_week_series.py` | see /generate-week skill |
 
@@ -65,6 +66,8 @@ always runs them).
 
 ## Conventions
 
+- **Read `docs/reference/design-rules.md` before changing a screen or reader-facing text**; parent
+  wording goes in `frontend/lib/copy.ts`; run `lint:copy` and `lint:ui`.
 - **Read `AGENTS.md` before any worksheet/lesson work** — worksheet-type table, pedagogy patterns,
   renderer selection, and git workflow rules live there. Do not duplicate them here.
 - **Never commit to `main`** — branch from `origin/main`, open a PR (AGENTS.md §7).

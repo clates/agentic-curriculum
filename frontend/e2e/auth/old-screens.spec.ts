@@ -1,6 +1,6 @@
 /**
- * With login on, /dashboard and /plans (and anything under them) lead to This week. /students and
- * /progress stay open, and How it's going links to the progress map.
+ * With login on, /dashboard and /plans lead to This week and /students to Children (and anything
+ * under them). /progress stays open, and How it's going links to the progress map.
  */
 import { familyTest as test, expect, signIn, COOKIE } from '../fixtures/auth';
 
@@ -27,10 +27,10 @@ test.describe('Older screens with login on', () => {
     await expect(page).toHaveURL(/\/plansx$/);
   });
 
-  test('/students still opens', async ({ page }) => {
+  test('/students sends a signed-in parent to /children', async ({ page }) => {
     await page.goto('/students');
-    await expect(page).toHaveURL(/\/students$/);
-    await expect(page.getByRole('heading', { name: 'Manage Students' })).toBeVisible();
+    await expect(page).toHaveURL(/\/children$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Children' })).toBeVisible();
   });
 
   test('/progress still opens', async ({ page }) => {
