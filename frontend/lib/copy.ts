@@ -237,7 +237,7 @@ export const copy = {
   },
   closeAccount: {
     title: 'Close your account',
-    body: 'This deletes your account, every child\u2019s details, weeks, check-ins and printable pages, and your sign-in. It can\u2019t be undone. Our backup copies are deleted as they expire, within 30 days.',
+    body: 'This deletes your account, every child\u2019s details, weeks, check-ins and printable pages, and your sign-in. It can\u2019t be undone.',
     start: 'Close your account',
     password: 'Your password',
     confirm: 'Delete everything and close the account',
