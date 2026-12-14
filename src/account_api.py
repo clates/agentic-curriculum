@@ -1,7 +1,8 @@
 """``POST /account/delete``: a parent closes the family's account with their password and the word
-``delete``; everything goes (``erasure.py``) and the session cookie is cleared. 404 with login off
-(there is no account); 409 for an admin, whose account closes from the command line so one click
-cannot lock the owner out; a wrong password counts toward the sign-in lockout."""
+``delete``; the family, every child and every login in it go (``erasure.py``) and the session cookie
+is cleared. 404 with login off (there is no account); 409 for the login-off family or a family with
+an admin login, which close from the command line so one click cannot lock the owner out; a wrong
+password counts toward the sign-in lockout."""
 
 from __future__ import annotations
 
@@ -37,8 +38,8 @@ def delete_account(
     user = request.state.user
     conn = store.connect()
     try:
-        if "admin" in store.permissions(conn, user.id):
-            raise HTTPException(409, "admin_account")
+        if not store.family_can_close(conn, family):
+            raise HTTPException(409, "use_the_command_line")
         with service.hash_slot() as got:
             if not got:
                 return JSONResponse({"detail": "busy"}, status_code=503)

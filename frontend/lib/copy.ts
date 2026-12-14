@@ -237,7 +237,7 @@ export const copy = {
   },
   closeAccount: {
     title: 'Close your account',
-    body: 'This deletes your account, every child\u2019s details, weeks, check-ins and printable pages, and your sign-in. It can\u2019t be undone.',
+    body: 'This deletes your family\u2019s account: every child\u2019s details, weeks, check-ins and printable pages, and every sign-in in the family, yours included. It can\u2019t be undone.',
     start: 'Close your account',
     password: 'Your password',
     confirm: 'Delete everything and close the account',
@@ -245,9 +245,9 @@ export const copy = {
     keep: 'Keep the account',
     wrong: 'That password didn\u2019t match. Nothing was deleted.',
     wait: 'Too many tries. Please wait a few minutes. Nothing was deleted.',
-    failed: 'We couldn\u2019t close the account just now. Nothing was deleted. Please try again.',
+    failed: 'Something went wrong. If your account isn\u2019t closed, please try again.',
     doneTitle: 'Your account is closed',
-    doneBody: 'Your family\u2019s details, weeks and sign-in are deleted.',
+    doneBody: 'Your family\u2019s details, weeks and sign-ins are deleted.',
     toSignIn: 'Go to the sign-in page',
   },
   editChild: {

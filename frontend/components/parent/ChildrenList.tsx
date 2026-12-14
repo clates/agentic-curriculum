@@ -13,10 +13,7 @@ const grade = copy.childForm.gradeOption;
 /** Every child in the family: a line each, the way into their page and their details. */
 export function ChildrenList() {
   const query = useChildren();
-  // Closing the account needs a login, and the site owner's own account closes from the command
-  // line (python -m auth delete-family), so the section is left out for admins.
   const { data: me } = useMe();
-  const canClose = Boolean(me?.auth_required && me.user && !me.permissions.includes('admin'));
   return (
     <>
       <h1 className="text-foreground text-2xl font-semibold">{copy.children.title}</h1>
@@ -71,7 +68,7 @@ export function ChildrenList() {
           )}
         </QueryState>
       </div>
-      {canClose ? <CloseAccount /> : null}
+      {me?.can_close_account ? <CloseAccount /> : null}
     </>
   );
 }
