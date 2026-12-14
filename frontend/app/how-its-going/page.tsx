@@ -9,7 +9,7 @@ import { PARENT_QUERY } from '@/lib/parentQuery';
 import { useProgressSummary } from '@/lib/progress';
 import { Choice } from '@/components/parent/Choice';
 import { ProgressView } from '@/components/parent/ProgressView';
-import { EmptyState, QueryState, primaryButton } from '@/components/parent/states';
+import { EmptyState, QueryState, linkClass, primaryButton } from '@/components/parent/states';
 
 const p = copy.progress;
 
@@ -90,6 +90,11 @@ export default function HowItsGoingPage() {
           );
         }}
       </QueryState>
+      <p className="mt-4">
+        <Link href="/progress" className={linkClass}>
+          {p.mapLink}
+        </Link>
+      </p>
     </>
   );
 }

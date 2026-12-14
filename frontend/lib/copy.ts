@@ -328,6 +328,7 @@ export const copy = {
     emptyAction: 'Add a child',
     nothingTitle: (name: string) => `Nothing to show for ${name} yet`,
     nothingBody: 'After your first Friday check-in, you will see how things are going here.',
+    mapLink: 'See the full progress map',
     hasDown: (name: string) => `What ${name} has down`,
     hasDownEmpty: 'Nothing here yet. It fills in as skills click.',
     workingOn: 'What we are working on',

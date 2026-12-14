@@ -45,6 +45,20 @@ Everything needs a session except `/health`, `/version`, sign-in, sign-out, the 
 registration routes and `POST /auth/request-invite` (`auth.web.PUBLIC_PATHS`). A route-inventory test fails if a new route is left
 public.
 
+## Older screens
+
+With the login on, the frontend sends two older desktop screens to the parent screen that replaces
+each one (`OLD_SCREENS` in `frontend/proxy.ts`). The path and anything under it match; the query
+string is dropped.
+
+| Old screen | Goes to |
+|---|---|
+| `/dashboard` | `/week` |
+| `/plans` | `/week` |
+
+`/students` and `/progress` (the progress map) still open. With the login off (a self-hosted
+server for one family) all four older screens open.
+
 ## Registration
 
 On the sign-in page, "Create an account" asks for a family name, an email, a password twice and an

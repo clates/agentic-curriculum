@@ -2,6 +2,23 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE, loginRequired } from '@/lib/auth';
 
 /**
+ * The older desktop screens that send a family to This week when login is on. The path itself and
+ * anything under it (`/plans/abc`) go; the query string is dropped. /students and /progress are
+ * not here: they stay reachable (the Children page and the progress map are decided elsewhere).
+ */
+export const OLD_SCREENS: Record<string, string> = {
+  '/dashboard': '/week',
+  '/plans': '/week',
+};
+
+function parentScreenFor(pathname: string): string | undefined {
+  for (const [old, parentScreen] of Object.entries(OLD_SCREENS)) {
+    if (pathname === old || pathname.startsWith(`${old}/`)) return parentScreen;
+  }
+  return undefined;
+}
+
+/**
  * Sends a visitor without a session to /login, remembering where they were going.
  *
  * Only active when AUTH_REQUIRED is on (read here on the server, at request time). It checks that
@@ -14,6 +31,16 @@ export function proxy(request: NextRequest) {
 
   const { pathname, search } = request.nextUrl;
   if (pathname === '/login' || pathname.startsWith('/api/')) return NextResponse.next();
+
+  // With login on, families use the parent screens; the older ones stay for a self-hosted server
+  // without login (returned above). Someone without a session goes via /week on to /login.
+  const parentScreen = parentScreenFor(pathname);
+  if (parentScreen) {
+    const url = request.nextUrl.clone();
+    url.pathname = parentScreen;
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
   if (request.cookies.get(SESSION_COOKIE)?.value) return NextResponse.next();
 
   const url = request.nextUrl.clone();
