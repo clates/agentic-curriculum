@@ -114,6 +114,7 @@ test.describe('From request to account', () => {
       grant(account.username, 'admin');
       await page.goto('/login');
       await signIn(page, account);
+      await expect(page).toHaveURL(/\/week$/);
       await page.goto('/admin');
       await expect(page.getByText(/^\d+ famil(y|ies) waiting$/)).toBeVisible();
       const row = page
