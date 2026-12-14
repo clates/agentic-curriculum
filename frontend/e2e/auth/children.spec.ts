@@ -3,7 +3,7 @@
  * remove a child after a plain confirm. Written alongside the /children page; see COVERAGE.md.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, signIn } from '../fixtures/auth';
+import { test, expect, grant, signIn } from '../fixtures/auth';
 import type { Account } from '../fixtures/auth';
 import { expectNoViolations, expectNoBannedWords } from '../fixtures/parent';
 import { expectNoHorizontalScroll } from '../fixtures/e2e-hardening';
