@@ -1,4 +1,5 @@
 import json
+import logging
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -17,41 +18,39 @@ def _make_profile(name: str = "Alice") -> dict:
     }
 
 
-def test_generates_three_plans_and_notifies():
+def test_generates_three_plans_and_logs_completion(caplog):
     with (
         patch("trio_generator.get_student_profile", return_value=_make_profile("Alice")),
         patch("trio_generator._get_grade_level", return_value=2),
         patch("trio_generator.pick_subjects", return_value=["Math", "English", "Science"]),
         patch("trio_generator.generate_weekly_plan", return_value={"ok": True}) as mock_gen,
-        patch("trio_generator.notify") as mock_notify,
     ):
-        trio_generator.generate_trio_for_student("s1")
+        with caplog.at_level(logging.INFO, logger="trio_generator"):
+            trio_generator.generate_trio_for_student("s1")
 
     assert mock_gen.call_count == 3
     subjects_called = {c.kwargs["subject"] for c in mock_gen.call_args_list}
     assert subjects_called == {"Math", "English", "Science"}
-    mock_notify.assert_called_once()
-    assert "Alice" in mock_notify.call_args[0][0]
+    assert "all plans generated for s1" in caplog.text
 
 
-def test_notifies_failure_on_exception():
+def test_logs_failure_and_reraises(caplog):
     with (
         patch("trio_generator.get_student_profile", return_value=_make_profile("Bob")),
         patch("trio_generator._get_grade_level", return_value=0),
         patch("trio_generator.pick_subjects", return_value=["Math", "English", "Science"]),
         patch("trio_generator.generate_weekly_plan", side_effect=RuntimeError("openai down")),
-        patch("trio_generator.notify") as mock_notify,
     ):
         import pytest
 
-        with pytest.raises(RuntimeError):
-            trio_generator.generate_trio_for_student("s1")
+        with caplog.at_level(logging.INFO, logger="trio_generator"):
+            with pytest.raises(RuntimeError):
+                trio_generator.generate_trio_for_student("s1")
 
-    mock_notify.assert_called_once()
-    title = mock_notify.call_args[0][0]
-    assert "FAILED" in title
-    priority = mock_notify.call_args[1].get("priority") or mock_notify.call_args[0][2]
-    assert priority == "high"
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert len(errors) == 1
+    assert "failed for s1" in errors[0].getMessage()
+    assert "openai down" in errors[0].getMessage()
 
 
 def test_get_grade_level_from_most_recent_packet():

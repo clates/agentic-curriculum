@@ -63,6 +63,7 @@ Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [Why hosted weeks are data](explanation/hosted-weeks-are-data.md)
 - [Dependencies and test isolation](explanation/dependencies-and-test-isolation.md)
 - [Worksheet pedagogy: what each type is good and bad at](explanation/worksheet-pedagogy.md)
+- [Plain copy: what the parent reads and why](explanation/plain-copy.md)
 
 ## Not documentation
 

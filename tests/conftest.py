@@ -18,7 +18,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
 # ---------------------------------------------------------------------------
 # Hermetic-test guardrails: no test may ever reach a real LLM or any external service.
 #
-# 1. Env: every test starts with a fake API key and LLM/ntfy endpoints that point at an
+# 1. Env: every test starts with a fake API key and LLM endpoints that point at an
 #    unroutable local port, so an unmocked call fails fast and locally. A test that needs
 #    other values sets its own (monkeypatch.setenv / os.environ) and that wins for the test.
 # 2. Sockets: connecting to (or resolving) anything that is not loopback raises immediately,
@@ -56,7 +56,6 @@ def _hermetic_network(monkeypatch):
     for name in list(os.environ):
         if name.startswith(("LLM_MODEL_", "LLM_CAP_", "LLM_FALLBACK_")):
             monkeypatch.delenv(name)
-    monkeypatch.setenv("NTFY_URL", f"{UNROUTABLE_LOCAL_URL}/ntfy")
 
     real_connect = socket.socket.connect
     real_connect_ex = socket.socket.connect_ex

@@ -27,6 +27,27 @@ The server also stores `grade_level`, set to `la_grade`.
 | 409 | `too_many_children`: the family already has 5 |
 | 422 | Invalid input |
 
+## `PATCH /children/{student_id}`
+
+Changes a child of the caller's family. Send only the fields to change; the others keep their
+values. The fields and limits are those of `POST /children`, every one optional, and an empty value
+(`null`) is refused. Unknown fields, `birthday` and `avatar_url` included, are refused.
+
+Changing `la_grade` also changes `grade_level`. New grades and interests shape the next week
+that is planned; a week already written is not rewritten.
+
+| Status | Meaning |
+|---|---|
+| 200 | Changed. Body: `{"student_id": "...", "metadata": {...}}` |
+| 401 | Login on and not signed in |
+| 404 | No such child in the caller's family |
+| 422 | Invalid input. Nothing is changed |
+
+## Removing a child
+
+`DELETE /student/{student_id}` removes the child with its weeks, plans and check-ins (204). The
+week files already written on disk are kept.
+
 ## First week
 
 `week_start` is the Monday of the child's first week, using the family's local date: the
@@ -41,6 +62,25 @@ the UTC date is used.
 With `LOOP_JOBS_ENABLED` on, the week is started: the check-in is skipped and the outlines are
 queued. With it off, only the plan is made, and nothing is queued or paid for. If starting the
 week fails, the child is still saved and "This week" makes the plan on its next read.
+
+## Limits on the older student routes
+
+`POST /students` and `PUT /student/{student_id}` take looser limits than `/children`, so older
+profiles still save, but every field is bounded:
+
+| Field | Limit |
+|---|---|
+| `name` | 1 to 80 characters |
+| `birthday` | at most 10 characters |
+| `notes` | at most 2,000 characters |
+| `interests` | at most 20, each at most 80 characters |
+| `avatar_url` | an `https://` link of at most 500 characters |
+
+Anything past a limit gets a 422 and nothing is changed.
+
+A profile saved before these limits existed still loads and lists. A `PUT` that sends only other
+fields saves. A `PUT` that sends the over-limit value again gets a 422, so the "Edit" form on
+`/students`, which sends every field, asks for a shorter value first.
 
 ## Limits
 

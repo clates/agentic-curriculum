@@ -94,6 +94,18 @@ _PLACEHOLDER = re.compile(
     re.I,
 )
 _SENTENCE_BREAK = re.compile(r"[.!?]['\")\]]*\s+\S")
+# A parent reads these on a phone, so no emoji and no sales words (see
+# docs/explanation/plain-copy.md). Emoji are judged by code point: pictographs, symbols and the
+# variation selector that turns a character into an emoji.
+_EMOJI = re.compile("[\U0001f000-\U0001faff\u2600-\u27bf\u2b00-\u2bff\ufe0f]")
+# Sales words, with their verb endings: "elevate" and "elevating" fail, "elevator" passes.
+HYPE = (
+    r"unleash(es|ed|ing)?", r"supercharg(e|es|ed|ing)", r"elevat(e|es|ed|ing)",
+    r"empower(s|ed|ing|ment)?",
+    r"seamless(ly)?", r"cutting-edge", r"next-level", r"game-chang(er|ers|ing)",
+    r"revolutioni[sz](e|es|ed|ing)",
+)  # fmt: skip
+_HYPE = re.compile(r"(?<![\w-])(" + "|".join(HYPE) + r")(?![\w-])", re.I)
 
 
 def _words(text: str) -> set[str]:
@@ -116,6 +128,11 @@ def _clean_text(label: str, text: str) -> str:
     hit = _JARGON.search(text)
     if hit:
         raise ValueError(f"{label} uses the technical word {hit.group(1)!r}; say it plainly")
+    if _EMOJI.search(text):
+        raise ValueError(f"{label} must not contain emoji or symbols: {text!r}")
+    hit = _HYPE.search(text)
+    if hit:
+        raise ValueError(f"{label} uses the sales word {hit.group(0)!r}; say what the child does")
     return text
 
 
@@ -194,7 +211,8 @@ def make_draft_model(recent_topics: Sequence[str] = ()) -> type[BaseModel]:
 SYSTEM = (
     "You write week options for a homeschool parent to choose from. You are warm, concrete and "
     "plain-spoken. A parent reads each option on a phone in a few seconds. You never use "
-    "educational jargon, never mention standards or codes, and never invent facts about the child."
+    "educational jargon, never mention standards or codes, never use emoji or sales words such as "
+    "'unleash' or 'supercharge', and never invent facts about the child."
 )
 
 

@@ -209,24 +209,35 @@ class WorksheetArtifactManifest(BaseModel):
     items: list[WorksheetArtifactGroup]
 
 
+# Limits for the older /student routes. They are looser than /children's (older profiles may hold
+# a full name or long notes) but bounded, because these fields go into model prompts and the
+# avatar is loaded by the parent's browser.
+LegacyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+LegacyBirthday = Annotated[str, StringConstraints(strip_whitespace=True, max_length=10)]
+LegacyNotes = Annotated[str, StringConstraints(max_length=2000)]
+LegacyInterest = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
+AvatarUrl = Annotated[str, StringConstraints(max_length=500, pattern=r"^https://\S+$")]
+
+
 class StudentMetadata(BaseModel):
     """Model containing student metadata."""
 
-    name: str
-    birthday: str
-    avatar_url: str | None = None
-    notes: str | None = None
-    interests: list[str] | None = None  # what the child likes; themes the week topics
+    name: LegacyName
+    birthday: LegacyBirthday
+    avatar_url: AvatarUrl | None = None
+    notes: LegacyNotes | None = None
+    # what the child likes; themes the week topics
+    interests: list[LegacyInterest] | None = Field(default=None, max_length=20)
 
 
 class StudentMetadataPatch(BaseModel):
     """Model for partial updates to student metadata."""
 
-    name: str | None = None
-    birthday: str | None = None
-    avatar_url: str | None = None
-    notes: str | None = None
-    interests: list[str] | None = None
+    name: LegacyName | None = None
+    birthday: LegacyBirthday | None = None
+    avatar_url: AvatarUrl | None = None
+    notes: LegacyNotes | None = None
+    interests: list[LegacyInterest] | None = Field(default=None, max_length=20)
 
 
 class CreateStudentRequest(BaseModel):
@@ -252,6 +263,18 @@ class AddChildRequest(BaseModel):
     math_grade: Grade
     la_grade: Grade
     notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+
+
+class ChildPatch(BaseModel):
+    """Edit a child from the parent screens. Same limits as AddChildRequest; every field optional."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: ChildText | None = None
+    interests: list[ChildText] | None = Field(default=None, max_length=8)
+    math_grade: Grade | None = None
+    la_grade: Grade | None = None
+    notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
 
 
 def utc_now() -> datetime:
@@ -475,6 +498,21 @@ def add_child_endpoint(
     finally:
         conn.close()
     return {"student_id": row["student_id"], "week_start": week_start}
+
+
+@app.patch("/children/{student_id}")
+def edit_child_endpoint(request: ChildPatch, student_id: str = Depends(owned_student_id)):
+    """Change a child's name, interests, grades or notes. Only the fields sent change. The new
+    grades and interests shape the next week that is planned; a week already written stays as is."""
+    changes = request.model_dump(exclude_unset=True)
+    if any(v is None for v in changes.values()):
+        raise HTTPException(status_code=422, detail="A field was sent empty")
+    if "la_grade" in changes:
+        changes["grade_level"] = changes["la_grade"]  # the reading grade, as POST /children sets it
+    student = update_student(student_id=student_id, metadata=changes)
+    if student is None:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return {"student_id": student_id, "metadata": json.loads(student["metadata_blob"] or "{}")}
 
 
 @app.put("/student/{student_id}", response_model=StudentResponse)

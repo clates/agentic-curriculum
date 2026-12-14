@@ -60,7 +60,7 @@ staged files. `scripts/*.py` are exempt from Ruff's E402.
 | `src/loop_admin.py`, `src/week_review.py` | loop console API and the week review |
 | `src/auth/` | login |
 | `src/agent.py` | single-request weekly plan generation |
-| `src/trio_generator.py` | three candidate plans after feedback; notifies through `src/ntfy.py` |
+| `src/trio_generator.py` | three candidate plans after feedback |
 | `src/feedback_processor.py` | applies mastery and workload feedback to a student's stored data |
 | `src/worksheet_html_renderer.py` | HTML print-packet engine |
 | `src/worksheets/` | worksheet types; `factory.py` is the entry point |

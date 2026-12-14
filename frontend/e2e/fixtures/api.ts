@@ -1,4 +1,4 @@
-import { APIRequestContext } from '@playwright/test';
+import { APIRequestContext, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import { resolve } from 'path';
 
@@ -83,6 +83,34 @@ export async function submitFeedback(
   if (!res.ok()) {
     throw new Error(`submitFeedback failed: ${res.status()} ${await res.text()}`);
   }
+}
+
+/**
+ * Wait until the background trio generator has finished a child's plans: the usage ledger holds
+ * one scaffold row and five lesson rows per subject (a row is written when its model call
+ * returns), and a generated packet exists beyond the `seeded` ones the test created. The three
+ * subjects share one packet, so the packet check is true after the first save; the ledger rows
+ * are what prove every call finished, and the packet check catches a save that fails for all.
+ */
+export async function waitForGeneratedPlans(
+  request: APIRequestContext,
+  studentId: string,
+  { seeded = 1, subjects = 3 }: { seeded?: number; subjects?: number } = {}
+): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const usage = llmUsage(studentId).filter((u) => u.status === 'ok');
+        const done =
+          usage.filter((u) => u.task === 'scaffold').length === subjects &&
+          usage.filter((u) => u.task === 'lesson').length === subjects * 5;
+        if (!done) return false;
+        const res = await request.get(`${BACKEND}/students/${studentId}/weekly-packets`);
+        return res.ok() && ((await res.json()).items as unknown[]).length > seeded;
+      },
+      { timeout: 60_000, message: `${studentId}: trio generation did not finish` }
+    )
+    .toBe(true);
 }
 
 export function backdateFeedback(packetId: string, isoTimestamp: string): void {
