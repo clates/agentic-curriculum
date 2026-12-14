@@ -1,37 +1,33 @@
 import { useQuery } from '@tanstack/react-query';
-import { studentsApi, type StudentProfile } from '@/lib/api';
+import { parseMetadata, studentsApi, type StudentMetadata, type StudentProfile } from '@/lib/api';
 import { PARENT_QUERY } from '@/lib/parentQuery';
-import type { ChildFields } from '@/components/parent/ChildForm';
 
-/** A child as the parent screens show it: the stored fields, with safe defaults for older rows. */
+/** What the child form edits, as the server stores it. A grade is null on an older row without one. */
+export interface ChildFields {
+  name: string;
+  interests: string[];
+  math_grade: number | null;
+  la_grade: number | null;
+  notes: string;
+}
+
 export interface ChildRow extends ChildFields {
   student_id: string;
   firstName: string;
-  hasGrades: boolean;
 }
 
 export function toChildRow(profile: StudentProfile): ChildRow {
-  let meta: Record<string, unknown> = {};
-  try {
-    meta = profile.metadata_blob ? JSON.parse(profile.metadata_blob) : {};
-  } catch {
-    meta = {};
-  }
-  const name = typeof meta.name === 'string' ? meta.name : '';
+  const meta: Partial<StudentMetadata> = parseMetadata(profile.metadata_blob) ?? {};
   const grade = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 8 ? v : null);
-  const math = grade(meta.math_grade);
-  const la = grade(meta.la_grade);
+  const name = meta.name ?? '';
   return {
     student_id: profile.student_id,
     name,
-    firstName: name.trim().split(/\s+/)[0] ?? '',
-    interests: Array.isArray(meta.interests)
-      ? meta.interests.filter((x): x is string => typeof x === 'string')
-      : [],
-    math_grade: math ?? 0,
-    la_grade: la ?? 0,
-    notes: typeof meta.notes === 'string' ? meta.notes : '',
-    hasGrades: math != null && la != null,
+    firstName: name.trim().split(/\s+/)[0],
+    interests: meta.interests ?? [],
+    math_grade: grade(meta.math_grade),
+    la_grade: grade(meta.la_grade),
+    notes: meta.notes ?? '',
   };
 }
 
@@ -45,11 +41,11 @@ export function useChildren() {
   });
 }
 
-/** One child, for the edit screen. A missing or someone else's child answers 404. */
-export function useChild(studentId: string) {
-  return useQuery({
-    queryKey: ['child', studentId],
-    queryFn: async () => toChildRow(await studentsApi.getStudent(studentId)),
-    ...PARENT_QUERY,
-  });
-}
+/** One child. A missing or someone else's child answers 404. */
+export const childQuery = (studentId: string) => ({
+  queryKey: ['child', studentId],
+  queryFn: async () => toChildRow(await studentsApi.getStudent(studentId)),
+  ...PARENT_QUERY,
+});
+
+export const useChild = (studentId: string) => useQuery(childQuery(studentId));

@@ -103,6 +103,7 @@ export const copy = {
     interestsHint: 'What they love, separated by commas, such as dinosaurs, baking, soccer.',
     mathGrade: 'Math grade',
     laGrade: 'Reading and writing grade',
+    gradePlaceholder: 'Choose a grade',
     gradeOption: (grade: number) => (grade === 0 ? 'K' : String(grade)),
     notes: 'Anything else we should know? (optional)',
     // prettier-ignore
@@ -230,7 +231,6 @@ export const copy = {
     title: 'Children',
     grades: (math: string, la: string) => `Math grade ${math}, reading and writing grade ${la}`,
     noGrades: 'Grades not set yet',
-    open: (name: string) => `Open ${name}`,
     edit: (name: string) => `Edit ${name}`,
     emptyTitle: 'No children yet',
     emptyBody: 'Add your first child and we will plan their first week.',

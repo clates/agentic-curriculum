@@ -21,13 +21,16 @@ async function signedInWith(page: Page, account: Account, names: string[]) {
 }
 
 test.describe('Children', () => {
-  test('lists every child with their grades and a way to edit each', async ({ page, account }) => {
+  test('lists every child with their grades and a link to their page', async ({
+    page,
+    account,
+  }) => {
     await signedInWith(page, account, ['Ada', 'Ben']);
     await page.goto('/children');
     await expect(page.getByRole('heading', { level: 1, name: 'Children' })).toBeVisible();
     for (const name of ['Ada', 'Ben']) {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
-      await expect(page.getByRole('link', { name: `Edit ${name}` })).toBeVisible();
+      await expect(page.getByRole('link', { name })).toBeVisible();
     }
     await expect(page.getByText('Math grade 2, reading and writing grade 1').first()).toBeVisible();
     await expectNoViolations(page);
@@ -35,12 +38,13 @@ test.describe('Children', () => {
     await expectNoHorizontalScroll(page);
   });
 
-  test('editing a child saves only what changed and comes back to Children', async ({
+  test('editing a child saves the changes and comes back to Children', async ({
     page,
     account,
   }) => {
     await signedInWith(page, account, ['Ada']);
     await page.goto('/children');
+    await page.getByRole('link', { name: 'Ada' }).click();
     await page.getByRole('link', { name: 'Edit Ada' }).click();
     await expect(page.getByLabel('First name')).toHaveValue('Ada');
     await expect(page.getByLabel('Math grade')).toHaveValue('2');
@@ -61,6 +65,7 @@ test.describe('Children', () => {
   test('removing a child asks once, then the child is gone', async ({ page, account }) => {
     await signedInWith(page, account, ['Ada', 'Ben']);
     await page.goto('/children');
+    await page.getByRole('link', { name: 'Ben' }).click();
     await page.getByRole('link', { name: 'Edit Ben' }).click();
     await page.getByRole('button', { name: 'Remove Ben' }).click();
     await page.getByRole('button', { name: 'Keep Ben' }).click();
@@ -70,5 +75,11 @@ test.describe('Children', () => {
     await expect(page).toHaveURL(/\/children$/);
     await expect(page.getByRole('heading', { name: 'Ben', exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible();
+  });
+
+  test('editing a child that is not there says so', async ({ page, account }) => {
+    await signedInWith(page, account, []);
+    await page.goto('/children/no-such-child/edit');
+    await expect(page.getByText('We couldn\u2019t find that child')).toBeVisible();
   });
 });
