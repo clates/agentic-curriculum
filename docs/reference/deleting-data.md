@@ -9,9 +9,10 @@ or email is not handled there.
 | Route | Who | What |
 |---|---|---|
 | `DELETE /student/{student_id}` | The child's family | Erases the child (below). 204, or 404 for a child that doesn't exist or is another family's |
-| `POST /account/delete` | A signed-in parent who is not an admin | Erases the whole family and clears the session cookie |
+| `POST /account/delete` | A signed-in parent, unless the family is `fam_local` or any login in it is an admin | Erases the whole family, every login in it included, and clears the session cookie |
 
-`POST /account/delete` takes `{"password": "...", "confirm": "delete"}`.
+`POST /account/delete` takes `{"password": "...", "confirm": "delete"}`. `GET /auth/me` says
+whether it would be allowed (`can_close_account`, login on only).
 
 | Status | When |
 |---|---|
@@ -19,7 +20,7 @@ or email is not handled there.
 | 401 | No session |
 | 403 `wrong_password` | The password didn't match. Counts toward the sign-in lockout |
 | 404 | Login is off (`AUTH_REQUIRED` unset): there is no account to close |
-| 409 `admin_account` | The account has the `admin` permission. Use the command line instead |
+| 409 `use_the_command_line` | The family is `fam_local`, or a login in it has the `admin` permission. Nothing was deleted |
 | 422 | `confirm` is not the word `delete`, or a field is missing or extra |
 | 429 `too_many_attempts` | Locked out after wrong passwords; `Retry-After` says how long |
 | 503 `busy` | Too many password checks at once. Nothing was deleted |
@@ -27,13 +28,14 @@ or email is not handled there.
 ## The command
 
 ```bash
-python -m auth delete-family <username>          # shows what would go, changes nothing
-python -m auth delete-family <username> --yes    # erases it
+python -m auth delete-family <username>                    # shows what would go, changes nothing
+python -m auth delete-family <username> --yes <family_id>  # erases it
 ```
 
-It erases the family the login belongs to, admins included. Run it in the app container (prefix in
-[Manage accounts](../how-to/manage-accounts.md)). It exits 1 for an unknown login, without
-`--yes`, or when a file could not be removed (it lists them).
+It erases the family the login belongs to, every login in it, admins included. The dry run prints
+the family id, the number of children, every login, and a `WARNING` line when the family is
+`fam_local` or has an admin login. `--yes` with any other id changes nothing. It exits 1 for an
+unknown login, without the matching `--yes`, or when a file could not be removed (it lists them).
 
 ## What is removed
 
@@ -57,8 +59,9 @@ by the login name or email, the time zone setting, the family's other jobs, and 
 login-off family `fam_local` keeps its row so the app still starts.
 
 Rows are deleted in one transaction with `PRAGMA secure_delete` on, so their text is overwritten in
-the database file, and the write-ahead log is folded back afterwards. Files are removed after the
-commit. A file is removed only when it is strictly inside the app's `artifacts/`, `logs/` or
+the database file, and the write-ahead log is folded back afterwards. Files are removed inside
+that transaction, just before the commit, so after a crash the rows are still there and running
+the erasure again finds every file left. A file is removed only when it is strictly inside the app's `artifacts/`, `logs/` or
 authoring-runs folder; a symbolic link is removed, never followed. Names are matched exactly, so a
 child whose id starts another child's id never takes the other's files.
 
@@ -66,8 +69,8 @@ child whose id starts another child's id never takes the other's files.
 
 | Where | What is kept |
 |---|---|
-| `llm_usage` | Token counts and cost, with the family and child ids cleared |
-| `audit_log` | Admin looks at a family's data (ids only), with the family id cleared |
+| `llm_usage` | Token counts and cost, with the family and child ids cleared (for `fam_local` the family id stays) |
+| `audit_log` | Admin looks at a family's data, with the family id cleared (for `fam_local` nothing is cleared). The child's id stays in `target` |
 | `invite` | The invite the family used, with who made and used it cleared |
 | `login_attempt` rows keyed by address only | Failed sign-ins by address, shared by everyone at that address |
 | The Caddy access log | Addresses and paths, up to 30 days ([Read the access log](../how-to/read-the-access-log.md)) |
@@ -75,7 +78,8 @@ child whose id starts another child's id never takes the other's files.
 
 ## Not covered
 
-A week being written at the moment the child is removed: saving it fails (the child's rows are
-gone), but its run record (`authoring_runs/pk_<plan_id>.json`) or, from the older plan generator,
-its folder under `artifacts/` can be left behind. Removing the child again finds nothing; delete
-them by hand.
+- An authoring job that finishes after its child was removed saves nothing and writes no run
+  record.
+- The older plan endpoint (`POST /generate_weekly_plan`) writes its folder under `artifacts/`
+  before the database, and saves the week under a blank profile when the child was removed during
+  the request. Removing the child again erases both.
