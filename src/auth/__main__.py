@@ -9,9 +9,8 @@
     python -m auth unlock [<username>]   (no name: forget every lockout, addresses included)
     python -m auth invite [--days N]     (prints a one-time invite code, valid 14 days by default)
     python -m auth list-users            (username, family, disabled, permissions; no hashes)
-    python -m auth delete-family <username> --yes
-                                         (erase the user's whole family: children, weeks,
-                                          files, every login; for a parent who asks by email)
+    python -m auth delete-family <username> [--yes]
+                                         (no --yes: show what would go; --yes: erase the family)
 
 `--family` takes any existing family id.
 
@@ -123,25 +122,31 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "delete-family":
             import erasure
 
-            family = erasure.family_of_login(get_db_path(), args.username)
-            if family is None:
+            user = store.get_user(conn, args.username)
+            if user is None:
                 print("No such user.", file=sys.stderr)
                 return 1
             if not args.yes:
-                names = conn.execute(
-                    "SELECT username FROM app_user WHERE family_id=? ORDER BY username", (family,)
-                ).fetchall()
+                (children,) = conn.execute(
+                    "SELECT COUNT(*) FROM student_profiles WHERE family_id=?", (user.family_id,)
+                ).fetchone()
+                logins = [
+                    r[0]
+                    for r in conn.execute(
+                        "SELECT username FROM app_user WHERE family_id=? ORDER BY 1",
+                        (user.family_id,),
+                    )
+                ]
                 print(
-                    f"This erases family {family} ({len(erasure.family_children(conn, family))} "
-                    f"children; logins: {', '.join(n[0] for n in names)}). "
-                    "Nothing was changed. Run again with --yes to erase it.",
+                    f"This erases family {user.family_id} ({children} children; logins: "
+                    f"{', '.join(logins)}). Nothing was changed. Run again with --yes to erase it.",
                     file=sys.stderr,
                 )
                 return 1
-            report = erasure.erase_family(get_db_path(), family)
+            report = erasure.erase_family(user.family_id)
             print(
-                f"Erased family {family}: {len(report.children)} children, "
-                f"{sum(report.rows.values())} rows, {report.files_removed} files."
+                f"Erased family {user.family_id}: {report.children} children, "
+                f"{report.files_removed} files."
             )
             if report.files_left:
                 print("Could not remove:\n  " + "\n  ".join(report.files_left), file=sys.stderr)

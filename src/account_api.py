@@ -1,14 +1,7 @@
-"""Closing a family's account (``POST /account/delete``).
-
-The parent types their password and the word ``delete``. The family, every child, every login and
-the files on disk go (see ``erasure.py``), the session cookie is cleared and the answer is 200.
-
-Refused:
-  - with login off (``AUTH_REQUIRED`` unset): there is no account, so 404;
-  - for an admin: the site owner's own account goes through the command line on purpose
-    (``python -m auth delete-family``), so that one click cannot lock the owner out;
-  - a wrong password (403) counts toward the same lockout as signing in (429 once locked).
-"""
+"""``POST /account/delete``: a parent closes the family's account with their password and the word
+``delete``; everything goes (``erasure.py``) and the session cookie is cleared. 404 with login off
+(there is no account); 409 for an admin, whose account closes from the command line so one click
+cannot lock the owner out; a wrong password counts toward the sign-in lockout."""
 
 from __future__ import annotations
 
@@ -21,7 +14,6 @@ from pydantic import BaseModel, ConfigDict, Field
 import erasure
 from auth import clock, lockout, passwords, service, store
 from auth.web import auth_required, clear_session_cookie, client_ip, current_family
-from db_utils import get_db_path
 
 router = APIRouter(prefix="/account", tags=["account"])
 
@@ -61,6 +53,6 @@ def delete_account(
                 raise HTTPException(403, "wrong_password")
     finally:
         conn.close()
-    report = erasure.erase_family(get_db_path(), family)
+    erasure.erase_family(family)
     clear_session_cookie(response, request)
-    return {"deleted": True, **report.as_dict()}
+    return {"deleted": True}

@@ -540,10 +540,9 @@ def update_student_endpoint(
 def delete_student_endpoint(
     student_id: str = Depends(owned_student_id), family: str = Depends(current_family)
 ):
-    """Erase a child: its profile, weeks, check-ins, plans and jobs, and its files on disk
-    (printable worksheets and the request and prompt logs that name it). See erasure.py."""
+    """Erase a child, rows and files (erasure.py)."""
     try:
-        report = erasure.erase_child(get_db_path(), family, student_id)
+        report = erasure.erase_child(family, student_id)
     except sqlite3.OperationalError as e:
         raise HTTPException(
             status_code=503,

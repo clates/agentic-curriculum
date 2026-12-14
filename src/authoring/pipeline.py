@@ -172,7 +172,7 @@ def author_week(
         run.wall_s = round(time.monotonic() - started, 2)
         result = AuthorResult(status=status, run=run, errors=run.final_errors, **kw)
         if persist_run:
-            _write_run(result)
+            _write_run(result, packet_id)
         return result
 
     # ── input ──
@@ -282,12 +282,13 @@ def author_week(
     return finish(SUCCESS, week=week, plan=plan, packet_id=run.packet_id, saved=saved)
 
 
-def _write_run(result: AuthorResult) -> None:
-    """Best effort: a run-record write failure must not lose a good week."""
+def _write_run(result: AuthorResult, packet_id: str | None) -> None:
+    """Best effort: a run-record write failure must not lose a good week. A failed run is named
+    after the packet id it was given, so erasing the child finds it (``erasure.py``)."""
     try:
         folder = _runs_dir()
         folder.mkdir(parents=True, exist_ok=True)
-        name = result.run.packet_id or result.run.run_id
+        name = result.run.packet_id or packet_id or result.run.run_id
         (folder / f"{name}.json").write_text(
             json.dumps(result.run.to_dict(), indent=1, ensure_ascii=False), encoding="utf-8"
         )
