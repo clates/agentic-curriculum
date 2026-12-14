@@ -72,6 +72,16 @@ def test_success_path_plans_then_writes_validates_and_saves(env):
     assert "Ada" not in json.dumps(saved)  # no student name in the run record
 
 
+def test_a_child_removed_while_its_week_was_written_does_not_come_back(env):
+    res = go(ScriptedProvider(text(good_plan()), text(good_week())), env, new_student=False)
+    assert res.status == "save_failed" and not res.saved
+    con = sqlite3.connect(env / "a.db")
+    assert con.execute("SELECT COUNT(*) FROM student_profiles").fetchone() == (0,)
+    assert con.execute("SELECT COUNT(*) FROM weekly_packets").fetchone() == (0,)
+    con.close()
+    assert not list((env / "runs").glob("*.json"))  # no run record either
+
+
 def test_a_repair_fixes_a_schema_error_and_keeps_the_original_brief(env):
     broken = mutate(lambda w: w["days"][0].pop("title"))
     provider = ScriptedProvider(text(good_plan()), text(broken), text(good_week()))

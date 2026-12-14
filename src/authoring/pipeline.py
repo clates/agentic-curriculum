@@ -120,7 +120,7 @@ class AuthorResult:
         return self.status == SUCCESS and self.week is not None
 
 
-def _runs_dir() -> Path:
+def runs_dir() -> Path:
     env = os.environ.get("AUTHORING_RUNS_DIR")
     return Path(env) if env else Path(get_db_path()).resolve().parent / "authoring_runs"
 
@@ -155,6 +155,7 @@ def author_week(
     db_path: str | None = None,
     persist_run: bool = True,
     save: bool = True,
+    new_student: bool = True,
 ) -> AuthorResult:
     """Author, validate and (given a ``student_id``) save one week. Never raises for model or
     validation failures; those come back as ``AuthorResult(status=..., errors=[...])``."""
@@ -274,8 +275,12 @@ def author_week(
                 grade_level=student.grade,
                 week_of=week_of or date.today().isoformat(),
                 family_id=tenant.family_id,
+                new_student=new_student,
             )
             saved = True
+        except week_store.StudentGone:  # removed meanwhile: keep nothing, not even the run record
+            persist_run = False
+            return finish(SAVE_FAILED, plan=plan, packet_id=run.packet_id)
         except Exception as exc:  # reported, not swallowed: the week is still in the result
             run.final_errors = [f"save failed: {type(exc).__name__}: {exc}"]
             return finish(SAVE_FAILED, week=week, plan=plan, packet_id=run.packet_id)
@@ -286,7 +291,7 @@ def _write_run(result: AuthorResult, packet_id: str | None) -> None:
     """Best effort: a run-record write failure must not lose a good week. A failed run is named
     after the packet id it was given, so erasing the child finds it (``erasure.py``)."""
     try:
-        folder = _runs_dir()
+        folder = runs_dir()
         folder.mkdir(parents=True, exist_ok=True)
         name = result.run.packet_id or packet_id or result.run.run_id
         (folder / f"{name}.json").write_text(

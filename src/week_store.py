@@ -31,6 +31,10 @@ except ImportError:  # script/uvicorn context: src/ is on sys.path
 DEFAULT_FAMILY = "fam_local"
 
 
+class StudentGone(LookupError):
+    """The child was removed while its week was being written (``save_week(new_student=False)``)."""
+
+
 class PacketOwnershipError(ValueError):
     """The packet id already belongs to another family or student."""
 
@@ -79,8 +83,10 @@ def save_week(
     week_of: str,
     family_id: str = DEFAULT_FAMILY,
     status: str = _ps.READY_STATUS,
+    new_student: bool = True,
 ) -> WeekDoc:
-    """Validate and store a week. Re-saving the same packet replaces it. Returns the WeekDoc."""
+    """Validate and store a week. Re-saving the same packet replaces it. Returns the WeekDoc.
+    ``new_student=False``: raise StudentGone, saving nothing, when the child has no profile."""
     doc = week if isinstance(week, WeekDoc) else load_week(week)
     _ps.ensure_schema()
     now = _ps._utc_now()
@@ -88,7 +94,13 @@ def save_week(
     conn = _ps._get_connection()
     try:
         with conn:  # one transaction: all three writes or none
-            ensure_student(family_id, student_id, conn)
+            if new_student:
+                ensure_student(family_id, student_id, conn)
+            elif not conn.execute(
+                "SELECT 1 FROM student_profiles WHERE family_id = ? AND student_id = ?",
+                (family_id, student_id),
+            ).fetchone():
+                raise StudentGone(student_id)
             cur = conn.execute(
                 """
                 INSERT INTO weekly_packets (packet_id, student_id, grade_level, subject, week_of,
