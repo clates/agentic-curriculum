@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
@@ -18,7 +17,6 @@ interface InviteRequest {
 }
 
 interface InviteRequests {
-  mode: 'invite' | 'open';
   requests: InviteRequest[];
 }
 
@@ -28,7 +26,6 @@ const day = (iso: string) => new Date(iso).toLocaleDateString();
 /** Families who asked for an invite on the front page. "Send an invite" emails them a code. */
 export function InviteRequestsCard() {
   const client = useQueryClient();
-  const [notice, setNotice] = useState('');
   const list = useQuery({
     queryKey: KEY,
     queryFn: async () => (await apiClient.get<InviteRequests>('/admin-api/invite-requests')).data,
@@ -36,13 +33,11 @@ export function InviteRequestsCard() {
   const send = useMutation({
     mutationFn: async (id: string) =>
       (await apiClient.post<{ email: string }>(`/admin-api/invite-requests/${id}/invite`)).data,
-    onMutate: () => setNotice(''),
-    onSuccess: (data) => setNotice(copy.admin.requestSent(data.email)),
     onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });
   const remove = useMutation({
     mutationFn: async (id: string) => apiClient.delete(`/admin-api/invite-requests/${id}`),
-    onMutate: () => setNotice(''),
+    onMutate: () => send.reset(),
     onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });
   const busy = send.isPending || remove.isPending;
@@ -58,11 +53,9 @@ export function InviteRequestsCard() {
           {copy.admin.requestsWaiting(waiting)}
         </p>
       ) : null}
-      <p className="mt-2 text-neutral-700">
-        {list.data?.mode === 'open' ? copy.admin.requestsOpen : copy.admin.requestsBody}
-      </p>
+      <p className="mt-2 text-neutral-700">{copy.admin.requestsBody}</p>
       <div role="status" className="mt-3 min-h-6 text-neutral-900">
-        {notice}
+        {send.isSuccess ? copy.admin.requestSent(send.data.email) : null}
       </div>
       {send.isError || remove.isError ? (
         <p role="alert" className="text-neutral-700">

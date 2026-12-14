@@ -27,8 +27,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 }
 
 /** The front page for a visitor without a session. Server-rendered; only the form is a client part. */
-export function Landing({ mode }: { mode: 'invite' | 'open' }) {
-  const invite = mode === 'invite';
+export function Landing() {
   return (
     <div className="bg-background min-h-screen">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
@@ -45,20 +44,14 @@ export function Landing({ mode }: { mode: 'invite' | 'open' }) {
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-neutral-700">{t.lead}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            {invite ? (
-              <a href="#request" className={primaryButton}>
-                {t.askInvite}
-              </a>
-            ) : (
-              <Link href="/signup" className={primaryButton}>
-                {t.createAccount}
-              </Link>
-            )}
+            <a href="#request" className={primaryButton}>
+              {t.askInvite}
+            </a>
             <a href="#sample" className={secondaryButton}>
               {t.seeSample}
             </a>
           </div>
-          {invite ? <p className="mt-3 text-neutral-700">{t.smallGroup}</p> : null}
+          <p className="mt-3 text-neutral-700">{t.smallGroup}</p>
         </div>
 
         <Section title={t.howTitle} id="how">
@@ -119,22 +112,10 @@ export function Landing({ mode }: { mode: 'invite' | 'open' }) {
               <li key={line}>{line}</li>
             ))}
           </ul>
-          <Link href="/privacy" className={`${linkClass} mt-2`}>
-            {t.readPrivacy}
-          </Link>
         </Section>
 
-        <Section title={invite ? copy.inviteRequest.title : t.openTitle} id="request">
-          {invite ? (
-            <InviteRequestForm />
-          ) : (
-            <>
-              <p className="mt-4 text-neutral-700">{t.openBody}</p>
-              <Link href="/signup" className={`${primaryButton} mt-6`}>
-                {t.createAccount}
-              </Link>
-            </>
-          )}
+        <Section title={copy.inviteRequest.title} id="request">
+          <InviteRequestForm />
         </Section>
       </main>
 

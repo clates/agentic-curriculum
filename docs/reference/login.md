@@ -10,7 +10,6 @@ Background: [Why the login needs HTTPS and a proxy](../explanation/login-and-htt
 | Variable | Default | Meaning |
 |---|---|---|
 | `AUTH_REQUIRED` | unset (off) | `1` requires a session for every route outside the public list |
-| `SIGNUP_MODE` | `invite` | `open` lets anyone create an account without an invite code. Any other value, or unset, means `invite`: the front page asks for an email instead. Read by the backend and the frontend server, so set it for both |
 | `COOKIE_SECURE` | unset | `1` marks the session cookie `Secure` |
 | `AUTH_ALLOWED_HOSTS` | unset | comma-separated hosts. When set, a sign-in or any change request must come from one of them, and `X-Forwarded-Host` is ignored |
 | `AUTH_MAX_CONCURRENT_HASHES` | 2 | password checks that may run at once |
@@ -18,6 +17,7 @@ Background: [Why the login needs HTTPS and a proxy](../explanation/login-and-htt
 | `AUTH_BACKOFF_SCALE` | 1 | multiplies every lockout duration and the resend wait. Tests use it to shorten them |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | none, 587 | the mail relay for sign-in codes. STARTTLS, or implicit TLS on port 465. With `SMTP_HOST` unset nothing is sent |
 | `SMTP_FROM` | `SMTP_USER` | the sender address of sign-in codes |
+| `SIGNUP_MODE` | `invite` | `open` lets `POST /auth/register` work without an invite code. Any other value, or unset, means `invite`. Read by the backend only |
 | `MAILER_OUTBOX` | unset | a file path. Every message is appended to it as one JSON line (`to`, `subject`, `body`). For development and tests |
 
 ## Commands
@@ -66,9 +66,9 @@ server for one family) all four older screens open.
 ## Registration
 
 On the sign-in page, "Create an account" asks for a family name, an email, a password twice and an
-invite code (`/signup` opens that step directly; with `SIGNUP_MODE=open` there is no invite code
-field). Then "Check your email" asks for the 6-digit code. "Wrong email?" there says that a
-different email needs a new invite code, and links back to sign-in.
+invite code (`/signup` opens that step directly). The invite code is sent only when filled in, and
+the backend decides whether it is needed. Then "Check your email" asks for the 6-digit code.
+"Wrong email?" there says that a different email needs a new invite code, and links back to sign-in.
 
 | Route | Body | Answer |
 |---|---|---|

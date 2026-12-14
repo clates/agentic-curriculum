@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LoginForm } from '@/components/parent/LoginForm';
-import { signupMode } from '@/lib/auth';
 import { copy } from '@/lib/copy';
-
-export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: copy.signUp.title };
 
@@ -12,7 +9,7 @@ export const metadata: Metadata = { title: copy.signUp.title };
 export default function SignUpPage() {
   return (
     <Suspense>
-      <LoginForm startAt="create" inviteRequired={signupMode() === 'invite'} />
+      <LoginForm startAt="create" />
     </Suspense>
   );
 }

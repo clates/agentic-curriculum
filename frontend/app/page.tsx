@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Landing } from '@/components/landing/Landing';
-import { SESSION_COOKIE, loginRequired, signupMode } from '@/lib/auth';
+import { SESSION_COOKIE, loginRequired } from '@/lib/auth';
 import { copy } from '@/lib/copy';
 
-// Decided per request: the login setting, the sign-up mode and the visitor's cookie.
+// Decided per request: the login setting and the visitor's cookie.
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
@@ -21,5 +21,5 @@ export const metadata: Metadata = {
 export default async function Home() {
   if (!loginRequired()) redirect('/week');
   if ((await cookies()).get(SESSION_COOKIE)?.value) redirect('/week');
-  return <Landing mode={signupMode()} />;
+  return <Landing />;
 }

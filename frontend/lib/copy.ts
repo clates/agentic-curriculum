@@ -46,7 +46,6 @@ export const copy = {
     title: 'Printable homeschool weeks, planned around each child',
     lead: 'Each week, CurricuLearn offers three topic ideas built from your child\u2019s interests and the skills they\u2019re ready for. You pick one, and it writes the week: five days of pages to print, and a teacher guide with the answers and the mistakes to watch for. Tell it how the week went, and the next week builds on it.',
     askInvite: 'Ask for an invite',
-    createAccount: 'Create an account',
     seeSample: 'See a sample week',
     smallGroup: 'We\u2019re starting with a small group of families.',
     howTitle: 'How a week works',
@@ -94,17 +93,14 @@ export const copy = {
       'For each child you see what they have down, what is still shaky and what comes next, subject by subject.',
     keepTitle: 'What we keep about your child',
     keep: [
-      'A first name, grades and interests. No last name, photo or birthday.',
+      'A first name, grades, interests, any notes you add, and each week, check-in and progress. No last name, photo or birthday.',
       'Children don\u2019t have accounts or use the app. You do, and the week is on paper.',
       'To write each week, an AI service reads your child\u2019s first name, grades, interests and any notes you add. Leave out anything private.',
-      'You can remove a child, with their weeks, check-ins and progress, at any time.',
+      'You can remove a child and their weeks from the app at any time.',
     ],
     privacy: 'Privacy policy',
     terms: 'Terms',
     readPrivacy: 'Read the privacy policy',
-    openTitle: 'Create an account',
-    openBody:
-      'You need an email you can check. We send a 6-digit code to confirm it, and then you add your first child.',
   },
   inviteRequest: {
     title: 'Ask for an invite',
@@ -115,6 +111,7 @@ export const copy = {
     submit: 'Ask for an invite',
     submitting: 'Sending\u2026',
     note: 'We use your email only to send your invite.',
+    couldNotReach: 'We couldn\u2019t reach CurricuLearn just now. Please try again.',
     doneTitle: 'Thanks, we have your email',
     doneBody: (email: string) =>
       `We\u2019ll send an invite code to ${email} when there\u2019s a place for your family.`,
@@ -123,7 +120,6 @@ export const copy = {
     title: 'Create your account',
     intro: 'You need an invite code from us to sign up.',
     askInvite: 'Don\u2019t have one? Ask for an invite',
-    introOpen: 'We\u2019ll send a 6-digit code to your email to confirm it.',
     familyName: 'Family name',
     email: 'Email',
     password: 'Password',
@@ -134,6 +130,7 @@ export const copy = {
     submitting: 'Creating\u2026',
     mismatch: 'The two passwords don\u2019t match.',
     badInvite: 'That invite code didn\u2019t work.',
+    needInvite: 'Enter the invite code from your invite email.',
     haveAccount: 'I already have an account',
     checkTitle: 'Check your email',
     checkIntro: (email: string) => `We sent a 6-digit code to ${email}. It works for 15 minutes.`,
@@ -147,8 +144,6 @@ export const copy = {
     wrongEmailTitle: 'Need a different email?',
     wrongEmailBody:
       'Your invite code has been used. To sign up with a different email, ask the person who invited you for a new invite code.',
-    wrongEmailBodyOpen:
-      'To sign up with a different email, go back and create an account with that email.',
     backToSignIn: 'Back to sign in',
   },
   admin: {
@@ -168,8 +163,6 @@ export const copy = {
     requestsTitle: 'Invite requests',
     requestsBody:
       'Families who asked on the front page. Their code goes straight to their email, so you won\u2019t see it.',
-    requestsOpen:
-      'Sign-up is open, so families can create an account without a code. Requests made before it opened are still listed.',
     requestsWaiting: (n: number) =>
       n === 0 ? 'No one is waiting.' : n === 1 ? '1 family waiting' : `${n} families waiting`,
     requestsFailed: 'We couldn\u2019t load the requests just now. Please try again.',

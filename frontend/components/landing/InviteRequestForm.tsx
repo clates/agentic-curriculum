@@ -2,29 +2,13 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
 import { copy } from '@/lib/copy';
-import { linkClass, primaryButton } from '@/components/parent/classes';
+import { field, linkClass, primaryButton } from '@/components/parent/classes';
+import { problemFor } from '@/components/parent/SignUp';
 
 const t = copy.inviteRequest;
 const GRADES = ['K', '1', '2', '3', '4', '5', '6', '7', '8'] as const;
-
-const field =
-  'mt-1 block min-h-11 w-full max-w-md rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
-
-function problemFor(error: unknown): string {
-  const response = isAxiosError(error) ? error.response : undefined;
-  if (response?.status === 400 && typeof response.data?.detail === 'string') {
-    return response.data.detail; // a plain sentence from the server, such as a bad email
-  }
-  if (response?.status === 429) {
-    const header = Number(response.headers?.['retry-after']);
-    return copy.login.wait(Number.isFinite(header) && header > 0 ? Math.ceil(header) : 15);
-  }
-  if (response?.status === 503) return copy.login.busy;
-  return copy.login.couldNotReach;
-}
 
 /** Email and, if they like, the grades they teach. Nothing about a child. */
 export function InviteRequestForm() {
@@ -49,7 +33,9 @@ export function InviteRequestForm() {
       await apiClient.post('/auth/request-invite', { email: address, grades, website });
       setSentTo(address);
     } catch (error) {
-      setProblem(problemFor(error));
+      setProblem(
+        problemFor(error, (d) => (typeof d === 'string' ? d : t.couldNotReach), t.couldNotReach)
+      );
     }
     setSending(false);
   }
@@ -82,7 +68,7 @@ export function InviteRequestForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             aria-describedby={problem ? 'invite-problem' : undefined}
-            className={field}
+            className={`${field} max-w-md`}
           />
         </div>
         <fieldset>
