@@ -38,7 +38,7 @@ export default function ThisWeekPage() {
             title={copy.thisWeek.emptyTitle}
             body={copy.thisWeek.emptyBody}
             action={
-              <Link href="/students" className={primaryButton}>
+              <Link href="/children/new" className={primaryButton}>
                 {copy.thisWeek.emptyAction}
               </Link>
             }

@@ -47,7 +47,7 @@ public.
 
 ## Older screens
 
-With the login on, the frontend sends two older desktop screens to the parent screen that replaces
+With the login on, the frontend sends three older desktop screens to the parent screen that replaces
 each one (`OLD_SCREENS` in `frontend/proxy.ts`). The path and anything under it match; the query
 string is dropped.
 
@@ -55,9 +55,10 @@ string is dropped.
 |---|---|
 | `/dashboard` | `/week` |
 | `/plans` | `/week` |
+| `/students` | `/children` |
 
-`/students` and `/progress` (the progress map) still open. With the login off (a self-hosted
-server for one family) all four older screens open.
+`/progress` (the progress map) still opens. With the login off (a self-hosted server for one
+family) all four older screens open.
 
 ## Registration
 

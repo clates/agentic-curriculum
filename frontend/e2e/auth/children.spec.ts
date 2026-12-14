@@ -1,0 +1,74 @@
+/**
+ * The Children tab with login on: every child listed, edit a child's grades and interests, and
+ * remove a child after a plain confirm. Written alongside the /children page; see COVERAGE.md.
+ */
+import type { Page } from '@playwright/test';
+import { test, expect, signIn } from '../fixtures/auth';
+import type { Account } from '../fixtures/auth';
+import { expectNoViolations, expectNoBannedWords } from '../fixtures/parent';
+import { expectNoHorizontalScroll } from '../fixtures/e2e-hardening';
+
+async function signedInWith(page: Page, account: Account, names: string[]) {
+  await page.goto('/login');
+  await signIn(page, account);
+  await expect(page).toHaveURL(/\/(welcome|week)$/);
+  for (const name of names) {
+    const r = await page.request.post('/api/children', {
+      data: { name, interests: ['owls'], math_grade: 2, la_grade: 1, notes: '' },
+    });
+    expect(r.status()).toBe(201);
+  }
+}
+
+test.describe('Children', () => {
+  test('lists every child with their grades and a way to edit each', async ({ page, account }) => {
+    await signedInWith(page, account, ['Ada', 'Ben']);
+    await page.goto('/children');
+    await expect(page.getByRole('heading', { level: 1, name: 'Children' })).toBeVisible();
+    for (const name of ['Ada', 'Ben']) {
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+      await expect(page.getByRole('link', { name: `Edit ${name}` })).toBeVisible();
+    }
+    await expect(page.getByText('Math grade 2, reading and writing grade 1').first()).toBeVisible();
+    await expectNoViolations(page);
+    await expectNoBannedWords(page);
+    await expectNoHorizontalScroll(page);
+  });
+
+  test('editing a child saves only what changed and comes back to Children', async ({
+    page,
+    account,
+  }) => {
+    await signedInWith(page, account, ['Ada']);
+    await page.goto('/children');
+    await page.getByRole('link', { name: 'Edit Ada' }).click();
+    await expect(page.getByLabel('First name')).toHaveValue('Ada');
+    await expect(page.getByLabel('Math grade')).toHaveValue('2');
+    const sent = page.waitForRequest((r) => r.method() === 'PATCH');
+    await page.getByLabel('Math grade').selectOption('4');
+    await page.getByLabel('Interests').fill('owls, volcanoes');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    expect((await sent).postDataJSON()).toMatchObject({
+      name: 'Ada',
+      interests: ['owls', 'volcanoes'],
+      math_grade: 4,
+      la_grade: 1,
+    });
+    await expect(page).toHaveURL(/\/children$/);
+    await expect(page.getByText('Math grade 4, reading and writing grade 1')).toBeVisible();
+  });
+
+  test('removing a child asks once, then the child is gone', async ({ page, account }) => {
+    await signedInWith(page, account, ['Ada', 'Ben']);
+    await page.goto('/children');
+    await page.getByRole('link', { name: 'Edit Ben' }).click();
+    await page.getByRole('button', { name: 'Remove Ben' }).click();
+    await page.getByRole('button', { name: 'Keep Ben' }).click();
+    await expect(page.getByRole('button', { name: 'Yes, remove Ben' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Remove Ben' }).click();
+    await page.getByRole('button', { name: 'Yes, remove Ben' }).click();
+    await expect(page).toHaveURL(/\/children$/);
+    await expect(page.getByRole('heading', { name: 'Ben', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible();
+  });
+});

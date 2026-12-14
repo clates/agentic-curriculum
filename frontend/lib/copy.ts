@@ -226,6 +226,30 @@ export const copy = {
     checkIn: 'Check in',
     unknownChild: 'We couldn\u2019t find that child',
   },
+  children: {
+    title: 'Children',
+    grades: (math: string, la: string) => `Math grade ${math}, reading and writing grade ${la}`,
+    noGrades: 'Grades not set yet',
+    open: (name: string) => `Open ${name}`,
+    edit: (name: string) => `Edit ${name}`,
+    emptyTitle: 'No children yet',
+    emptyBody: 'Add your first child and we will plan their first week.',
+  },
+  editChild: {
+    title: (name: string) => `Edit ${name}`,
+    intro:
+      'New grades and interests shape the next week we plan. Weeks already written stay as they are.',
+    submit: 'Save changes',
+    submitting: 'Saving\u2026',
+    removeTitle: (name: string) => `Remove ${name}`,
+    removeBody: (name: string) =>
+      `This deletes ${name}\u2019s weeks, check-ins and progress. It can\u2019t be undone.`,
+    remove: (name: string) => `Remove ${name}`,
+    removeConfirm: (name: string) => `Yes, remove ${name}`,
+    removeKeep: (name: string) => `Keep ${name}`,
+    removing: 'Removing\u2026',
+    removeFailed: 'We couldn\u2019t remove this child just now. Please try again.',
+  },
   childPage: {
     tabTitle: 'Your child',
     noName: 'Your child',
