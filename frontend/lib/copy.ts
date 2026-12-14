@@ -89,7 +89,7 @@ export const copy = {
     samplePages: 'The child\u2019s pages',
     sampleGuide: 'The teacher guide',
     newTab: '(opens in a new tab)',
-    progressTitle: 'Progress in plain words',
+    progressTitle: 'How each child is doing',
     progressBody:
       'For each child you see what they have down, what is still shaky and what comes next, subject by subject.',
     keepTitle: 'What we keep about your child',
@@ -108,7 +108,7 @@ export const copy = {
   },
   inviteRequest: {
     title: 'Ask for an invite',
-    body: 'We\u2019re opening CurricuLearn to a small group of families first. Leave your email and we\u2019ll send you an invite code when there\u2019s a place.',
+    body: 'Leave your email and we\u2019ll send you an invite code when there\u2019s a place for your family.',
     email: 'Email',
     grades: 'Grades you teach (optional)',
     grade: (grade: string) => (grade === 'K' ? 'Kindergarten' : `Grade ${grade}`),
@@ -167,7 +167,7 @@ export const copy = {
     inviteFailed: 'We couldn\u2019t make a code just now. Please try again.',
     requestsTitle: 'Invite requests',
     requestsBody:
-      'Families who asked for an invite on the front page. Send an invite emails them a one-time code.',
+      'Families who asked on the front page. Their code goes straight to their email, so you won\u2019t see it.',
     requestsOpen:
       'Sign-up is open, so families can create an account without a code. Requests made before it opened are still listed.',
     requestsEmpty: 'No one is waiting for an invite.',
