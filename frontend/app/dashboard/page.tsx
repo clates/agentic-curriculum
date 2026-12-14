@@ -100,11 +100,9 @@ export default function Dashboard() {
               className="text-danger-500 mx-auto mb-4 h-12 w-12"
               d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
             />
-            <h2 className="text-foreground mb-2 text-xl font-semibold">Failed to Load Students</h2>
-            <p className="mb-4 text-neutral-600">
-              Unable to connect to the backend API. Please make sure the backend server is running.
-            </p>
-            <Button onClick={() => window.location.reload()}>Retry</Button>
+            <h2 className="text-foreground mb-2 text-xl font-semibold">{copy.states.errorTitle}</h2>
+            <p className="mb-4 text-neutral-600">{copy.states.offlineBody}</p>
+            <Button onClick={() => window.location.reload()}>{copy.states.retry}</Button>
           </div>
         </Card>
       </div>
@@ -119,13 +117,7 @@ export default function Dashboard() {
 
         {/* Main Content */}
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          {/* Welcome Header */}
-          <div className="mb-8">
-            <div className="flex items-center space-x-3">
-              <div className="bg-primary-200 h-12 w-12 rounded-full"></div>
-              <h2 className="text-foreground text-2xl font-semibold">Welcome back!</h2>
-            </div>
-          </div>
+          <h1 className="text-foreground mb-8 text-2xl font-semibold">Dashboard</h1>
 
           {/* Stats Cards */}
           <div className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -136,7 +128,7 @@ export default function Dashboard() {
                 iconColor="text-primary-600"
                 icon={PEOPLE_ICON}
                 value={students.length}
-                label="Active Students"
+                label="Students"
               />
             </a>
             <StatCard
@@ -166,7 +158,12 @@ export default function Dashboard() {
               <OutlineIcon className="mx-auto mb-4 h-16 w-16 text-neutral-300" d={PEOPLE_ICON} />
               <h3 className="text-foreground mb-2 text-lg font-medium">No Students Yet</h3>
               <p className="mb-4 text-neutral-600">Get started by adding your first student</p>
-              <Button variant="primary">Add Student</Button>
+              <Link
+                href="/students"
+                className="bg-primary-600 hover:bg-primary-700 inline-flex items-center justify-center rounded-md px-6 py-3 font-medium text-white"
+              >
+                Add a student
+              </Link>
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -208,7 +205,7 @@ export default function Dashboard() {
                       <div className="mb-2 flex justify-between text-sm">
                         <span className="text-neutral-600">Progress</span>
                         <span className="text-foreground font-medium">
-                          {student.masteredCount}/{student.totalStandards} Standards
+                          {student.masteredCount} of {student.totalStandards} skills
                         </span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
@@ -223,8 +220,7 @@ export default function Dashboard() {
                         ></div>
                       </div>
                       <p className="mt-1 text-xs text-neutral-500">
-                        {progressPercentage(student.masteredCount, student.totalStandards)}%
-                        Complete
+                        {progressPercentage(student.masteredCount, student.totalStandards)}% done
                       </p>
                     </div>
 
@@ -257,14 +253,6 @@ export default function Dashboard() {
               ))}
             </div>
           )}
-
-          {/* Floating Action Button */}
-          <button
-            className="from-primary-500 to-secondary-500 fixed right-8 bottom-8 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r text-white shadow-lg transition-all duration-200 hover:-translate-y-1 hover:shadow-xl"
-            aria-label="Add Student"
-          >
-            <OutlineIcon className="h-6 w-6" d="M12 4v16m8-8H4" />
-          </button>
         </main>
       </div>
 
@@ -277,7 +265,10 @@ export default function Dashboard() {
         }}
         preSelectedStudent={selectedStudent || undefined}
         onSuccess={() => {
-          showToast('Plan is being generated! Go to Plans page to view progress.', 'success');
+          showToast(
+            'Writing the plan. It will show on the Plans page when it is ready.',
+            'success'
+          );
         }}
       />
     </>
