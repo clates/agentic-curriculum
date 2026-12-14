@@ -101,7 +101,7 @@ export default function Dashboard() {
               d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
             />
             <h2 className="text-foreground mb-2 text-xl font-semibold">{copy.states.errorTitle}</h2>
-            <p className="mb-4 text-neutral-600">{copy.states.errorBody}</p>
+            <p className="mb-4 text-neutral-600">{copy.states.offlineBody}</p>
             <Button onClick={() => window.location.reload()}>{copy.states.retry}</Button>
           </div>
         </Card>
