@@ -45,8 +45,8 @@ that is planned; a week already written is not rewritten.
 
 ## Removing a child
 
-`DELETE /student/{student_id}` removes the child with its weeks, plans and check-ins (204). The
-week files already written on disk are kept.
+`DELETE /student/{student_id}` erases the child, its weeks, plans, check-ins and files on disk
+(204). What goes and what stays: [Deleting a child or a family](deleting-data.md).
 
 ## First week
 
