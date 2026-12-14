@@ -9,8 +9,9 @@
     python -m auth unlock [<username>]   (no name: forget every lockout, addresses included)
     python -m auth invite [--days N]     (prints a one-time invite code, valid 14 days by default)
     python -m auth list-users            (username, family, disabled, permissions; no hashes)
-    python -m auth delete-family <username> [--yes]
-                                         (no --yes: show what would go; --yes: erase the family)
+    python -m auth delete-family <username> [--yes <family_id>]
+                                         (no --yes: show what would go; --yes with the family id
+                                          it showed: erase the family)
 
 `--family` takes any existing family id.
 
@@ -64,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("list-users", help="one line per user: family, disabled, permissions")
     erase = sub.add_parser("delete-family", help="erase a user's family and everything in it")
     erase.add_argument("username")
-    erase.add_argument("--yes", action="store_true", help="required: this cannot be undone")
+    erase.add_argument("--yes", metavar="FAMILY_ID", help="the family id the dry run showed")
     for name in ("grant", "revoke"):
         p = sub.add_parser(name, help=f"{name} a permission")
         p.add_argument("username")
@@ -126,20 +127,27 @@ def main(argv: list[str] | None = None) -> int:
             if user is None:
                 print("No such user.", file=sys.stderr)
                 return 1
-            if not args.yes:
+            family = user.family_id
+            if args.yes != family:
+                if args.yes:
+                    print(f"{args.yes} is not this login's family.", file=sys.stderr)
                 (children,) = conn.execute(
-                    "SELECT COUNT(*) FROM student_profiles WHERE family_id=?", (user.family_id,)
+                    "SELECT COUNT(*) FROM student_profiles WHERE family_id=?", (family,)
                 ).fetchone()
                 logins = [
                     r[0]
                     for r in conn.execute(
-                        "SELECT username FROM app_user WHERE family_id=? ORDER BY 1",
-                        (user.family_id,),
+                        "SELECT username FROM app_user WHERE family_id=? ORDER BY 1", (family,)
                     )
                 ]
+                if family == store.DEFAULT_FAMILY:
+                    print("WARNING: this is fam_local, the login-off family.", file=sys.stderr)
+                elif not store.family_can_close(conn, family):
+                    print("WARNING: this family has an admin login.", file=sys.stderr)
                 print(
-                    f"This erases family {user.family_id} ({children} children; logins: "
-                    f"{', '.join(logins)}). Nothing was changed. Run again with --yes to erase it.",
+                    f"This erases family {family} ({children} children; every login: "
+                    f"{', '.join(logins)}). Nothing was changed. To erase it, run again with "
+                    f"--yes {family}",
                     file=sys.stderr,
                 )
                 return 1

@@ -542,16 +542,14 @@ def delete_student_endpoint(
 ):
     """Erase a child, rows and files (erasure.py)."""
     try:
-        report = erasure.erase_child(family, student_id)
+        erased = erasure.erase_child(family, student_id)
     except sqlite3.OperationalError as e:
         raise HTTPException(
             status_code=503,
             detail="Database temporarily unavailable — please retry",
         ) from e
-    if report is None:
+    if erased is None:
         raise HTTPException(status_code=404, detail="Student not found")
-    if report.files_left:
-        logger.warning("erase_child %s left %d files", student_id, len(report.files_left))
 
 
 @app.post("/generate_weekly_plan")

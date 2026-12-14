@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import db_utils  # noqa: E402
 import erasure  # noqa: E402
 from auth import clock, lockout, passwords, service, store  # noqa: E402
+from auth.__main__ import main as cli  # noqa: E402
 from auth.web import COOKIE_NAME  # noqa: E402
 from main import app  # noqa: E402
 from migrations import apply_migrations  # noqa: E402
@@ -464,14 +463,26 @@ def test_repeated_wrong_passwords_lock_the_close(signed_in):
     assert codes[0] == 403 and 429 in codes
 
 
-def test_an_admin_closes_their_account_from_the_command_line(signed_in):
-    c, db, _, fam = signed_in
+@pytest.mark.parametrize("case", ["admin", "admin in the family", "fam_local"])
+def test_a_family_with_an_admin_or_the_login_off_family_closes_from_the_command_line(
+    signed_in, case
+):
+    c, db, roots, fam = signed_in
+    assert c.get("/auth/me").json()["can_close_account"] is True
     conn = store.connect()
-    store.grant(conn, "parent", "admin")
+    if case == "fam_local":
+        fam = "fam_local"
+        c.cookies.set(COOKIE_NAME, make_login(fam, "local.parent")[1])
+    else:
+        if case == "admin in the family":
+            make_login(fam, "owner")
+        store.grant(conn, "parent" if case == "admin" else "owner", "admin")
     conn.close()
+    seed_child(db, roots, fam, "stu_ada", "Adaline")
+    assert c.get("/auth/me").json()["can_close_account"] is False
     r = c.post("/account/delete", json={"password": PASSWORD, "confirm": "delete"})
     assert r.status_code == 409
-    assert q(db, "SELECT COUNT(*) FROM family WHERE family_id=?", fam) == [(1,)]
+    assert whole(db, "stu_ada")
 
 
 def test_with_login_off_there_is_no_account_to_close(env):
@@ -482,29 +493,30 @@ def test_with_login_off_there_is_no_account_to_close(env):
 # --- the command line ----------------------------------------------------------------------------
 
 
-def run_cli(db: Path, *args):
-    env = {**os.environ, "CURRICULUM_DB_PATH": str(db), "PYTHONPATH": str(ROOT / "src")}
-    return subprocess.run(
-        [sys.executable, "-m", "auth", *args], cwd=ROOT / "src", env=env,
-        capture_output=True, text=True, stdin=subprocess.DEVNULL,
-    )  # fmt: skip
-
-
-def test_the_command_line_shows_what_goes_then_erases_with_yes(env):
+def test_the_command_line_shows_what_goes_then_erases_with_the_family_id(env, capsys):
     db, roots = env
     fam = family()
-    seed_child(db, roots, fam, "stu_ada", "Adaline", packet="pkt_only_rows")
+    ada = seed_child(db, roots, fam, "stu_ada", "Adaline")
     make_login(fam, "parent@example.com")
 
-    dry = run_cli(db, "delete-family", "parent@example.com")
-    assert dry.returncode == 1 and "Nothing was changed" in dry.stderr
-    assert "1 children" in dry.stderr and "parent@example.com" in dry.stderr
-    assert q(db, "SELECT COUNT(*) FROM student_profiles") == [(1,)]
+    for confirm in ([], ["--yes", "fam_wrong"]):
+        assert cli(["delete-family", "parent@example.com", *confirm]) == 1
+        err = capsys.readouterr().err
+        assert "Nothing was changed" in err and f"--yes {fam}" in err
+        assert "1 children" in err and "parent@example.com" in err
+    assert whole(db, "stu_ada")
 
-    done = run_cli(db, "delete-family", "Parent@Example.com", "--yes")
-    assert done.returncode == 0, done.stderr
-    assert f"Erased family {fam}: 1 children" in done.stdout
+    assert cli(["delete-family", "Parent@Example.com", "--yes", fam]) == 0
+    assert f"Erased family {fam}: 1 children" in capsys.readouterr().out
+    assert gone(db, "stu_ada") and not any(p.exists() for p in ada)
     assert q(db, "SELECT COUNT(*) FROM app_user") == [(0,)]
-    assert q(db, "SELECT COUNT(*) FROM student_profiles") == [(0,)]
+    assert cli(["delete-family", "nobody", "--yes", fam]) == 1
 
-    assert run_cli(db, "delete-family", "nobody", "--yes").returncode == 1
+
+def test_the_command_line_warns_about_an_admin_family(env, capsys):
+    make_login(family(), "owner")
+    conn = store.connect()
+    store.grant(conn, "owner", "admin")
+    conn.close()
+    assert cli(["delete-family", "owner"]) == 1
+    assert "WARNING: this family has an admin login." in capsys.readouterr().err

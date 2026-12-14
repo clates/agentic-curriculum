@@ -6,8 +6,8 @@ listed. What goes and what stays: ``docs/reference/deleting-data.md``.
 
 Rows go in one transaction with ``secure_delete`` on (deleted text is overwritten, not just
 unlinked), mostly through the schema's ``ON DELETE CASCADE`` from ``student_profiles``,
-``app_user`` and ``family``; the write-ahead log is checkpointed after. Files go after the commit,
-only strictly inside ``artifacts/``, ``logs/`` and the authoring-runs folder; a link is removed,
+``app_user`` and ``family``; the write-ahead log is checkpointed after. Files go just before the
+commit, only strictly inside ``artifacts/``, ``logs/`` and the authoring-runs folder; a link is removed,
 never followed.
 """
 
@@ -21,7 +21,8 @@ import sqlite3
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from authoring.pipeline import _runs_dir
+from auth import store
+from authoring.pipeline import runs_dir
 from db_utils import get_db_path
 
 logger = logging.getLogger(__name__)
@@ -29,7 +30,6 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = PROJECT_ROOT / "artifacts"
 LOGS = PROJECT_ROOT / "logs"
-LOCAL_FAMILY = "fam_local"  # the login-off family: emptied, but its row stays so the app starts
 
 
 @dataclass
@@ -84,7 +84,7 @@ def _child_files(conn, family_id: str, student_id: str) -> list[tuple[Path, Path
         "UNION SELECT 'pk_' || plan_id FROM week_plan WHERE family_id=?1 AND student_id=?2",
         key,
     )
-    runs = _runs_dir()
+    runs = runs_dir()
     found += [(runs / f"{n}.json", runs) for (n,) in names if "/" not in n]
     return found
 
@@ -104,8 +104,7 @@ def _remove(path: Path, root: Path, report: Report) -> None:
         else:
             report.files_removed += sum(1 for p in path.rglob("*") if not p.is_dir())
             shutil.rmtree(path)
-    except OSError as exc:
-        logger.warning("erasure: could not remove %s: %s", path, exc)
+    except OSError:
         report.files_left.append(str(path))
 
 
@@ -135,18 +134,14 @@ def _erase_logins(conn, family_id: str) -> None:
     for name in names:
         conn.execute("DELETE FROM auth_challenge WHERE subject=?", (name,))
         conn.execute("DELETE FROM invite_request WHERE email=?", (name,))
-        # Lockout keys: the login, register:/verify: the email, each alone or with |<address>.
-        for key in (name, f"register:{name}", f"verify:{name}"):
-            conn.execute(
-                "DELETE FROM login_attempt WHERE key=? OR substr(key, 1, ?)=?",
-                (key, len(key) + 1, key + "|"),
-            )
+        store.clear_attempts(conn, name)
     # Cascades to sessions and permissions; invites keep their row with who made or used it cleared.
     conn.execute("DELETE FROM app_user WHERE family_id=?", (family_id,))
 
 
 def _run(change) -> Report | None:
-    """Run ``change(conn)`` in one secure-delete transaction, then remove the files it returns."""
+    """Run ``change(conn)`` in one secure-delete transaction and remove the files it returns
+    before the commit: a crash rolls the rows back, and running it again finds every file left."""
     conn = sqlite3.connect(get_db_path(), isolation_level=None, timeout=30)
     try:
         conn.execute("PRAGMA foreign_keys = ON")  # the deletes cascade
@@ -154,6 +149,13 @@ def _run(change) -> Report | None:
         conn.execute("BEGIN IMMEDIATE")
         try:
             result = change(conn)
+            if result is None:
+                conn.execute("ROLLBACK")
+                return None
+            children, files = result
+            report = Report(children=children)
+            for path, root in files:
+                _remove(path, root, report)
             conn.execute("COMMIT")
         except BaseException:
             conn.execute("ROLLBACK")
@@ -161,12 +163,8 @@ def _run(change) -> Report | None:
         conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     finally:
         conn.close()
-    if result is None:
-        return None
-    children, files = result
-    report = Report(children=children)
-    for path, root in files:  # after the commit: a failed commit leaves every file in place
-        _remove(path, root, report)
+    if report.files_left:
+        logger.warning("erasure: could not remove %s", report.files_left)
     return report
 
 
@@ -199,7 +197,9 @@ def erase_family(family_id: str) -> Report:
         conn.execute("UPDATE llm_usage SET family_id=NULL WHERE family_id=?", (family_id,))
         for table in ("jobs", "family_settings", "session", "parent_user"):
             conn.execute(f"DELETE FROM {table} WHERE family_id=?", (family_id,))
-        if family_id != LOCAL_FAMILY:  # audit_log rows stay, family id cleared (ON DELETE SET NULL)
+        # The login-off family keeps its row so the app still starts; any other family goes, and
+        # its audit_log rows stay with the family id cleared (ON DELETE SET NULL).
+        if family_id != store.DEFAULT_FAMILY:
             conn.execute("DELETE FROM family WHERE family_id=?", (family_id,))
         return len(children), files
 
