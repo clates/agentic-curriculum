@@ -34,6 +34,7 @@ Running the hosted app:
 - [Run the worker and turn the weekly loop on](how-to/run-the-worker.md)
 - [Recover a dead job](how-to/recover-a-dead-job.md)
 - [Read the access log](how-to/read-the-access-log.md)
+- [Handle a request to delete a family's data](how-to/handle-a-deletion-request.md)
 - Deploy, roll back, rotate the CI key, move providers: [`deploy/README.md`](../deploy/README.md)
 
 Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
@@ -45,6 +46,7 @@ Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [Children: adding a child, fields, limits, the child page, coverage](reference/children.md)
 - [Design rules for screens and copy](reference/design-rules.md)
 - [Login: sessions, registration, lockouts, commands](reference/login.md)
+- [Deleting a child or a family: what goes, what stays](reference/deleting-data.md)
 - [Worker and scheduler: commands, settings, job states, windows](reference/worker-and-scheduler.md)
 - [Friday form API](reference/friday-form.md)
 - [Hosted images](reference/hosted-images.md)

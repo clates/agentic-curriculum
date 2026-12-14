@@ -572,6 +572,7 @@ def test_a_valid_session_passes_the_gate(client, user, required):
         "auth_required": True,
         "user": {"username": "parent"},
         "permissions": [],
+        "can_close_account": False,  # fam_local
     }
     assert client.get("/health").status_code == 200
 

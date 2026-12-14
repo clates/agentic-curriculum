@@ -11,15 +11,13 @@ import { useChild } from '@/lib/childProfile';
 import { ChildForm } from './ChildForm';
 import {
   BackLink,
+  dangerButton,
   EmptyState,
   ErrorState,
   LoadingState,
   primaryButton,
   secondaryButton,
 } from './states';
-
-const dangerButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md bg-danger-600 px-6 py-3 font-medium text-white hover:bg-danger-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600 disabled:cursor-not-allowed disabled:opacity-60';
 
 /** Removing a child is two steps: say what goes with them, then a plain yes or keep. */
 function RemoveChild({ studentId, name }: { studentId: string; name: string }) {

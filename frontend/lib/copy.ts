@@ -235,6 +235,21 @@ export const copy = {
     emptyTitle: 'No children yet',
     emptyBody: 'Add your first child and we will plan their first week.',
   },
+  closeAccount: {
+    title: 'Close your account',
+    body: 'This deletes your family\u2019s account: every child\u2019s details, weeks, check-ins and printable pages, and every sign-in in the family, yours included. It can\u2019t be undone.',
+    start: 'Close your account',
+    password: 'Your password',
+    confirm: 'Delete everything and close the account',
+    closing: 'Deleting\u2026',
+    keep: 'Keep the account',
+    wrong: 'That password didn\u2019t match. Nothing was deleted.',
+    wait: 'Too many tries. Please wait a few minutes. Nothing was deleted.',
+    failed: 'Something went wrong. If your account isn\u2019t closed, please try again.',
+    doneTitle: 'Your account is closed',
+    doneBody: 'Your family\u2019s details, weeks and sign-ins are deleted.',
+    toSignIn: 'Go to the sign-in page',
+  },
   editChild: {
     title: (name: string) => `Edit ${name}`,
     intro:
@@ -243,7 +258,7 @@ export const copy = {
     submitting: 'Saving\u2026',
     removeTitle: (name: string) => `Remove ${name}`,
     removeBody: (name: string) =>
-      `This deletes ${name}\u2019s weeks, check-ins and progress. It can\u2019t be undone.`,
+      `This deletes ${name}\u2019s details, weeks, check-ins, progress and printable pages. It can\u2019t be undone.`,
     remove: (name: string) => `Remove ${name}`,
     removeConfirm: (name: string) => `Yes, remove ${name}`,
     removeKeep: (name: string) => `Keep ${name}`,

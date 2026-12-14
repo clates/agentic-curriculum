@@ -8,10 +8,8 @@ import { apiClient } from '@/lib/api';
 import { copy } from '@/lib/copy';
 import { MAX_INTERESTS, MAX_NOTES_LENGTH, MAX_TEXT_LENGTH } from '@/lib/childLimits';
 import type { ChildFields } from '@/lib/childProfile';
-import { primaryButton } from '@/components/parent/states';
+import { field, primaryButton } from '@/components/parent/states';
 
-const field =
-  'mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
 const GRADES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 /** "a, b ,, c" -> ["a", "b", "c"]: trimmed, blanks dropped. The form checks the interest limits

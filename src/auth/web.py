@@ -331,7 +331,17 @@ def me(request: Request):
     if not auth_required():
         return {"auth_required": False, "user": None, "permissions": permissions}
     user = request.state.user
-    return {"auth_required": True, "user": {"username": user.username}, "permissions": permissions}
+    conn = store.connect()
+    try:
+        can_close = store.family_can_close(conn, user.family_id)
+    finally:
+        conn.close()
+    return {
+        "auth_required": True,
+        "user": {"username": user.username},
+        "permissions": permissions,
+        "can_close_account": can_close,
+    }
 
 
 # --- request size and validation errors on /auth/* -------------------------------------------

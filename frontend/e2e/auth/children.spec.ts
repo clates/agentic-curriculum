@@ -3,7 +3,7 @@
  * remove a child after a plain confirm. Written alongside the /children page; see COVERAGE.md.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, signIn } from '../fixtures/auth';
+import { test, expect, grant, signIn } from '../fixtures/auth';
 import type { Account } from '../fixtures/auth';
 import { expectNoViolations, expectNoBannedWords } from '../fixtures/parent';
 import { expectNoHorizontalScroll } from '../fixtures/e2e-hardening';
@@ -81,5 +81,41 @@ test.describe('Children', () => {
     await signedInWith(page, account, []);
     await page.goto('/children/no-such-child/edit');
     await expect(page.getByText('We couldn\u2019t find that child')).toBeVisible();
+  });
+});
+
+test.describe('Closing the account', () => {
+  test('a wrong password deletes nothing; the right one deletes the family and signs out', async ({
+    page,
+    account,
+  }) => {
+    await signedInWith(page, account, ['Ada']);
+    await page.goto('/children');
+    await page.getByRole('button', { name: 'Close your account' }).click();
+    await page.getByLabel('Your password').fill('not the password at all');
+    await page.getByRole('button', { name: 'Delete everything and close the account' }).click();
+    await expect(
+      page.getByText('That password didn\u2019t match. Nothing was deleted.')
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible();
+    await expectNoViolations(page);
+    await expectNoBannedWords(page);
+    await expectNoHorizontalScroll(page);
+
+    await page.getByLabel('Your password').fill(account.password);
+    await page.getByRole('button', { name: 'Delete everything and close the account' }).click();
+    await expect(page.getByRole('heading', { name: 'Your account is closed' })).toBeVisible();
+    expect((await page.request.get('/api/students')).status()).toBe(401);
+    await page.getByRole('link', { name: 'Go to the sign-in page' }).click();
+    await signIn(page, account);
+    await expect(page.getByText('That didn’t match. Try again.')).toBeVisible(); // login gone
+  });
+
+  test('an admin does not see it', async ({ page, account }) => {
+    grant(account.username);
+    await signedInWith(page, account, ['Ada']);
+    await page.goto('/children');
+    await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Close your account' })).toHaveCount(0);
   });
 });

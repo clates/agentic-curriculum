@@ -36,6 +36,7 @@ Background: [Why the login needs HTTPS and a proxy](../explanation/login-and-htt
 | `grant <username> <permission>` | gives the user a permission. Known permissions: `admin` |
 | `revoke <username> <permission>` | takes it away |
 | `list-users` | one line per user: username, family id, `enabled` or `disabled`, comma-separated permissions (`-` for none). Never prints password hashes |
+| `delete-family <username> [--yes <family_id>]` | erases the user's family; without the matching `--yes` only shows what would go ([details](deleting-data.md)) |
 
 Passwords: at least 12 characters, never accepted as a command-line argument.
 
