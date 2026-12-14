@@ -7,6 +7,7 @@ import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
 import { copy } from '@/lib/copy';
 import { MAX_INTERESTS, MAX_NOTES_LENGTH, MAX_TEXT_LENGTH } from '@/lib/childLimits';
+import type { ChildFields } from '@/lib/childProfile';
 import { primaryButton } from '@/components/parent/states';
 
 const field =
@@ -21,7 +22,11 @@ const splitInterests = (text: string) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
-function GradeSelect(props: { label: string; value: number; onChange: (grade: number) => void }) {
+function GradeSelect(props: {
+  label: string;
+  value: number | null;
+  onChange: (grade: number) => void;
+}) {
   const id = `child-${props.label.replace(/\W+/g, '-').toLowerCase()}`;
   return (
     <div>
@@ -30,10 +35,15 @@ function GradeSelect(props: { label: string; value: number; onChange: (grade: nu
       </label>
       <select
         id={id}
-        value={props.value}
+        value={props.value ?? ''}
         onChange={(e) => props.onChange(Number(e.target.value))}
         className={field}
       >
+        {props.value == null && (
+          <option value="" disabled>
+            {copy.childForm.gradePlaceholder}
+          </option>
+        )}
         {GRADES.map((grade) => (
           <option key={grade} value={grade}>
             {copy.childForm.gradeOption(grade)}
@@ -44,23 +54,31 @@ function GradeSelect(props: { label: string; value: number; onChange: (grade: nu
   );
 }
 
-/** Name, interests, two grades and notes. Saving starts the child's first week, then goes to
- * `doneHref` (This week unless given). */
-export function ChildForm({ doneHref = '/week' }: { doneHref?: string }) {
+/** Name, interests, two grades and notes. Adding saves the child and starts its first week;
+ * editing (`edit` given) changes the child. Either way it then goes to `doneHref` (This week
+ * unless given). */
+export function ChildForm({
+  doneHref = '/week',
+  edit,
+}: {
+  doneHref?: string;
+  edit?: { studentId: string; initial: ChildFields };
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [name, setName] = useState('');
-  const [interests, setInterests] = useState('');
-  const [mathGrade, setMathGrade] = useState(0);
-  const [laGrade, setLaGrade] = useState(0);
-  const [notes, setNotes] = useState('');
+  const start = edit?.initial;
+  const [name, setName] = useState(start?.name ?? '');
+  const [interests, setInterests] = useState((start?.interests ?? []).join(', '));
+  const [mathGrade, setMathGrade] = useState(start ? start.math_grade : 0);
+  const [laGrade, setLaGrade] = useState(start ? start.la_grade : 0);
+  const [notes, setNotes] = useState(start?.notes ?? '');
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState('');
   const [interestsProblem, setInterestsProblem] = useState('');
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || mathGrade == null || laGrade == null) return;
     const items = splitInterests(interests);
     const tooLong = items.some((item) => item.length > MAX_TEXT_LENGTH);
     if (items.length > MAX_INTERESTS || tooLong) {
@@ -76,15 +94,18 @@ export function ChildForm({ doneHref = '/week' }: { doneHref?: string }) {
     setSaving(true);
     setProblem('');
     try {
-      await apiClient.post('/children', {
+      const fields = {
         name: name.trim(),
         interests: items,
         math_grade: mathGrade,
         la_grade: laGrade,
         notes: notes.trim(),
-      });
+      };
+      if (edit) await apiClient.patch(`/children/${edit.studentId}`, fields);
+      else await apiClient.post('/children', fields);
       await queryClient.invalidateQueries({ queryKey: ['this-week'] });
       await queryClient.invalidateQueries({ queryKey: ['students'] });
+      if (edit) await queryClient.invalidateQueries({ queryKey: ['child', edit.studentId] });
       router.push(doneHref);
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
@@ -158,17 +179,17 @@ export function ChildForm({ doneHref = '/week' }: { doneHref?: string }) {
           className={field}
         />
       </div>
-      <p className="text-neutral-700">{copy.childForm.calibrate}</p>
+      {edit ? null : <p className="text-neutral-700">{copy.childForm.calibrate}</p>}
       <p className="text-neutral-700">{copy.childForm.aiNote}</p>
       <div role="alert" className="min-h-6 text-neutral-900">
         {problem}
       </div>
       <button
         type="submit"
-        disabled={saving || !name.trim()}
+        disabled={saving || !name.trim() || mathGrade == null || laGrade == null}
         className={`${primaryButton} w-full disabled:cursor-not-allowed disabled:opacity-60`}
       >
-        {saving ? copy.childForm.submitting : copy.childForm.submit}
+        {saving ? copy.childForm.submitting : edit ? copy.editChild.submit : copy.childForm.submit}
       </button>
     </form>
   );
