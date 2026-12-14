@@ -37,7 +37,7 @@ test.describe('1.1 Add a child', () => {
   test('the form flags a missing birthday', async ({ page }) => {
     await page.goto('/students');
     await page.getByRole('button', { name: 'Add Student' }).first().click();
-    await page.getByLabel('Full Name').fill('Test Name');
+    await page.getByLabel('First name').fill('Test Name');
     await page.getByRole('button', { name: 'Create Student' }).click();
     await expect(page.getByText('Pick a birthday')).toBeVisible();
   });
@@ -60,7 +60,7 @@ test.describe('1.1 Add a child', () => {
     const name = `Onboarded Child ${Date.now()}`;
     await page.goto('/students');
     await page.getByRole('button', { name: 'Add Student' }).first().click();
-    await page.getByLabel('Full Name').fill(name);
+    await page.getByLabel('First name').fill(name);
     await page.getByLabel('Birthday').fill('2018-01-15');
     await page.getByRole('button', { name: 'Create Student' }).click();
     await expect(page.getByRole('dialog')).not.toBeVisible();
@@ -98,18 +98,18 @@ test.describe('1.2 Correct a child’s details', () => {
     await row.getByRole('button', { name: 'Edit' }).click();
   };
 
-  test('"Edit" opens the form pre-filled, with the ID locked', async ({ page }) => {
+  test('"Edit" opens the form pre-filled, with no ID shown', async ({ page }) => {
     await openEdit(page);
     await expect(page.getByRole('dialog').getByText('Edit Student')).toBeVisible();
-    await expect(page.getByLabel('Student ID')).toBeDisabled();
-    await expect(page.getByLabel('Full Name')).toHaveValue(STUDENT_NAME);
+    await expect(page.getByLabel('Student ID')).toHaveCount(0);
+    await expect(page.getByLabel('First name')).toHaveValue(STUDENT_NAME);
     await expect(page.getByLabel('Birthday')).toHaveValue('2018-08-01');
   });
 
   test('saving a new name updates the list', async ({ page }) => {
     await openEdit(page);
     const renamed = `Renamed ${STUDENT_NAME}`;
-    await page.getByLabel('Full Name').fill(renamed);
+    await page.getByLabel('First name').fill(renamed);
     await page.getByRole('button', { name: 'Update Student' }).click();
     await expect(page.getByRole('dialog')).not.toBeVisible();
     await expect(page.getByText(renamed)).toBeVisible();
