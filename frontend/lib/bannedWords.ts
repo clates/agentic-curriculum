@@ -34,4 +34,19 @@ export const BANNED_WORDS = [
   'backend',
   'database',
   'skill tree',
+  // Sales words: they say nothing a parent can check (docs/explanation/plain-copy.md). Words a
+  // child's week could fairly use (magic, unlock, transform) are left to the week-idea gate.
+  'unleash',
+  'supercharge',
+  'seamless',
+  'seamlessly',
+  'revolutionize',
+  'revolutionary',
+  'effortless',
+  'effortlessly',
+  'game-changer',
+  'game-changing',
+  'cutting-edge',
+  'next-level',
+  'empower',
 ] as const;

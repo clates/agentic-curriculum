@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
 import { copy } from '@/lib/copy';
-import { primaryButton } from '@/components/parent/states';
+import { primaryButton } from '@/components/parent/classes';
 
 const field =
   'mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
@@ -24,13 +25,26 @@ function problemFor(error: unknown, whenBad: (detail: unknown) => string): strin
   return copy.login.couldNotReach;
 }
 
-function Page({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+function Page({
+  title,
+  intro,
+  after,
+  children,
+}: {
+  title: string;
+  intro: string;
+  after?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="bg-background min-h-screen">
       <main id="main" className="mx-auto max-w-sm px-4 py-12">
-        <p className="text-primary-700 text-xl font-semibold">{copy.app.name}</p>
+        <Link href="/" className="text-primary-700 text-xl font-semibold">
+          {copy.app.name}
+        </Link>
         <h1 className="text-foreground mt-6 text-2xl font-semibold">{title}</h1>
         <p className="mt-2 text-neutral-700">{intro}</p>
+        {after}
         {children}
       </main>
     </div>
@@ -45,6 +59,7 @@ function Field(props: {
   autoComplete?: string;
   hint?: string;
   inputMode?: 'numeric';
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const id = `signup-${props.label.replace(/\W+/g, '-').toLowerCase()}`;
   return (
@@ -55,6 +70,7 @@ function Field(props: {
       {props.hint ? <p className="text-sm text-neutral-700">{props.hint}</p> : null}
       <input
         id={id}
+        ref={props.inputRef}
         type={props.type ?? 'text'}
         autoComplete={props.autoComplete}
         inputMode={props.inputMode}
@@ -70,14 +86,19 @@ function Field(props: {
   );
 }
 
-/** Family name, email, the password twice and an invite code. Hands the password up for the code step. */
+/** Family name, email, the password twice and, unless sign-up is open, an invite code. Hands the
+ * password up for the code step. */
 export function CreateAccount({
+  inviteRequired = true,
   onRegistered,
   onBack,
 }: {
+  inviteRequired?: boolean;
   onRegistered: (email: string, password: string) => void;
   onBack: () => void;
 }) {
+  const firstField = useRef<HTMLInputElement>(null);
+  useEffect(() => firstField.current?.focus(), []);
   const [values, setValues] = useState({
     family: '',
     email: '',
@@ -102,7 +123,7 @@ export function CreateAccount({
         email,
         password: values.password,
         family_name: values.family.trim(),
-        invite_code: values.invite.trim().toUpperCase(),
+        ...(inviteRequired ? { invite_code: values.invite.trim().toUpperCase() } : {}),
       });
       onRegistered(email, values.password);
     } catch (error) {
@@ -120,9 +141,24 @@ export function CreateAccount({
   }
 
   return (
-    <Page title={copy.signUp.title} intro={copy.signUp.intro}>
+    <Page
+      title={copy.signUp.title}
+      intro={inviteRequired ? copy.signUp.intro : copy.signUp.introOpen}
+      after={
+        inviteRequired ? (
+          <Link href="/#request" className={`${linkButton} inline-flex items-center`}>
+            {copy.signUp.askInvite}
+          </Link>
+        ) : null
+      }
+    >
       <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-        <Field label={copy.signUp.familyName} value={values.family} onChange={set('family')} />
+        <Field
+          label={copy.signUp.familyName}
+          value={values.family}
+          onChange={set('family')}
+          inputRef={firstField}
+        />
         <Field
           label={copy.signUp.email}
           type="email"
@@ -145,13 +181,18 @@ export function CreateAccount({
           value={values.again}
           onChange={set('again')}
         />
-        <Field label={copy.signUp.inviteCode} value={values.invite} onChange={set('invite')} />
+        {inviteRequired ? (
+          <Field label={copy.signUp.inviteCode} value={values.invite} onChange={set('invite')} />
+        ) : null}
         <div role="alert" className="min-h-6 text-neutral-900">
           {problem}
         </div>
         <button
           type="submit"
-          disabled={sending || Object.values(values).some((v) => !v.trim())}
+          disabled={
+            sending ||
+            Object.entries(values).some(([k, v]) => (k !== 'invite' || inviteRequired) && !v.trim())
+          }
           className={`${primaryButton} w-full disabled:cursor-not-allowed disabled:opacity-60`}
         >
           {sending ? copy.signUp.submitting : copy.signUp.submit}
@@ -241,10 +282,19 @@ export function CheckEmail({
   );
 }
 
-/** A different email is a new registration, and the first one already used the invite code. */
-export function WrongEmail({ onBack }: { onBack: () => void }) {
+/** A different email is a new registration. With invites, the first one already used the code. */
+export function WrongEmail({
+  inviteRequired = true,
+  onBack,
+}: {
+  inviteRequired?: boolean;
+  onBack: () => void;
+}) {
   return (
-    <Page title={copy.signUp.wrongEmailTitle} intro={copy.signUp.wrongEmailBody}>
+    <Page
+      title={copy.signUp.wrongEmailTitle}
+      intro={inviteRequired ? copy.signUp.wrongEmailBody : copy.signUp.wrongEmailBodyOpen}
+    >
       <button type="button" onClick={onBack} className={`${linkButton} mt-6`}>
         {copy.signUp.backToSignIn}
       </button>

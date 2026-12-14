@@ -38,9 +38,92 @@ export const copy = {
     signOut: 'Sign out',
     signingOut: 'Signing out\u2026',
   },
+  landing: {
+    metaTitle: 'CurricuLearn: printable homeschool weeks planned around each child',
+    metaDescription:
+      'Pick one of three topic ideas for each child. CurricuLearn writes the week: five days of pages to print, a teacher guide with the answers, and a prep sheet.',
+    signIn: 'Sign in',
+    title: 'Printable homeschool weeks, planned around each child',
+    lead: 'Each week, CurricuLearn offers three topic ideas built from your child\u2019s interests and the skills they\u2019re ready for. You pick one, and it writes the week: five days of pages to print, and a teacher guide with the answers and the mistakes to watch for. Tell it how the week went, and the next week builds on it.',
+    askInvite: 'Ask for an invite',
+    createAccount: 'Create an account',
+    seeSample: 'See a sample week',
+    smallGroup: 'We\u2019re starting with a small group of families.',
+    howTitle: 'How a week works',
+    steps: [
+      {
+        title: 'Tell us about each child',
+        body: 'A first name, a math grade, a reading and writing grade, and what they love. Up to five children.',
+      },
+      {
+        title: 'Pick one of three ideas',
+        body: 'Every idea covers the same skills. You choose the topic your child will enjoy, or ask for different ideas.',
+      },
+      {
+        title: 'Print the week',
+        body: 'Your child\u2019s pages for Monday to Friday, your teacher guide and a prep sheet.',
+      },
+      {
+        title: 'Tell us how it went',
+        body: 'A quick check-in at the end of the week, or go skill by skill. The next week starts from there.',
+      },
+    ],
+    printTitle: 'What you print each week',
+    printed: [
+      {
+        title: 'Your child\u2019s pages',
+        body: 'Worksheets for each day, Monday to Friday, set in a typeface made for beginning readers.',
+      },
+      {
+        title: 'Your teacher guide',
+        body: 'The answers, what to say each day, and the mistakes children often make.',
+      },
+      {
+        title: 'Your prep sheet',
+        body: 'What to gather before Monday, and a few quick checks to do with your child.',
+      },
+    ],
+    sampleTitle: 'A sample week: weather, for kindergarten and first grade',
+    sampleBody:
+      'This sample has the child\u2019s pages and the teacher guide. Open them to read or print.',
+    samplePages: 'The child\u2019s pages',
+    sampleGuide: 'The teacher guide',
+    newTab: '(opens in a new tab)',
+    progressTitle: 'Progress in plain words',
+    progressBody:
+      'For each child you see what they have down, what is still shaky and what comes next, subject by subject.',
+    keepTitle: 'What we keep about your child',
+    keep: [
+      'A first name, grades and interests. No last name, photo or birthday.',
+      'Children don\u2019t have accounts or use the app. You do, and the week is on paper.',
+      'To write each week, an AI service reads your child\u2019s first name, grades, interests and any notes you add. Leave out anything private.',
+      'You can remove a child, with their weeks, check-ins and progress, at any time.',
+    ],
+    privacy: 'Privacy policy',
+    terms: 'Terms',
+    readPrivacy: 'Read the privacy policy',
+    openTitle: 'Create an account',
+    openBody:
+      'You need an email you can check. We send a 6-digit code to confirm it, and then you add your first child.',
+  },
+  inviteRequest: {
+    title: 'Ask for an invite',
+    body: 'We\u2019re opening CurricuLearn to a small group of families first. Leave your email and we\u2019ll send you an invite code when there\u2019s a place.',
+    email: 'Email',
+    grades: 'Grades you teach (optional)',
+    grade: (grade: string) => (grade === 'K' ? 'Kindergarten' : `Grade ${grade}`),
+    submit: 'Ask for an invite',
+    submitting: 'Sending\u2026',
+    note: 'We use your email only to send your invite.',
+    doneTitle: 'Thanks, we have your email',
+    doneBody: (email: string) =>
+      `We\u2019ll send an invite code to ${email} when there\u2019s a place for your family.`,
+  },
   signUp: {
     title: 'Create your account',
     intro: 'You need an invite code from us to sign up.',
+    askInvite: 'Don\u2019t have one? Ask for an invite',
+    introOpen: 'We\u2019ll send a 6-digit code to your email to confirm it.',
     familyName: 'Family name',
     email: 'Email',
     password: 'Password',
@@ -64,6 +147,8 @@ export const copy = {
     wrongEmailTitle: 'Need a different email?',
     wrongEmailBody:
       'Your invite code has been used. To sign up with a different email, ask the person who invited you for a new invite code.',
+    wrongEmailBodyOpen:
+      'To sign up with a different email, go back and create an account with that email.',
     backToSignIn: 'Back to sign in',
   },
   admin: {
@@ -80,6 +165,25 @@ export const copy = {
     inviteShownOnce: 'This code is shown only once. Copy it now.',
     inviteExpires: (date: string) => `Expires ${date}`,
     inviteFailed: 'We couldn\u2019t make a code just now. Please try again.',
+    requestsTitle: 'Invite requests',
+    requestsBody:
+      'Families who asked for an invite on the front page. Send an invite emails them a one-time code.',
+    requestsOpen:
+      'Sign-up is open, so families can create an account without a code. Requests made before it opened are still listed.',
+    requestsEmpty: 'No one is waiting for an invite.',
+    requestsFailed: 'We couldn\u2019t load the requests just now. Please try again.',
+    requestGrades: (grades: string) => `Grades: ${grades}`,
+    requestNoGrades: 'No grades given',
+    requestAsked: (date: string, times: number) =>
+      times > 1 ? `Asked ${date}, ${times} times in all` : `Asked ${date}`,
+    requestInvited: (date: string) => `Invite sent ${date}`,
+    requestSend: 'Send an invite',
+    requestSendAgain: 'Send a new invite',
+    requestSending: 'Sending\u2026',
+    requestSent: (email: string) => `Invite sent to ${email}.`,
+    requestRemove: 'Remove',
+    requestRemoveLabel: (email: string) => `Remove the request from ${email}`,
+    requestActionFailed: 'That didn\u2019t work just now. Please try again.',
   },
   states: {
     loadingLabel: 'Loading',

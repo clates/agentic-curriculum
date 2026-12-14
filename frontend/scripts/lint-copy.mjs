@@ -58,6 +58,9 @@ const TARGETS = [
   'app/this-week',
   'app/how-its-going',
   'app/login',
+  'app/signup',
+  'app/page.tsx',
+  'components/landing',
 ];
 
 export function targetFiles() {
