@@ -6,11 +6,13 @@ set, or no sign-in code is sent; see the [login reference](../reference/login.md
 
 ## Answer a request from the front page
 
-Families can ask for an invite on the front page. The admin panel lists the requests waiting.
+Nothing tells you a request has come in: check the admin panel.
 
-1. Sign in as an admin. Open "Admin" in the header.
-2. In "Invite requests", press "Send an invite" next to the email. The code goes to them by email,
-   with a link to the sign-up page. You don't see the code.
+1. Sign in as an admin. Open "Admin" in the header. "Invite requests" shows how many families are
+   waiting.
+2. Press "Send an invite" next to the email. The code goes to them by email, with a link to the
+   sign-up page. You don't see the code. If the card says the email already has an account,
+   nothing was sent.
 3. Press "Remove" for a request you won't answer.
 
 The request disappears once that family has created its account.
