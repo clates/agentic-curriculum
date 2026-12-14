@@ -279,6 +279,34 @@ def test_missing_folders_are_fine(env):
     assert erasure.erase_child(fam, "stu_ada").files_removed == 0
 
 
+def test_a_crash_while_removing_files_keeps_every_row(env, monkeypatch):
+    db, roots = env
+    fam = family()
+    seed_child(db, roots, fam, "stu_ada", "Adaline")
+
+    def crash(*_args):
+        raise RuntimeError("power cut")
+
+    monkeypatch.setattr(erasure, "_remove", crash)
+    with pytest.raises(RuntimeError):
+        erasure.erase_child(fam, "stu_ada")
+    assert whole(db, "stu_ada")
+
+
+def test_a_file_that_cannot_be_removed_is_reported_and_the_rows_still_go(env, monkeypatch):
+    db, roots = env
+    fam = family()
+    seed_child(db, roots, fam, "stu_ada", "Adaline")
+
+    def refuse(path):
+        raise PermissionError(path)
+
+    monkeypatch.setattr(erasure.shutil, "rmtree", refuse)
+    report = erasure.erase_child(fam, "stu_ada")
+    assert str(roots.artifacts / f"plan_stu_ada_{WEEK}") in report.files_left
+    assert gone(db, "stu_ada")
+
+
 def test_the_deleted_text_is_not_left_in_the_database_file(env):
     db, roots = env
     fam = family()
@@ -482,6 +510,7 @@ def test_a_family_with_an_admin_or_the_login_off_family_closes_from_the_command_
     assert c.get("/auth/me").json()["can_close_account"] is False
     r = c.post("/account/delete", json={"password": PASSWORD, "confirm": "delete"})
     assert r.status_code == 409
+    assert erasure.erase_family(fam, closable_only=True) is None  # checked again under the lock
     assert whole(db, "stu_ada")
 
 

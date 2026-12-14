@@ -54,6 +54,7 @@ def delete_account(
                 raise HTTPException(403, "wrong_password")
     finally:
         conn.close()
-    erasure.erase_family(family)
+    if erasure.erase_family(family, closable_only=True) is None:  # an admin or login came meanwhile
+        raise HTTPException(409, "use_the_command_line")
     clear_session_cookie(response, request)
     return {"deleted": True}

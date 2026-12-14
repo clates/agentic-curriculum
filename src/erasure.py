@@ -158,7 +158,8 @@ def _run(change) -> Report | None:
                 _remove(path, root, report)
             conn.execute("COMMIT")
         except BaseException:
-            conn.execute("ROLLBACK")
+            if conn.in_transaction:  # a failed COMMIT may have ended it already
+                conn.execute("ROLLBACK")
             raise
         conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     finally:
@@ -181,11 +182,14 @@ def erase_child(family_id: str, student_id: str) -> Report | None:
     return _run(change)
 
 
-def erase_family(family_id: str) -> Report:
+def erase_family(family_id: str, closable_only: bool = False) -> Report | None:
     """Erase a family: every child, every login, its settings and jobs, then the family row. A
-    second call finds nothing."""
+    second call finds nothing. ``closable_only``: None, changing nothing, unless the family may
+    close in the app (``store.family_can_close``, checked under the transaction's write lock)."""
 
     def change(conn):
+        if closable_only and not store.family_can_close(conn, family_id):
+            return None
         children = [
             r[0]
             for r in conn.execute(

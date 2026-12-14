@@ -94,6 +94,7 @@ def save_week(
     conn = _ps._get_connection()
     try:
         with conn:  # one transaction: all three writes or none
+            conn.execute("BEGIN IMMEDIATE")  # the profile check and the save see the same rows
             if new_student:
                 ensure_student(family_id, student_id, conn)
             elif not conn.execute(
