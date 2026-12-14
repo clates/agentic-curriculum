@@ -85,7 +85,7 @@ export function createInvite(): string {
   return out.trim().split(/\s+/).pop()!;
 }
 
-function mailTo(email: string): { body: string }[] {
+export function mailTo(email: string): { body: string }[] {
   if (!existsSync(OUTBOX)) return [];
   return readFileSync(OUTBOX, 'utf8')
     .split('\n')

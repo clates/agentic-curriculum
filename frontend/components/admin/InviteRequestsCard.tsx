@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -12,7 +13,6 @@ interface InviteRequest {
   email: string;
   grades: string[];
   requested_at: string;
-  last_requested_at: string;
   times_asked: number;
   invited_at: string | null;
 }
@@ -47,10 +47,17 @@ export function InviteRequestsCard() {
   });
   const busy = send.isPending || remove.isPending;
   const requests = list.data?.requests ?? [];
+  const waiting = requests.filter((r) => !r.invited_at).length;
+  const hasAccount = isAxiosError(send.error) && send.error.response?.status === 409;
 
   return (
     <Card className="mt-6">
       <h2 className="text-xl font-semibold text-neutral-900">{copy.admin.requestsTitle}</h2>
+      {list.data ? (
+        <p className="mt-2 text-lg font-semibold text-neutral-900">
+          {copy.admin.requestsWaiting(waiting)}
+        </p>
+      ) : null}
       <p className="mt-2 text-neutral-700">
         {list.data?.mode === 'open' ? copy.admin.requestsOpen : copy.admin.requestsBody}
       </p>
@@ -59,15 +66,13 @@ export function InviteRequestsCard() {
       </div>
       {send.isError || remove.isError ? (
         <p role="alert" className="text-neutral-700">
-          {copy.admin.requestActionFailed}
+          {hasAccount ? copy.admin.requestHasAccount : copy.admin.requestActionFailed}
         </p>
       ) : null}
       {list.isError ? (
         <p role="alert" className="mt-3 text-neutral-700">
           {copy.admin.requestsFailed}
         </p>
-      ) : list.data && requests.length === 0 ? (
-        <p className="mt-3 text-neutral-700">{copy.admin.requestsEmpty}</p>
       ) : (
         <ul className="mt-2 divide-y divide-neutral-200" data-testid="invite-requests">
           {requests.map((r) => (

@@ -170,7 +170,8 @@ export const copy = {
       'Families who asked on the front page. Their code goes straight to their email, so you won\u2019t see it.',
     requestsOpen:
       'Sign-up is open, so families can create an account without a code. Requests made before it opened are still listed.',
-    requestsEmpty: 'No one is waiting for an invite.',
+    requestsWaiting: (n: number) =>
+      n === 0 ? 'No one is waiting.' : n === 1 ? '1 family waiting' : `${n} families waiting`,
     requestsFailed: 'We couldn\u2019t load the requests just now. Please try again.',
     requestGrades: (grades: string) => `Grades: ${grades}`,
     requestNoGrades: 'No grades given',
@@ -183,6 +184,7 @@ export const copy = {
     requestSent: (email: string) => `Invite sent to ${email}.`,
     requestRemove: 'Remove',
     requestRemoveLabel: (email: string) => `Remove the request from ${email}`,
+    requestHasAccount: 'That email already has an account, so no invite was sent.',
     requestActionFailed: 'That didn\u2019t work just now. Please try again.',
   },
   states: {

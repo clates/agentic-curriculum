@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { copy } from '@/lib/copy';
 import { linkClass, primaryButton, secondaryButton } from '@/components/parent/classes';
 import { InviteRequestForm } from '@/components/landing/InviteRequestForm';
@@ -10,22 +11,14 @@ const SAMPLE = {
 };
 
 /** A section of the front page: a heading and plain text, set apart by space and one rule. */
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id?: string;
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section
       id={id}
-      aria-labelledby={`${id ?? title}-heading`}
+      aria-labelledby={`${id}-heading`}
       className="border-t border-neutral-200 py-10"
     >
-      <h2 id={`${id ?? title}-heading`} className="text-foreground text-2xl font-semibold">
+      <h2 id={`${id}-heading`} className="text-foreground text-2xl font-semibold">
         {title}
       </h2>
       {children}

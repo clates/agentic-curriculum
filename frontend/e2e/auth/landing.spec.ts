@@ -3,29 +3,31 @@
  * Runs in the login project (AUTH_REQUIRED=1, SIGNUP_MODE unset, so invite-only). The backend
  * writes mail to the outbox file the tests read.
  */
-import { test, familyTest, expect, PASSWORD, grant, latestCode, signIn } from '../fixtures/auth';
+import {
+  test,
+  familyTest,
+  expect,
+  PASSWORD,
+  grant,
+  latestCode,
+  mailTo,
+  signIn,
+  uniqueIp,
+} from '../fixtures/auth';
 import { expectNoViolations, expectNoBannedWords, uniqueId } from '../fixtures/parent';
 import { expectNoHorizontalScroll } from '../fixtures/e2e-hardening';
-import { readFileSync, existsSync } from 'node:fs';
 
-const OUTBOX =
-  process.env.E2E_AUTH_OUTBOX ??
-  `/tmp/e2e-outbox-${process.env.E2E_AUTH_BACKEND_PORT ?? 8184}.jsonl`;
-
-/** The newest invite code mailed to this address (10 characters, no 0 O 1 I L U). */
+/** The invite code (10 characters, no 0 O 1 I L U) in the newest mail to this address. */
 async function latestInvite(email: string): Promise<string> {
   let code = '';
   await expect
-    .poll(() => {
-      if (!existsSync(OUTBOX)) return '';
-      const mine = readFileSync(OUTBOX, 'utf8')
-        .split('\n')
-        .filter(Boolean)
-        .map((line) => JSON.parse(line))
-        .filter((m) => m.to.includes(email) && m.subject === 'Your CurricuLearn invite');
-      return (code =
-        mine.at(-1)?.body.match(/\b[ABCDEFGHJKMNPQRSTVWXYZ23456789]{10}\b/)?.[0] ?? '');
-    })
+    .poll(
+      () =>
+        (code =
+          mailTo(email)
+            .at(-1)
+            ?.body.match(/\b[A-HJKMNP-TV-Z2-9]{10}\b/)?.[0] ?? '')
+    )
     .not.toBe('');
   return code;
 }
@@ -33,7 +35,9 @@ async function latestInvite(email: string): Promise<string> {
 const newEmail = () => `${uniqueId('ask')}@example.com`.toLowerCase();
 
 test.describe('The front page', () => {
-  test('a visitor sees what it is, in plain words, without signing in', async ({ page }) => {
+  test('a visitor sees what it is, in plain words, without signing in, at 360px too', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
     await expect(
@@ -47,11 +51,7 @@ test.describe('The front page', () => {
     }
     await expectNoViolations(page);
     await expectNoBannedWords(page);
-  });
-
-  test('fits a 360px phone', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await page.goto('/');
     await expectNoHorizontalScroll(page, 'front page');
   });
 
@@ -102,7 +102,7 @@ test.describe('From request to account', () => {
       const email = newEmail();
       // The family asks, in its own browser.
       const family = await browser.newContext({
-        extraHTTPHeaders: { 'x-forwarded-for': '10.9.8.7' },
+        extraHTTPHeaders: { 'x-forwarded-for': uniqueIp() },
       });
       const visitor = await family.newPage();
       await visitor.goto('/');
@@ -115,11 +115,23 @@ test.describe('From request to account', () => {
       await page.goto('/login');
       await signIn(page, account);
       await page.goto('/admin');
+      await expect(page.getByText(/^\d+ famil(y|ies) waiting$/)).toBeVisible();
       const row = page
         .getByTestId('invite-requests')
         .getByRole('listitem')
         .filter({ hasText: email });
-      await row.getByRole('button', { name: 'Send an invite' }).click();
+      const send = row.getByRole('button', { name: 'Send an invite' });
+      // An email that already has an account gets a plain line (stubbed: the backend's 409).
+      await page.route(
+        '**/admin-api/invite-requests/*/invite',
+        (route) => route.fulfill({ status: 409, json: { detail: 'has_account' } }),
+        { times: 1 }
+      );
+      await send.click();
+      await expect(
+        page.getByText('That email already has an account, so no invite was sent.')
+      ).toBeVisible();
+      await send.click();
       await expect(page.getByText(`Invite sent to ${email}.`)).toBeVisible();
       await expectNoViolations(page);
       await expectNoHorizontalScroll(page, 'admin with requests');
