@@ -102,6 +102,15 @@ export const copy = {
     terms: 'Terms',
     readPrivacy: 'Read the privacy policy',
   },
+  notYet: {
+    privacyTitle: 'Privacy policy',
+    termsTitle: 'Terms of use',
+    privacy:
+      'Not yet implemented. This page will hold our privacy policy before we open to more families.',
+    terms:
+      'Not yet implemented. This page will hold our terms of use before we open to more families.',
+    home: 'Back to the front page',
+  },
   inviteRequest: {
     title: 'Ask for an invite',
     body: 'Leave your email and we\u2019ll send you an invite code when there\u2019s a place for your family.',

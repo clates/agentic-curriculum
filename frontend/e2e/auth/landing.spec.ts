@@ -63,6 +63,20 @@ test.describe('The front page', () => {
     expect(await res.text()).not.toContain('window.print()');
   });
 
+  test('the privacy and terms links open placeholders that say not yet implemented', async ({
+    page,
+  }) => {
+    for (const [link, heading] of [
+      ['Privacy policy', 'Privacy policy'],
+      ['Terms', 'Terms of use'],
+    ]) {
+      await page.goto('/');
+      await page.getByRole('contentinfo').getByRole('link', { name: link }).click();
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await expect(page.getByRole('note')).toContainText('Not yet implemented.');
+    }
+  });
+
   test('a bad email gets a plain message', async ({ page }) => {
     await page.goto('/');
     await page.getByLabel('Email').fill('not an email');
@@ -123,6 +137,8 @@ test.describe('From request to account', () => {
       ).toBeVisible();
       await send.click();
       await expect(page.getByText(`Invite sent to ${email}.`)).toBeVisible();
+      // The list has refreshed: the row now offers a new invite (axe runs on the settled card).
+      await expect(row.getByRole('button', { name: 'Send a new invite' })).toBeEnabled();
       await expectNoViolations(page);
       await expectNoHorizontalScroll(page, 'admin with requests');
 
