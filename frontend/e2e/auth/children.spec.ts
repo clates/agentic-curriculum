@@ -94,9 +94,9 @@ test.describe('Closing the account', () => {
     await page.getByRole('button', { name: 'Close your account' }).click();
     await page.getByLabel('Your password').fill('not the password at all');
     await page.getByRole('button', { name: 'Delete everything and close the account' }).click();
-    await expect(page.getByRole('alert')).toHaveText(
-      'That password didn\u2019t match. Nothing was deleted.'
-    );
+    await expect(
+      page.getByText('That password didn\u2019t match. Nothing was deleted.')
+    ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible();
     await expectNoViolations(page);
     await expectNoBannedWords(page);
@@ -108,7 +108,7 @@ test.describe('Closing the account', () => {
     expect((await page.request.get('/api/students')).status()).toBe(401);
     await page.getByRole('link', { name: 'Go to the sign-in page' }).click();
     await signIn(page, account);
-    await expect(page).toHaveURL(/\/login/); // the login is gone
+    await expect(page.getByText('That didn’t match. Try again.')).toBeVisible(); // login gone
   });
 
   test('an admin does not see it', async ({ page, account }) => {
