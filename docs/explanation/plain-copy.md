@@ -3,7 +3,8 @@
 The parent screens are written for someone standing at a printer with a child nearby. Every line
 should tell them what is true or what to do next, in their words. A short list of habits makes an
 interface read as machine-made and generic, and this app avoids them on purpose. The list follows
-the "LLM UI smells" checklist the project adopted in December 2026.
+the "LLM UI smells" checklist the project adopted in December 2026. The rules themselves, with
+their exceptions and checks, are in [Design rules](../reference/design-rules.md).
 
 ## The habits we keep out
 
@@ -28,10 +29,11 @@ the "LLM UI smells" checklist the project adopted in December 2026.
 ## Where the rules are enforced
 
 Four places hold these rules. The words the parent screens may not use sit in
-`frontend/lib/bannedWords.ts`, and `npm run lint:copy` checks the parent screens against them. All
+`frontend/lib/bannedWords.ts`, and `npm run lint:copy` checks the parent screens against them;
+`npm run lint:ui` checks the same screens and the admin screens for decoration. All
 parent wording lives in one file, `frontend/lib/copy.ts`. Model-written week ideas (titles and
 hooks) go through `_clean_text` in `src/outline_generator.py`, which rejects jargon, emoji and
-sales words so the model is asked to try again. Model-written weeks follow rule 2 in
+sales words so the model is asked to try again. Model-written weeks follow rules 2 and 14 in
 `src/authoring/prompts/rules.md`.
 
 The sales-word list is short on purpose. It leaves out words that are ordinary in a child's topic
@@ -40,6 +42,10 @@ costs one retry and the model says "repeating patterns" instead.
 
 The older desktop screens (Dashboard, Students, Plans, Progress Map) are only reachable when the
 login is off. They follow the same habits, but `lint:copy` doesn't cover them yet.
+
+Some rules no check can read: nesting, hype copy, repeated hints and the overall feel. So before
+merging a change to a screen, read each new string as a parent on a phone would, and look at the
+screen at 360px wide.
 
 ## Why a gate and not only a prompt
 
