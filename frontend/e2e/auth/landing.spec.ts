@@ -63,19 +63,6 @@ test.describe('The front page', () => {
     expect(await res.text()).not.toContain('window.print()');
   });
 
-  test('asking for an invite thanks the visitor and stores nothing about a child', async ({
-    page,
-  }) => {
-    const email = newEmail();
-    await page.goto('/');
-    await page.getByRole('link', { name: 'Ask for an invite' }).first().click();
-    await page.getByLabel('Email').fill(email);
-    await page.getByRole('checkbox', { name: 'Grade 1' }).check({ force: true });
-    await page.getByRole('button', { name: 'Ask for an invite' }).click();
-    await expect(page.getByRole('status')).toContainText(email);
-    await expectNoViolations(page);
-  });
-
   test('a bad email gets a plain message', async ({ page }) => {
     await page.goto('/');
     await page.getByLabel('Email').fill('not an email');
@@ -107,8 +94,10 @@ test.describe('From request to account', () => {
       const visitor = await family.newPage();
       await visitor.goto('/');
       await visitor.getByLabel('Email').fill(email);
+      await visitor.getByRole('checkbox', { name: 'Grade 1' }).check({ force: true });
       await visitor.getByRole('button', { name: 'Ask for an invite' }).click();
       await expect(visitor.getByRole('status')).toContainText(email);
+      await expectNoViolations(visitor);
 
       // The admin sends it.
       grant(account.username, 'admin');
@@ -148,6 +137,11 @@ test.describe('From request to account', () => {
       await visitor.getByLabel('Email').fill(email);
       await visitor.getByLabel('Password', { exact: true }).fill(PASSWORD);
       await visitor.getByLabel('Password again').fill(PASSWORD);
+      // Invite-only: a blank code is asked for, not called wrong.
+      await visitor.getByRole('button', { name: 'Create account' }).click();
+      await expect(
+        visitor.getByText('Enter the invite code from your invite email.')
+      ).toBeVisible();
       await visitor.getByLabel('Invite code').fill(invite);
       await visitor.getByRole('button', { name: 'Create account' }).click();
       await visitor.getByLabel('6-digit code').fill(await latestCode(email));
