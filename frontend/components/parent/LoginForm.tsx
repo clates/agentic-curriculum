@@ -54,7 +54,7 @@ export function LoginForm({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    usernameRef.current?.focus(); // on /signup the create step focuses its own first field
+    usernameRef.current?.focus();
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };

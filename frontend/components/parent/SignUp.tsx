@@ -25,17 +25,7 @@ function problemFor(error: unknown, whenBad: (detail: unknown) => string): strin
   return copy.login.couldNotReach;
 }
 
-function Page({
-  title,
-  intro,
-  after,
-  children,
-}: {
-  title: string;
-  intro: string;
-  after?: ReactNode;
-  children: ReactNode;
-}) {
+function Page({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
     <div className="bg-background min-h-screen">
       <main id="main" className="mx-auto max-w-sm px-4 py-12">
@@ -44,7 +34,6 @@ function Page({
         </Link>
         <h1 className="text-foreground mt-6 text-2xl font-semibold">{title}</h1>
         <p className="mt-2 text-neutral-700">{intro}</p>
-        {after}
         {children}
       </main>
     </div>
@@ -59,7 +48,6 @@ function Field(props: {
   autoComplete?: string;
   hint?: string;
   inputMode?: 'numeric';
-  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const id = `signup-${props.label.replace(/\W+/g, '-').toLowerCase()}`;
   return (
@@ -70,7 +58,6 @@ function Field(props: {
       {props.hint ? <p className="text-sm text-neutral-700">{props.hint}</p> : null}
       <input
         id={id}
-        ref={props.inputRef}
         type={props.type ?? 'text'}
         autoComplete={props.autoComplete}
         inputMode={props.inputMode}
@@ -97,8 +84,8 @@ export function CreateAccount({
   onRegistered: (email: string, password: string) => void;
   onBack: () => void;
 }) {
-  const firstField = useRef<HTMLInputElement>(null);
-  useEffect(() => firstField.current?.focus(), []);
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => form.current?.querySelector('input')?.focus(), []);
   const [values, setValues] = useState({
     family: '',
     email: '',
@@ -144,21 +131,14 @@ export function CreateAccount({
     <Page
       title={copy.signUp.title}
       intro={inviteRequired ? copy.signUp.intro : copy.signUp.introOpen}
-      after={
-        inviteRequired ? (
-          <Link href="/#request" className={`${linkButton} inline-flex items-center`}>
-            {copy.signUp.askInvite}
-          </Link>
-        ) : null
-      }
     >
-      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-        <Field
-          label={copy.signUp.familyName}
-          value={values.family}
-          onChange={set('family')}
-          inputRef={firstField}
-        />
+      {inviteRequired ? (
+        <Link href="/#request" className={`${linkButton} inline-flex items-center`}>
+          {copy.signUp.askInvite}
+        </Link>
+      ) : null}
+      <form ref={form} onSubmit={submit} className="mt-6 space-y-4" noValidate>
+        <Field label={copy.signUp.familyName} value={values.family} onChange={set('family')} />
         <Field
           label={copy.signUp.email}
           type="email"
