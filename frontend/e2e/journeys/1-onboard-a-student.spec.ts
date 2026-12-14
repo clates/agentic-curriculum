@@ -31,7 +31,7 @@ test.describe('1.1 Add a child', () => {
     await page.getByRole('button', { name: 'Add Student' }).first().click();
     await expect(page.getByLabel('Student ID')).toHaveCount(0);
     await page.getByRole('button', { name: 'Create Student' }).click();
-    await expect(page.getByText('Name is required')).toBeVisible();
+    await expect(page.getByText('Add a first name')).toBeVisible();
   });
 
   test('the form flags a missing birthday', async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe('1.1 Add a child', () => {
     await page.getByRole('button', { name: 'Add Student' }).first().click();
     await page.getByLabel('Full Name').fill('Test Name');
     await page.getByRole('button', { name: 'Create Student' }).click();
-    await expect(page.getByText('Format: YYYY-MM-DD')).toBeVisible();
+    await expect(page.getByText('Pick a birthday')).toBeVisible();
   });
 
   test('the parent can back out with Cancel or Escape', async ({ page }) => {

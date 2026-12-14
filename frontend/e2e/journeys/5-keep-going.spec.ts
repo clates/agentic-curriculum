@@ -7,9 +7,14 @@
  * Most of this journey is still ahead of the product. The pending steps below are the target.
  */
 import { test, expect } from '../fixtures/test';
-import { createStudent, createPacket, submitFeedback } from '../fixtures/api';
+import {
+  createStudent,
+  createPacket,
+  submitFeedback,
+  waitForGeneratedPlans,
+} from '../fixtures/api';
 import { repeatIdentity } from '../fixtures/e2e-hardening';
-import { stubCalls, waitForNtfy } from '../fixtures/stub';
+import { stubCalls } from '../fixtures/stub';
 
 test.describe('5.1 The dashboard tells the truth', () => {
   const STUDENT_ID_0 = 'e2e-dashboard-y3z4';
@@ -70,8 +75,8 @@ test.describe('5.2 The next week adapts', () => {
       await createStudent(request, id, { name, birthday });
       await createPacket(request, id, `${id}-pkt-001`);
     }
-    // Feedback kicks off background generation of the next plans (trio_generator). The LLM and
-    // ntfy calls it makes land on the static stub, never on a real service.
+    // Feedback kicks off background generation of the next plans (trio_generator). The LLM
+    // calls it makes land on the static stub, never on a real service.
     await submitFeedback(request, FED_ID, `${FED_ID}-pkt-001`, {
       mastery: 'MASTERED',
       quantity: 0,
@@ -87,11 +92,8 @@ test.describe('5.2 The next week adapts', () => {
     });
   });
 
-  test('after feedback, three fresh plans are generated and the parent is notified', async ({
-    page,
-    request,
-  }) => {
-    await waitForNtfy(request, `Plans ready for ${FED_NAME}`);
+  test('after feedback, three fresh plans are generated', async ({ page, request }) => {
+    await waitForGeneratedPlans(request, FED_ID);
 
     const calls = await stubCalls(request, { student: FED_ID });
     const scaffolds = calls.filter((c) => c.kind === 'scaffold');
@@ -108,8 +110,8 @@ test.describe('5.2 The next week adapts', () => {
   test('after "Too Much" feedback, the next week asks for fewer activities', async ({
     request,
   }) => {
-    await waitForNtfy(request, `Plans ready for ${BASE_NAME}`);
-    await waitForNtfy(request, `Plans ready for ${HEAVY_NAME}`);
+    await waitForGeneratedPlans(request, BASE_ID);
+    await waitForGeneratedPlans(request, HEAVY_ID);
 
     // The canned reply does not change with the request, so this asserts what the product asked
     // the model for: the scaffold prompt's per-day activity target.

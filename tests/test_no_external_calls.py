@@ -17,7 +17,7 @@ from tests.conftest import ExternalNetworkBlocked
 SRC = Path(__file__).resolve().parents[1] / "src"
 
 # Modules allowed to make outbound calls (HTTP or SMTP), and the env var that redirects each one.
-OUTBOUND_HTTP_ALLOWLIST = {"ntfy.py": "NTFY_URL", "mailer.py": "SMTP_HOST"}  # unset = off
+OUTBOUND_HTTP_ALLOWLIST = {"mailer.py": "SMTP_HOST"}  # unset = off
 
 HTTP_CLIENT_PATTERN = re.compile(
     r"^\s*(?:import|from)\s+(requests|httpx|aiohttp|urllib\.request|http\.client|smtplib)\b",
@@ -90,7 +90,6 @@ def test_outbound_http_only_from_allowlisted_env_driven_modules():
 def test_hermetic_env_is_applied_to_every_test():
     assert os.environ["LLM_BASE_URL"].startswith("http://127.0.0.1:")
     assert os.environ["OPENAI_BASE_URL"].startswith("http://127.0.0.1:")
-    assert os.environ["NTFY_URL"].startswith("http://127.0.0.1:")
     assert os.environ["OPENROUTER_API_KEY"] == "pytest-not-a-real-key"
     assert os.environ["OPENAI_API_KEY"] == "pytest-not-a-real-key"
 

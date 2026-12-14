@@ -27,9 +27,9 @@ test.describe('Every page', () => {
     });
   }
 
-  test('/ sends the parent to the dashboard', async ({ page }) => {
+  test('/ sends the parent to This week', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/week$/);
   });
 });
 

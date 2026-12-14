@@ -6,8 +6,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ padding = 'md', className = '', children, ...props }, ref) => {
-    const baseStyles =
-      'bg-white border border-neutral-200 rounded-md shadow-sm hover:shadow-md transition-shadow duration-200';
+    const baseStyles = 'bg-white border border-neutral-200 rounded-md';
 
     const paddings = {
       sm: 'p-4',

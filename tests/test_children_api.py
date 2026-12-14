@@ -454,3 +454,74 @@ def test_login_off_students_is_unchanged(db):
     assert c.post("/students", json=LEGACY).status_code == 201  # no id: server picks one
     assert c.post("/students", json={**LEGACY, "student_id": "kid_0"}).status_code == 400
     assert len(kids(db)) == 7
+
+
+# --- PATCH /children/<id>: edit a child ------------------------------------------------------
+
+
+def _meta(db: Path, sid: str) -> dict:
+    [(meta,)] = rows(db, "SELECT metadata_blob FROM student_profiles WHERE student_id=?", (sid,))
+    return json.loads(meta)
+
+
+def test_edit_changes_only_the_fields_sent(db):
+    c = TestClient(main.app)
+    sid = c.post("/children", json=CHILD).json()["student_id"]
+    r = c.patch(f"/children/{sid}", json={"interests": [" volcanoes "], "math_grade": 4})
+    assert r.status_code == 200, r.text
+    assert r.json()["metadata"]["interests"] == ["volcanoes"]
+    assert _meta(db, sid) == {
+        "name": "Ada",
+        "interests": ["volcanoes"],
+        "math_grade": 4,
+        "la_grade": 2,
+        "notes": "Loves short tasks.",
+        "grade_level": 2,
+    }
+
+
+def test_edit_reading_grade_moves_grade_level_with_it(db):
+    c = TestClient(main.app)
+    sid = c.post("/children", json=CHILD).json()["student_id"]
+    assert c.patch(f"/children/{sid}", json={"la_grade": 0}).status_code == 200
+    meta = _meta(db, sid)
+    assert meta["la_grade"] == 0 and meta["grade_level"] == 0
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"name": ""},
+        {"name": "x" * 41},
+        {"name": None},
+        {"math_grade": 9},
+        {"math_grade": "3"},
+        {"interests": ["a"] * 9},
+        {"notes": "n" * 501},
+        {"birthday": "2018-01-01"},
+        {"avatar_url": "https://example.com/a.png"},
+    ],
+)
+def test_edit_refuses_what_add_refuses(db, change):
+    c = TestClient(main.app)
+    sid = c.post("/children", json=CHILD).json()["student_id"]
+    before = _meta(db, sid)
+    assert c.patch(f"/children/{sid}", json=change).status_code == 422
+    assert _meta(db, sid) == before
+
+
+def test_edit_an_unknown_child_is_404(db):
+    assert (
+        TestClient(main.app).patch("/children/stu_missing00", json={"name": "Bo"}).status_code
+        == 404
+    )
+
+
+def test_login_on_edit_reaches_only_the_callers_children(families, db):
+    a, b = signed_in("parenta"), signed_in("parentb")
+    sid = a.post("/children", json=CHILD).json()["student_id"]
+    assert b.patch(f"/children/{sid}", json={"name": "Mallory"}).status_code == 404
+    assert _meta(db, sid)["name"] == "Ada"
+    assert TestClient(main.app).patch(f"/children/{sid}", json={"name": "Eve"}).status_code == 401
+    assert a.patch(f"/children/{sid}", json={"name": "Adele"}).status_code == 200
+    assert _meta(db, sid)["name"] == "Adele"

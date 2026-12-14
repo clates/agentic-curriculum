@@ -14,15 +14,25 @@ import ReactFlow, {
 import dagre from 'dagre';
 import 'reactflow/dist/style.css';
 
-// [background, text, border]: green for mastered, blue for ready, grey for locked.
+// [background, text, border], from the Ruled Paper palette: sage for mastered, rule blue for
+// ready, ink grey for locked.
 const COLORS: Record<string, [string, string, string]> = {
-  mastered: ['#dcfce7', '#166534', '#86efac'],
-  ready: ['#dbeafe', '#1e40af', '#93c5fd'],
-  locked: ['#f3f4f6', '#6b7280', '#d1d5db'],
+  mastered: ['var(--color-sage-100)', 'var(--color-sage-800)', 'var(--color-sage-300)'],
+  ready: ['var(--color-primary-100)', 'var(--color-primary-800)', 'var(--color-primary-300)'],
+  locked: ['var(--color-neutral-100)', 'var(--color-neutral-600)', 'var(--color-neutral-300)'],
+};
+
+// Colour is never the only signal: each state also has a word on the node and a border style
+// (dashed for "not yet"), and the legend on the progress page uses the same words and borders.
+const STATE_LABELS: Record<string, string> = {
+  mastered: 'Has it',
+  ready: 'Ready to learn',
+  locked: 'Not yet',
 };
 
 const StandardNode = memo(({ data }: any) => {
-  const [background, color, borderColor] = COLORS[data.state] ?? COLORS.locked;
+  const state = COLORS[data.state] ? data.state : 'locked';
+  const [background, color, borderColor] = COLORS[state];
   return (
     <div
       className="px-4 py-2 shadow-md rounded-xl border-2 transition-all flex flex-col justify-center items-center text-center"
@@ -30,14 +40,16 @@ const StandardNode = memo(({ data }: any) => {
         background,
         color,
         borderColor,
+        borderStyle: state === 'locked' ? 'dashed' : 'solid',
         width: '220px',
         height: '100px',
       }}
     >
       <Handle type="target" position={Position.Top} className="w-3 h-3 !bg-neutral-400" />
-      <div className="font-bold text-sm leading-tight mb-1 overflow-hidden line-clamp-3">
+      <div className="font-bold text-sm leading-tight mb-1 overflow-hidden line-clamp-2">
         {data.label}
       </div>
+      <div className="text-xs font-medium">{STATE_LABELS[state]}</div>
       {data.idLabel && <div className="text-[10px] opacity-60 font-mono">{data.idLabel}</div>}
       <Handle type="source" position={Position.Bottom} className="w-3 h-3 !bg-neutral-400" />
     </div>
