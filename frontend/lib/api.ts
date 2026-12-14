@@ -41,6 +41,8 @@ export interface StudentMetadata {
   avatar_url?: string;
   notes?: string;
   interests?: string[];
+  math_grade?: number;
+  la_grade?: number;
 }
 
 // Weekly packet types

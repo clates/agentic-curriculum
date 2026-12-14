@@ -40,20 +40,16 @@ export function ChildrenList() {
                   const name = child.firstName || copy.childPage.noName;
                   return (
                     <li key={child.student_id} className="py-4">
-                      <h2 className="text-foreground text-lg font-semibold">{name}</h2>
+                      <h2 className="text-lg font-semibold">
+                        <Link href={`/children/${child.student_id}`} className={linkClass}>
+                          {name}
+                        </Link>
+                      </h2>
                       <p className="text-neutral-700">
-                        {child.hasGrades
+                        {child.math_grade != null && child.la_grade != null
                           ? copy.children.grades(grade(child.math_grade), grade(child.la_grade))
                           : copy.children.noGrades}
                       </p>
-                      <div className="mt-1 flex flex-wrap gap-x-6">
-                        <Link href={`/children/${child.student_id}`} className={linkClass}>
-                          {copy.children.open(name)}
-                        </Link>
-                        <Link href={`/children/${child.student_id}/edit`} className={linkClass}>
-                          {copy.children.edit(name)}
-                        </Link>
-                      </div>
                     </li>
                   );
                 })}
