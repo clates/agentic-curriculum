@@ -3,16 +3,17 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { copy } from '@/lib/copy';
+import { primaryButton } from '@/components/parent/classes';
 
-export const primaryButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md bg-primary-600 px-6 py-3 font-medium text-white hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
+// The class strings live in a plain module so server components (the front page) can use them.
+export { linkClass, primaryButton, secondaryButton } from '@/components/parent/classes';
 
-/** An underlined text link with a 44px tap target. */
-export const linkClass =
-  'text-primary-700 inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
+export const dangerButton =
+  'inline-flex min-h-11 items-center justify-center rounded-md bg-danger-600 px-6 py-3 font-medium text-white hover:bg-danger-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600 disabled:cursor-not-allowed disabled:opacity-60';
 
-export const secondaryButton =
-  'inline-flex min-h-11 items-center justify-center rounded-md border-2 border-primary-600 bg-white px-6 py-3 font-medium text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
+/** A text input or select, full width. */
+export const field =
+  'mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
 
 /** The quiet link back to This week, above a screen's heading. */
 export function BackLink({ label, href = '/week' }: { label: string; href?: string }) {
@@ -52,6 +53,7 @@ export function DonePanel({
 /** Shown while data loads. Announces itself politely to screen readers. */
 export function LoadingState({ label = copy.states.loadingLabel }: { label?: string }) {
   return (
+    // design-rules: allow, the pulse runs only while the data is loading.
     <div role="status" aria-live="polite" className="animate-pulse space-y-4 py-4">
       <span className="sr-only">{label}</span>
       <div className="h-8 w-40 rounded bg-neutral-200" aria-hidden="true" />

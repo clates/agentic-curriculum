@@ -22,7 +22,7 @@ async function openAdd(page: Page) {
 }
 
 async function fillChild(page: Page, name: string) {
-  await page.getByLabel('Full Name').fill(name);
+  await page.getByLabel('First name').fill(name);
   await page.getByLabel('Birthday').fill('2018-01-15');
 }
 

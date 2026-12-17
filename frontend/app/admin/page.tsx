@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { AdminOnly } from '@/components/admin/AdminOnly';
 import { Card } from '@/components/ui/Card';
 import { InviteCard } from '@/components/admin/InviteCard';
+import { InviteRequestsCard } from '@/components/admin/InviteRequestsCard';
 import { copy } from '@/lib/copy';
 import { BuildLine } from '@/components/BuildLine';
 
@@ -23,6 +24,7 @@ export default function AdminPage() {
             {copy.admin.loopTitle}
           </Link>
         </Card>
+        <InviteRequestsCard />
         <InviteCard />
         <BuildLine />
       </main>

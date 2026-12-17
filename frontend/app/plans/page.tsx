@@ -242,11 +242,11 @@ export default function PlansPage() {
                     </svg>
                     <div>
                       <h3 className="text-foreground mb-1 font-semibold">
-                        Your Feedback Shapes Future Lessons
+                        Tell us how each week went
                       </h3>
                       <p className="text-sm text-neutral-700">
-                        Click on a plan to view details, then provide feedback to help the AI
-                        understand which concepts your student has mastered.
+                        Open a plan to see its days, then say how it went. The next plan builds on
+                        what you tell us.
                       </p>
                     </div>
                   </div>
@@ -278,9 +278,6 @@ export default function PlansPage() {
                               Week of {formatDate(packet.week_of)}
                             </p>
                           </div>
-                          <Badge variant={packet.status === 'ready' ? 'success' : 'default'}>
-                            {packet.status}
-                          </Badge>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4 text-sm">
@@ -546,7 +543,7 @@ export default function PlansPage() {
             <p className="text-neutral-600">
               {selectedPacket.has_feedback
                 ? `Update how ${selectedPacket.studentName} did with this week’s plan.`
-                : `Help the AI understand how ${selectedPacket.studentName} did with this week’s plan.`}
+                : `How did ${selectedPacket.studentName} do with this week’s plan?`}
             </p>
 
             {/* Mastery Rating */}
@@ -625,7 +622,7 @@ export default function PlansPage() {
         onClose={() => setGenerateModalOpen(false)}
         students={modalStudents}
         onSuccess={() => {
-          showToast('Plan is being generated! The page will refresh when complete.', 'success');
+          showToast('Writing the plan. This page updates when it is ready.', 'success');
         }}
       />
     </div>

@@ -83,6 +83,7 @@ Full spec: [`api_reference.yaml`](../../api_reference.yaml), also at
 | Resources | `GET /students/{id}/weekly-packets/{id}/worksheets`, `GET /students/{id}/worksheet-artifacts/{id}` |
 | Feedback | `POST /students/{id}/weekly-packets/{id}/feedback` ([Friday form](friday-form.md)) |
 | Curriculum | `GET /curriculum/graph/{subject}`, `GET /students/{id}/progress-map/{subject}`, `GET /students/{id}/coverage` ([details](children.md#get-studentsstudent_idcoverage)) |
+| Account | `POST /account/delete` ([details](deleting-data.md)) |
 | System | `GET /health`, `GET /system/options` |
 
 ## Model settings

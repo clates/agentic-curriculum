@@ -244,6 +244,19 @@ def delete_session(conn: sqlite3.Connection, token: str | None) -> None:
         conn.execute("DELETE FROM auth_session WHERE token_hash=?", (token_hash(token),))
 
 
+def family_can_close(conn: sqlite3.Connection, family_id: str) -> bool:
+    """A family may close its own account unless it is the login-off family or any login in it is
+    an admin (closing erases every login in the family; those go through the command line)."""
+    return (
+        family_id != DEFAULT_FAMILY
+        and not conn.execute(
+            "SELECT 1 FROM user_permission p JOIN app_user u ON u.id = p.user_id "
+            "WHERE u.family_id = ? AND p.permission = 'admin'",
+            (family_id,),
+        ).fetchone()
+    )
+
+
 def clear_attempts(conn: sqlite3.Connection, username: str | None = None) -> int:
     """Forget lockout state: one user's rows (their 'user' row and every 'user_ip' row, for the
     sign-in name and for the registration keys 'register:<name>' and 'verify:<name>'), or all

@@ -15,8 +15,9 @@ import { expectNoViolations, expectNoBannedWords } from '../fixtures/parent';
 import { shot } from '../fixtures/shots';
 
 test.describe('Landing and signing in', () => {
-  test('the first page is the login form, accessibly and in plain words', async ({ page }) => {
+  test('the sign-in page is accessible and in plain words', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
     await expect(page.getByLabel('Username')).toBeFocused();
@@ -34,7 +35,7 @@ test.describe('Landing and signing in', () => {
     page,
     account,
   }) => {
-    await page.goto('/');
+    await page.goto('/login');
     await signIn(page, account);
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();

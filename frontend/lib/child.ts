@@ -1,6 +1,7 @@
 import { isAxiosError } from 'axios';
 import { useQuery } from '@tanstack/react-query';
-import { parseMetadata, studentsApi } from '@/lib/api';
+import { studentsApi } from '@/lib/api';
+import { childQuery } from '@/lib/childProfile';
 import { PARENT_QUERY } from '@/lib/parentQuery';
 
 export interface SubjectCoverage {
@@ -12,15 +13,7 @@ export interface SubjectCoverage {
 
 /** The child's first name. A missing or someone else's child answers 404, so `data` stays empty. */
 export function useChildName(studentId: string) {
-  return useQuery({
-    queryKey: ['child-name', studentId],
-    queryFn: async (): Promise<string> => {
-      const data = await studentsApi.getStudent(studentId);
-      const name = parseMetadata(data.metadata_blob)?.name ?? '';
-      return name.trim().split(/\s+/)[0];
-    },
-    ...PARENT_QUERY,
-  });
+  return useQuery({ ...childQuery(studentId), select: (child) => child.firstName });
 }
 
 /** Per subject, counts of solid, shaky and still-to-come skills. */

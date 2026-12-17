@@ -4,6 +4,19 @@ This guide shows you how to let a new family create an account. Sign-up needs an
 the family must be able to receive email. The server needs `SMTP_HOST` and the other mail settings
 set, or no sign-in code is sent; see the [login reference](../reference/login.md#settings).
 
+## Answer a request from the front page
+
+Nothing tells you a request has come in: check the admin panel.
+
+1. Sign in as an admin. Open "Admin" in the header. "Invite requests" shows how many families are
+   waiting.
+2. Press "Send an invite" next to the email. The code goes to them by email, with a link to the
+   sign-up page. You don't see the code. If the card says the email already has an account,
+   nothing was sent.
+3. Press "Remove" for a request you won't answer.
+
+The request disappears once that family has created its account.
+
 ## Make a code in the admin panel
 
 1. Sign in as an admin. Open "Admin" in the header.
