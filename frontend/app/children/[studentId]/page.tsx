@@ -8,6 +8,7 @@ import { isNotFound, useChildName } from '@/lib/child';
 import {
   BackLink,
   EmptyState,
+  linkClass,
   LoadingState,
   ErrorState,
   primaryButton,
@@ -68,6 +69,9 @@ export default function ChildPage({ params }: { params: Promise<{ studentId: str
     <>
       <BackLink label={copy.childPage.back} />
       <h1 className="text-foreground text-2xl font-semibold">{name}</h1>
+      <Link href={`/children/${studentId}/edit`} className={linkClass}>
+        {copy.children.edit(name)}
+      </Link>
       <PastWeeks studentId={studentId} name={name} />
       <Coverage studentId={studentId} />
     </>

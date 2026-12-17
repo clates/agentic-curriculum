@@ -38,3 +38,7 @@ export function safeNext(raw: string | null | undefined, fallback = DEFAULT_LAND
 export function loginRequired(): boolean {
   return ['1', 'true', 'yes', 'on'].includes((process.env['AUTH_REQUIRED'] ?? '').toLowerCase());
 }
+
+/** Pages anyone may open with the login on: the front page, sign-in and sign-up, and the policy
+ * pages they link to. Everything else needs a session cookie (see proxy.ts). */
+export const PUBLIC_PAGES = ['/', '/login', '/signup', '/privacy', '/terms'];

@@ -93,6 +93,7 @@ def author(ctx: JobContext) -> None:
                 student_id=plan.student_id,
                 packet_id=packet_id,
                 week_of=plan.week_start,
+                new_student=False,  # a child removed while this ran must not come back
                 client=_llm_client(),
                 db_path=ctx.db_path,
             )

@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
 import { NEW_FAMILY_LANDING, safeNext } from '@/lib/auth';
 import { copy } from '@/lib/copy';
-import { primaryButton } from '@/components/parent/states';
+import { field, primaryButton } from '@/components/parent/classes';
 import { CheckEmail, CreateAccount, WrongEmail } from '@/components/parent/SignUp';
 
 type Problem =
@@ -22,11 +23,9 @@ const MESSAGES = {
   failed: copy.login.couldNotReach,
 };
 
-const field =
-  'mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
-
-/** The default landing page when a login is needed: username, password, and a calm way in. */
-export function LoginForm() {
+/** Sign-in and the steps to create an account. /login starts at sign-in, /signup at "Create your
+ * account". */
+export function LoginForm({ startAt = 'signin' }: { startAt?: 'signin' | 'create' }) {
   const asked = useSearchParams().get('next');
   const next = safeNext(asked);
   // After confirming the email: the page they were sent from, else a new family's welcome page.
@@ -36,7 +35,7 @@ export function LoginForm() {
   const [visible, setVisible] = useState(false);
   const [sending, setSending] = useState(false);
   const [waiting, setWaiting] = useState(false);
-  const [step, setStep] = useState<'signin' | 'create' | 'code' | 'wrongEmail'>('signin');
+  const [step, setStep] = useState<'signin' | 'create' | 'code' | 'wrongEmail'>(startAt);
   const [problem, setProblem] = useState<Problem>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -122,7 +121,9 @@ export function LoginForm() {
   return (
     <div className="bg-background min-h-screen">
       <main id="main" className="mx-auto max-w-sm px-4 py-12">
-        <p className="text-primary-700 text-xl font-semibold">{copy.app.name}</p>
+        <Link href="/" className="text-primary-700 text-xl font-semibold">
+          {copy.app.name}
+        </Link>
         <h1 className="text-foreground mt-6 text-2xl font-semibold">{copy.login.title}</h1>
         <p className="mt-2 text-neutral-700">{copy.login.intro}</p>
 

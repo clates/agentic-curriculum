@@ -497,11 +497,11 @@ def feed_forward(
 def _run_record(packet_id: str) -> dict[str, Any] | None:
     """The authoring run record saved next to the week (cost, model, rewrites), if there is one."""
     try:
-        from authoring.pipeline import _runs_dir  # type: ignore
+        from authoring.pipeline import runs_dir  # type: ignore
     except ImportError:  # pragma: no cover - package-relative import in some contexts
-        from .authoring.pipeline import _runs_dir  # type: ignore
+        from .authoring.pipeline import runs_dir  # type: ignore
     name = os.path.basename(packet_id)  # never a path from the request
-    path = os.path.join(_runs_dir(), f"{name}.json")
+    path = os.path.join(runs_dir(), f"{name}.json")
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)

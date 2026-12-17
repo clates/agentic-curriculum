@@ -55,9 +55,14 @@ const TARGETS = [
   'lib/copy.ts',
   'components/parent',
   'app/week',
+  'app/children',
+  'app/welcome',
   'app/this-week',
   'app/how-its-going',
   'app/login',
+  'app/signup',
+  'app/page.tsx',
+  'components/landing',
 ];
 
 export function targetFiles() {
