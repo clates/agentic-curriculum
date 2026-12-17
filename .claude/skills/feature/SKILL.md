@@ -34,7 +34,9 @@ Follow AGENTS.md §7 (never commit to `main`; verify the branch isn't already me
 
 ## 5. Implement
 
-Match surrounding style. Before committing, on every file you touched:
+Match surrounding style. For any change to a screen or to text a parent or child reads, follow
+`docs/reference/design-rules.md`: parent wording goes in `frontend/lib/copy.ts`, and nothing is
+added for decoration alone. Before committing, on every file you touched:
 `venv/bin/python -m ruff check --fix <files> && venv/bin/python -m black <files>` for Python,
 `npm run format` for frontend files. Pre-commit hooks enforce these.
 
@@ -53,7 +55,7 @@ Use the `/test` skill. While iterating, run single files/specs; before the PR, a
 
 ```bash
 venv/bin/python -m pytest tests/ -v --tb=short
-cd frontend && npm run type-check && npm run format:check && npm run test:e2e
+cd frontend && npm run type-check && npm run format:check && npm run lint:copy && npm run lint:ui && npm run test:e2e
 ```
 
 All green before opening the PR. Report failures verbatim — never weaken an existing test to pass.

@@ -1,8 +1,27 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SESSION_COOKIE, loginRequired } from '@/lib/auth';
+import { PUBLIC_PAGES, SESSION_COOKIE, loginRequired } from '@/lib/auth';
 
 /**
- * Sends a visitor without a session to /login, remembering where they were going.
+ * The older desktop screens that send a family to the parent screen that replaces them when login is on. The path itself and
+ * anything under it (`/plans/abc`) go; the query string is dropped. /progress is not here: it
+ * stays reachable.
+ */
+export const OLD_SCREENS: Record<string, string> = {
+  '/dashboard': '/week',
+  '/plans': '/week',
+  '/students': '/children',
+};
+
+function parentScreenFor(pathname: string): string | undefined {
+  for (const [old, parentScreen] of Object.entries(OLD_SCREENS)) {
+    if (pathname === old || pathname.startsWith(`${old}/`)) return parentScreen;
+  }
+  return undefined;
+}
+
+/**
+ * Sends a visitor without a session to /login, remembering where they were going. The pages in
+ * PUBLIC_PAGES (the front page, sign-in, sign-up) stay open.
  *
  * Only active when AUTH_REQUIRED is on (read here on the server, at request time). It checks that
  * the cookie exists, nothing more: the backend is the one that says whether a session is real, and
@@ -13,7 +32,17 @@ export function proxy(request: NextRequest) {
   if (!loginRequired()) return NextResponse.next();
 
   const { pathname, search } = request.nextUrl;
-  if (pathname === '/login' || pathname.startsWith('/api/')) return NextResponse.next();
+  if (PUBLIC_PAGES.includes(pathname) || pathname.startsWith('/api/')) return NextResponse.next();
+
+  // With login on, families use the parent screens; the older ones stay for a self-hosted server
+  // without login (returned above). Someone without a session goes via /week on to /login.
+  const parentScreen = parentScreenFor(pathname);
+  if (parentScreen) {
+    const url = request.nextUrl.clone();
+    url.pathname = parentScreen;
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
   if (request.cookies.get(SESSION_COOKIE)?.value) return NextResponse.next();
 
   const url = request.nextUrl.clone();

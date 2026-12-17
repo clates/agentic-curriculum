@@ -248,39 +248,6 @@ def ensure_student(family_id: str, student_id: str, conn: sqlite3.Connection | N
             conn.close()
 
 
-def delete_student(student_id: str) -> bool:
-    """Delete a student and their packets; False if not found. A locked DB raises
-    sqlite3.OperationalError after the busy timeout."""
-    conn = sqlite3.connect(DB_FILE)
-    conn.execute("PRAGMA busy_timeout = 5000")  # 5s timeout instead of hanging forever
-    conn.execute("PRAGMA foreign_keys = ON")
-    cursor = conn.cursor()
-
-    try:
-        # Delete packets first — their FK cascade removes daily_lessons,
-        # worksheet_artifacts, and packet_feedback automatically.
-        # weekly_packets may not exist in minimal test DBs, so ignore if absent.
-        try:
-            cursor.execute(
-                "DELETE FROM weekly_packets WHERE student_id = ?",
-                (student_id,),
-            )
-        except sqlite3.OperationalError as e:
-            if "no such table" not in str(e):
-                raise
-        cursor.execute(
-            "DELETE FROM student_profiles WHERE student_id = ?",
-            (student_id,),
-        )
-        conn.commit()
-        return cursor.rowcount > 0
-    except sqlite3.OperationalError:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
-
-
 def ensure_database_initialized() -> None:
     """
     Check if the database has the required tables, and if not, initialize them.
