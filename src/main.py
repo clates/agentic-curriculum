@@ -24,7 +24,6 @@ from db_utils import (
     add_child,
     get_db_path,
     create_student,
-    delete_student,
     get_student_profile,
     list_students,
     update_student,
@@ -61,6 +60,8 @@ from week_plan import PlanNotFound
 import jobs
 import loop_integration
 from admin_api import router as admin_api_router
+from account_api import router as account_router
+import erasure
 from loop_admin import router as loop_admin_router
 from weekdoc.render import render_packet, render_prep_sheet, render_teacher_guide
 from worksheet_html_renderer import build_print_packet_html
@@ -105,6 +106,7 @@ app = FastAPI(lifespan=_lifespan, dependencies=[Depends(auth_gate)], **_docs_off
 app.include_router(auth_router)
 app.include_router(loop_admin_router)
 app.include_router(admin_api_router)
+app.include_router(account_router)
 app.add_middleware(AuthBodyLimit)
 app.add_exception_handler(RequestValidationError, invalid_request_handler)
 
@@ -535,17 +537,18 @@ def update_student_endpoint(
 
 
 @app.delete("/student/{student_id}", status_code=204)
-def delete_student_endpoint(student_id: str = Depends(owned_student_id)):
-    """Delete a student profile."""
+def delete_student_endpoint(
+    student_id: str = Depends(owned_student_id), family: str = Depends(current_family)
+):
+    """Erase a child, rows and files (erasure.py)."""
     try:
-        deleted = delete_student(student_id)
+        erased = erasure.erase_child(family, student_id)
     except sqlite3.OperationalError as e:
         raise HTTPException(
             status_code=503,
             detail="Database temporarily unavailable — please retry",
         ) from e
-
-    if not deleted:
+    if erased is None:
         raise HTTPException(status_code=404, detail="Student not found")
 
 

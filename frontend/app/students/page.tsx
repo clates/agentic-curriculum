@@ -212,7 +212,6 @@ export default function StudentsPage() {
                       <h3 className="text-foreground text-lg font-semibold">
                         {metadata?.name || 'Unknown'}
                       </h3>
-                      <p className="text-sm text-neutral-600">ID: {student.student_id}</p>
                       <p className="text-sm text-neutral-500">
                         Birthday: {metadata?.birthday || 'Not set'}
                       </p>
@@ -248,25 +247,13 @@ export default function StudentsPage() {
           title={isEditing ? 'Edit Student' : 'Add New Student'}
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {editingStudent && (
-              <Input
-                id="field-student_id"
-                label="Student ID"
-                value={editingStudent}
-                readOnly
-                disabled
-                className="cursor-not-allowed bg-neutral-100"
-              />
-            )}
-
-            <Input label="Full Name" {...register('name')} error={errors.name?.message} />
+            <Input label="First name" {...register('name')} error={errors.name?.message} />
 
             <Input
               label="Birthday"
               type="date"
               {...register('birthday')}
               error={errors.birthday?.message}
-              helperText="Format: YYYY-MM-DD"
             />
 
             <Input
@@ -278,7 +265,7 @@ export default function StudentsPage() {
             <Input
               label="Interests (optional)"
               {...register('interests')}
-              helperText="What they love, separated by commas (e.g., dinosaurs, baking, soccer). We build weekly topics from these."
+              helperText="What they love, separated by commas, such as dinosaurs, baking, soccer."
             />
 
             <div>
@@ -289,7 +276,7 @@ export default function StudentsPage() {
                 {...register('notes')}
                 className="text-foreground focus:border-primary-500 focus:ring-primary-100 w-full rounded-sm border-2 border-neutral-300 bg-white px-4 py-3 text-base focus:ring-3 focus:outline-none"
                 rows={3}
-                placeholder="Any special notes about this student..."
+                placeholder="Anything we should know about how they learn"
               />
             </div>
 
@@ -338,8 +325,7 @@ export default function StudentsPage() {
                   Cancel
                 </Button>
                 <Button
-                  variant="primary"
-                  className="bg-danger-600 hover:bg-danger-700"
+                  variant="danger"
                   onClick={() => deleteMutation.mutate(deletingStudent)}
                   disabled={deleteMutation.isPending}
                 >

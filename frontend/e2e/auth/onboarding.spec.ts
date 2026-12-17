@@ -182,17 +182,18 @@ test.describe('Welcome and adding children', () => {
     await addChildViaApi(page, 'Ada');
     await page.goto('/week');
     await page.getByTestId('tab-bar').getByRole('link', { name: 'Children' }).click();
-    await expect(page).toHaveURL(/\/students$/);
+    await expect(page).toHaveURL(/\/children$/);
+    await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Add a child' }).first().click();
-    await expect(page).toHaveURL(/\/children\/new\?from=students$/);
+    await expect(page).toHaveURL(/\/children\/new\?from=children$/);
     await expect(page.getByLabel('Math grade')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add Student' })).toHaveCount(0);
     await expect(page.locator('#main').getByRole('link', { name: 'Children' })).toHaveAttribute(
       'href',
-      '/students'
+      '/children'
     );
     await fillChild(page, 'Ben');
-    await expect(page).toHaveURL(/\/students$/);
+    await expect(page).toHaveURL(/\/children$/);
     await expect(page.getByRole('heading', { name: 'Ben', exact: true })).toBeVisible();
   });
 
