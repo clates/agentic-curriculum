@@ -93,7 +93,7 @@ test.describe('Parent shell', () => {
     expect(box!.y + box!.height).toBeGreaterThanOrEqual(viewport.height - 1);
     await expect(bar.locator('a[aria-current="page"]')).toHaveText('This week');
     await bar.getByRole('link', { name: 'Children' }).click();
-    await expect(page).toHaveURL(/\/students$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/children$/, { timeout: 30_000 });
   });
 });
 

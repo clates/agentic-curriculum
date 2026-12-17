@@ -194,6 +194,9 @@ $DOMAIN_LINES
 # Login on, cookies HTTPS-only. Make the first account after the first deploy (see docs/how-to/set-up-a-server.md).
 AUTH_REQUIRED=1
 COOKIE_SECURE=1
+
+# Sign-up: invite-only unless this says open. Open lets anyone make an account (and spend model credit).
+#SIGNUP_MODE=open
 ENVEOF
   chown "$DEPLOY_USER:$DEPLOY_USER" "$ENV_FILE"
   chmod 600 "$ENV_FILE"
