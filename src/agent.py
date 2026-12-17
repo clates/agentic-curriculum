@@ -1,7 +1,7 @@
 """
 agent.py
 
-LLM-based agent for generating lesson plans using OpenAI API.
+LLM-based agent for generating lesson plans through the src/llm model layer (OpenRouter).
 """
 
 from datetime import UTC, datetime, timedelta
@@ -12,19 +12,18 @@ import re
 import hashlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Any, Callable, cast
-from openai import OpenAI
+from typing import Any
 from pydantic import ValidationError
 
 # Add parent directory to path for imports
 sys.path.insert(0, os.path.dirname(__file__))
+from llm import CostCapExceeded, LLMClient, UsageContext, default_client  # noqa: E402
 
 try:  # Prefer package-relative imports when available
     from .db_utils import get_student_profile
     from .logic import get_filtered_standards
     from .resource_models import ResourceRequests
     from .worksheet_requests import build_worksheets_from_requests, WorksheetArtifactPlan
-    from .worksheets import Worksheet, ReadingWorksheet
     from .packet_store import save_weekly_packet
     from .worksheet_html_renderer import render_worksheet_html, HTML_SUPPORTED_KINDS
 except ImportError:  # Fallback for direct script execution
@@ -37,10 +36,8 @@ except ImportError:  # Fallback for direct script execution
     from packet_store import save_weekly_packet  # type: ignore
 
 
-# Maximum number of concurrent threads for generating daily lesson plans.
-# Default is 5 (one per weekday). Raising this may reduce latency but
-# increases OpenAI rate-limit pressure and local CPU usage.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# Concurrent daily-plan calls; 5 is one per weekday. More adds provider rate-limit pressure.
 MAX_DAILY_PLAN_THREADS = int(os.environ.get("MAX_DAILY_PLAN_THREADS", "5"))
 LOG_DIR = PROJECT_ROOT / "logs"
 GENERATE_WEEKLY_DIR = LOG_DIR / "generate-weekly"
@@ -146,7 +143,6 @@ class GenerationLogger:
         self.run_id = datetime.now().strftime("%Y%m%dT%H%M%S_%f")
         self.base_dir = GENERATE_WEEKLY_DIR / self.run_id
         self.daily_dir = self.base_dir / "daily_plans"
-        self.base_dir.mkdir(parents=True, exist_ok=True)
         self.daily_dir.mkdir(parents=True, exist_ok=True)
         self._day_slug_cache: dict[str, str] = {}
         self._day_slug_counts: dict[str, int] = {}
@@ -178,9 +174,24 @@ class GenerationLogger:
         return slug
 
     def _daily_path(self, day_label: str, suffix: str = "") -> Path:
-        slug = self._day_slug(day_label)
-        filename = f"{slug}{suffix}.json"
-        return self.daily_dir / filename
+        return self.daily_dir / f"{self._day_slug(day_label)}{suffix}.json"
+
+    def _write_exchange(
+        self, path: Path, request_payload: dict, response_payload: dict | None, error: str | None
+    ) -> None:
+        payload: dict[str, Any] = {"request": request_payload}
+        if response_payload is not None:
+            payload["response"] = response_payload
+        if error:
+            payload["error"] = error
+        self._write_json(path, payload)
+
+    def _write_content(
+        self, path: Path, parsed_content: dict | None, raw_content: str, error: str | None
+    ) -> None:
+        if parsed_content is None:
+            parsed_content = {"error": error or "parse_error", "raw_content": raw_content}
+        self._write_json(path, parsed_content)
 
     def log_weekly_scaffold_exchange(
         self,
@@ -188,12 +199,8 @@ class GenerationLogger:
         response_payload: dict | None = None,
         error: str | None = None,
     ) -> None:
-        payload: dict[str, Any] = {"request": request_payload}
-        if response_payload is not None:
-            payload["response"] = response_payload
-        if error:
-            payload["error"] = error
-        self._write_json(self.base_dir / "weekly_scaffold_llm_exchange.json", payload)
+        path = self.base_dir / "weekly_scaffold_llm_exchange.json"
+        self._write_exchange(path, request_payload, response_payload, error)
 
     def log_weekly_scaffold_content(
         self,
@@ -201,13 +208,8 @@ class GenerationLogger:
         raw_content: str,
         error: str | None = None,
     ) -> None:
-        if parsed_content is not None:
-            self._write_json(self.base_dir / "weekly_scaffold.json", parsed_content)
-        else:
-            self._write_json(
-                self.base_dir / "weekly_scaffold.json",
-                {"error": error or "parse_error", "raw_content": raw_content},
-            )
+        path = self.base_dir / "weekly_scaffold.json"
+        self._write_content(path, parsed_content, raw_content, error)
 
     def log_weekly_plan(self, weekly_plan: dict) -> None:
         self._write_json(self.base_dir / "weekly_plan.json", weekly_plan)
@@ -219,12 +221,8 @@ class GenerationLogger:
         response_payload: dict | None = None,
         error: str | None = None,
     ) -> None:
-        payload: dict[str, Any] = {"request": request_payload}
-        if response_payload is not None:
-            payload["response"] = response_payload
-        if error:
-            payload["error"] = error
-        self._write_json(self._daily_path(day_label, "_llm_exchange"), payload)
+        path = self._daily_path(day_label, "_llm_exchange")
+        self._write_exchange(path, request_payload, response_payload, error)
 
     def log_daily_response(
         self,
@@ -233,13 +231,8 @@ class GenerationLogger:
         raw_content: str,
         error: str | None = None,
     ) -> None:
-        if parsed_content is not None:
-            self._write_json(self._daily_path(day_label, "_response"), parsed_content)
-        else:
-            self._write_json(
-                self._daily_path(day_label, "_response"),
-                {"error": error or "parse_error", "raw_content": raw_content},
-            )
+        path = self._daily_path(day_label, "_response")
+        self._write_content(path, parsed_content, raw_content, error)
 
     def log_daily_plan(self, day_label: str, plan_payload: dict) -> None:
         self._write_json(self._daily_path(day_label), plan_payload)
@@ -258,29 +251,17 @@ class GenerationLogger:
 
 
 def create_lesson_plan_prompt(standard: dict, rules: dict) -> str:
-    """
-    Build the system prompt for the LLM to generate a lesson plan.
-
-    Args:
-        standard: Dictionary containing standard information (standard_id, subject, description, etc.)
-        rules: Dictionary containing parent rules (allowed_materials, parent_notes, etc.)
-
-    Returns:
-        A string containing the formatted prompt for the LLM
-    """
-    # Extract allowed materials and parent notes from rules
+    """The user prompt for one lesson plan, from a standard and the parent's rules."""
     allowed_materials = rules.get("allowed_materials", [])
-    # Default to keeping procedures under 3 steps if parent_notes not provided
     parent_notes = rules.get("parent_notes", "keep procedures under 3 steps")
 
-    # Build the prompt
     resource_guidance = f"""{RESOURCE_GUIDANCE}
 
 Example (trim fields you do not need):
 {RESOURCE_FEW_SHOT_JSON}
 """
 
-    prompt = f"""You are an expert K-12 educator. Create a lesson plan for the following educational standard.
+    return f"""You are an expert K-12 educator. Create a lesson plan for the following educational standard.
 
 Standard: {standard.get('description', '')}
 Subject: {standard.get('subject', '')}
@@ -316,17 +297,39 @@ Respond ONLY with valid JSON:
 If no worksheet is needed, omit the entire `resources` key.
 """
 
-    return prompt
-
 
 def _resolve_day_standards(assignment: dict, standards_by_id: dict, standards: list) -> list:
     """Return the ordered list of standards referenced by an assignment."""
     standard_ids = assignment.get("standard_ids", [])
-    day_standards = [standards_by_id.get(sid) for sid in standard_ids if sid in standards_by_id]
-    day_standards = [s for s in day_standards if s is not None]
-    if not day_standards:
-        day_standards = [standards[0]] if standards else []
-    return day_standards
+    day_standards = [standards_by_id[sid] for sid in standard_ids if sid in standards_by_id]
+    return day_standards or standards[:1]
+
+
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+SYSTEM_MESSAGE = "You are a helpful K-12 education assistant. Always respond with valid JSON only."
+
+
+def _json_request(client: LLMClient, task: str, prompt: str) -> tuple[list[dict], dict]:
+    """The chat messages for ``prompt`` and the request record the generation log keeps."""
+    messages = [
+        {"role": "system", "content": SYSTEM_MESSAGE},
+        {"role": "user", "content": prompt},
+    ]
+    request_payload = {
+        "task": task,
+        "model": client.config(task).model,
+        "messages": messages,
+        "response_format": {"type": "json_object"},
+    }
+    return messages, request_payload
+
+
+def _fallback_assignments(standards: list) -> list[dict]:
+    """One standard per weekday, used when the scaffold call fails."""
+    return [
+        {"day": day, "standard_ids": [s.get("standard_id")], "focus": f"Day {i+1} focus"}
+        for i, (day, s) in enumerate(zip(WEEKDAYS, standards, strict=False))
+    ]
 
 
 def _create_fallback_lesson_plan(day_standards: list, rules: dict) -> dict:
@@ -434,9 +437,7 @@ def _render_worksheet_artifacts(
             try:
                 html_content = render_worksheet_html(plan.kind, plan.html_data, day_label)
             except Exception as exc:
-                artifact_errors.append(
-                    {"kind": plan.kind, "format": "html", "message": str(exc)}
-                )
+                artifact_errors.append({"kind": plan.kind, "format": "html", "message": str(exc)})
                 if generation_logger:
                     generation_logger.log_daily_error(day_label, "artifact_render", str(exc))
                 continue
@@ -503,23 +504,15 @@ def _build_day_plan(
     standards_by_id: dict,
     standards: list,
     rules: dict,
-    client: OpenAI,
-    model: str,
+    client: LLMClient,
     plan_id: str,
+    usage: UsageContext | None = None,
     generation_logger: GenerationLogger | None = None,
 ) -> dict:
     """Generate one day's plan inside the thread pool with deterministic fallbacks.
 
-    Args:
-        assignment: Dict containing `day`, `standard_ids`, and optional `focus` keys.
-        standards_by_id: Lookup of standard_id -> standard metadata.
-        standards: List of candidate standards (used for fallback selection).
-        rules: Parent preference metadata (materials, notes, etc.).
-        client: Thread-safe OpenAI client instance.
-        model: OpenAI model name.
-
-    Returns:
-        Dict with `day`, `lesson_plan`, `standard`, `standards`, and `focus` keys.
+    ``assignment`` holds `day`, `standard_ids` and an optional `focus`; ``usage`` is who the call
+    is billed to. Returns a dict with `day`, `lesson_plan`, `standard`, `standards` and `focus`.
     """
     day = assignment.get("day") or ""
     day_focus = assignment.get("focus", "") or ""
@@ -540,36 +533,26 @@ def _build_day_plan(
         prompt += f"\n\nDay Focus: {day_focus}"
 
     resources_model: ResourceRequests | None = None
-
-    messages = [
-        {
-            "role": "system",
-            "content": "You are a helpful K-12 education assistant. Always respond with valid JSON only.",
-        },
-        {"role": "user", "content": prompt},
-    ]
-    llm_request_payload = {
-        "model": model,
-        "messages": messages,
-        "temperature": 0.7,
-        "response_format": {"type": "json_object"},
-    }
+    messages, llm_request_payload = _json_request(client, "lesson", prompt)
 
     try:
-        response = client.chat.completions.create(**llm_request_payload)
+        response = client.complete(
+            "lesson", messages, response_format={"type": "json_object"}, usage=usage
+        )
+    except CostCapExceeded:
+        raise  # a budget stop is not a model failure: never degrade silently to fallback content
     except Exception as e:
         if generation_logger:
             generation_logger.log_daily_llm_exchange(day, llm_request_payload, error=str(e))
             generation_logger.log_daily_error(day, "request_failed", str(e), llm_request_payload)
         print(f"Warning: Failed to generate lesson plan for {day}: {e}")
         lesson_plan = _create_fallback_lesson_plan(day_standards, rules)
-        resources_model = None
     else:
         if generation_logger:
             generation_logger.log_daily_llm_exchange(
                 day, llm_request_payload, response.model_dump()
             )
-        response_content = response.choices[0].message.content or "{}"
+        response_content = response.text or "{}"
         try:
             payload = json.loads(response_content)
         except json.JSONDecodeError as e:
@@ -577,7 +560,6 @@ def _build_day_plan(
             if generation_logger:
                 generation_logger.log_daily_response(day, None, response_content, str(e))
             lesson_plan = _create_fallback_lesson_plan(day_standards, rules)
-            resources_model = None
         else:
             lesson_plan, resources_model = _extract_lesson_and_resources(payload, day)
             if generation_logger:
@@ -629,40 +611,32 @@ def _build_day_plan(
     return day_payload
 
 
-def generate_weekly_plan(student_id: str, grade_level: int, subject: str) -> dict:
+def _make_client() -> LLMClient:
+    return default_client()
+
+
+def generate_weekly_plan(
+    student_id: str,
+    grade_level: int,
+    subject: str,
+    *,
+    usage: UsageContext | None = None,
+    family_id: str = "fam_local",
+) -> dict:
+    """Generate (and save) a student's weekly plan: one scaffold call, then one call per day.
+
+    Raises ValueError if the student or their standards are missing or the API key is not set,
+    and CostCapExceeded if the family's model budget is used up (no fallback content is made).
     """
-    Generate a weekly lesson plan for a student using LLM.
+    # Provider/key/model come from src/llm (OPENROUTER_API_KEY, legacy OPENAI_* still honoured).
+    # The client is stateless and thread-safe, so one instance serves all executor workers.
+    client = _make_client()
+    usage = usage or UsageContext(family_id=family_id, student_id=student_id)
 
-    Args:
-        student_id: Unique identifier for the student
-        grade_level: Grade level for the standards
-        subject: Subject area (may be overridden by theme rules)
-
-    Returns:
-        A dictionary containing the complete weekly plan with daily lesson plans
-
-    Raises:
-        ValueError: If student not found or API key not set
-    """
-    # Check for OpenAI API key
-    api_key = os.environ.get("OPENAI_API_KEY")
-    if not api_key:
-        raise ValueError("OPENAI_API_KEY environment variable not set")
-
-    # Get base URL and model from environment variables with defaults
-    base_url = os.environ.get("OPENAI_BASE_URL", None)
-    model = os.environ.get("OPENAI_MODEL", "gpt-3.5-turbo")
-
-    # Initialize OpenAI client. The official SDK client is stateless and thread-safe,
-    # so we reuse a single instance across the executor workers below.
-    client = OpenAI(api_key=api_key, base_url=base_url)
-
-    # Get student profile and parse rules
     student_profile = get_student_profile(student_id)
     if student_profile is None:
         raise ValueError(f"Student with id '{student_id}' not found")
 
-    # Parse plan_rules_blob to get rules
     rules = json.loads(student_profile["plan_rules_blob"] or "{}")
 
     # Get standards for the student. We request more than 5 to have flexibility
@@ -764,78 +738,47 @@ Respond with a JSON object in this exact format:
   ]
 }}"""
 
-    scaffold_messages = [
-        {
-            "role": "system",
-            "content": "You are a helpful K-12 education assistant. Always respond with valid JSON only.",
-        },
-        {"role": "user", "content": scaffold_prompt},
-    ]
-    scaffold_request_payload = {
-        "model": model,
-        "messages": scaffold_messages,
-        "temperature": 0.7,
-        "response_format": {"type": "json_object"},
-    }
+    scaffold_messages, scaffold_request_payload = _json_request(client, "scaffold", scaffold_prompt)
 
     scaffold_raw_content = ""
     try:
-        scaffold_response = client.chat.completions.create(**scaffold_request_payload)
+        scaffold_response = client.complete(
+            "scaffold", scaffold_messages, response_format={"type": "json_object"}, usage=usage
+        )
         scaffold_dump = scaffold_response.model_dump()
-        scaffold_raw_content = scaffold_response.choices[0].message.content or "{}"
+        scaffold_raw_content = scaffold_response.text or "{}"
         generation_logger.log_weekly_scaffold_exchange(scaffold_request_payload, scaffold_dump)
         weekly_scaffold = json.loads(scaffold_raw_content)
+    except CostCapExceeded:
+        raise
     except json.JSONDecodeError as e:
         print(f"Warning: Failed to parse scaffold JSON: {e}")
         generation_logger.log_weekly_scaffold_content(None, scaffold_raw_content, str(e))
         weekly_overview = "Weekly plan using standard curriculum progression"
-        daily_assignments = [
-            {
-                "day": day,
-                "standard_ids": [standards[i].get("standard_id")],
-                "focus": f"Day {i+1} focus",
-            }
-            for i, day in enumerate(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])
-            if i < len(standards)
-        ]
+        daily_assignments = _fallback_assignments(standards)
     except Exception as e:
         print(f"Warning: Failed to generate scaffold: {e}")
         generation_logger.log_weekly_scaffold_exchange(scaffold_request_payload, error=str(e))
-        generation_logger.log_weekly_scaffold_content(None, scaffold_raw_content or "", str(e))
+        generation_logger.log_weekly_scaffold_content(None, scaffold_raw_content, str(e))
         weekly_overview = "Weekly plan using standard curriculum progression"
-        daily_assignments = [
-            {
-                "day": day,
-                "standard_ids": [standards[i].get("standard_id")],
-                "focus": f"Day {i+1} focus",
-            }
-            for i, day in enumerate(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])
-            if i < len(standards)
-        ]
+        daily_assignments = _fallback_assignments(standards)
     else:
         generation_logger.log_weekly_scaffold_content(weekly_scaffold, scaffold_raw_content)
         daily_assignments = weekly_scaffold.get("daily_assignments", [])
         weekly_overview = weekly_scaffold.get("weekly_overview", "")
 
-    # Ensure we have exactly 5 days
-    days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
-    if len(daily_assignments) != 5:
-        # Adjust to exactly 5 days
+    if len(daily_assignments) != 5:  # pad or trim to exactly Monday-Friday
         while len(daily_assignments) < 5:
+            n = len(daily_assignments)
             daily_assignments.append(
                 {
-                    "day": days[len(daily_assignments)],
-                    "standard_ids": [
-                        standards[min(len(daily_assignments), len(standards) - 1)].get(
-                            "standard_id"
-                        )
-                    ],
+                    "day": WEEKDAYS[n],
+                    "standard_ids": [standards[min(n, len(standards) - 1)].get("standard_id")],
                     "focus": "Additional practice",
                 }
             )
         daily_assignments = daily_assignments[:5]
 
-    # Create a lookup for standards by ID
     standards_by_id = {s.get("standard_id"): s for s in standards}
 
     # Build daily plan concurrently based on scaffold
@@ -851,8 +794,8 @@ Respond with a JSON object in this exact format:
                 standards,
                 rules,
                 client,
-                model,
                 plan_id,
+                usage,
                 generation_logger,
             ): idx
             for idx, assignment in enumerate(daily_assignments)
@@ -862,6 +805,8 @@ Respond with a JSON object in this exact format:
             idx = future_map[future]
             try:
                 daily_plan[idx] = future.result()
+            except CostCapExceeded:
+                raise
             except Exception as e:
                 print(f"Warning: Daily plan generation failed for index {idx}: {e}")
                 assignment = daily_assignments[idx]
@@ -896,7 +841,7 @@ Respond with a JSON object in this exact format:
     generation_logger.log_weekly_plan(weekly_plan)
 
     try:
-        save_weekly_packet(weekly_plan)
+        save_weekly_packet(weekly_plan, family_id=family_id)
     except Exception as exc:  # pragma: no cover - relies on sqlite errors
         print(f"Error: Failed to persist weekly packet {plan_id}: {exc}")
         raise

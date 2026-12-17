@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -9,27 +10,50 @@ import { Button, Input, Modal } from '@/components/ui';
 import { Navigation } from '@/components/Navigation';
 import { studentsApi, parseMetadata } from '@/lib/api';
 import { useStudents } from '@/lib/hooks';
+import { useMe } from '@/lib/useMe';
+import { copy } from '@/lib/copy';
+import { primaryButton } from '@/components/parent/states';
 
-// Validation schema
+// "dinosaurs, baking" -> ['dinosaurs', 'baking'] (the weekly topics are built from these)
+function parseInterests(raw: string | undefined): string[] {
+  return (raw ?? '')
+    .split(/[,;\n]/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 8);
+}
+
 const studentSchema = z.object({
-  student_id: z
+  name: z.string().trim().min(1, 'Add a first name').max(80, 'Keep the name under 80 characters'),
+  birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a birthday'),
+  avatar_url: z
     .string()
-    .min(1, 'Student ID is required')
-    .regex(/^[a-z0-9_]+$/, 'Use lowercase letters, numbers, and underscores only'),
-  name: z.string().min(1, 'Name is required'),
-  birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format: YYYY-MM-DD'),
-  avatar_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
-  notes: z.string().optional(),
+    .url('Use a full link to a picture')
+    .startsWith('https://', 'Use a link that starts with https://')
+    .optional()
+    .or(z.literal('')),
+  notes: z.string().max(2000, 'Keep notes under 2,000 characters').optional(),
+  interests: z.string().optional(),
 });
 
 type StudentFormData = z.infer<typeof studentSchema>;
+
+const toMetadata = (data: StudentFormData) => ({
+  name: data.name,
+  birthday: data.birthday,
+  avatar_url: data.avatar_url || undefined,
+  notes: data.notes || undefined,
+  interests: parseInterests(data.interests),
+});
 
 export default function StudentsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<string | null>(null);
   const [deletingStudent, setDeletingStudent] = useState<string | null>(null);
 
-  const { data: students, isLoading } = useStudents();
+  const { data: students, isLoading: studentsLoading } = useStudents();
+  const me = useMe();
+  const isLoading = studentsLoading || me.isLoading;
   const queryClient = useQueryClient();
 
   const {
@@ -49,57 +73,40 @@ export default function StudentsPage() {
       if (student) {
         const metadata = parseMetadata(student.metadata_blob);
         if (metadata) {
-          setValue('student_id', student.student_id);
           setValue('name', metadata.name);
           setValue('birthday', metadata.birthday);
           setValue('avatar_url', metadata.avatar_url || '');
           setValue('notes', metadata.notes || '');
+          setValue('interests', (metadata.interests ?? []).join(', '));
         }
         setIsModalOpen(true);
       }
     }
   }, [editingStudent, students, setValue]);
 
-  // Create student mutation
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingStudent(null);
+    reset();
+  };
+
+  const onSaved = () => {
+    queryClient.invalidateQueries({ queryKey: ['students'] });
+    handleCloseModal();
+  };
+
   const createMutation = useMutation({
     mutationFn: (data: StudentFormData) =>
-      studentsApi.createStudent({
-        student_id: data.student_id,
-        metadata: {
-          name: data.name,
-          birthday: data.birthday,
-          avatar_url: data.avatar_url || undefined,
-          notes: data.notes || undefined,
-        },
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['students'] });
-      setIsModalOpen(false);
-      setEditingStudent(null);
-      reset();
-    },
+      studentsApi.createStudent({ metadata: toMetadata(data) }), // the server picks the id
+    onSuccess: onSaved,
   });
 
-  // Update student mutation
   const updateMutation = useMutation({
-    mutationFn: (data: StudentFormData) =>
-      studentsApi.updateStudent(data.student_id, {
-        metadata: {
-          name: data.name,
-          birthday: data.birthday,
-          avatar_url: data.avatar_url || undefined,
-          notes: data.notes || undefined,
-        },
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['students'] });
-      setIsModalOpen(false);
-      setEditingStudent(null);
-      reset();
-    },
+    mutationFn: ({ id, data }: { id: string; data: StudentFormData }) =>
+      studentsApi.updateStudent(id, { metadata: toMetadata(data) }),
+    onSuccess: onSaved,
   });
 
-  // Delete student mutation
   const deleteMutation = useMutation({
     mutationFn: (studentId: string) => studentsApi.deleteStudent(studentId),
     onSuccess: () => {
@@ -108,28 +115,15 @@ export default function StudentsPage() {
     },
   });
 
-  const onSubmit = (data: StudentFormData) => {
-    if (editingStudent) {
-      updateMutation.mutate(data);
-    } else {
-      createMutation.mutate(data);
-    }
-  };
-
-  const handleDelete = (studentId: string) => {
-    deleteMutation.mutate(studentId);
-  };
+  const onSubmit = (data: StudentFormData) =>
+    editingStudent
+      ? updateMutation.mutate({ id: editingStudent, data })
+      : createMutation.mutate(data);
 
   const handleAddNew = () => {
     setEditingStudent(null);
     reset();
     setIsModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setEditingStudent(null);
-    reset();
   };
 
   if (isLoading) {
@@ -154,6 +148,14 @@ export default function StudentsPage() {
 
   const isEditing = !!editingStudent;
   const activeMutation = isEditing ? updateMutation : createMutation;
+  // Login on: a new child goes through the parent form (two grades, first week), not this one.
+  const addButton = me.data?.auth_required ? (
+    <Link href="/children/new?from=students" className={primaryButton}>
+      {copy.childForm.addButton}
+    </Link>
+  ) : (
+    <Button onClick={handleAddNew}>Add Student</Button>
+  );
 
   return (
     <div className="bg-background min-h-screen">
@@ -164,7 +166,7 @@ export default function StudentsPage() {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <h1 className="text-foreground text-3xl font-semibold">Manage Students</h1>
-          <Button onClick={handleAddNew}>Add Student</Button>
+          {addButton}
         </div>
 
         {/* Students List */}
@@ -185,7 +187,7 @@ export default function StudentsPage() {
             </svg>
             <h3 className="text-foreground mb-2 text-lg font-medium">No Students Yet</h3>
             <p className="mb-4 text-neutral-600">Get started by adding your first student</p>
-            <Button onClick={handleAddNew}>Add Student</Button>
+            {addButton}
           </div>
         ) : (
           <div className="space-y-4">
@@ -210,7 +212,6 @@ export default function StudentsPage() {
                       <h3 className="text-foreground text-lg font-semibold">
                         {metadata?.name || 'Unknown'}
                       </h3>
-                      <p className="text-sm text-neutral-600">ID: {student.student_id}</p>
                       <p className="text-sm text-neutral-500">
                         Birthday: {metadata?.birthday || 'Not set'}
                       </p>
@@ -246,29 +247,25 @@ export default function StudentsPage() {
           title={isEditing ? 'Edit Student' : 'Add New Student'}
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <Input
-              label="Student ID"
-              {...register('student_id')}
-              error={errors.student_id?.message}
-              helperText="Use lowercase letters, numbers, and underscores (e.g., student_01)"
-              disabled={isEditing}
-              className={isEditing ? 'cursor-not-allowed bg-neutral-100' : ''}
-            />
-
-            <Input label="Full Name" {...register('name')} error={errors.name?.message} />
+            <Input label="First name" {...register('name')} error={errors.name?.message} />
 
             <Input
               label="Birthday"
               type="date"
               {...register('birthday')}
               error={errors.birthday?.message}
-              helperText="Format: YYYY-MM-DD"
             />
 
             <Input
               label="Avatar URL (optional)"
               {...register('avatar_url')}
               error={errors.avatar_url?.message}
+            />
+
+            <Input
+              label="Interests (optional)"
+              {...register('interests')}
+              helperText="What they love, separated by commas, such as dinosaurs, baking, soccer."
             />
 
             <div>
@@ -279,7 +276,7 @@ export default function StudentsPage() {
                 {...register('notes')}
                 className="text-foreground focus:border-primary-500 focus:ring-primary-100 w-full rounded-sm border-2 border-neutral-300 bg-white px-4 py-3 text-base focus:ring-3 focus:outline-none"
                 rows={3}
-                placeholder="Any special notes about this student..."
+                placeholder="Anything we should know about how they learn"
               />
             </div>
 
@@ -328,9 +325,8 @@ export default function StudentsPage() {
                   Cancel
                 </Button>
                 <Button
-                  variant="primary"
-                  className="bg-danger-600 hover:bg-danger-700"
-                  onClick={() => handleDelete(deletingStudent)}
+                  variant="danger"
+                  onClick={() => deleteMutation.mutate(deletingStudent)}
                   disabled={deleteMutation.isPending}
                 >
                   {deleteMutation.isPending ? 'Deleting...' : 'Delete Student'}

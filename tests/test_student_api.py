@@ -16,6 +16,8 @@ SRC_PATH = str(PROJECT_ROOT / "src")
 if SRC_PATH not in sys.path:
     sys.path.insert(0, SRC_PATH)
 
+from migrations import apply_migrations  # noqa: E402
+
 MODULE_NAMES_TO_CLEAR = [
     "packet_store",
     "db_utils",
@@ -64,6 +66,7 @@ def _bootstrap_db(db_path: Path) -> None:
     )
     conn.commit()
     conn.close()
+    apply_migrations(db_path)  # the ownership check reads the real schema, as at app startup
 
 
 def _reload_app(db_path: Path):
@@ -146,6 +149,7 @@ class TestCreateStudentEndpoint:
                 "birthday": "2020-03-15",
                 "avatar_url": "https://example.com/avatar.png",
                 "notes": "Some notes about the student",
+                "interests": ["dinosaurs", "baking"],
             },
             "plan_rules": {},
         }
@@ -156,6 +160,21 @@ class TestCreateStudentEndpoint:
         assert metadata["name"] == "Bob"
         assert metadata["avatar_url"] == "https://example.com/avatar.png"
         assert metadata["notes"] == "Some notes about the student"
+        assert metadata["interests"] == ["dinosaurs", "baking"]
+        # and they reach the model context (the only way the topics can personalise)
+        from model_context import build_model_context
+
+        assert build_model_context(data["metadata_blob"]).interests == ("dinosaurs", "baking")
+
+    def test_update_student_interests(self, test_client):
+        test_client.post(
+            "/students",
+            json={"student_id": "likes", "metadata": {"name": "Cy", "birthday": "2019-01-01"}},
+        )
+        res = test_client.put("/student/likes", json={"metadata": {"interests": ["soccer"]}})
+        assert res.status_code == 200
+        assert json.loads(res.json()["metadata_blob"])["interests"] == ["soccer"]
+        assert json.loads(res.json()["metadata_blob"])["name"] == "Cy"
 
     def test_create_student_duplicate_fails(self, test_client):
         """POST /students returns 400 for duplicate student_id."""
@@ -294,23 +313,80 @@ class TestDeleteStudentEndpoint:
         assert response.status_code == 404
 
 
-def test_delete_student_propagates_non_missing_table_errors(tmp_path, monkeypatch):
-    """Only a missing weekly_packets table is ignored; other DB errors must surface."""
-    import db_utils
+class TestLegacyProfileLimits:
+    """The older /student routes bound what goes into prompts and into an <img src>."""
 
-    db_path = tmp_path / "view.db"
-    conn = sqlite3.connect(db_path)
-    conn.execute("CREATE TABLE student_profiles (student_id TEXT PRIMARY KEY)")
-    conn.execute("INSERT INTO student_profiles VALUES ('s1')")
-    # A view can't be deleted from, so this raises an OperationalError that is not "no such table".
-    conn.execute("CREATE VIEW weekly_packets AS SELECT student_id FROM student_profiles")
-    conn.commit()
-    conn.close()
-    monkeypatch.setattr(db_utils, "DB_FILE", str(db_path))
+    @pytest.mark.parametrize(
+        "metadata",
+        [
+            {"name": "", "birthday": "2019-05-01"},
+            {"name": "A" * 81, "birthday": "2019-05-01"},
+            {"name": "Ann", "birthday": "x" * 11},
+            {"name": "Ann", "birthday": "2019-05-01", "notes": "n" * 2001},
+            {"name": "Ann", "birthday": "2019-05-01", "interests": ["i"] * 21},
+            {"name": "Ann", "birthday": "2019-05-01", "interests": ["i" * 81]},
+            {"name": "Ann", "birthday": "2019-05-01", "avatar_url": "http://example.com/a.png"},
+            {"name": "Ann", "birthday": "2019-05-01", "avatar_url": "javascript:alert(1)"},
+        ],
+    )
+    def test_create_rejects_out_of_bounds_metadata(self, test_client, metadata):
+        response = test_client.post("/students", json={"metadata": metadata})
+        assert response.status_code == 422
 
-    with pytest.raises(sqlite3.OperationalError, match="view"):
-        db_utils.delete_student("s1")
+    def test_create_accepts_fields_at_the_limits(self, test_client):
+        metadata = {
+            "name": "A" * 80,
+            "birthday": "2019-05-01",
+            "notes": "n" * 2000,
+            "interests": ["i" * 80] * 20,
+            "avatar_url": "https://example.com/a.png",
+        }
+        response = test_client.post("/students", json={"metadata": metadata})
+        assert response.status_code == 201
 
-    conn = sqlite3.connect(db_path)
-    assert conn.execute("SELECT COUNT(*) FROM student_profiles").fetchone()[0] == 1
-    conn.close()
+    def test_update_rejects_long_notes(self, test_client):
+        response = test_client.put(
+            "/student/existing_student", json={"metadata": {"notes": "n" * 2001}}
+        )
+        assert response.status_code == 422
+        stored = json.loads(test_client.get("/student/existing_student").json()["metadata_blob"])
+        assert "notes" not in stored
+
+
+class TestStoredProfilesOverTheLimits:
+    """A profile saved before the limits existed still loads; changing one field still saves."""
+
+    OLD = {
+        "name": "N" * 120,
+        "birthday": "2019-05-01",
+        "notes": "n" * 3000,
+        "avatar_url": "http://example.com/a.png",
+    }
+
+    def _store(self):
+        import db_utils
+
+        conn = sqlite3.connect(db_utils.DB_FILE)
+        conn.execute(
+            "UPDATE student_profiles SET metadata_blob = ? WHERE student_id = 'existing_student'",
+            (json.dumps(self.OLD),),
+        )
+        conn.commit()
+        conn.close()
+
+    def test_it_loads(self, test_client):
+        self._store()
+        assert test_client.get("/student/existing_student").status_code == 200
+        assert test_client.get("/students").status_code == 200
+
+    def test_a_partial_update_of_another_field_saves(self, test_client):
+        self._store()
+        response = test_client.put(
+            "/student/existing_student", json={"metadata": {"birthday": "2018-01-01"}}
+        )
+        assert response.status_code == 200
+
+    def test_resending_the_over_limit_values_is_refused(self, test_client):
+        self._store()
+        response = test_client.put("/student/existing_student", json={"metadata": self.OLD})
+        assert response.status_code == 422

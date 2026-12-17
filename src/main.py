@@ -20,9 +20,10 @@ from packet_store import (
 )
 from trio_generator import generate_trio_for_student
 from db_utils import (
+    TooManyChildren,
+    add_child,
     get_db_path,
     create_student,
-    delete_student,
     get_student_profile,
     list_students,
     update_student,
@@ -36,23 +37,51 @@ from feedback_processor import (
     validate_quantity_feedback,
 )
 from feedback_models import FeedbackResponse, SubmitFeedbackRequest
+from feedback_service import FeedbackError, apply_feedback
 from curriculum_graph import load_from_db
+from migrations import apply_migrations
+from auth.web import (
+    AuthBodyLimit,
+    auth_gate,
+    auth_required,
+    current_family,
+    invalid_request_handler,
+    router as auth_router,
+)
+from tenancy import new_student_id, owned_student_id, student_in_family
+from this_week import this_week_cards, first_name_of
+import pick_service
+from prep_check_cards import check_cards
+from progress_summary import build_progress_summary
+from skill_coverage import build_coverage
+from week_store import get_week
+from print_week import PlanNotReady, mark_printed, print_info
+from week_plan import PlanNotFound
+import jobs
+import loop_integration
+from admin_api import router as admin_api_router
+from account_api import router as account_router
+import erasure
+from loop_admin import router as loop_admin_router
+from weekdoc.render import render_packet, render_prep_sheet, render_teacher_guide
 from worksheet_html_renderer import build_print_packet_html
 
 import json
 import logging
 import os
 import sys
-from collections import OrderedDict
+from contextlib import asynccontextmanager, contextmanager
+from functools import lru_cache
 from datetime import UTC, datetime
 from email.utils import formatdate
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Literal
 from uuid import uuid4
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints
 
 # Add src directory to path for imports
 sys.path.insert(0, os.path.dirname(__file__))
@@ -62,15 +91,39 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
-app = FastAPI()
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    """Run pending schema migrations before serving requests."""
+    apply_migrations(get_db_path())
+    yield
 
 
-def _project_root_path() -> Path:
-    return PROJECT_ROOT if isinstance(PROJECT_ROOT, Path) else Path(PROJECT_ROOT)
+# Login (see docs/how-to/turn-on-login.md). The gate protects every route except auth.web.PUBLIC_PATHS and
+# does nothing unless AUTH_REQUIRED is on. The interactive docs are not routes the gate can see,
+# so they are simply not served when login is required.
+_docs_off = {"docs_url": None, "redoc_url": None, "openapi_url": None} if auth_required() else {}
+app = FastAPI(lifespan=_lifespan, dependencies=[Depends(auth_gate)], **_docs_off)
+app.include_router(auth_router)
+app.include_router(loop_admin_router)
+app.include_router(admin_api_router)
+app.include_router(account_router)
+app.add_middleware(AuthBodyLimit)
+app.add_exception_handler(RequestValidationError, invalid_request_handler)
+
+
+@contextmanager
+def _local_db():
+    """A connection to the app DB with foreign keys on, closed afterwards."""
+    conn = sqlite3.connect(get_db_path())
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        yield conn
+    finally:
+        conn.close()
 
 
 def _log_dir() -> Path:
-    return _project_root_path() / "logs"
+    return PROJECT_ROOT / "logs"
 
 
 def _sanitize_for_filename(value: str) -> str:
@@ -158,30 +211,77 @@ class WorksheetArtifactManifest(BaseModel):
     items: list[WorksheetArtifactGroup]
 
 
+# Limits for the older /student routes. They are looser than /children's (older profiles may hold
+# a full name or long notes) but bounded, because these fields go into model prompts and the
+# avatar is loaded by the parent's browser.
+LegacyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+LegacyBirthday = Annotated[str, StringConstraints(strip_whitespace=True, max_length=10)]
+LegacyNotes = Annotated[str, StringConstraints(max_length=2000)]
+LegacyInterest = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
+AvatarUrl = Annotated[str, StringConstraints(max_length=500, pattern=r"^https://\S+$")]
+
+
 class StudentMetadata(BaseModel):
     """Model containing student metadata."""
 
-    name: str
-    birthday: str
-    avatar_url: str | None = None
-    notes: str | None = None
+    name: LegacyName
+    birthday: LegacyBirthday
+    avatar_url: AvatarUrl | None = None
+    notes: LegacyNotes | None = None
+    # what the child likes; themes the week topics
+    interests: list[LegacyInterest] | None = Field(default=None, max_length=20)
 
 
 class StudentMetadataPatch(BaseModel):
     """Model for partial updates to student metadata."""
 
-    name: str | None = None
-    birthday: str | None = None
-    avatar_url: str | None = None
-    notes: str | None = None
+    name: LegacyName | None = None
+    birthday: LegacyBirthday | None = None
+    avatar_url: AvatarUrl | None = None
+    notes: LegacyNotes | None = None
+    interests: list[LegacyInterest] | None = Field(default=None, max_length=20)
 
 
 class CreateStudentRequest(BaseModel):
     """Request model for creating a new student."""
 
-    student_id: str
+    student_id: str | None = None  # honoured only with login off; otherwise server-generated
     metadata: StudentMetadata
     plan_rules: dict[str, Any] = Field(default_factory=dict)
+
+
+MAX_CHILDREN = 5
+ChildText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+Grade = Annotated[StrictInt, Field(ge=0, le=8)]  # 0 = kindergarten
+
+
+class AddChildRequest(BaseModel):
+    """The add-a-child form. Strict: unknown fields, "3", 3.0 and true are all refused."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: ChildText  # first name
+    interests: list[ChildText] = Field(default_factory=list, max_length=8)
+    math_grade: Grade
+    la_grade: Grade
+    notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+
+
+class ChildPatch(BaseModel):
+    """Edit a child from the parent screens. Same limits as AddChildRequest; every field optional."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: ChildText | None = None
+    interests: list[ChildText] | None = Field(default=None, max_length=8)
+    math_grade: Grade | None = None
+    la_grade: Grade | None = None
+    notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
+def utc_now() -> datetime:
+    """The clock for routes that care about the date (tests override it)."""
+    return datetime.now(UTC)
 
 
 class UpdateStudentRequest(BaseModel):
@@ -234,6 +334,12 @@ def _resolve_git_sha() -> str:
     sha = os.environ.get("GIT_SHA", "").strip()
     if sha and sha != "unknown":
         return sha
+    return _git_head_sha()
+
+
+@lru_cache(maxsize=1)
+def _git_head_sha() -> str:
+    """The `git rev-parse` fallback, run once (the public /version route must stay cheap)."""
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"],
@@ -265,97 +371,157 @@ def get_version():
 
 @app.get("/system/options", response_model=SystemOptionsResponse)
 def get_system_options():
-    """
-    Return valid configuration options for the frontend.
-
-    Returns a JSON object containing:
-    - subjects: List of valid subject names
-    - grades: List of grade level options with value and label
-    - worksheet_types: List of supported worksheet type keys
-    - statuses: List of evaluation status values
-    """
-    grades = [GradeLevelOption(value=k, label=v) for k, v in GRADE_LEVELS.items()]
+    """Return valid configuration options (subjects, grades, worksheet types, statuses)."""
     return SystemOptionsResponse(
         subjects=SUBJECTS,
-        grades=grades,
+        grades=[GradeLevelOption(value=k, label=v) for k, v in GRADE_LEVELS.items()],
         worksheet_types=get_worksheet_types(),
         statuses=EVALUATION_STATUSES,
     )
 
 
 @app.get("/student/{student_id}")
-def read_student(student_id: str):
-    """
-    Get student profile by student_id.
-
-    Args:
-        student_id: The unique identifier for the student
-
-    Returns:
-        Student profile data as JSON including metadata_blob
-
-    Raises:
-        HTTPException: 404 if student not found
-    """
+def read_student(student_id: str = Depends(owned_student_id)):
+    """Get student profile by student_id."""
     profile = get_student_profile(student_id)
-
     if profile is None:
         raise HTTPException(status_code=404, detail="Student not found")
-
     return profile
 
 
-@app.get("/students", response_model=list[StudentResponse])
-def get_students():
-    """
-    List all student profiles.
+@app.get("/this-week")
+def read_this_week(family: str = Depends(current_family)):
+    """One card per child with the single next step for the week (M10.4)."""
+    with _local_db() as conn:
+        return this_week_cards(conn, family, datetime.now(UTC).date())
 
-    Returns:
-        A list of student profile data.
-    """
-    return list_students()
+
+@app.get("/students/{student_id}/weekly-packets/{packet_id}/checks")
+def read_packet_checks(
+    packet_id: str,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+):
+    """The parent's check-by-check list for a finished week (empty if it has no structured checks)."""
+    profile = get_student_profile(student_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Student not found")
+    if get_weekly_packet(student_id, packet_id, family_id=family) is None:
+        raise HTTPException(status_code=404, detail="Packet not found")
+    first = first_name_of(profile.get("metadata_blob"))
+    return {"checks": check_cards(student_id, packet_id, first, family)}
+
+
+@app.get("/students/{student_id}/weekly-packets/{packet_id}/print-info")
+def read_print_info(
+    packet_id: str,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+):
+    """Which documents this week can print (structured weeks: packet, guide, prep; legacy: packet)."""
+    packet = get_weekly_packet(student_id, packet_id, family_id=family)
+    if packet is None:
+        raise HTTPException(status_code=404, detail="Packet not found")
+    week = get_week(student_id, packet_id, family_id=family)
+    return print_info(student_id, packet_id, packet, week)
+
+
+@app.post("/students/{student_id}/week-plans/{plan_id}/printed")
+def mark_week_printed(
+    plan_id: str,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+):
+    """The parent says the week is printed: ready -> printed. Repeating it is harmless (M10.7)."""
+    try:
+        with _local_db() as conn:
+            return mark_printed(conn, family, student_id, plan_id)
+    except PlanNotFound:
+        raise HTTPException(status_code=404, detail="Week not found") from None
+    except PlanNotReady as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=f"This week is not ready to print yet (it is {exc.status}).",
+        ) from None
+
+
+@app.get("/students", response_model=list[StudentResponse])
+def get_students(family: str = Depends(current_family)):
+    """The family's student profiles."""
+    return list_students(family)
 
 
 @app.post("/students", response_model=StudentResponse, status_code=201)
-def create_student_endpoint(request: CreateStudentRequest):
-    """
-    Create a new student profile.
-
-    Args:
-        request: CreateStudentRequest containing student_id, metadata, and plan_rules
-
-    Returns:
-        The created student profile data
-
-    Raises:
-        HTTPException: 400 if student already exists
-    """
+def create_student_endpoint(request: CreateStudentRequest, family: str = Depends(current_family)):
+    """Create a new student profile. With login on the server picks the id and the family may
+    have at most MAX_CHILDREN (the same locked count-and-insert as POST /children)."""
+    if auth_required():
+        conn = jobs.connect(get_db_path())
+        try:
+            return add_child(
+                conn,
+                new_student_id(),
+                request.metadata.model_dump(),
+                family,
+                MAX_CHILDREN,
+                plan_rules=request.plan_rules,
+            )
+        except TooManyChildren:
+            raise HTTPException(status_code=409, detail="too_many_children") from None
+        finally:
+            conn.close()
+    client_id = request.student_id
     try:
-        student = create_student(
-            student_id=request.student_id,
+        return create_student(
+            student_id=client_id or new_student_id(),
             metadata=request.metadata.model_dump(),
             plan_rules=request.plan_rules,
+            family_id=family,
         )
-        return student
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
 
+@app.post("/children", status_code=201)
+def add_child_endpoint(
+    request: AddChildRequest,
+    now: Annotated[datetime, Depends(utc_now)],
+    family: str = Depends(current_family),
+):
+    """Add a child to the caller's family (at most MAX_CHILDREN) and start its first week."""
+    metadata = {**request.model_dump(), "grade_level": request.la_grade}
+    conn = jobs.connect(get_db_path())
+    try:
+        try:
+            row = add_child(conn, new_student_id(), metadata, family, MAX_CHILDREN)
+        except TooManyChildren:
+            raise HTTPException(status_code=409, detail="too_many_children") from None
+        week_start = loop_integration.begin_first_week(conn, row["student_id"], family, now)
+    finally:
+        conn.close()
+    return {"student_id": row["student_id"], "week_start": week_start}
+
+
+@app.patch("/children/{student_id}")
+def edit_child_endpoint(request: ChildPatch, student_id: str = Depends(owned_student_id)):
+    """Change a child's name, interests, grades or notes. Only the fields sent change. The new
+    grades and interests shape the next week that is planned; a week already written stays as is."""
+    changes = request.model_dump(exclude_unset=True)
+    if any(v is None for v in changes.values()):
+        raise HTTPException(status_code=422, detail="A field was sent empty")
+    if "la_grade" in changes:
+        changes["grade_level"] = changes["la_grade"]  # the reading grade, as POST /children sets it
+    student = update_student(student_id=student_id, metadata=changes)
+    if student is None:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return {"student_id": student_id, "metadata": json.loads(student["metadata_blob"] or "{}")}
+
+
 @app.put("/student/{student_id}", response_model=StudentResponse)
-def update_student_endpoint(student_id: str, request: UpdateStudentRequest):
-    """
-    Update an existing student profile.
-
-    Args:
-        student_id: The unique identifier for the student
-        request: UpdateStudentRequest containing optional metadata and plan_rules
-
-    Returns:
-        The updated student profile data
-
-    Raises:
-        HTTPException: 404 if student not found
-    """
+def update_student_endpoint(
+    request: UpdateStudentRequest, student_id: str = Depends(owned_student_id)
+):
+    """Update an existing student profile."""
     metadata_dict = request.metadata.model_dump(exclude_unset=True) if request.metadata else None
     student = update_student(
         student_id=student_id,
@@ -371,44 +537,28 @@ def update_student_endpoint(student_id: str, request: UpdateStudentRequest):
 
 
 @app.delete("/student/{student_id}", status_code=204)
-def delete_student_endpoint(student_id: str):
-    """
-    Delete a student profile.
-
-    Args:
-        student_id: The unique identifier for the student
-
-    Raises:
-        HTTPException: 404 if student not found
-        HTTPException: 503 if database is locked
-    """
+def delete_student_endpoint(
+    student_id: str = Depends(owned_student_id), family: str = Depends(current_family)
+):
+    """Erase a child, rows and files (erasure.py)."""
     try:
-        deleted = delete_student(student_id)
+        erased = erasure.erase_child(family, student_id)
     except sqlite3.OperationalError as e:
         raise HTTPException(
             status_code=503,
             detail="Database temporarily unavailable — please retry",
         ) from e
-
-    if not deleted:
+    if erased is None:
         raise HTTPException(status_code=404, detail="Student not found")
 
 
 @app.post("/generate_weekly_plan")
-def create_weekly_plan(request: PlanRequest):
-    """
-    Generate a weekly lesson plan for a student using LLM.
-
-    Args:
-        request: PlanRequest containing student_id, grade_level, and subject
-
-    Returns:
-        A complete weekly plan JSON with daily lesson plans
-
-    Raises:
-        HTTPException: 400 if there's an error generating the plan
-    """
-    request_payload = request.dict()
+def create_weekly_plan(request: PlanRequest, family: str = Depends(current_family)):
+    """Generate a weekly lesson plan for a student using LLM."""
+    with _local_db() as conn:
+        if not student_in_family(conn, family, request.student_id):
+            raise HTTPException(status_code=404, detail="Student not found")
+    request_payload = request.model_dump()
     start_time = datetime.now(UTC)
     log_context = {
         "timestamp_utc": start_time.isoformat(timespec="microseconds") + "Z",
@@ -418,7 +568,10 @@ def create_weekly_plan(request: PlanRequest):
 
     try:
         plan = generate_weekly_plan(
-            student_id=request.student_id, grade_level=request.grade_level, subject=request.subject
+            student_id=request.student_id,
+            grade_level=request.grade_level,
+            subject=request.subject,
+            family_id=family,
         )
         log_context["response"] = plan
         log_context["status"] = "success"
@@ -442,7 +595,8 @@ def create_weekly_plan(request: PlanRequest):
     response_model=WeeklyPacketListResponse,
 )
 def list_student_weekly_packets(
-    student_id: str,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
     week_of: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=50),
@@ -455,6 +609,7 @@ def list_student_weekly_packets(
         limit=page_size,
         offset=offset,
         week_of=week_of,
+        family_id=family,
     )
     next_page = page + 1 if has_more else None
     return {
@@ -473,67 +628,57 @@ def list_student_weekly_packets(
     response_model=WeeklyPacketDetail,
 )
 def get_student_weekly_packet(
-    student_id: str,
     packet_id: str,
     response: Response,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
 ):
     """Return the stored weekly packet payload."""
-
-    packet = get_weekly_packet(student_id, packet_id)
+    packet = get_weekly_packet(student_id, packet_id, family_id=family)
     if packet is None:
         raise HTTPException(status_code=404, detail="Weekly packet not found")
-
-    etag = packet["etag"]
-    response.headers["ETag"] = f'"{etag}"'
-
-    updated_at = packet["updated_at"]
-    try:
-        updated_dt = datetime.fromisoformat(updated_at.replace("Z", "+00:00"))
-    except ValueError:
-        updated_dt = datetime.now(UTC)
-    response.headers["Last-Modified"] = formatdate(updated_dt.timestamp(), usegmt=True)
+    response.headers["ETag"] = f'"{packet["etag"]}"'
+    response.headers["Last-Modified"] = _http_date(packet["updated_at"])
     return packet["payload"]
 
 
-def _resolve_artifact_path(file_path: str) -> Path:
-    root = _project_root_path()
-    candidate = Path(file_path)
-    if candidate.is_absolute():
-        candidate = candidate.resolve()
-    else:
-        candidate = (root / candidate).resolve()
+def _http_date(iso_timestamp: str) -> str:
+    """An HTTP date for a stored ISO timestamp (now, if it does not parse)."""
     try:
-        candidate.relative_to(root)
+        dt = datetime.fromisoformat(iso_timestamp.replace("Z", "+00:00"))
+    except ValueError:
+        dt = datetime.now(UTC)
+    return formatdate(dt.timestamp(), usegmt=True)
+
+
+def _resolve_artifact_path(file_path: str) -> Path:
+    # An absolute file_path replaces PROJECT_ROOT in the join; either way it must stay inside.
+    candidate = (PROJECT_ROOT / file_path).resolve()
+    try:
+        candidate.relative_to(PROJECT_ROOT)
     except ValueError as e:
         raise HTTPException(status_code=404, detail="Artifact not found") from e
     return candidate
 
 
+_MEDIA_TYPES = {
+    "pdf": "application/pdf",
+    "png": "image/png",
+    "image/png": "image/png",
+    "html": "text/html",
+    "text/html": "text/html",
+}
+
+
 def _media_type(file_format: str | None) -> str:
-    if not file_format:
-        return "application/octet-stream"
-    normalized = file_format.lower()
-    if normalized == "pdf":
-        return "application/pdf"
-    if normalized in {"png", "image/png"}:
-        return "image/png"
-    if normalized in {"html", "text/html"}:
-        return "text/html"
-    return "application/octet-stream"
+    return _MEDIA_TYPES.get((file_format or "").lower(), "application/octet-stream")
 
 
 def _artifact_headers(artifact: dict[str, Any]) -> dict[str, str]:
-    headers = {"Cache-Control": "private, max-age=86400"}
-    checksum = artifact.get("checksum")
-    etag_value = checksum or f"artifact-{artifact['artifact_id']}"
-    headers["ETag"] = f'"{etag_value}"'
-    created_at = artifact.get("created_at")
-    if created_at:
-        try:
-            created_dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
-        except ValueError:
-            created_dt = datetime.now(UTC)
-        headers["Last-Modified"] = formatdate(created_dt.timestamp(), usegmt=True)
+    etag_value = artifact.get("checksum") or f"artifact-{artifact['artifact_id']}"
+    headers = {"Cache-Control": "private, max-age=86400", "ETag": f'"{etag_value}"'}
+    if artifact.get("created_at"):
+        headers["Last-Modified"] = _http_date(artifact["created_at"])
     return headers
 
 
@@ -541,35 +686,35 @@ def _artifact_headers(artifact: dict[str, Any]) -> dict[str, str]:
     "/students/{student_id}/weekly-packets/{packet_id}/worksheets",
     response_model=WorksheetArtifactManifest,
 )
-def list_packet_worksheet_manifest(student_id: str, packet_id: str):
+def list_packet_worksheet_manifest(
+    packet_id: str,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+):
     """Return grouped worksheet artifact metadata for a packet."""
-
-    artifacts = list_packet_artifacts(student_id, packet_id)
+    artifacts = list_packet_artifacts(student_id, packet_id, family_id=family)
     if artifacts is None:
         raise HTTPException(status_code=404, detail="Weekly packet not found")
 
-    grouped: OrderedDict[tuple[str, str], dict[str, Any]] = OrderedDict()
+    grouped: dict[tuple[str, str], dict[str, Any]] = {}
     for artifact in artifacts:
-        key = (artifact["day_label"], artifact["kind"])
-        group = grouped.get(key)
-        if group is None:
-            group = {
+        group = grouped.setdefault(
+            (artifact["day_label"], artifact["kind"]),
+            {
                 "day_label": artifact["day_label"],
                 "resource_kind": artifact["kind"],
                 "artifacts": [],
-            }
-            grouped[key] = group
-
-        download_url = app.url_path_for(
-            "download_worksheet_artifact",
-            student_id=student_id,
-            artifact_id=str(artifact["artifact_id"]),
+            },
         )
         group["artifacts"].append(
             {
                 "artifact_id": artifact["artifact_id"],
                 "format": artifact["file_format"],
-                "download_url": download_url,
+                "download_url": app.url_path_for(
+                    "download_worksheet_artifact",
+                    student_id=student_id,
+                    artifact_id=str(artifact["artifact_id"]),
+                ),
                 "checksum": artifact.get("checksum"),
                 "file_size_bytes": artifact.get("file_size_bytes"),
                 "metadata": artifact.get("metadata"),
@@ -588,10 +733,13 @@ def list_packet_worksheet_manifest(student_id: str, packet_id: str):
     "/students/{student_id}/worksheet-artifacts/{artifact_id}",
     name="download_worksheet_artifact",
 )
-def download_worksheet_artifact(student_id: str, artifact_id: int):
+def download_worksheet_artifact(
+    artifact_id: int,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+):
     """Stream a worksheet artifact when the student owns it."""
-
-    artifact = get_artifact_for_student(student_id, artifact_id)
+    artifact = get_artifact_for_student(student_id, artifact_id, family_id=family)
     if artifact is None:
         raise HTTPException(status_code=404, detail="Artifact not found")
 
@@ -604,11 +752,9 @@ def download_worksheet_artifact(student_id: str, artifact_id: int):
         raise HTTPException(status_code=410, detail="Artifact unavailable")
 
     headers = _artifact_headers(artifact)
-    fmt = (artifact.get("file_format") or "").lower()
-    if fmt in {"html", "text/html"}:
-        headers["Content-Disposition"] = f'inline; filename="{file_path.name}"'
-    else:
-        headers["Content-Disposition"] = f'attachment; filename="{file_path.name}"'
+    is_html = (artifact.get("file_format") or "").lower() in {"html", "text/html"}
+    disposition = "inline" if is_html else "attachment"
+    headers["Content-Disposition"] = f'{disposition}; filename="{file_path.name}"'
 
     logger.info(
         "worksheet_artifact_download",
@@ -628,22 +774,57 @@ def download_worksheet_artifact(student_id: str, artifact_id: int):
     )
 
 
+def _student_first_name(student_id: str) -> str | None:
+    """First name only (D9): the name is substituted into print output, nothing else is."""
+    profile = get_student_profile(student_id)
+    try:
+        name = (json.loads(profile["metadata_blob"] or "{}").get("name") or "").strip()
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return None
+    return name.split()[0] if name else None
+
+
 @app.get(
     "/students/{student_id}/weekly-packets/{packet_id}/print",
     response_class=HTMLResponse,
     name="print_weekly_packet",
 )
-def print_weekly_packet(student_id: str, packet_id: str):
+def print_weekly_packet(
+    packet_id: str,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+    doc: Literal["packet", "guide", "prep"] | None = Query(
+        None,
+        description="Structured weeks only: packet (default), guide or prep, rendered on demand.",
+    ),
+):
     """
     Return a single printable HTML document containing all HTML worksheets for
     the packet, ordered Mon–Fri.  Opening this URL in a browser and hitting
     Ctrl+P (or the auto-triggered print dialog) produces a single PDF printout.
+
+    Structured weeks (stored as a WeekDoc) are rendered on demand; ``?doc=`` picks the student
+    packet, the teacher guide or the parent prep sheet. Legacy packets ignore nothing: asking
+    them for ``guide`` or ``prep`` is a 404.
     """
-    packet = get_weekly_packet(student_id, packet_id)
+    packet = get_weekly_packet(student_id, packet_id, family_id=family)
     if packet is None:
         raise HTTPException(status_code=404, detail="Packet not found")
 
-    artifacts = list_packet_artifacts(student_id, packet_id)
+    week = get_week(student_id, packet_id, family_id=family)
+    if week is not None:
+        renderers = {
+            "packet": render_packet,
+            "guide": render_teacher_guide,
+            "prep": render_prep_sheet,
+        }
+        return HTMLResponse(
+            content=renderers[doc or "packet"](week, _student_first_name(student_id))
+        )
+    if doc not in (None, "packet"):
+        raise HTTPException(status_code=404, detail="This packet has no structured week")
+
+    artifacts = list_packet_artifacts(student_id, packet_id, family_id=family)
     if artifacts is None:
         raise HTTPException(status_code=404, detail="Packet not found")
 
@@ -679,28 +860,51 @@ def print_weekly_packet(student_id: str, packet_id: str):
     return HTMLResponse(content=build_print_packet_html(pages, title))
 
 
-@app.post("/students/{student_id}/weekly-packets/{packet_id}/feedback", status_code=204)
-def submit_packet_feedback(
+def _submit_feedback_v2(
+    family: str,
     student_id: str,
     packet_id: str,
     request: SubmitFeedbackRequest,
     background_tasks: BackgroundTasks,
+) -> None:
+    """v2: check_results or quick_rating (+ workload), applied transactionally and idempotently."""
+    if get_weekly_packet(student_id, packet_id, family_id=family) is None:
+        raise HTTPException(status_code=404, detail="Packet not found")
+    if not get_student_profile(student_id):
+        raise HTTPException(status_code=404, detail="Student not found")
+    try:
+        outcome = apply_feedback(
+            student_id,
+            packet_id,
+            check_results=request.check_results,
+            quick_rating=request.quick_rating,
+            workload=request.workload,
+            family_id=family,
+        )
+    except FeedbackError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    if outcome.changed:  # an exact repeat must not re-trigger plan generation
+        background_tasks.add_task(generate_trio_for_student, student_id, family)
+        background_tasks.add_task(loop_integration.on_feedback, family, student_id)
+
+
+@app.post("/students/{student_id}/weekly-packets/{packet_id}/feedback", status_code=204)
+def submit_packet_feedback(
+    packet_id: str,
+    request: SubmitFeedbackRequest,
+    background_tasks: BackgroundTasks,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
 ):
-    """
-    Submit feedback for a completed weekly packet.
+    """Submit feedback for a completed weekly packet."""
+    if request.is_v2:
+        _submit_feedback_v2(family, student_id, packet_id, request, background_tasks)
+        return
 
-    Args:
-        student_id: The student ID
-        packet_id: The packet ID
-        request: Feedback data with mastery_feedback and quantity_feedback
-
-    Raises:
-        HTTPException: 400 for validation errors, 404 if packet not found
-    """
     mastery_feedback = request.mastery_feedback
     quantity_feedback = request.quantity_feedback
-
-    # Validate feedback
     try:
         if mastery_feedback:
             validate_mastery_feedback(mastery_feedback)
@@ -709,19 +913,13 @@ def submit_packet_feedback(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
-    # Verify packet exists before processing feedback
-    if get_weekly_packet(student_id, packet_id) is None:
+    if get_weekly_packet(student_id, packet_id, family_id=family) is None:
         raise HTTPException(status_code=404, detail="Packet not found")
-
-    # Get current student profile
     profile = get_student_profile(student_id)
     if not profile:
         raise HTTPException(status_code=404, detail="Student not found")
 
-    # Check for existing feedback to handle update case
-    existing_feedback = get_packet_feedback(student_id, packet_id)
-
-    # Process feedback and update blobs
+    existing_feedback = get_packet_feedback(student_id, packet_id, family_id=family)
     feedback_date = datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
     progress_blob = profile["progress_blob"] or json.dumps(
@@ -736,7 +934,9 @@ def submit_packet_feedback(
         )
 
     if mastery_feedback:
-        progress_blob = process_mastery_feedback(progress_blob, mastery_feedback, feedback_date)
+        progress_blob = process_mastery_feedback(
+            progress_blob, mastery_feedback, feedback_date, packet_id=packet_id
+        )
 
     if quantity_feedback is not None:
         plan_rules_blob = process_quantity_feedback(
@@ -745,8 +945,6 @@ def submit_packet_feedback(
 
     plan_rules_payload = json.loads(plan_rules_blob) if quantity_feedback is not None else None
     progress_payload = json.loads(progress_blob) if mastery_feedback else None
-
-    # Update student profile and store raw feedback in packet_feedback
     try:
         update_student(
             student_id=student_id,
@@ -754,8 +952,11 @@ def submit_packet_feedback(
             plan_rules=plan_rules_payload,
             progress=progress_payload,
         )
-        save_packet_feedback(student_id, packet_id, mastery_feedback, quantity_feedback)
-        background_tasks.add_task(generate_trio_for_student, student_id)
+        save_packet_feedback(
+            student_id, packet_id, mastery_feedback, quantity_feedback, family_id=family
+        )
+        background_tasks.add_task(generate_trio_for_student, student_id, family)
+        background_tasks.add_task(loop_integration.on_feedback, family, student_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
@@ -764,48 +965,162 @@ def submit_packet_feedback(
     "/students/{student_id}/weekly-packets/{packet_id}/feedback",
     response_model=FeedbackResponse,
 )
-def get_packet_feedback_endpoint(student_id: str, packet_id: str):
-    """
-    Retrieve feedback for a weekly packet.
-
-    Args:
-        student_id: The student ID
-        packet_id: The packet ID
-
-    Returns:
-        Feedback data if it exists
-
-    Raises:
-        HTTPException: 404 if feedback not found
-    """
-    feedback = get_packet_feedback(student_id, packet_id)
-
+def get_packet_feedback_endpoint(
+    packet_id: str,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+):
+    """Retrieve feedback for a weekly packet."""
+    feedback = get_packet_feedback(student_id, packet_id, family_id=family)
     if feedback is None:
         raise HTTPException(status_code=404, detail="Feedback not found for this packet")
-
     return FeedbackResponse(**feedback)
 
 
 @app.get("/curriculum/graph/{subject}")
 def get_curriculum_graph(subject: str, prune: bool = False):
-    """
-    Retrieve the full structural dependency graph for a subject.
-    """
-    graph = load_from_db(get_db_path(), subject)
-    return graph.export_for_visualization(prune=prune)
+    """Retrieve the full structural dependency graph for a subject."""
+    return load_from_db(get_db_path(), subject).export_for_visualization(prune=prune)
 
 
 @app.get("/students/{student_id}/progress-map/{subject}")
-def get_student_progress_map(student_id: str, subject: str, prune: bool = True):
-    """
-    Retrieve the curriculum graph with student mastery data overlay.
-    """
+def get_student_progress_map(
+    subject: str, student_id: str = Depends(owned_student_id), prune: bool = True
+):
+    """Retrieve the curriculum graph with student mastery data overlay."""
     profile = get_student_profile(student_id)
     if not profile:
         raise HTTPException(status_code=404, detail="Student not found")
+    mastered = json.loads(profile["progress_blob"] or "{}").get("mastered_standards", [])
+    return load_from_db(get_db_path(), subject).export_for_visualization(mastered, prune=prune)
 
+
+def _standards_lookup(standard_ids: set[str]) -> dict[str, dict[str, Any]]:
+    """Subject and description for the given standard ids (missing ids are simply absent)."""
+    if not standard_ids:
+        return {}
+    ids = sorted(standard_ids)
+    out: dict[str, dict[str, Any]] = {}
+    conn = sqlite3.connect(get_db_path())
+    try:
+        for i in range(0, len(ids), 500):
+            chunk = ids[i : i + 500]
+            marks = ",".join("?" * len(chunk))
+            for sid, subject, description in conn.execute(
+                f"SELECT standard_id, subject, description FROM standards "  # noqa: S608
+                f"WHERE standard_id IN ({marks})",
+                chunk,
+            ):
+                out[sid] = {"subject": subject, "description": description}
+    except sqlite3.OperationalError:
+        return out  # no standards table (minimal DB): fall back to generic skill names
+    finally:
+        conn.close()
+    return out
+
+
+@app.get("/students/{student_id}/progress-summary")
+def get_student_progress_summary(student_id: str = Depends(owned_student_id)):
+    """How a child is doing, in plain words: solid, shaky, needs work, due for review."""
+    profile = get_student_profile(student_id)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Student not found")
     progress = json.loads(profile["progress_blob"] or "{}")
-    mastered = progress.get("mastered_standards", [])
+    metadata = json.loads(profile.get("metadata_blob") or "{}")
+    ids = set(progress.get("mastered_standards", [])) | set(
+        progress.get("developing_standards", [])
+    )
+    ids |= set((progress.get("standard_metadata") or {}).keys())
+    return build_progress_summary(metadata.get("name"), progress, _standards_lookup(ids))
 
-    graph = load_from_db(get_db_path(), subject)
-    return graph.export_for_visualization(mastered, prune=prune)
+
+@app.get("/students/{student_id}/coverage")
+def get_student_coverage(
+    student_id: str = Depends(owned_student_id), family: str = Depends(current_family)
+):
+    """Per subject, how many of the child's skills are solid, shaky and still to come (counts only)."""
+    profile = get_student_profile(student_id)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Student not found")
+    with _local_db() as conn:
+        fallback = pick_service._latest_packet_grade(conn, family, student_id)
+        return build_coverage(
+            conn,
+            profile.get("metadata_blob"),
+            profile.get("plan_rules_blob"),
+            profile["progress_blob"],
+            fallback_grade=fallback,
+        )
+
+
+# --- Pick one of three (M6.4) and fresh ideas (M6.6) -------------------------------------------
+loop_integration.install()  # LOOP_JOBS_ENABLED=1: a pick queues the author job
+
+
+class PickRequest(BaseModel):
+    """Choose one of the three ideas. ``plan_id`` (optional) guards against a stale screen."""
+
+    option: Literal["a", "b", "c"]
+    plan_id: str | None = None
+
+
+class RegenerateRequest(BaseModel):
+    plan_id: str | None = None
+
+
+def _week_plan_call(action):
+    """Run ``action(conn)``, turning refusals into plain-language errors."""
+    from llm import LLMError
+
+    try:
+        with _local_db() as conn:
+            conn.execute("PRAGMA busy_timeout = 5000")
+            return action(conn)
+    except pick_service.PickError as exc:
+        raise HTTPException(
+            status_code=exc.status, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+    except LLMError as exc:
+        logger.warning("outline generation failed: %s", type(exc).__name__)
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "code": "outline_failed",
+                "message": "We couldn’t write new ideas just now. Nothing was lost. "
+                "Please try again.",
+            },
+        ) from exc
+
+
+@app.get("/students/{student_id}/week-plan")
+def get_week_plan(
+    student_id: str = Depends(owned_student_id), family: str = Depends(current_family)
+):
+    """The child's current week plan with its three ideas (no standard ids)."""
+    return _week_plan_call(lambda c: pick_service.get_current(c, family, student_id))
+
+
+@app.post("/students/{student_id}/week-plan/pick")
+def pick_week_idea(
+    request: PickRequest,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+):
+    """Pick one idea: awaiting_pick -> authoring, and ask for the week to be written.
+
+    The same pick twice is a no-op (200). A different pick once writing has started is 409.
+    """
+    return _week_plan_call(
+        lambda c: pick_service.pick(c, family, student_id, request.option, request.plan_id)
+    )
+
+
+@app.post("/students/{student_id}/week-plan/regenerate")
+def regenerate_week_ideas(
+    request: RegenerateRequest | None = None,
+    student_id: str = Depends(owned_student_id),
+    family: str = Depends(current_family),
+):
+    """Fresh ideas (expired or open set), at most two per week plan; 409 at the cap."""
+    plan_id = request.plan_id if request else None
+    return _week_plan_call(lambda c: pick_service.regenerate(c, family, student_id, plan_id))

@@ -1,19 +1,19 @@
 /**
- * Static, dependency-free stand-in for the OpenAI-compatible LLM API and the ntfy push endpoint.
+ * Static, dependency-free stand-in for the OpenAI-compatible LLM API.
  *
  * Why: E2E journeys must assert on known data, and no test may ever reach a real LLM (cost,
- * latency, nondeterminism) or the real ntfy topic. global-setup starts this server, then spawns
- * the backend with OPENAI_BASE_URL / NTFY_URL pinned to it.
+ * latency, nondeterminism). global-setup starts this server, then spawns
+ * the backend with OPENAI_BASE_URL pinned to it.
  *
  * Endpoints (127.0.0.1 only):
  *   POST /v1/chat/completions   canned OpenAI chat-completion envelope; content from fixtures/
- *   POST /ntfy                  records a push notification
- *   GET  /__requests            recorded calls; optional ?student=ID&kind=scaffold|day|ntfy|...
+ *   GET  /__requests            recorded calls; optional ?student=ID&kind=scaffold|day|...
  *   POST /__reset               clears the recorded calls
  *
  * Classification is by prompt content (see src/agent.py for the prompts):
  *   scaffold  "weekly lesson plan scaffold"                  -> fixtures/scaffold.json
  *   day       "Create a lesson plan for the following ..."   -> fixtures/day.json
+ *   outline   "SKILLS_JSON: ..." (and repairs of its bad replies) -> outline.mjs
  * Anything else -> HTTP 500 plus a logged error, never a guess. Specs fail on any such record.
  *
  * Attribution and scenarios ride in the student's `parent_notes` (they appear in every prompt):
@@ -25,6 +25,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isOutlinePrompt, isStubRepair, outlineResponse } from './outline.mjs';
 
 const PORT = Number(process.env.E2E_LLM_STUB_PORT ?? 8183);
 const HOST = '127.0.0.1';
@@ -71,7 +72,8 @@ function completion(model, content) {
     created: Math.floor(Date.now() / 1000),
     model: model ?? 'e2e-stub',
     choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
-    usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+    // Non-zero so the backend's usage ledger (llm_usage) is exercised end to end.
+    usage: { prompt_tokens: 120, completion_tokens: 60, total_tokens: 180, cost: 0.0002 },
   };
 }
 
@@ -164,6 +166,16 @@ async function handleChat(req, res) {
       });
       return sendJson(res, 200, completion(body.model, raw));
     }
+    if (isOutlinePrompt(prompt) || isStubRepair(prompt)) {
+      // Outline prompts and repairs of the stub's own bad outline replies live in outline.mjs.
+      const scenario = /e2e-stub:outline=([\w-]+)/.exec(prompt)?.[1] ?? null;
+      const out = outlineResponse(prompt, meta.student, scenario);
+      record(out.record);
+      if (out.delayMs) await new Promise((r) => setTimeout(r, out.delayMs));
+      if (out.httpStatus)
+        return sendJson(res, out.httpStatus, { error: { message: 'e2e stub: refused' } });
+      return sendJson(res, 200, completion(body.model, out.raw));
+    }
     throw new Error('prompt matched no known request type');
   } catch (err) {
     const message = `e2e stub: unrecognised request: ${err.message}`;
@@ -173,23 +185,11 @@ async function handleChat(req, res) {
   }
 }
 
-async function handleNtfy(req, res) {
-  const message = await readBody(req);
-  record({
-    kind: 'ntfy',
-    title: req.headers.title ?? null,
-    priority: req.headers.priority ?? null,
-    message,
-  });
-  sendJson(res, 200, { id: `e2e-stub-${counter}`, event: 'message' });
-}
-
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://${HOST}`);
   try {
     if (req.method === 'POST' && url.pathname === '/v1/chat/completions')
       return await handleChat(req, res);
-    if (req.method === 'POST' && url.pathname === '/ntfy') return await handleNtfy(req, res);
     if (req.method === 'GET' && url.pathname === '/__requests') {
       const student = url.searchParams.get('student');
       const kind = url.searchParams.get('kind');
@@ -216,5 +216,10 @@ const server = createServer(async (req, res) => {
   }
 });
 
+// Node closes idle keep-alive sockets after 5 s by default. A client (Playwright's request
+// context, the backend's HTTP client) that reuses a socket at that instant gets ECONNRESET, which
+// failed an unrelated test at teardown. Keep idle sockets open far longer than any test pause.
+server.keepAliveTimeout = 120_000;
+server.headersTimeout = 125_000;
 server.listen(PORT, HOST, () => console.log(`e2e llm stub listening on http://${HOST}:${PORT}`));
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => process.exit(0)));

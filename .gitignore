@@ -1,6 +1,7 @@
 # Secrets
 .env
 .env.*
+!.env.example
 
 # Personal student profile (copy student_profile.example.json to create it).
 # Contains details about a real child — never commit it.
@@ -61,3 +62,8 @@ playwright-report/
 test-results/
 # Local agent venv (not part of the project env).
 .hermes-venv/
+
+# E2E production builds
+/frontend/.next-e2e-*/
+/frontend/tsconfig.e2e.json
+/frontend/tsconfig.e2e-auth.json

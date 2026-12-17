@@ -1,0 +1,74 @@
+'use client';
+
+import Link from 'next/link';
+import { copy } from '@/lib/copy';
+import { MAX_CHILDREN } from '@/lib/childLimits';
+import { useChildren } from '@/lib/childProfile';
+import { useMe } from '@/lib/useMe';
+import { CloseAccount } from './CloseAccount';
+import { EmptyState, QueryState, linkClass, primaryButton, secondaryButton } from './states';
+
+const grade = copy.childForm.gradeOption;
+
+/** Every child in the family: a line each, the way into their page and their details. */
+export function ChildrenList() {
+  const query = useChildren();
+  const { data: me } = useMe();
+  return (
+    <>
+      <h1 className="text-foreground text-2xl font-semibold">{copy.children.title}</h1>
+      <div className="mt-4">
+        <QueryState
+          isLoading={query.isLoading}
+          error={query.error}
+          data={query.data}
+          isEmpty={(rows) => rows.length === 0}
+          onRetry={() => query.refetch()}
+          empty={
+            <EmptyState
+              title={copy.children.emptyTitle}
+              body={copy.children.emptyBody}
+              action={
+                <Link href="/children/new?from=children" className={primaryButton}>
+                  {copy.childForm.addButton}
+                </Link>
+              }
+            />
+          }
+        >
+          {(rows) => (
+            <>
+              <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
+                {rows.map((child) => {
+                  const name = child.firstName || copy.childPage.noName;
+                  return (
+                    <li key={child.student_id} className="py-4">
+                      <h2 className="text-lg font-semibold">
+                        <Link href={`/children/${child.student_id}`} className={linkClass}>
+                          {name}
+                        </Link>
+                      </h2>
+                      <p className="text-neutral-700">
+                        {child.math_grade != null && child.la_grade != null
+                          ? copy.children.grades(grade(child.math_grade), grade(child.la_grade))
+                          : copy.children.noGrades}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+              {rows.length < MAX_CHILDREN ? (
+                <Link href="/children/new?from=children" className={`${secondaryButton} mt-6`}>
+                  {copy.childForm.addButton}
+                </Link>
+              ) : (
+                <p className="mt-6 text-neutral-700">{copy.childForm.tooMany}</p>
+              )}
+            </>
+          )}
+        </QueryState>
+      </div>
+      {me?.can_close_account ? <CloseAccount /> : null}
+    </>
+  );
+}

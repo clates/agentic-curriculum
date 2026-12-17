@@ -4,9 +4,9 @@ import { openSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { STUB_BASE_URL, STUB_LOG_FILE, STUB_PID_FILE, STUB_PORT } from './e2e/llm-stub/config';
 
-const PID_FILE = '/tmp/playwright-backend.pid';
+const BACKEND_PORT = Number(process.env.E2E_BACKEND_PORT ?? 8182);
+const PID_FILE = `/tmp/playwright-backend-${BACKEND_PORT}.pid`;
 const DB_FILE = process.env.PLAYWRIGHT_DB_FILE ?? '/tmp/playwright-test.db';
-const BACKEND_PORT = 8182;
 const POLL_INTERVAL_MS = 500;
 const MAX_WAIT_MS = 30_000;
 
@@ -29,7 +29,7 @@ function killOnPort(port: number): void {
   }
 }
 
-/** Start the static LLM/ntfy stub (127.0.0.1 only) and wait until it answers. */
+/** Start the static LLM stub (127.0.0.1 only) and wait until it answers. */
 async function startLlmStub(): Promise<void> {
   killOnPort(STUB_PORT);
   const log = openSync(STUB_LOG_FILE, 'w');
@@ -90,21 +90,28 @@ export default async function globalSetup(): Promise<void> {
     { stdio: 'pipe', env: { ...process.env, CURRICULUM_DB_PATH: DB_FILE } }
   );
 
-  const backendLog = openSync('/tmp/playwright-backend.log', 'w');
+  const backendLog = openSync(`/tmp/playwright-backend-${BACKEND_PORT}.log`, 'w');
   const uvicorn = spawn(
     `${projectRoot}/venv/bin/uvicorn`,
-    ['main:app', '--port', String(BACKEND_PORT)],
+    // uvicorn closes idle keep-alive sockets after 5 s; the Next proxy and the test request
+    // context reuse them, and a reuse that races the close surfaces as ECONNRESET / "fetch failed".
+    ['main:app', '--port', String(BACKEND_PORT), '--timeout-keep-alive', '120'],
     {
       cwd: `${projectRoot}/src`,
       env: {
         ...process.env,
         CURRICULUM_DB_PATH: DB_FILE,
         // Hermetic by construction: these OVERRIDE anything inherited from the developer's shell
-        // (a real OpenRouter/OpenAI key, the real ntfy topic). The backend can only reach the stub.
+        // (a real OpenRouter/OpenAI key). The backend can only reach the stub.
+        LLM_BASE_URL: `${STUB_BASE_URL}/v1`,
+        OPENROUTER_API_KEY: 'e2e-stub-not-a-real-key',
+        LLM_MODEL: 'e2e-stub',
+        // Legacy names pinned too, so an inherited OPENAI_* can never win over the stub.
         OPENAI_BASE_URL: `${STUB_BASE_URL}/v1`,
         OPENAI_API_KEY: 'e2e-stub-not-a-real-key',
         OPENAI_MODEL: 'e2e-stub',
-        NTFY_URL: `${STUB_BASE_URL}/ntfy`,
+        // No cap in E2E (self-hoster default).
+        LLM_CAP_FAMILY_MONTH_USD: '',
       },
       detached: true,
       stdio: ['ignore', backendLog, backendLog],

@@ -1,19 +1,21 @@
-import { APIRequestContext } from '@playwright/test';
+import { APIRequestContext, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import { resolve } from 'path';
 
-const BACKEND = process.env.BACKEND_URL ?? 'http://localhost:8182';
+export const BACKEND =
+  process.env.BACKEND_URL ?? `http://localhost:${process.env.E2E_BACKEND_PORT ?? 8182}`;
 const DB_FILE = process.env.PLAYWRIGHT_DB_FILE ?? '/tmp/playwright-test.db';
 const PROJECT_ROOT = resolve(__dirname, '../../..');
 
-function seedScript(cmd: string, ...args: string[]): void {
+function seedScript(cmd: string, ...args: string[]): string {
   try {
-    execFileSync(
+    return execFileSync(
       `${PROJECT_ROOT}/venv/bin/python`,
       [`${PROJECT_ROOT}/scripts/e2e_seed.py`, cmd, ...args],
       {
         stdio: 'pipe',
         env: { ...process.env, CURRICULUM_DB_PATH: DB_FILE },
+        encoding: 'utf-8',
       }
     );
   } catch (err: unknown) {
@@ -83,6 +85,71 @@ export async function submitFeedback(
   }
 }
 
+/**
+ * Wait until the background trio generator has finished a child's plans: the usage ledger holds
+ * one scaffold row and five lesson rows per subject (a row is written when its model call
+ * returns), and a generated packet exists beyond the `seeded` ones the test created. The three
+ * subjects share one packet, so the packet check is true after the first save; the ledger rows
+ * are what prove every call finished, and the packet check catches a save that fails for all.
+ */
+export async function waitForGeneratedPlans(
+  request: APIRequestContext,
+  studentId: string,
+  { seeded = 1, subjects = 3 }: { seeded?: number; subjects?: number } = {}
+): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const usage = llmUsage(studentId).filter((u) => u.status === 'ok');
+        const done =
+          usage.filter((u) => u.task === 'scaffold').length === subjects &&
+          usage.filter((u) => u.task === 'lesson').length === subjects * 5;
+        if (!done) return false;
+        const res = await request.get(`${BACKEND}/students/${studentId}/weekly-packets`);
+        return res.ok() && ((await res.json()).items as unknown[]).length > seeded;
+      },
+      { timeout: 60_000, message: `${studentId}: trio generation did not finish` }
+    )
+    .toBe(true);
+}
+
 export function backdateFeedback(packetId: string, isoTimestamp: string): void {
   seedScript('backdate_feedback', packetId, isoTimestamp);
+}
+
+/** Give the child a progress record: two skills going well, one shaky, one needing work. */
+export function seedProgress(studentId: string): void {
+  seedScript('set_progress', studentId);
+}
+
+/** Seed the child's week plan in a given loop state: awaiting_feedback, outlining, awaiting_pick,
+ * authoring, ready, printed or expired. */
+// The default week is far in the future so the seeded plan is always the child's latest, even if a
+// parallel spec's page load already created a plan for the real upcoming week.
+export function seedPlan(studentId: string, status: string, weekStart = '2099-01-05'): void {
+  seedScript('create_plan', studentId, status, weekStart);
+}
+
+/** Seed a finished structured week with ten check-by-check prompts for the child. */
+export function seedWeek(studentId: string, packetId: string, weekOf?: string): void {
+  seedScript('create_week', studentId, packetId, ...(weekOf ? [weekOf] : []));
+}
+
+/** Mark a seeded week as checked in (a stored feedback row), with no follow-on plan generation. */
+export function seedCheckIn(studentId: string, packetId: string): void {
+  seedScript('check_in', studentId, packetId);
+}
+
+export interface LlmUsageRow {
+  task: string;
+  model: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  cost_usd: number | null;
+  status: string;
+}
+
+/** Rows the backend's usage ledger wrote for one student (no prompt text is ever stored). */
+export function llmUsage(studentId: string): LlmUsageRow[] {
+  return JSON.parse(seedScript('llm_usage', studentId)) as LlmUsageRow[];
 }
