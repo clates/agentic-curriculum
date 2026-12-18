@@ -166,3 +166,12 @@ def test_clock_page_numbers_each_clock_and_never_prints_the_time():
         assert f"{c['hour']}:{c['minute']:02d}" not in html
     refs = item_refs("readClockWorksheet", data)
     assert [r.ref for r in refs] == ["clocks.0", "clocks.1", "clocks.2"]
+
+
+def test_the_minute_hand_stops_short_of_the_number_it_points_at():
+    html = render_worksheet_html(
+        "readClockWorksheet", {"title": "T", "clocks": [{"hour": 3, "minute": 30}]}
+    )
+    tip = float(re.search(r'class="rc-minute"[^>]* y2="([\d.]+)"', html).group(1))
+    six = float(re.search(r'y="([\d.]+)"[^>]*>6</text>', html).group(1))  # text baseline
+    assert tip + 2 < six - 13  # rounded tip above the top of the digit

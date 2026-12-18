@@ -2314,8 +2314,8 @@ def _svg_reading_clock(hour: int, minute: int) -> str:
         )
     # The hour hand moves on between numbers as the minutes pass.
     for name, angle, length, width in (
-        ("hour", 30 * (hour % 12) + 0.5 * minute, 40, 8),
-        ("minute", 6 * minute, 80, 3.5),
+        ("hour", 30 * (hour % 12) + 0.5 * minute, 36, 8),
+        ("minute", 6 * minute, 60, 3.5),  # stops short of the numbers
     ):
         x, y = at(angle, length)
         parts.append(
