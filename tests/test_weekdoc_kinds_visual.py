@@ -66,7 +66,7 @@ CASES = {
             "specimens": [
                 {
                     "prompt": "Rory says this is 3:30",
-                    "art": {"kind": "clock", "hour": 3, "minute": 30},
+                    "art": {"kind": "clock", "hour": 3, "minute": 30, "hour_hand": 3},
                 },
                 {
                     "prompt": "Split into equal parts",
