@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { use } from 'react';
 import { copy } from '@/lib/copy';
-import { useThisWeek } from '@/lib/thisWeek';
+import { useThisWeekWhileWriting } from '@/lib/thisWeek';
 import { EmptyState, QueryState, primaryButton } from '@/components/parent/states';
 import { PrintWeek } from '@/components/parent/PrintWeek';
 
 export default function PrintPage({ params }: { params: Promise<{ studentId: string }> }) {
   const { studentId } = use(params);
-  const query = useThisWeek();
+  const query = useThisWeekWhileWriting(studentId);
   const unknown = (
     <EmptyState
       title={copy.print.unknownChild}

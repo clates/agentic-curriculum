@@ -18,13 +18,33 @@ export interface ChildCard {
   feedback_packet_id: string | null;
 }
 
+const THIS_WEEK = {
+  queryKey: ['this-week'],
+  queryFn: async (): Promise<ChildCard[]> => {
+    const { data } = await apiClient.get('/this-week');
+    return data.children;
+  },
+  ...PARENT_QUERY,
+};
+
 export function useThisWeek() {
-  return useQuery({
-    queryKey: ['this-week'],
-    queryFn: async (): Promise<ChildCard[]> => {
-      const { data } = await apiClient.get('/this-week');
-      return data.children;
-    },
-    ...PARENT_QUERY,
+  return useQuery(THIS_WEEK);
+}
+
+/** Writing ideas or a week takes minutes, so a check every ten seconds is soon enough. */
+export const WRITING_CHECK_MS = 10_000;
+
+/**
+ * This week for a screen that waits on the server: checked again while a child's ideas or week are
+ * being written (only `studentId`'s, if given), and not once none are. A hidden tab doesn't check
+ * (the library's default). A check that fails leaves the cards up, since the next one may work.
+ */
+export function useThisWeekWhileWriting(studentId?: string) {
+  const writing = (cards: ChildCard[] | undefined) =>
+    !!cards?.some((c) => c.next_action === 'writing' && (!studentId || c.student_id === studentId));
+  const { data, error, isLoading, refetch } = useQuery({
+    ...THIS_WEEK,
+    refetchInterval: (query) => (writing(query.state.data) ? WRITING_CHECK_MS : false),
   });
+  return { data, error: writing(data) ? null : error, isLoading, refetch };
 }

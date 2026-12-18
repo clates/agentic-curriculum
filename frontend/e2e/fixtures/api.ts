@@ -130,6 +130,11 @@ export function seedPlan(studentId: string, status: string, weekStart = '2099-01
   seedScript('create_plan', studentId, status, weekStart);
 }
 
+/** The server finishes writing the child's week (authoring -> ready), as the author job does. */
+export function finishWriting(studentId: string, packetId: string): void {
+  seedScript('finish_writing', studentId, packetId);
+}
+
 /** Seed a finished structured week with ten check-by-check prompts for the child. */
 export function seedWeek(studentId: string, packetId: string, weekOf?: string): void {
   seedScript('create_week', studentId, packetId, ...(weekOf ? [weekOf] : []));

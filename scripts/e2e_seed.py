@@ -10,6 +10,7 @@ Usage:
   python scripts/e2e_seed.py check_in <student_id> <packet_id>
   python scripts/e2e_seed.py create_plan <student_id> <loop_status> [week_start]
   python scripts/e2e_seed.py expire_plan <student_id>
+  python scripts/e2e_seed.py finish_writing <student_id> <packet_id>
   python scripts/e2e_seed.py loop_events <student_id>
 
 The DB path is controlled by CURRICULUM_DB_PATH (same env var the backend uses).
@@ -255,6 +256,22 @@ def create_plan(
     print(f"plan for {student_id} is {status}")
 
 
+def finish_writing(student_id: str, packet_id: str) -> None:
+    """The child's week is written (authoring -> ready), as the author job does at its end."""
+    import week_plan as wp  # noqa: E402
+    from loop_state import Event, advance  # noqa: E402
+
+    conn = sqlite3.connect(_db_path())
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        plan = wp.latest_plan_for_student(conn, "fam_local", student_id)
+        event = Event("authoring_done", payload={"packet_id": packet_id})
+        advance(conn, "fam_local", plan.plan_id, event)
+    finally:
+        conn.close()
+    print(f"plan for {student_id} is ready")
+
+
 def expire_plan(student_id: str) -> None:
     """Let the child's open ideas run out of time (awaiting_pick -> expired)."""
     import week_plan as wp  # noqa: E402
@@ -374,6 +391,9 @@ if __name__ == "__main__":
 
     elif cmd == "expire_plan":
         expire_plan(sys.argv[2])
+
+    elif cmd == "finish_writing":
+        finish_writing(sys.argv[2], sys.argv[3])
 
     elif cmd == "loop_events":
         loop_events(sys.argv[2])
