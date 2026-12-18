@@ -19,7 +19,7 @@ export const copy = {
   login: {
     title: 'Welcome back',
     intro: 'Sign in to see your week.',
-    username: 'Email',
+    username: 'Email or username',
     password: 'Password',
     show: 'Show',
     hide: 'Hide',
@@ -56,7 +56,7 @@ export const copy = {
       },
       {
         title: 'Pick one of three ideas',
-        body: 'A week practises about four skills, usually from more than one subject, all inside one topic. Every idea covers the same skills. You choose the topic your child will enjoy, or ask for different ideas.',
+        body: 'A week practices about four skills, usually from more than one subject, all inside one topic. Every idea covers the same skills. You choose the topic your child will enjoy, or ask for different ideas.',
       },
       {
         title: 'Print the week',

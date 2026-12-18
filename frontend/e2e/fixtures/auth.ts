@@ -172,7 +172,7 @@ export const familyTest = test.extend({
 
 /** Type the credentials and press Sign in. */
 export async function signIn(page: Page, who: { username: string; password: string }) {
-  await page.getByLabel('Email').fill(who.username);
+  await page.getByLabel('Email or username').fill(who.username);
   await page.getByLabel('Password', { exact: true }).fill(who.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 }

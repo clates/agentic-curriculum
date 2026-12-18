@@ -76,8 +76,9 @@ function Field(props: {
   );
 }
 
-/** Family name, email, the password twice and an invite code. The code is optional here: the
- * server decides whether sign-up needs one (SIGNUP_MODE). Hands the password up for the code step. */
+/** A name (stored as the family's), email, the password twice and an invite code. The code is
+ * optional here: the server decides whether sign-up needs one (SIGNUP_MODE). Hands the password up
+ * for the code step. */
 export function CreateAccount({
   onRegistered,
   onBack,
