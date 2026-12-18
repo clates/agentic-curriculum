@@ -1,8 +1,10 @@
 /**
  * With login on, /dashboard and /plans lead to This week and /students to Children (and anything
- * under them). /progress stays open, and How it's going links to the progress map.
+ * under them). /progress stays open in the parent shell, and How it's going links to it.
  */
 import { familyTest as test, expect, signIn, COOKIE } from '../fixtures/auth';
+import { expectNoHorizontalScroll } from '../fixtures/e2e-hardening';
+import { shot } from '../fixtures/shots';
 
 test.describe('Older screens with login on', () => {
   test.beforeEach(async ({ page, account }) => {
@@ -37,6 +39,18 @@ test.describe('Older screens with login on', () => {
     await page.goto('/progress');
     await expect(page).toHaveURL(/\/progress$/);
     await expect(page.getByRole('heading', { name: 'Progress map' })).toBeVisible();
+  });
+
+  test('/progress has the parent screens’ navigation, not the old menu', async ({ page }) => {
+    await page.goto('/progress');
+    await expect(page.getByRole('heading', { name: 'Progress map' })).toBeVisible();
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    await expectNoHorizontalScroll(page, 'progress map');
+    await shot(page, 'progress-map-parent-shell');
+    await page.getByTestId('tab-bar').getByRole('link', { name: 'This week' }).click();
+    await expect(page).toHaveURL(/\/week$/);
   });
 
   test('How it’s going links to the progress map', async ({ page }) => {

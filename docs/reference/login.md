@@ -62,8 +62,8 @@ string is dropped.
 | `/plans` | `/week` |
 | `/students` | `/children` |
 
-`/progress` (the progress map) still opens. With the login off (a self-hosted server for one
-family) all four older screens open.
+`/progress` (the progress map) still opens, with the parent screens' navigation. With the login off
+(a self-hosted server for one family) all four older screens open, with the older menu.
 
 ## Registration
 
