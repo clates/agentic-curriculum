@@ -420,7 +420,7 @@ def generate_test_taking_strategies_series():
     h1 { font-size: 18pt; color: #1d4ed8; border-bottom: 3px solid #1d4ed8; padding-bottom: 5px; margin-bottom: 12px; }
     h2 { font-size: 13pt; color: #fff; background: #1d4ed8; padding: 5px 10px; border-radius: 3px; margin: 14px 0 6px; }
     h2.day2 { background: #15803d; }
-    h3 { font-size: 10.5pt; font-weight: bold; color: #444; margin: 8px 0 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+    h3 { font-size: 11pt; font-weight: bold; color: #444; margin: 8px 0 3px; }
     p, li { font-size: 10pt; margin-bottom: 5px; }
     ul, ol { padding-left: 18px; margin-bottom: 8px; }
     .answer-box { background: #f0f4ff; border-left: 4px solid #1d4ed8; padding: 6px 10px; margin: 4px 0 10px; border-radius: 0 4px 4px 0; font-size: 10pt; }

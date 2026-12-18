@@ -1218,8 +1218,8 @@ TEACHER_GUIDE = """<!DOCTYPE html>
     .page:last-child { page-break-after: avoid; break-after: avoid; }
     h1 { font-size: 18pt; color: #b91c1c; border-bottom: 3px solid #b91c1c; padding-bottom: 5px; margin-bottom: 10px; }
     h2 { font-size: 13pt; color: #fff; background: #1d4ed8; padding: 5px 10px; border-radius: 3px; margin: 14px 0 6px; }
-    h2.tue { background: #15803d; } h2.wed { background: #7c3aed; } h2.thu { background: #c2410c; } h2.fri { background: #0f766e; }
-    h3 { font-size: 10.5pt; font-weight: bold; color: #444; margin: 8px 0 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+    h2.tue { background: #15803d; } h2.wed { background: #9f1239; } h2.thu { background: #c2410c; } h2.fri { background: #0f766e; }
+    h3 { font-size: 11pt; font-weight: bold; color: #444; margin: 8px 0 3px; }
     p, li { font-size: 10pt; margin-bottom: 4px; }
     ul, ol { padding-left: 18px; margin-bottom: 6px; }
     table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 4px 0 8px; }

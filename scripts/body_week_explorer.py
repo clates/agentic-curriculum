@@ -454,7 +454,7 @@ const DAYS = {
     watch: ["Every squeeze is one heartbeat: lub-dub!",
       "Bright red blood goes OUT in the arteries. It makes a U-turn in tiny capillaries and comes BACK darker in the veins.",
       "Tap Sprint: the heart AND the lungs speed up together. Teamwork!"] },
-  wed: { tab: "Wed · Digestion", color: "#7c3aed", title: "Wednesday · The Fuel Factory",
+  wed: { tab: "Wed · Digestion", color: "#9f1239", title: "Wednesday · The Fuel Factory",
     organs: ["mouth", "esophagus", "stomach", "smallInt", "largeInt"],
     rudy: "Food fuel doesn't ride on me. It floats in the blood river all around me!",
     watch: ["Follow the brown food bite: mouth, then down the esophagus (NOT the windpipe!).",
