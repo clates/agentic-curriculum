@@ -19,7 +19,7 @@ import type { Page } from '@playwright/test';
 async function register(page: Page, email: string, loginUrl = '/login') {
   await page.goto(loginUrl);
   await page.getByRole('button', { name: 'Create an account' }).click();
-  await page.getByLabel('Family name').fill('The Testers');
+  await page.getByLabel('Your name').fill('The Testers');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Password again').fill(PASSWORD);
@@ -126,7 +126,7 @@ test.describe('Creating an account', () => {
   test('a bad invite code gets a plain message and no account', async ({ page }) => {
     await page.goto('/login');
     await page.getByRole('button', { name: 'Create an account' }).click();
-    await page.getByLabel('Family name').fill('The Testers');
+    await page.getByLabel('Your name').fill('The Testers');
     await page.getByLabel('Email').fill(newEmail());
     await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
     await page.getByLabel('Password again').fill(PASSWORD);

@@ -13,7 +13,7 @@ async function registerAndVerify(page: Page) {
   const email = `${uniqueId('fam')}@example.com`.toLowerCase();
   await page.goto('/login');
   await page.getByRole('button', { name: 'Create an account' }).click();
-  await page.getByLabel('Family name').fill('The Testers');
+  await page.getByLabel('Your name').fill('The Testers');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Password again').fill(PASSWORD);

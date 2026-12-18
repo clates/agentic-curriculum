@@ -136,7 +136,12 @@ export function CreateAccount({
         {copy.signUp.askInvite}
       </Link>
       <form ref={form} onSubmit={submit} className="mt-6 space-y-4" noValidate>
-        <Field label={copy.signUp.familyName} value={values.family} onChange={set('family')} />
+        <Field
+          label={copy.signUp.familyName}
+          hint={copy.signUp.familyNameHint}
+          value={values.family}
+          onChange={set('family')}
+        />
         <Field
           label={copy.signUp.email}
           type="email"
