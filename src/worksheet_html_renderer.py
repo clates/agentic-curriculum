@@ -14,7 +14,7 @@ Day-colour palette — one accent per weekday so students and teachers can
 instantly identify which sheets belong to which day:
   Monday    – blue   #1d4ed8 / #dbeafe
   Tuesday   – green  #15803d / #dcfce7
-  Wednesday – purple #7c3aed / #ede9fe
+  Wednesday – crimson #9f1239 / #ffe4e6
   Thursday  – orange #c2410c / #ffedd5
   Friday    – teal   #0f766e / #ccfbf1
 """
@@ -50,7 +50,7 @@ logger = logging.getLogger(__name__)
 _DAY_PALETTE: dict[str, tuple[str, str]] = {
     "monday": ("#1d4ed8", "#dbeafe"),
     "tuesday": ("#15803d", "#dcfce7"),
-    "wednesday": ("#7c3aed", "#ede9fe"),
+    "wednesday": ("#9f1239", "#ffe4e6"),
     "thursday": ("#c2410c", "#ffedd5"),
     "friday": ("#0f766e", "#ccfbf1"),
     "saturday": ("#b45309", "#fef3c7"),
@@ -265,7 +265,7 @@ _CSS = """\
     display: flex; align-items: center; padding: 0 6px; font-size: 18pt; color: #666;
     background: #f0f0f0; border-top: 1.5px solid #444; border-bottom: 1.5px solid #444; flex: 0 0 auto;
   }
-  .ce-label { font-size: 7.5pt; font-weight: bold; text-transform: uppercase; color: #888; margin-bottom: 3px; letter-spacing: 0.03em; }
+  .ce-label { font-size: 9pt; font-weight: bold; color: #666; margin-bottom: 3px; }
   .ce-text { font-size: 9.5pt; font-weight: bold; color: #222; margin-bottom: 3px; line-height: 1.3; }
   .ce-open-text { font-size: 9.5pt; color: #555; font-style: italic; }
 
@@ -280,7 +280,7 @@ _CSS = """\
   .frayer-cell:nth-child(1) { border-right: 1px solid #333; border-bottom: 1px solid #333; }
   .frayer-cell:nth-child(2) { border-bottom: 1px solid #333; }
   .frayer-cell:nth-child(3) { border-right: 1px solid #333; }
-  .frayer-cell-label { font-size: 8pt; font-weight: bold; text-transform: uppercase; color: #777; margin-bottom: 3px; letter-spacing: 0.04em; }
+  .frayer-cell-label { font-size: 9.5pt; font-weight: bold; color: #555; margin-bottom: 3px; }
 
   /* Word sort */
   .word-sort-categories { display: grid; gap: 8px; margin-bottom: 12px; }
@@ -293,7 +293,7 @@ _CSS = """\
 
   /* Writing scaffold */
   .scaffold-section { margin-bottom: 12px; }
-  .scaffold-part-label { font-size: 9pt; font-weight: bold; text-transform: uppercase; color: #666; letter-spacing: 0.04em; margin-bottom: 2px; }
+  .scaffold-part-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
   .scaffold-starter { font-style: italic; color: #444; font-size: 10pt; margin-bottom: 4px; background: #f5f5f5; padding: 4px 8px; border-left: 3px solid #bbb; }
 
   /* T-chart */
@@ -470,8 +470,8 @@ _CSS = """\
     text-align: center; background: #f9fafb;
   }
   .venn-wordbank-title {
-    font-size: 15px; font-weight: 700; letter-spacing: 0.04em;
-    margin-bottom: 6px; text-transform: uppercase;
+    font-size: 15px; font-weight: 700;
+    margin-bottom: 6px;
   }
   .venn-chip {
     display: inline-block; margin: 3px 6px; padding: 4px 12px;
@@ -627,7 +627,7 @@ _CSS = """\
   }
   .sm-line { border-bottom: 1px solid #b4b4b4; height: 24px; }
   .sm-answer {
-    color: #3c3cb4; font-size: 10.5pt; white-space: pre-wrap;
+    color: #1d4ed8; font-size: 10.5pt; white-space: pre-wrap;
     padding: 2px 0 8px;
   }
 
@@ -723,8 +723,8 @@ _CSS = """\
     flex: 1; border-bottom: 1.5px solid #111; height: 1.05em;
   }
   .ld-label-answer {
-    flex: 1; font-size: 11pt; color: #3c3cb4;
-    border-bottom: 1.5px solid #3c3cb4;
+    flex: 1; font-size: 11pt; color: #1d4ed8;
+    border-bottom: 1.5px solid #1d4ed8;
     padding-bottom: 1px;
   }
 
@@ -898,8 +898,7 @@ _BLOCK_CSS = """\
     font-size: 13pt; opacity: 0.65;
   }
   .fx-story .fx-who {
-    font-weight: bold; font-size: 8.5pt; text-transform: uppercase;
-    letter-spacing: 0.09em; color: #8a7a55; display: block; margin-bottom: 3px;
+    font-weight: bold; font-size: 10pt; color: #6f6140; display: block; margin-bottom: 3px;
   }
   .fx-story p { margin-bottom: 6px; }
   .fx-story p:last-child { margin-bottom: 0; }
@@ -915,8 +914,7 @@ _BLOCK_CSS = """\
     font-size: 13pt; opacity: 0.6;
   }
   .fx-doing-label {
-    font-size: 8pt; font-weight: bold; text-transform: uppercase;
-    letter-spacing: 0.09em; color: #666; display: block; margin-bottom: 2px;
+    font-size: 9.5pt; font-weight: bold; color: #444; display: block; margin-bottom: 2px;
   }
 
   /* Note / teacher aside */
@@ -1933,7 +1931,7 @@ def _render_fraction_area(data: dict, primary: str, light: str) -> str:
             row_css = f"repeat({rows},1fr)"
 
         shaded = set(grid.get("shaded", []))
-        color = grid.get("shade_color", "#ede9fe")
+        color = grid.get("shade_color", "#dbeafe")
         caption = grid.get("caption", "")
 
         squares = "".join(
@@ -2118,7 +2116,7 @@ _PREP_CSS = """\
 <style>
   .pc-intro { font-size: 10.5pt; margin: 4px 0 10px; color: #333; }
   .pc-card { border: 1.5px solid; border-radius: 6px; padding: 7px 11px; margin: 0 0 9px; page-break-inside: avoid; break-inside: avoid; }
-  .pc-top { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .pc-top { font-size: 10pt; font-weight: bold; margin-bottom: 3px; }
   .pc-prompt { font-size: 11pt; margin-bottom: 3px; }
   .pc-good { font-size: 10pt; color: #333; margin-bottom: 5px; }
   .pc-good b { font-weight: bold; }
@@ -2621,7 +2619,7 @@ _SM_CSS = """\
   .sm-box-body { padding: 6px 10px 10px; }
   .sm-prompt { font-style: italic; font-size: 9.5pt; color: #505050; margin-bottom: 6px; }
   .sm-line { border-bottom: 1px solid #b4b4b4; height: 24px; }
-  .sm-answer { color: #3c3cb4; font-size: 10.5pt; white-space: pre-wrap; padding: 2px 0 8px; }
+  .sm-answer { color: #1d4ed8; font-size: 10.5pt; white-space: pre-wrap; padding: 2px 0 8px; }
 </style>"""
 
 _SEQ_CSS = """\
@@ -3642,7 +3640,7 @@ _LETTER_CSS = """\
   .lt-signature { font-weight: bold; font-style: italic; font-size: 13pt; }
   .lt-seal { position: absolute; top: -12px; right: -10px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d64545, #8f1414 70%); color: #f7d9a8; font-weight: bold; font-size: 18pt; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.45); font-family: Georgia, serif; }
   .lt-reply { margin-top: 4px; }
-  .lt-reply-label { font-size: 9pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; color: #666; margin-bottom: 2px; }
+  .lt-reply-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
   .lt-write { font-size: 13pt; margin: 6px 0 2px; }
   .lt-line { position: relative; border-bottom: 1.5px solid #9a9a9a; height: 34px; }
   .lt-starter { position: absolute; left: 1.5em; bottom: 3px; color: #9a9a9a; font-size: 12.5pt; }
