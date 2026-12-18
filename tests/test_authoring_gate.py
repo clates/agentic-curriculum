@@ -90,7 +90,7 @@ CASES = [
     (_missing_answer, "answers missing for item_refs questions.1"),
     (_wrong_math, "is wrong; the correct answer is 7"),
     (_match_unknown, "not one of right_items"),
-    (_match_identity, "same order as left_items"),
+    (_match_identity, "left_items.0, left_items.1, left_items.2"),
     (_match_dup, "share one right item"),
     (_placeholder, "placeholder text"),
     (_bad_standard, "not in the STANDARDS list"),
@@ -107,6 +107,47 @@ def test_gate_rejects(fn, expect):
         raise
     found = problems(week)
     assert any(expect in p for p in found), found
+
+
+def _matching(order, *, drop=()):
+    """A week whose matching page puts left item ``order[row]``'s answer on each row."""
+    week = good_week()
+    ws = week["days"][2]["worksheets"][2]
+    n = len(order)
+    ws["data"]["left_items"] = [f"Word {i}" for i in range(n)]
+    ws["data"]["right_items"] = [f"Meaning {i}" for i in order]
+    ws["answers"] = [
+        {"item_ref": f"left_items.{i}", "answer": f"Meaning {i}"} for i in range(n) if i not in drop
+    ]
+    return [p for p in problems(week) if "own answer" in p]
+
+
+@pytest.mark.parametrize(
+    "order,aligned",
+    [
+        ([0, 1], [0, 1]),
+        ([0, 1, 2], [0, 1, 2]),
+        ([0, 2, 3, 1], [0]),
+        ([0, 1, 2, 4, 3], [0, 1, 2]),
+        ([1, 0, 2, 4, 5, 3], [2]),
+    ],
+)
+def test_matching_rows_that_show_their_own_answer_are_named(order, aligned):
+    (found,) = _matching(order)
+    named = found.split("own answer: ")[1].split(";")[0]
+    assert named == ", ".join(f"left_items.{i}" for i in aligned)
+
+
+@pytest.mark.parametrize("order", [[1, 0], [1, 2, 0], [0, 2, 1], [1, 2, 3, 0], [4, 0, 3, 1, 2]])
+def test_matching_rows_out_of_line_pass(order):
+    assert _matching(order) == []
+
+
+def test_matching_rows_are_compared_by_left_item_when_an_answer_is_missing():
+    # Without left_items.0's answer, the rest sit one place along in the answer list.
+    assert _matching([3, 0, 1, 2], drop={0}) == []
+    (found,) = _matching([1, 0, 2, 3], drop={0})
+    assert "left_items.2, left_items.3" in found
 
 
 def test_token_is_fine_and_name_match_is_whole_word():
