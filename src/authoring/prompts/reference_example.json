@@ -1,194 +1,1254 @@
 {
+ "schema_version": 1,
+ "title": "Trains on the Move",
+ "packet_title": "{{student_name}}’s Train Week",
+ "theme": "Trains",
+ "subject": "Science, math, reading and writing",
+ "grade_band": "Grade 2",
+ "narrator": "Juniper, a small switch engine",
+ "arc": "Push and pull start a train (Mon), magnets pull without touching (Tue), gravity pulls without touching (Wed), brakes and friction stop the train (Thu), and magnets lift a maglev train (Fri).",
  "days": [
   {
    "day": "Monday",
-   "title": "The Sun Heats Our World",
-   "kinds": [
-    [
-     "mon-1",
-     "readingWorksheet"
-    ],
-    [
-     "mon-2",
-     "wordSortWorksheet"
-    ]
-   ],
+   "title": "Push and Pull",
    "standards": [
-    "VA.SCIENCE.K.k.8.a",
-    "VA.SCIENCE.1.1.6.a"
+    "VA.SCIENCE.2.2.2.a",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "worksheets": [
+    {
+     "id": "mon-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Push and Pull",
+      "passage_title": "Meet Juniper",
+      "instructions": "Before reading: Put a toy car or a block on the floor. Make it move with a push. Then tie a string to it and make it move with a pull. Tell your grown-up which way it went each time.",
+      "passage": "Meet Juniper! Juniper is a small switch engine. She works in a busy train yard. Her job is to move train cars from one track to another.\n\nA train car cannot move by itself. Something has to push it or pull it. A push or a pull is called a force.\n\nMost of the time, Juniper hooks onto the front of a line of cars. Then she pulls them. The cars roll along behind her. Sometimes Juniper gets behind the cars. Then she pushes them.\n\nA heavy car needs a bigger push or pull than a light car to get rolling. A car full of coal is much harder to start than an empty one.\n\n“Every trip starts with a push or a pull,” says Juniper. “Let’s go!”",
+      "vocabulary": [
+       {
+        "term": "force",
+        "definition": "a push or a pull"
+       },
+       {
+        "term": "push",
+        "definition": "to move something away from you"
+       },
+       {
+        "term": "pull",
+        "definition": "to move something toward you"
+       },
+       {
+        "term": "engine",
+        "definition": "the train car that pushes or pulls the other cars"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What is a force?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "When Juniper is at the front of the cars, does she push them or pull them?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which needs a bigger pull to start rolling: a car full of coal or an empty car? Why?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET’S DISCUSS: A wagon full of rocks will not move. What could you do to get it rolling? Is that a push or a pull?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "A push or a pull."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "She pulls them."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "The car full of coal. It is heavier, and a heavy car needs a bigger push or pull to start."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Many answers are right: pull the handle (a pull), push from behind (a push), take some rocks out so a smaller force works, or get a helper so the force is bigger."
+      }
+     ]
+    },
+    {
+     "id": "mon-2",
+     "kind": "wordSortWorksheet",
+     "data": {
+      "title": "Push or Pull?",
+      "instructions": "Read each action. Write it under Push or Pull.",
+      "categories": [
+       "Push",
+       "Pull"
+      ],
+      "tiles": [
+       "tug a rope",
+       "kick a ball",
+       "open a drawer",
+       "press a doorbell",
+       "pluck a weed",
+       "shove a box across the floor",
+       "reel in a fish",
+       "roll a bowling ball"
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "tiles.0",
+       "answer": "Pull"
+      },
+      {
+       "item_ref": "tiles.1",
+       "answer": "Push"
+      },
+      {
+       "item_ref": "tiles.2",
+       "answer": "Pull"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "Push"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "Pull"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "Push"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "Pull"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "Push"
+      }
+     ]
+    },
+    {
+     "id": "mon-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Try it: a shoebox train",
+      "text": "Tie three small boxes together with short pieces of string. Pull the front box slowly across the floor and watch the boxes behind it. Then push the back box instead. Which way kept your train in a straight line?"
+     }
+    }
    ]
   },
   {
    "day": "Tuesday",
-   "title": "Clouds and Precipitation",
-   "kinds": [
-    [
-     "tue-1",
-     "readingWorksheet"
-    ],
-    [
-     "tue-2",
-     "featureMatrixWorksheet"
-    ]
-   ],
+   "title": "Magnets Pull Without Touching",
    "standards": [
-    "VA.SCIENCE.K.k.9.a"
+    "VA.SCIENCE.2.2.2.b",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Magnets Pull Without Touching",
+      "passage_title": "Juniper’s Magnet Trick",
+      "instructions": "Before reading: Hold a magnet near a paper clip, but do not let them touch. Move the magnet a little closer at a time. Watch what the paper clip does.",
+      "passage": "The workers in Juniper’s train yard keep a toy train set in their office. The toy cars hook together with magnets. The magnets snap together with a click!\n\nA magnet makes a force too. It can pull some things toward it. It can even pull without touching. That is why a paper clip can jump to a magnet.\n\nMagnets pull on things made of iron or steel. They do not pull on wood, plastic, paper or glass.\n\nEvery magnet has two ends called poles. One is the north pole. The other is the south pole. A north pole and a south pole pull toward each other. Two north poles push away from each other. So do two south poles.\n\n“If a toy car won’t hook on, turn it around,” says Juniper. “Then a north pole meets a south pole, and they pull together.”",
+      "vocabulary": [
+       {
+        "term": "magnet",
+        "definition": "something that pulls on iron and steel"
+       },
+       {
+        "term": "attract",
+        "definition": "to pull toward"
+       },
+       {
+        "term": "repel",
+        "definition": "to push away"
+       },
+       {
+        "term": "pole",
+        "definition": "one of the two ends of a magnet, north or south"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Name two materials a magnet pulls on.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "What happens when two north poles come close?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Why does turning a toy car around help it hook on?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET’S DISCUSS: Your toy car will not hook to the car in front, even after you turn it around. What else could be wrong?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Iron and steel."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "They push away from each other (they repel)."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Turning it around puts a north pole next to a south pole, and those pull together."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Good ideas: the car in front may need turning too; one end may have no magnet; something plastic or wooden may be in the way; the cars may be too far apart."
+      }
+     ]
+    },
+    {
+     "id": "tue-2",
+     "kind": "wordSortWorksheet",
+     "data": {
+      "title": "Will a Magnet Pull It?",
+      "instructions": "If you have these things, test each one with a magnet first. Then write it in the right box.",
+      "categories": [
+       "The magnet pulls it",
+       "The magnet does not pull it"
+      ],
+      "tiles": [
+       "crayon",
+       "paper clip",
+       "aluminum foil",
+       "steel nail",
+       "wooden block",
+       "rubber band",
+       "metal bottle cap",
+       "plastic spoon"
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "tiles.0",
+       "answer": "The magnet does not pull it"
+      },
+      {
+       "item_ref": "tiles.1",
+       "answer": "The magnet pulls it"
+      },
+      {
+       "item_ref": "tiles.2",
+       "answer": "The magnet does not pull it"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "The magnet pulls it"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "The magnet does not pull it"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "The magnet does not pull it"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "The magnet pulls it"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "The magnet does not pull it"
+      }
+     ]
+    },
+    {
+     "id": "tue-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Try it: magnet hunt",
+      "text": "Walk around one room with a magnet. Find three things it pulls and three things it does not pull. On the back of this page, draw one thing from each group."
+     }
+    }
    ]
   },
   {
    "day": "Wednesday",
-   "title": "The Water Cycle",
-   "kinds": [
-    [
-     "wed-1",
-     "readingWorksheet"
-    ],
-    [
-     "wed-2",
-     "causeEffectWorksheet"
-    ]
-   ],
+   "title": "Gravity Pulls Down the Hill",
    "standards": [
-    "VA.SCIENCE.K.k.9.a",
-    "VA.SCIENCE.1.1.7.a"
+    "VA.SCIENCE.2.2.2.b",
+    "VA.MATH.2.2.6"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Gravity Pulls Down the Hill",
+      "passage_title": "Juniper Meets a Hill",
+      "instructions": "Before reading: Make a ramp with a board or a big book on a stack of books. Set a toy car at the top and let go. Do not push it. Where does it go?",
+      "passage": "One morning, Juniper takes a short train of cars out of the yard. The track goes down a hill. Juniper hardly has to pull at all. The cars roll faster and faster.\n\nWhat is pulling them? It is gravity. Gravity is a force that pulls things down toward the ground. Like a magnet, gravity can pull without touching.\n\nLater the track goes up a hill. Now gravity pulls the cars back down the hill, the way they came. Juniper has to pull much harder to keep them moving up.\n\nOn the way down, the driver uses the brakes so the cars do not go too fast.\n\n“Gravity helps me on the way down,” says Juniper. “On the way up, I do the work!”",
+      "vocabulary": [
+       {
+        "term": "gravity",
+        "definition": "the force that pulls things down toward the ground"
+       },
+       {
+        "term": "ramp",
+        "definition": "a slope that goes from low to high"
+       },
+       {
+        "term": "brakes",
+        "definition": "the parts that slow the wheels down"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Why did the cars roll faster going down the hill?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Is it harder for Juniper to pull the cars up a hill or down a hill? Why?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET’S DISCUSS: A ball sits still on a flat floor. Gravity is pulling on it. Why doesn’t it roll?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Gravity pulled them down the hill."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Up a hill. Gravity pulls the cars back down, so Juniper has to pull harder."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "On a flat floor, gravity pulls the ball straight down into the floor, and the floor holds it up. There is no downhill way for it to roll."
+      }
+     ]
+    },
+    {
+     "id": "wed-2",
+     "kind": "twoOperandWorksheet",
+     "data": {
+      "title": "Passengers On and Off",
+      "instructions": "Juniper’s friend pulls the passenger train. Add when people get on. Subtract when people get off. Use the space to show your work.",
+      "problems": [
+       {
+        "operand_one": 34,
+        "operand_two": 27,
+        "operator": "+"
+       },
+       {
+        "operand_one": 45,
+        "operand_two": 38,
+        "operator": "+"
+       },
+       {
+        "operand_one": 56,
+        "operand_two": 19,
+        "operator": "+"
+       },
+       {
+        "operand_one": 48,
+        "operand_two": 44,
+        "operator": "+"
+       },
+       {
+        "operand_one": 62,
+        "operand_two": 25,
+        "operator": "-"
+       },
+       {
+        "operand_one": 70,
+        "operand_two": 36,
+        "operator": "-"
+       },
+       {
+        "operand_one": 53,
+        "operand_two": 18,
+        "operator": "-"
+       },
+       {
+        "operand_one": 81,
+        "operand_two": 47,
+        "operator": "-"
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "problems.0",
+       "answer": "61"
+      },
+      {
+       "item_ref": "problems.1",
+       "answer": "83"
+      },
+      {
+       "item_ref": "problems.2",
+       "answer": "75"
+      },
+      {
+       "item_ref": "problems.3",
+       "answer": "92"
+      },
+      {
+       "item_ref": "problems.4",
+       "answer": "37"
+      },
+      {
+       "item_ref": "problems.5",
+       "answer": "34"
+      },
+      {
+       "item_ref": "problems.6",
+       "answer": "35"
+      },
+      {
+       "item_ref": "problems.7",
+       "answer": "34"
+      }
+     ]
+    },
+    {
+     "id": "wed-3",
+     "kind": "taskList",
+     "data": {
+      "tasks": [
+       {
+        "prompt": "Juniper pulls 24 cars. She hooks on 18 more. How many cars is she pulling now?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "A passenger car has 65 seats. 39 people sit down. How many seats are still empty?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "The morning train carried 47 people. The evening train carried 52 people. Which train carried more people, and how many more?",
+        "response_lines": 2
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "tasks.0",
+       "answer": "42 cars (24 + 18 = 42)"
+      },
+      {
+       "item_ref": "tasks.1",
+       "answer": "26 empty seats (65 - 39 = 26)"
+      },
+      {
+       "item_ref": "tasks.2",
+       "answer": "The evening train, by 5 people (52 - 47 = 5)"
+      }
+     ]
+    }
    ]
   },
   {
    "day": "Thursday",
-   "title": "Wind and Air Pressure",
-   "kinds": [
-    [
-     "thu-1",
-     "readingWorksheet"
-    ],
-    [
-     "thu-2",
-     "matchingWorksheet"
-    ]
-   ],
+   "title": "Stopping the Train",
    "standards": [
-    "VA.SCIENCE.1.1.7.a"
+    "VA.SCIENCE.2.2.2.a",
+    "VA.SCIENCE.2.2.2.c",
+    "VA.MATH.2.2.15"
+   ],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Stopping the Train",
+      "passage_title": "How Does a Train Stop?",
+      "instructions": "Before reading: Roll a toy car across a bare floor. Then roll it the same way onto a towel. Which one stopped sooner?",
+      "passage": "A moving train keeps rolling until a force slows it down.\n\nTrains slow down with brakes. When the driver puts on the brakes, brake pads squeeze against the spinning wheels, or against metal discs that turn with the wheels. The rubbing slows the wheels down. This rubbing force is called friction.\n\nA long, heavy train needs a long way to stop. A freight train going fast can need a mile or more. That is about as long as 18 football fields! That is why trains start slowing down far before a station.\n\nIt is also why people must never walk or play on train tracks. A train cannot stop quickly, even when the driver sees you.\n\nJuniper’s friends tested a toy car on four kinds of floor. Their results are on the next page.",
+      "vocabulary": [
+       {
+        "term": "friction",
+        "definition": "the rubbing force that slows things down"
+       },
+       {
+        "term": "freight train",
+        "definition": "a train that carries things, not people"
+       },
+       {
+        "term": "station",
+        "definition": "a place where a train stops to let people on and off"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What do brakes do to a train?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Why does a train start slowing down far before a station?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Why must people never walk or play on train tracks?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET’S DISCUSS: You are riding a bike down a hill toward a corner. Why is it smart to start braking early?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "They slow the wheels down so the train slows and stops."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "A long, heavy train needs a long way to stop, so it has to start slowing early."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "A train cannot stop quickly, even when the driver sees someone."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Going downhill, gravity keeps speeding you up, and a moving bike needs some distance to stop. Braking early gives you room to slow down before the corner."
+      }
+     ]
+    },
+    {
+     "id": "thu-2",
+     "kind": "barGraphWorksheet",
+     "data": {
+      "title": "Did the Car Reach the Line?",
+      "instructions": "Juniper’s friends let a toy car roll down the same ramp 5 times onto each floor. They counted how many times it reached a tape line. Read the graph, then answer.",
+      "categories": [
+       "Tile",
+       "Wood",
+       "Rug",
+       "Towel"
+      ],
+      "values": [
+       5,
+       4,
+       2,
+       0
+      ],
+      "y_max": 5,
+      "y_step": 1,
+      "x_label": "Floor",
+      "y_label": "Times the car reached the line",
+      "height_in": 3,
+      "show_values": false,
+      "questions": [
+       {
+        "prompt": "On which floor did the car reach the line every time?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "On which floor did the car never reach the line?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How many more times did the car reach the line on wood than on the rug?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which floor had the most friction? How does the graph tell you?",
+        "response_lines": 2
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Tile (5 out of 5)"
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Towel (0 times)"
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "2 more times (4 - 2 = 2)"
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "The towel. Its bar is the shortest: the rubbing stopped the car before the line every time."
+      }
+     ]
+    },
+    {
+     "id": "thu-3",
+     "kind": "causeEffectWorksheet",
+     "data": {
+      "title": "What Happens Next?",
+      "instructions": "Read what happens first. Write what happens next.",
+      "pairs": [
+       {
+        "cause": "Juniper pulls on the cars.",
+        "effect": "",
+        "effect_lines": 1
+       },
+       {
+        "cause": "The train rolls down a hill.",
+        "effect": "",
+        "effect_lines": 1
+       },
+       {
+        "cause": "The driver puts on the brakes.",
+        "effect": "",
+        "effect_lines": 1
+       },
+       {
+        "cause": "A toy car rolls onto a thick towel.",
+        "effect": "",
+        "effect_lines": 1
+       },
+       {
+        "cause": "Two north poles come close together.",
+        "effect": "",
+        "effect_lines": 1
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "pairs.0.effect",
+       "answer": "The cars roll forward behind her."
+      },
+      {
+       "item_ref": "pairs.1.effect",
+       "answer": "Gravity makes it go faster."
+      },
+      {
+       "item_ref": "pairs.2.effect",
+       "answer": "The train slows down and stops."
+      },
+      {
+       "item_ref": "pairs.3.effect",
+       "answer": "Friction makes it stop sooner (it does not roll as far)."
+      },
+      {
+       "item_ref": "pairs.4.effect",
+       "answer": "They push away from each other (they repel)."
+      }
+     ]
+    }
    ]
   },
   {
    "day": "Friday",
-   "title": "Weather Patterns and Forecasting (Capstone)",
-   "kinds": [
-    [
-     "fri-1",
-     "readingWorksheet"
-    ],
-    [
-     "fri-2",
-     "treeMapWorksheet"
-    ],
-    [
-     "fri-3",
-     "readingWorksheet"
-    ]
-   ],
+   "title": "The Train That Floats",
    "standards": [
-    "VA.SCIENCE.K.k.9.a",
-    "VA.SCIENCE.1.1.7.a"
+    "VA.SCIENCE.2.2.2.b",
+    "VA.SCIENCE.2.2.2.c",
+    "VA.ENGLISH.2.2.w.1.b",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "The Train That Floats",
+      "passage_title": "The Train That Floats",
+      "instructions": "Before reading: Hold two magnets so the same poles face each other. Gently push them together. What do you feel?",
+      "passage": "Juniper has heard about a very special train. It is called a maglev train. Maglev is short for magnetic levitation. Levitation means floating in the air.\n\nA maglev train has strong magnets in it, and so does its track. The magnets lift the train, so it floats a little above the track. Other magnets push and pull it forward.\n\nJuniper’s wheels roll on the track and touch it all the time. A maglev train does not touch the track when it goes fast. That lets it go very fast.\n\nThere are maglev trains in China and in Japan.\n\n“Someday I want to see one,” says Juniper. “It uses the same pushes and pulls I learned about this week!”",
+      "vocabulary": [
+       {
+        "term": "maglev",
+        "definition": "a train that floats above its track using magnets"
+       },
+       {
+        "term": "levitation",
+        "definition": "floating in the air"
+       },
+       {
+        "term": "track",
+        "definition": "the path a train rides on"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What is maglev short for?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "What makes a maglev train float?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "How is a maglev train different from Juniper?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET’S DISCUSS: Think of all the pushes and pulls from this week. Which one would you use first to start a train? Why?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Magnetic levitation."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Magnets in the train and in the track lift it up."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "A maglev train floats and does not touch the track when it goes fast. Juniper’s wheels roll on the track."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Any force from the week works if the child explains it: the engine’s pull, a push from behind, gravity on a downhill track, or magnets like a maglev."
+      }
+     ]
+    },
+    {
+     "id": "fri-2",
+     "kind": "matchingWorksheet",
+     "data": {
+      "title": "Train Words",
+      "instructions": "Draw a line from each word to what it means.",
+      "left_items": [
+       "force",
+       "magnet",
+       "gravity",
+       "brakes",
+       "maglev"
+      ],
+      "right_items": [
+       "slow the wheels down",
+       "a train that floats above its track",
+       "a push or a pull",
+       "pulls things down toward the ground",
+       "pulls on iron and steel"
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "left_items.0",
+       "answer": "a push or a pull"
+      },
+      {
+       "item_ref": "left_items.1",
+       "answer": "pulls on iron and steel"
+      },
+      {
+       "item_ref": "left_items.2",
+       "answer": "pulls things down toward the ground"
+      },
+      {
+       "item_ref": "left_items.3",
+       "answer": "slow the wheels down"
+      },
+      {
+       "item_ref": "left_items.4",
+       "answer": "a train that floats above its track"
+      }
+     ]
+    },
+    {
+     "id": "fri-3",
+     "kind": "writingScaffoldWorksheet",
+     "data": {
+      "title": "How a Train Moves",
+      "instructions": "Write to teach a younger child how a train starts, goes and stops. Use at least two words from this week.",
+      "topic": "How a train moves",
+      "sections": [
+       {
+        "label": "Start",
+        "starter": "A train starts to move when",
+        "lines": 2
+       },
+       {
+        "label": "Going downhill",
+        "starter": "When the track goes down a hill,",
+        "lines": 2
+       },
+       {
+        "label": "Stop",
+        "starter": "To stop the train, the driver",
+        "lines": 2
+       },
+       {
+        "label": "A fact to remember",
+        "starter": "One amazing train fact is",
+        "lines": 2
+       }
+      ]
+     }
+    }
    ]
   }
  ],
- "reading_worksheet": {
-  "id": "mon-1",
-  "kind": "readingWorksheet",
-  "data": {
-   "title": "Monday: The Sun Heats Our World",
-   "passage_title": "Meet Zara — and Why the Sun Matters!",
-   "instructions": "Before reading: Go outside for two minutes. Stand in the sun, then in the shade. Feel the difference! Come back inside and share what you noticed.",
-   "passage": "Meet Zara the Zebra Finch! Zara is a small speckled bird with an orange beak and a striped tail. Every morning, Zara wakes up on her branch and checks the sky before she flies out to find seeds. 'What will the weather be like today?' she chirps.\n\nZara knows that everything about weather starts with the Sun. The Sun is a giant ball of burning gas far away in space, and it sends energy all the way to Earth as light and heat. When sunlight reaches Earth, it warms the ground, the water, and the air above it. The more directly the Sun shines on a spot, the warmer it gets.\n\nOn a sunny day, Zara feels warm and cozy in the sunlight. The air around her is warmer too, which means the air temperature is high. Temperature tells us how warm or cold the air feels. We measure temperature with a thermometer. When there are no clouds and the Sun shines all day, we call that a clear or sunny day.\n\nBut the Sun's energy does more than just warm us up — it also drives everything else about weather. Without the Sun, there would be no wind, no rain, and no clouds. Every storm, every rainbow, and every gentle breeze on Earth starts with the energy our Sun provides. 'It all begins with the Sun,' Zara tweets to herself as she spreads her wings and soars into the bright blue sky.",
-   "vocabulary": [
-    {
-     "term": "weather",
-     "definition": "What the air outside is like right now — sunny, cloudy, rainy, windy, or snowy."
-    },
-    {
-     "term": "temperature",
-     "definition": "How warm or cold the air is. We measure temperature with a thermometer."
-    },
-    {
-     "term": "thermometer",
-     "definition": "A tool that shows how warm or cold the air is."
-    },
-    {
-     "term": "energy",
-     "definition": "The power the Sun sends to Earth as light and heat."
-    },
-    {
-     "term": "sunny",
-     "definition": "A day with no clouds blocking the Sun, so the sky looks bright blue and clear."
-    }
-   ],
-   "questions": [
-    {
-     "prompt": "Where does all of Earth's weather energy come from?",
-     "response_lines": 2
-    },
-    {
-     "prompt": "What is temperature, and what tool do we use to measure it?",
-     "response_lines": 2
-    },
-    {
-     "prompt": "What did you notice when you stood in the sun vs. the shade before the lesson?",
-     "response_lines": 2
-    },
-    {
-     "prompt": "LET'S DISCUSS: If the Sun suddenly turned off, what do you think would happen to the weather on Earth? Explain your thinking!",
-     "response_lines": 0
-    }
-   ]
+ "prep_checks": [
+  {
+   "id": "chk-1",
+   "day": "Monday",
+   "standard_id": "VA.SCIENCE.2.2.2.a",
+   "kind": "oral",
+   "prompt": "Ask: “What is a force?” Then ask for one push and one pull your child did today.",
+   "pass_criteria": "Says a force is a push or a pull, and names one real push and one real pull."
+  },
+  {
+   "id": "chk-2",
+   "day": "Monday",
+   "standard_id": "VA.ENGLISH.2.2.ri.1.a",
+   "kind": "oral",
+   "prompt": "Ask: “Who is Juniper, and what is her job?”",
+   "pass_criteria": "Says she is a small engine (a switch engine) that moves train cars around the yard."
+  },
+  {
+   "id": "chk-3",
+   "day": "Tuesday",
+   "standard_id": "VA.SCIENCE.2.2.2.b",
+   "kind": "activity",
+   "prompt": "Set out a paper clip, a crayon and a magnet. Ask which one the magnet will pull, then let your child test.",
+   "pass_criteria": "Picks the paper clip before testing, and says the crayon is not iron or steel."
+  },
+  {
+   "id": "chk-4",
+   "day": "Tuesday",
+   "standard_id": "VA.SCIENCE.2.2.2.b",
+   "kind": "quiz",
+   "prompt": "Ask: “Two north poles come close. Do they pull together or push apart?”",
+   "pass_criteria": "Push apart."
+  },
+  {
+   "id": "chk-5",
+   "day": "Wednesday",
+   "standard_id": "VA.MATH.2.2.6",
+   "kind": "quiz",
+   "prompt": "Ask your child to solve 47 + 36 on paper and tell you how.",
+   "pass_criteria": "Gets 83 and explains making a new ten (7 + 6 = 13)."
+  },
+  {
+   "id": "chk-6",
+   "day": "Wednesday",
+   "standard_id": "VA.SCIENCE.2.2.2.b",
+   "kind": "oral",
+   "prompt": "Ask: “What pulls a toy car down a ramp when nobody pushes it?”",
+   "pass_criteria": "Gravity, and it pulls without touching."
+  },
+  {
+   "id": "chk-7",
+   "day": "Thursday",
+   "standard_id": "VA.MATH.2.2.15",
+   "kind": "quiz",
+   "prompt": "Point to the bar graph. Ask: “How many more times did the car reach the line on tile than on the rug?”",
+   "pass_criteria": "3 more times (5 - 2)."
+  },
+  {
+   "id": "chk-8",
+   "day": "Thursday",
+   "standard_id": "VA.SCIENCE.2.2.2.c",
+   "kind": "oral",
+   "prompt": "Ask: “Why do trains start slowing down far before a station?”",
+   "pass_criteria": "A heavy train needs a long way to stop."
+  },
+  {
+   "id": "chk-9",
+   "day": "Friday",
+   "standard_id": "VA.ENGLISH.2.2.w.1.b",
+   "kind": "review",
+   "prompt": "Read the How a Train Moves page together. Ask your child to point to the sentence that tells how a train stops.",
+   "pass_criteria": "Points to a sentence that names the brakes or slowing the wheels."
+  },
+  {
+   "id": "chk-10",
+   "day": "Friday",
+   "standard_id": "VA.ENGLISH.2.2.ri.1.a",
+   "kind": "oral",
+   "prompt": "Ask: “What does a maglev train use to float?”",
+   "pass_criteria": "Magnets."
   }
- },
- "prep_check": {
-  "id": "chk-1",
-  "day": "Monday",
-  "standard_id": "VA.SCIENCE.K.k.8.a",
-  "kind": "oral",
-  "prompt": "Ask: where does the energy for weather come from?",
-  "pass_criteria": "Says the Sun, and that it warms the ground, water and air."
- },
- "teacher_guide_day": {
-  "day": "Monday",
-  "title": "The Sun Heats Our World",
-  "page_break_before": false,
-  "blocks": [
+ ],
+ "teacher_guide": {
+  "title": "Trains on the Move: Teacher Guide",
+  "meta": [
+   [
+    "Child",
+    "{{student_name}}"
+   ],
+   [
+    "Grade",
+    "2"
+   ],
+   [
+    "Subjects",
+    "Science, math, reading and writing"
+   ],
+   [
+    "Time",
+    "About 45 minutes a day"
+   ]
+  ],
+  "arc": "Push and pull start a train (Mon), magnets pull without touching (Tue), gravity pulls without touching (Wed), brakes and friction stop the train (Thu), and magnets lift a maglev train (Fri).",
+  "days": [
    {
-    "heading": "Answer Key — Reading Questions"
-   },
-   {
-    "style": "answer",
-    "paragraphs": [
-     "**Q1 (Energy source):** All of Earth's weather energy comes from the Sun. It sends light and heat energy to Earth.",
-     "**Q2 (Temperature):** Temperature is how warm or cold the air is. We measure it with a thermometer.",
-     "**Q3 (Outdoor observation):** Personal response — student should note feeling warmer in sunlight and cooler in shade. Guide them to connect this to the passage's explanation of direct sunlight warming surfaces."
+    "day": "Monday",
+    "title": "Push and Pull",
+    "blocks": [
+     {
+      "heading": "Gather for the whole week"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "A toy car, string, three small boxes, two bar magnets with N and S marked, paper clips, a steel nail, a metal bottle cap, aluminum foil, a crayon, a rubber band, a wooden block, a plastic spoon, a board or a big hardcover book, a stack of books, a bath towel and masking tape."
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up with a toy car (5 minutes), the reading page (15), the Push or Pull sort (10), the shoebox train (15)."
+      ]
+     },
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Start: “This week we’re following a little engine named Juniper. Everything a train does starts with a push or a pull. Let’s find out how.”",
+       "After the warm-up: “When you moved the car away from you, that was a push. Toward you was a pull. Both are forces.”",
+       "Before the sort: “Act each one out with your hands. Does your hand move away from you or toward you?”"
+      ]
+     },
+     {
+      "heading": "Answers"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. A push or a pull. 2. She pulls them. 3. The car full of coal, because a heavy car needs a bigger push or pull to start.",
+       "Push or Pull sort. Push: kick a ball, press a doorbell, shove a box across the floor, roll a bowling ball. Pull: tug a rope, open a drawer, pluck a weed, reel in a fish."
+      ]
+     },
+     {
+      "heading": "Watch for"
+     },
+     {
+      "style": "misconception",
+      "paragraphs": [
+       "Children often say a still object has no forces on it, or that only living things push and pull. Point out that Juniper is a machine and still pushes and pulls.",
+       "“Open a drawer” is a pull, but opening a door can be a push or a pull. If your child argues a case well, take it."
+      ]
+     },
+     {
+      "heading": "If there’s time"
+     },
+     {
+      "style": "extension",
+      "paragraphs": [
+       "Load one shoebox with a few books. Pull the train again. Ask: “Why did that feel harder?” (The heavy box needs a bigger pull to start.)"
+      ]
+     },
+     {
+      "heading": "Talk about it"
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Wagon question: any force that is big enough works, a pull on the handle, a push from behind, or less weight in the wagon. Ask which is a push and which is a pull.",
+       "Shoebox train: pulling from the front keeps the boxes in a line; pushing from the back makes them bunch up and turn sideways. Ask why real trains usually put the engine at the front."
+      ]
+     }
     ]
    },
    {
-    "heading": "LET'S DISCUSS Guidance"
+    "day": "Tuesday",
+    "title": "Magnets Pull Without Touching",
+    "blocks": [
+     {
+      "heading": "Today (about 45 minutes)"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Paper clip warm-up (5 minutes), the reading page (15), test and sort (15), magnet hunt (10)."
+      ]
+     },
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Start: “Yesterday every push and pull needed touching. Today we’ll find a force that can pull without touching at all.”",
+       "During the sort: “Guess first, then test. Scientists check their guesses.”",
+       "With the two magnets: “Feel that? Same poles push apart. Different poles pull together.”"
+      ]
+     },
+     {
+      "heading": "Answers"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. Iron and steel. 2. They push away from each other. 3. It puts a north pole next to a south pole, and those pull together.",
+       "Sort. Pulled: paper clip, steel nail, metal bottle cap. Not pulled: crayon, aluminum foil, wooden block, rubber band, plastic spoon."
+      ]
+     },
+     {
+      "heading": "Watch for"
+     },
+     {
+      "style": "misconception",
+      "paragraphs": [
+       "“Magnets pull all metal.” They do not: aluminum foil, cans, brass and many stainless steel spoons are not pulled. That is why the sort says to test first.",
+       "If your bottle cap is plastic, or a test goes the other way, trust the test and talk about why."
+      ]
+     },
+     {
+      "heading": "If there’s time"
+     },
+     {
+      "style": "extension",
+      "paragraphs": [
+       "Put a sheet of paper between the magnet and a paper clip. Does it still pull? Try two sheets, then a thin book."
+      ]
+     },
+     {
+      "heading": "Talk about it"
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "For the discussion question, any careful idea counts: the car in front may need turning, one end may have no magnet, or the cars may be too far apart."
+      ]
+     }
+    ]
    },
    {
-    "style": "discuss",
-    "paragraphs": [
-     "*\"If the Sun turned off, what would happen to the weather?\"*",
-     "Expected reasoning: No energy = no evaporation, no wind, no rain. Earth would get very cold very quickly. All weather would stop. There is no single right answer here — encourage logical chaining of causes."
+    "day": "Wednesday",
+    "title": "Gravity Pulls Down the Hill",
+    "blocks": [
+     {
+      "heading": "Today (about 50 minutes)"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Ramp warm-up (5 minutes), the reading page (15), the math page (20), the story problems (10)."
+      ]
+     },
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Start: “Magnets pull without touching. Today we meet another pull like that. It’s pulling on you right now.”",
+       "Before the math: “When the ones add up to 10 or more, make a new ten and move it to the tens place.”"
+      ]
+     },
+     {
+      "heading": "Answers"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. Gravity pulled them down the hill. 2. Up a hill, because gravity pulls the cars back down.",
+       "Math: 34 + 27 = 61, 45 + 38 = 83, 56 + 19 = 75, 48 + 44 = 92, 62 - 25 = 37, 70 - 36 = 34, 53 - 18 = 35, 81 - 47 = 34.",
+       "Story problems: 42 cars, 26 empty seats, the evening train by 5 people."
+      ]
+     },
+     {
+      "heading": "Watch for"
+     },
+     {
+      "style": "misconception",
+      "paragraphs": [
+       "In subtraction, children often take the smaller digit from the larger one in each place: 62 - 25 becomes 43. Ask: “Can you take 5 from 2? What do you need to do first?”",
+       "Some children think gravity only works on falling things. It pulls on the ball on the floor too; the floor holds it up."
+      ]
+     },
+     {
+      "heading": "If there’s time"
+     },
+     {
+      "style": "extension",
+      "paragraphs": [
+       "Raise the ramp by one book at a time and let the car go each time. Mark where it stops with tape. What changes?"
+      ]
+     },
+     {
+      "heading": "Talk about it"
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "The flat-floor ball: gravity pulls it straight down and the floor pushes back up, so it has no downhill direction. Tilt the floor (a tray) and it rolls."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Stopping the Train",
+    "blocks": [
+     {
+      "heading": "Today (about 45 minutes)"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Towel warm-up (5 minutes), the reading page (15), the bar graph (15), What Happens Next (10)."
+      ]
+     },
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Start: “Getting a train going is half the job. Today: how do you stop something that heavy?”",
+       "Before the graph: “Each bar shows how many times out of 5 the car made it to the line. Put your finger at the top of a bar and slide it across to read the number.”",
+       "Safety, said plainly: “A train can’t stop fast. We never walk or play on train tracks.”"
+      ]
+     },
+     {
+      "heading": "Answers"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. They slow the wheels down so the train stops. 2. A heavy train needs a long way to stop. 3. A train cannot stop quickly, even when the driver sees someone.",
+       "Bar graph: 1. Tile. 2. Towel. 3. 2 more times. 4. The towel: its bar is the shortest, so the rubbing stopped the car soonest.",
+       "What Happens Next: the cars roll forward; gravity makes it go faster; the train slows and stops; friction stops it sooner; they push apart."
+      ]
+     },
+     {
+      "heading": "Watch for"
+     },
+     {
+      "style": "misconception",
+      "paragraphs": [
+       "Children often read the tallest bar as “the most friction.” Here the tallest bar means the least friction: the car rolled farthest.",
+       "The mile-to-stop fact is for a fast, heavy freight train. Short passenger trains stop in less, but never as quickly as a car."
+      ]
+     },
+     {
+      "heading": "If there’s time"
+     },
+     {
+      "style": "extension",
+      "paragraphs": [
+       "Run the ramp test yourselves on two floors in your home, 5 rolls each, and add your bars to the back of the graph page."
+      ]
+     },
+     {
+      "heading": "Talk about it"
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Bike question: gravity keeps adding speed downhill, and a moving bike needs room to stop. Braking early leaves that room."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "The Train That Floats",
+    "blocks": [
+     {
+      "heading": "Today (about 45 minutes)"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Magnet warm-up (5 minutes), the reading page (15), Train Words (10), the writing page (15)."
+      ]
+     },
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Start: “This train has no wheels touching the track at all. Which force from this week do you think it uses?”",
+       "Before writing: “Pretend you’re teaching a little cousin. Tell them how a train starts, goes and stops, in your own words.”"
+      ]
+     },
+     {
+      "heading": "Answers"
+     },
+     {
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. Magnetic levitation. 2. Magnets in the train and track lift it up. 3. A maglev train floats and does not touch the track at speed; Juniper’s wheels roll on it.",
+       "Train Words: force = a push or a pull; magnet = pulls on iron and steel; gravity = pulls things down toward the ground; brakes = slow the wheels down; maglev = a train that floats above its track."
+      ]
+     },
+     {
+      "heading": "Watch for"
+     },
+     {
+      "style": "misconception",
+      "paragraphs": [
+       "Some children think a maglev train floats because it is light. It is heavy; strong magnets hold it up.",
+       "In the writing, look for a push or pull to start, gravity on a hill, and brakes to stop. Spelling of new words can be close; the idea matters most this week."
+      ]
+     },
+     {
+      "heading": "If there’s time"
+     },
+     {
+      "style": "extension",
+      "paragraphs": [
+       "Stack two ring magnets on a pencil with the same poles facing. The top one floats: this is one way magnets can lift something. (The maglev trains running today lift with a pull instead: magnets under the train pull up toward the track.) Press the top magnet down and let go."
+      ]
+     },
+     {
+      "heading": "Talk about it"
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask your child to retell the week in five words, one per day: push, magnet, gravity, brakes, maglev."
+      ]
+     }
     ]
    }
-  ]
- },
- "teacher_guide_summary": {
-  "heading": "Week Summary — Causal Chain",
-  "intro": "The week followed this chain of causes:",
-  "items": [
-   "**Monday:** The Sun provides all weather energy; heats the ground, air, and water.",
-   "**Tuesday:** Heat causes evaporation; rising moist air cools and condenses into clouds; clouds produce precipitation.",
-   "**Wednesday:** The full water cycle — evaporation → condensation → precipitation → repeat.",
-   "**Thursday:** Uneven heating creates pressure differences; air moves from high to low pressure = wind.",
-   "**Friday:** All these forces together create weather patterns; meteorologists measure and predict them."
   ],
-  "closing": "By Friday, {{student_name}} should be able to trace the path from sunlight on the ground to a rainstorm without prompting — and name at least four weather tools."
+  "summary": {
+   "heading": "By Friday, your child can",
+   "intro": "Use the prep sheet checks to see where things stand. Most children have these down by the end of the week:",
+   "items": [
+    "Say that a force is a push or a pull, and give examples.",
+    "Sort things a magnet pulls from things it does not, after testing.",
+    "Explain that gravity and magnets can pull without touching.",
+    "Add and subtract two-digit numbers, making or breaking a ten.",
+    "Read a bar graph and compare two bars.",
+    "Write three or more sentences that explain how a train starts, goes and stops."
+   ],
+   "closing": "Mark anything shaky in your check-in, and next week will come back to it."
+  }
  }
 }

@@ -55,26 +55,32 @@ def student_block(student: ModelStudentContext, topic: str, standards: list[Stan
 
 
 def reference_block() -> str:
+    """An excerpt of the reference week: its outline, one page, one check and one guide day.
+
+    The file is a whole WeekDoc so it can be read, validated and rendered like any other week.
+    """
     ref = json.loads(_read("reference_example.json"))
     lines = [
-        f"  {d['day']}: {d['title']}  [{', '.join(f'{i}={k}' for i, k in d['kinds'])}]"
+        f"  {d['day']}: {d['title']}  "
+        f"[{', '.join(w['id'] + '=' + w['kind'] for w in d['worksheets'])}]"
         f"  standards={d['standards']}"
         for d in ref["days"]
     ]
+    guide = ref["teacher_guide"]
     return (
         _read("reference_intro.md")
         + "\n"
         + "\n".join(lines)
         + "\nEach day: one readingWorksheet (the daily lesson) plus one or two activity pages; "
         "Friday is a capstone. A Parent Prep Sheet of about 10 quick checks; a teacher guide "
-        "with answer keys.\n\nExample readingWorksheet (K-1 level, for shape and quality only):\n"
-        + json.dumps(ref["reading_worksheet"], ensure_ascii=False)
+        "with answer keys.\n\nExample readingWorksheet (grade 2 level, for shape and quality only):\n"
+        + json.dumps(ref["days"][0]["worksheets"][0], ensure_ascii=False)
         + "\n\nExample prep check:\n"
-        + json.dumps(ref["prep_check"])
-        + "\n\nExample teacher_guide day (first blocks):\n"
-        + json.dumps(ref["teacher_guide_day"], ensure_ascii=False)
+        + json.dumps(ref["prep_checks"][0], ensure_ascii=False)
+        + "\n\nExample teacher_guide day:\n"
+        + json.dumps(guide["days"][0], ensure_ascii=False)
         + "\nTeacher guide summary shape:\n"
-        + json.dumps(ref["teacher_guide_summary"], ensure_ascii=False)
+        + json.dumps(guide["summary"], ensure_ascii=False)
     )
 
 
