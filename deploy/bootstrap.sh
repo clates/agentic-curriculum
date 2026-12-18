@@ -197,6 +197,9 @@ COOKIE_SECURE=1
 
 # Sign-up: invite-only unless this says open. Open lets anyone make an account (and spend model credit).
 #SIGNUP_MODE=open
+
+# Mail this address when a family asks for an invite. Needs the SMTP_* settings (docs/reference/login.md).
+#ADMIN_NOTIFY_EMAIL=you@example.com
 ENVEOF
   chown "$DEPLOY_USER:$DEPLOY_USER" "$ENV_FILE"
   chmod 600 "$ENV_FILE"

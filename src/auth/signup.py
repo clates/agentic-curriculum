@@ -15,8 +15,13 @@ The request route checks the form and counts the request against the caller's ad
 limit as resending a sign-in code), then answers; the email is read and stored only after the
 answer has been sent (``keep_request``). An email that asks again within ``REASK_QUIET_S`` changes
 nothing. Past ``MAX_WAITING`` waiting requests new ones are dropped (logged, same answer). No
-mail goes to the person who asked until an admin sends the invite. Nothing notifies the operator:
-waiting requests are seen in the admin list.
+mail goes to the person who asked until an admin sends the invite.
+
+With ``ADMIN_NOTIFY_EMAIL`` set (comma-separated; unset means off), each request stored for the
+first time sends the operator one mail with the grades, never the email that asked. At most
+``NOTIFY_MAX`` go out in ``NOTIFY_WINDOW_S``, counted in ``audit_log`` so the limit holds across
+processes and restarts. A mail that fails is logged by type, counts towards the limit and is not
+retried; the request stays in the admin list.
 """
 
 from __future__ import annotations
@@ -44,6 +49,21 @@ MAX_WAITING = 5000
 # A quiet limit per email: asking again within this many seconds of the last counted ask changes
 # nothing (the answer is the same), so repeats can't run up times_asked or keep rewriting grades.
 REASK_QUIET_S = 3600
+
+# The operator's mails: at most this many in any window this long, so a flood can't fill the inbox.
+NOTIFY_MAX = 10
+NOTIFY_WINDOW_S = 24 * 3600
+NOTIFY_ACTION = "invite_requests.notify"
+NOTIFY_SUBJECT = "New CurricuLearn invite request"
+NOTIFY_BODY = (
+    "A family asked for an invite.\n\n"
+    "Grades: {grades}\n\n"
+    'To answer, sign in as an admin and open "Admin". The request is under "Invite requests".\n'
+)
+NOTIFY_LAST = (
+    "\nThis is the last of these mails for now: at most {max} are sent in 24 hours. "
+    "Later requests are still listed there.\n"
+)
 
 INVITE_SUBJECT = "Your CurricuLearn invite"
 INVITE_BODY = (
@@ -101,13 +121,14 @@ def request_invite(email: str, grades: list[str], ip: str) -> Result:
 
 def keep_request(address: str, grades: str) -> None:
     """Store a checked request. Runs as a background task after the answer has been sent, so the
-    answer goes out before the email is read. A failure is logged by type only."""
+    answer goes out before the email is read. A failure is logged by type only. A request stored for
+    the first time is then mailed to the operator, after the commit."""
     try:
         conn = store.connect()
         try:
             conn.execute("BEGIN IMMEDIATE")
             try:
-                _save_request(conn, address, grades, clock.now())
+                is_new = _save_request(conn, address, grades, clock.now())
                 conn.execute("COMMIT")
             except BaseException:
                 conn.execute("ROLLBACK")
@@ -116,10 +137,59 @@ def keep_request(address: str, grades: str) -> None:
             conn.close()
     except Exception as exc:  # noqa: BLE001 - the answer is gone; nothing to tell the caller
         logger.warning("invite request not kept: %s", type(exc).__name__)
+        return
+    if is_new:
+        _notify_operator(grades)
 
 
-def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: float) -> None:
-    """Inside the transaction: store a new request, count a repeat, or drop it."""
+def _notify_operator(grades: str) -> None:
+    """Mail ADMIN_NOTIFY_EMAIL about one new request. Any failure is logged by type only."""
+    to = [a.strip() for a in os.environ.get("ADMIN_NOTIFY_EMAIL", "").split(",") if a.strip()]
+    if not to:
+        return
+    try:
+        left = _claim_notice(clock.now())
+        if left is None:
+            return
+        body = NOTIFY_BODY.format(grades=grades.replace(",", ", ") or "not given")
+        if left == 0:
+            body += NOTIFY_LAST.format(max=NOTIFY_MAX)
+        mailer.send(to, NOTIFY_SUBJECT, body, fallback_from=to[0])
+    except Exception as exc:  # noqa: BLE001 - the request is stored; the admin list has it
+        logger.warning("operator not told of an invite request: %s", type(exc).__name__)
+
+
+def _claim_notice(now: float) -> int | None:
+    """Count one mail against the limit, before it is sent. Returns how many are left, or None
+    when the limit is reached."""
+    conn = store.connect()
+    try:
+        conn.execute("BEGIN IMMEDIATE")  # two processes can't both take the last one
+        try:
+            (sent,) = conn.execute(
+                "SELECT COUNT(*) FROM audit_log WHERE action=? AND created_at > ?",
+                (NOTIFY_ACTION, _audit_time(now - NOTIFY_WINDOW_S)),
+            ).fetchone()
+            if sent < NOTIFY_MAX:
+                conn.execute(
+                    "INSERT INTO audit_log (action, created_at) VALUES (?,?)",
+                    (NOTIFY_ACTION, _audit_time(now)),
+                )
+            conn.execute("COMMIT")
+        except BaseException:
+            conn.execute("ROLLBACK")
+            raise
+    finally:
+        conn.close()
+    return NOTIFY_MAX - sent - 1 if sent < NOTIFY_MAX else None
+
+
+def _audit_time(seconds: float) -> str:  # the same text as admin_api's audit rows
+    return datetime.fromtimestamp(seconds, UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: float) -> bool:
+    """Inside the transaction: store a new request, count a repeat, or drop it. True when new."""
     found = conn.execute("SELECT 1 FROM invite_request WHERE email=?", (address,)).fetchone()
     if found:  # counted again only when the last counted ask is over REASK_QUIET_S old
         conn.execute(
@@ -128,20 +198,21 @@ def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: floa
             "WHERE email=? AND last_requested_at <= ?",
             (now, grades, grades, address, now - REASK_QUIET_S),
         )
-        return
+        return False
     if store.get_user(conn, address):  # already has an account: nothing to keep
-        return
+        return False
     (waiting,) = conn.execute(
         "SELECT COUNT(*) FROM invite_request WHERE invited_at IS NULL"
     ).fetchone()
     if waiting >= MAX_WAITING:
         logger.warning("invite request dropped: %d already waiting", waiting)
-        return
+        return False
     conn.execute(
         "INSERT INTO invite_request (request_id, email, grades, requested_at, last_requested_at) "
         "VALUES (?,?,?,?,?)",
         (uuid.uuid4().hex, address, grades, now, now),
     )
+    return True
 
 
 def _iso(seconds: float | None) -> str | None:
