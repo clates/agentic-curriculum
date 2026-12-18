@@ -18,6 +18,7 @@ Background: [Why the login needs HTTPS and a proxy](../explanation/login-and-htt
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | none, 587 | the mail relay for sign-in codes. STARTTLS, or implicit TLS on port 465. With `SMTP_HOST` unset nothing is sent |
 | `SMTP_FROM` | `SMTP_USER` | the sender address of sign-in codes |
 | `SIGNUP_MODE` | `invite` | `open` lets `POST /auth/register` work without an invite code. Any other value, or unset, means `invite`. Read by the backend only |
+| `ADMIN_NOTIFY_EMAIL` | unset (off) | comma-separated addresses mailed when a new [invite request](#invite-requests) is stored. Needs `SMTP_HOST`. Separate from `ALERT_EMAIL_TO`, which gets the [dead-job email](worker-and-scheduler.md) |
 | `MAILER_OUTBOX` | unset | a file path. Every message is appended to it as one JSON line (`to`, `subject`, `body`). For development and tests |
 
 ## Commands
@@ -111,8 +112,9 @@ Stored in the `invite_request` table (migration 0014).
 | Per address | every request counts against the address's sign-in limit (20 in 10 minutes holds it for 10 minutes), whatever the email |
 | `website` filled in | answered 202 and dropped |
 | Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same, and the drop is logged |
-| Mail | none until an admin sends the invite |
-| Operator notification | none. Waiting requests are listed in the admin panel's "Invite requests" card |
+| Mail to the family | none until an admin sends the invite |
+| Mail to the operator | one to `ADMIN_NOTIFY_EMAIL` for each request stored for the first time, with the grades and never the email. At most 10 in any 24 hours; the tenth says it is the last. A failed mail is logged by type, counts towards the 10 and is not retried. With the setting unset, none |
+| Waiting requests | listed in the admin panel's "Invite requests" card |
 | Sending | makes a 14-day invite code and mails it with a link to `/signup`. The code is never in an answer |
 | Removed | when its email verifies an account, or when an admin removes it |
 
@@ -208,6 +210,7 @@ The console lists every family, the admin's own first. For another family's data
 
 The invite-request routes write `audit_log` rows with no family id: `invite_requests.list` with
 `{"requests": N}` (at most once per admin per 10 minutes, and only when there are requests),
-`invite_requests.invite` and `invite_requests.remove` with the request id. Never the email.
+`invite_requests.invite` and `invite_requests.remove` with the request id. Never the email. Each
+mail to the operator writes an `invite_requests.notify` row with the time only.
 
 Looks at the admin's own family are not logged. The demo child is always the admin's own.

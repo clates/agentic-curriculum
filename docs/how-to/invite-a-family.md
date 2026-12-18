@@ -6,7 +6,14 @@ set, or no sign-in code is sent; see the [login reference](../reference/login.md
 
 ## Answer a request from the front page
 
-Nothing tells you a request has come in: check the admin panel.
+To get a mail when a new request comes in, set `ADMIN_NOTIFY_EMAIL` to your address in the server's
+`.env`, then run this from `/srv/curriculum`:
+
+```bash
+docker compose --env-file .deploy.env up -d --force-recreate   # a restart does not re-read .env
+```
+
+Without it, check the admin panel.
 
 1. Sign in as an admin. Open "Admin" in the header. "Invite requests" shows how many families are
    waiting.
