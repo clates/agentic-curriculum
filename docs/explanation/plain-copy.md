@@ -41,7 +41,8 @@ The sales-word list is short on purpose. It leaves out words that are ordinary i
 costs one retry and the model says "repeating patterns" instead.
 
 The older desktop screens (Dashboard, Students, Plans, Progress Map) are only reachable when the
-login is off. They follow the same habits, but `lint:copy` doesn't cover them yet.
+login is off, except the Progress Map, which How it's going links to. They follow the same habits,
+but `lint:copy` doesn't cover them yet.
 
 Some rules no check can read: nesting, hype copy, repeated hints and the overall feel. So before
 merging a change to a screen, read each new string as a parent on a phone would, and look at the
