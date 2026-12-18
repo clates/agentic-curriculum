@@ -12,7 +12,8 @@ This document provides comprehensive documentation for each worksheet type suppo
 4. [Feature Matrix Worksheet (`feature_matrix`)](#feature-matrix-worksheet)
 5. [Odd One Out Worksheet (`odd_one_out`)](#odd-one-out-worksheet)
 6. [Tree Map Worksheet (`tree_map`)](#tree-map-worksheet)
-7. [Using the WorksheetFactory](#using-the-worksheetfactory)
+7. [Read the Clock Worksheet (`readClockWorksheet`)](#read-the-clock-worksheet)
+8. [Using the WorksheetFactory](#using-the-worksheetfactory)
 
 ---
 
@@ -724,6 +725,41 @@ worksheet = generate_tree_map_worksheet(
     ],
     title="States of Matter - Reference Chart",
 )
+```
+
+---
+
+## Read the Clock Worksheet
+
+**HTML kind:** `readClockWorksheet` (no factory type)  
+**Data model:** `ReadClockData` in `src/weekdoc/kinds_math.py`  
+**Renderer:** `render_worksheet_html("readClockWorksheet", data)`
+
+### Description
+
+Prints numbered clock faces, each with a blank for the hour and a blank for the minutes. The page
+never shows the time. One to four clocks print in two columns, five to nine in three.
+
+### Parameters
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `title` | `str` | Yes | - | Page title |
+| `instructions` | `str` | No | `"Look at each clock. Write the time on the line below it."` | Text under the title |
+| `clocks` | `list` | Yes | - | 1 to 9 clocks, each `{"hour": 1-12, "minute": 0-59}` in whole numbers |
+
+### Answers
+
+In a hosted week, `answers` holds one entry per clock, `clocks.0` onwards, written `H:MM`
+(`"3:05"`). The week check rejects an answer that differs from the drawn clock.
+
+### Example
+
+```python
+render_worksheet_html("readClockWorksheet", {
+    "title": "What Time Is It?",
+    "clocks": [{"hour": 12, "minute": 30}, {"hour": 3, "minute": 45}],
+}, "Monday")
 ```
 
 ---

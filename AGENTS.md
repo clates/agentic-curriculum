@@ -62,6 +62,7 @@ Stick strictly to **CVC** (Cat, Pig), **CCVC** (Snow, Frog), and **CVCC** (Raft,
 | `error_audit` | `errorAuditWorksheet` | ✓ | ✓ |
 | `ten_frame` | `tenFrameWorksheet` | ✓ | ✓ |
 | — | `letterWorksheet` | ✓ | — |
+| — | `readClockWorksheet` | ✓ | — |
 
 ### `letterWorksheet` (HTML-only)
 A letter the student reads, a frame for writing back, or both, plus an optional cut-and-fold

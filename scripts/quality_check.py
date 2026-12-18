@@ -131,6 +131,7 @@ PURPOSE: dict[str, str] = {
     "tenFrameWorksheet": "Ten-frame addition problems with coloured counters.",
     "numberLineWorksheet": "Number-line tasks: fill hidden numbers or show jumps.",
     "speedMath": "Dense timed warm-up grid of arithmetic facts.",
+    "readClockWorksheet": "Drawn clock faces; the child writes the time under each (H:MM).",
     "barGraphWorksheet": "Bar graph from categories and values, with questions about it.",
     "pictographWorksheet": "Pictograph with a symbol worth N units, with questions.",
     "comparePairs": "Grid of 'left [ ] right' pairs to compare with <, > or =.",

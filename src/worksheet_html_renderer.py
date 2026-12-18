@@ -448,6 +448,14 @@ _CSS = """\
   .ea-dec-plus { font-weight: bold; padding-right: 6px; }
   .ea-dec-caption { font-size: 9pt; color: #555; margin: 0 0 4px; }
 
+  /* Read the clock */
+  .rc-grid { display: grid; gap: 16px 14px; margin-top: 10px; }
+  .rc-item { text-align: center; page-break-inside: avoid; break-inside: avoid; }
+  .rc-num { font-size: 11pt; font-weight: bold; text-align: left; }
+  .rc-face { display: block; width: 100%; max-width: 2.1in; margin: 0 auto; }
+  .rc-answer { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 40px; font-size: 16pt; font-weight: bold; }
+  .rc-answer span { width: 0.6in; border-bottom: 1.5px solid #222; }
+
   /* Ten-frame ("Make Ten") */
   .tf-card { border: 2px solid #333; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
   .tf-prompt { font-size: 11pt; font-weight: bold; margin-bottom: 4px; }
@@ -2283,6 +2291,60 @@ def _svg_ten_frame(filled: int, fill: str = "black") -> str:
     )
 
 
+def _svg_reading_clock(hour: int, minute: int) -> str:
+    """A clock face to tell the time from: all twelve numbers and a tick for every minute."""
+
+    def at(angle_deg: float, radius: float) -> tuple[float, float]:
+        a = math.radians(angle_deg)
+        return 100 + radius * math.sin(a), 100 - radius * math.cos(a)
+
+    parts = ['<circle cx="100" cy="100" r="94" fill="white" stroke="black" stroke-width="3"/>']
+    for n in range(60):
+        five = n % 5 == 0
+        (x1, y1), (x2, y2) = at(n * 6, 84 if five else 88), at(n * 6, 94)
+        parts.append(
+            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+            f'stroke="black" stroke-width="{2.5 if five else 1}"/>'
+        )
+    for n in range(1, 13):
+        x, y = at(n * 30, 71)
+        parts.append(
+            f'<text x="{x:.1f}" y="{y + 6:.1f}" text-anchor="middle" font-size="17" '
+            f'font-weight="bold">{n}</text>'
+        )
+    # The hour hand moves on between numbers as the minutes pass.
+    for name, angle, length, width in (
+        ("hour", 30 * (hour % 12) + 0.5 * minute, 40, 8),
+        ("minute", 6 * minute, 80, 3.5),
+    ):
+        x, y = at(angle, length)
+        parts.append(
+            f'<line class="rc-{name}" x1="100" y1="100" x2="{x:.1f}" y2="{y:.1f}" '
+            f'stroke="black" stroke-width="{width}" stroke-linecap="round"/>'
+        )
+    parts.append('<circle cx="100" cy="100" r="6" fill="black"/>')
+    return f'<svg class="rc-face" viewBox="0 0 200 200">{"".join(parts)}</svg>'
+
+
+def _render_read_clock(data: dict, primary: str, light: str) -> str:
+    title = data.get("title", "What Time Is It?")
+    clocks = data.get("clocks", [])
+    instructions = _h(
+        data.get("instructions", "Look at each clock. Write the time on the line below it.")
+    )
+    items = "".join(
+        f'<div class="rc-item"><div class="rc-num">{idx}.</div>'
+        f'{_svg_reading_clock(int(c["hour"]), int(c["minute"]))}'
+        '<div class="rc-answer"><span></span>:<span></span></div></div>'
+        for idx, c in enumerate(clocks, start=1)
+    )
+    columns = 2 if len(clocks) <= 4 else 3
+    return f"""
+{_sheet_head(data, title, primary, instructions)}
+<div class="rc-grid" style="grid-template-columns:repeat({columns},1fr);">{items}</div>
+"""
+
+
 def _render_ten_frame(data: dict, primary: str, light: str) -> str:
     title = data.get("title", "Make Ten!")
     problems = data.get("problems", [])
@@ -4039,6 +4101,7 @@ _RENDERERS = {
     "tChartWorksheet": _render_t_chart,
     "errorAuditWorksheet": _render_error_audit,
     "tenFrameWorksheet": _render_ten_frame,
+    "readClockWorksheet": _render_read_clock,
     "barGraphWorksheet": _render_bar_graph,
     "pictographWorksheet": _render_pictograph,
     "shapeIdWorksheet": _render_shape_id,

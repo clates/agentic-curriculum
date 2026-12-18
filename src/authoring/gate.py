@@ -66,6 +66,19 @@ def _expected_arithmetic(kind: str, data: dict[str, Any], idx: int) -> int | Non
     return a + b if op == "+" else a - b
 
 
+def _clock_problems(where: str, data: dict[str, Any], answers: dict[str, str]) -> list[str]:
+    """Each answer on a clock page must be the time its clock is drawn at, as H:MM."""
+    out = []
+    for i, clock in enumerate(data["clocks"]):
+        ref, expected = f"clocks.{i}", f"{clock['hour']}:{clock['minute']:02d}"
+        if ref in answers and answers[ref].strip() != expected:
+            out.append(
+                f"{where}: {ref} answer {answers[ref]!r} is wrong; the clock shows {expected} "
+                f'(write exactly "{expected}")'
+            )
+    return out
+
+
 def _norm(s: str) -> str:
     return " ".join(s.casefold().split())
 
@@ -84,6 +97,8 @@ def _worksheet_problems(day: str, ws: Any) -> list[str]:
                 f"{where}: answers missing for item_refs {', '.join(missing[:6])}"
                 f"{' ...' if len(missing) > 6 else ''} (every item_ref needs an answer)"
             )
+    if ws.kind == "readClockWorksheet":
+        out += _clock_problems(where, ws.data, answers)
     for ref, ans in answers.items():
         m = re.fullmatch(r"problems\.(\d+)", ref)
         if m:
