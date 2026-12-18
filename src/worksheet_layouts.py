@@ -51,8 +51,7 @@ JOURNAL_CSS = """\
   .jr-mast-left { flex: 1; min-width: 0; }
   .jr-chip {
     display: inline-block; border-radius: 999px; padding: 1px 10px;
-    font-size: 7.5pt; font-weight: bold; letter-spacing: 0.1em;
-    text-transform: uppercase; color: #fff; margin-bottom: 3px;
+    font-size: 9pt; font-weight: bold; color: #fff; margin-bottom: 3px;
   }
   .jr-title { font-size: 16pt; font-weight: bold; line-height: 1.12; }
   .jr-sub { font-size: 9pt; color: #666; font-style: italic; margin-top: 1px; }

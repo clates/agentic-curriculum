@@ -151,7 +151,7 @@ class Grid(KindData):
     cols_spec: Annotated[list[Weight], Field(min_length=1, max_length=MAX_PARTS)] | None = None
     rows_spec: Annotated[list[Weight], Field(min_length=1, max_length=MAX_PARTS)] | None = None
     shaded: list[int] = Field(default_factory=list)
-    shade_color: Color = "#ede9fe"
+    shade_color: Color = "#dbeafe"
     caption: str = ""
     answer: Fraction | None = None
 
