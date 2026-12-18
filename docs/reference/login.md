@@ -67,14 +67,14 @@ family) all four older screens open.
 
 ## Registration
 
-On the sign-in page, "Create an account" asks for a family name, an email, a password twice and an
+On the sign-in page, "Create an account" asks for "Your name", an email, a password twice and an
 invite code (`/signup` opens that step directly). The invite code is sent only when filled in, and
 the backend decides whether it is needed. Then "Check your email" asks for the 6-digit code.
 "Wrong email?" there says that a different email needs a new invite code, and links back to sign-in.
 
 | Route | Body | Answer |
 |---|---|---|
-| `POST /auth/register` | `email`, `password`, `family_name`, `invite_code` (ignored, and may be left out, with `SIGNUP_MODE=open`) | 202 `{"status": "check_email"}`. 400 for a bad email, family name or password, or `invalid_invite` |
+| `POST /auth/register` | `email`, `password`, `family_name`, `invite_code` (ignored, and may be left out, with `SIGNUP_MODE=open`) | 202 `{"status": "check_email"}`. 400 for a bad email, name or password, or `invalid_invite` |
 | `POST /auth/verify` | `email`, `code`, `password` | the session cookie and `user` on success. 400 `invalid_code` otherwise |
 | `POST /auth/resend` | `email` | 202 `{"status": "check_email"}`, unless the address is held (429) |
 | `POST /auth/request-invite` | `email`, `grades` (optional list of `K` and `1` to `8`), `website` (must be empty) | 202 `{"status": "received"}`. 400 for a bad email or grade. 422 for more than 9 grades |
@@ -129,7 +129,7 @@ Stored in the `invite_request` table (migration 0014).
 | Resend per address | every resend counts against the address's sign-in limit (20 in 10 minutes holds it for 10 minutes), whatever the email |
 | Lockouts | wrong registers and verifies count per email and per address, like sign-in tries |
 | Email | lower-cased and trimmed, at most 64 characters, letters, digits and `. _ % + -` before the `@`, and dot-separated letters, digits and `-` after it. It is the username |
-| Family name | 1 to 80 characters |
+| Name (`family_name`) | 1 to 80 characters. The form labels it "Your name"; it is stored as the family's name |
 
 Register and resend answer the same whether or not the email has an account. Accounts made with
 `create-user` are verified when they are made.

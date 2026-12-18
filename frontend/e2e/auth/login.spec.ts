@@ -20,8 +20,8 @@ test.describe('Landing and signing in', () => {
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
-    await expect(page.getByLabel('Username')).toBeFocused();
-    await expect(page.getByLabel('Username')).toHaveAttribute('autocomplete', 'username');
+    await expect(page.getByLabel('Email or username')).toBeFocused();
+    await expect(page.getByLabel('Email or username')).toHaveAttribute('autocomplete', 'username');
     await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute(
       'autocomplete',
       'current-password'
@@ -58,7 +58,7 @@ test.describe('Landing and signing in', () => {
     await page.goto('/login');
     await signIn(page, { ...account, password: 'not the right one' });
     await expect(page.locator('#login-message')).toHaveText('That didn’t match. Try again.');
-    await expect(page.getByLabel('Username')).toHaveValue(account.username);
+    await expect(page.getByLabel('Email or username')).toHaveValue(account.username);
     await expect(page.getByLabel('Password', { exact: true })).toBeFocused();
     await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
     expect(await sessionCookie(page.context())).toBeUndefined();
@@ -86,7 +86,7 @@ test.describe('Landing and signing in', () => {
 
   test('keyboard only: type, Tab, type, Enter', async ({ page, account }) => {
     await page.goto('/login');
-    await expect(page.getByLabel('Username')).toBeFocused();
+    await expect(page.getByLabel('Email or username')).toBeFocused();
     await page.keyboard.type(account.username);
     await page.keyboard.press('Tab');
     await expect(page.getByLabel('Password', { exact: true })).toBeFocused();
@@ -207,7 +207,7 @@ test.describe('Going to a page you were not signed in for', () => {
     await page.context().addCookies([{ name: COOKIE, value: 'stale-or-forged', url: baseURL! }]);
     await page.goto('/week');
     await expect(page).toHaveURL(/\/login\?next=%2Fweek$/);
-    await expect(page.getByLabel('Username')).toBeVisible();
+    await expect(page.getByLabel('Email or username')).toBeVisible();
     await signIn(page, account);
     await expect(page).toHaveURL(/\/welcome$/);
   });

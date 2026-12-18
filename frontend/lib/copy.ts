@@ -19,7 +19,7 @@ export const copy = {
   login: {
     title: 'Welcome back',
     intro: 'Sign in to see your week.',
-    username: 'Username',
+    username: 'Email or username',
     password: 'Password',
     show: 'Show',
     hide: 'Hide',
@@ -44,7 +44,7 @@ export const copy = {
       'Pick one of three topic ideas for each child. CurricuLearn writes the week: five days of pages to print, a teacher guide with the answers, and a prep sheet.',
     signIn: 'Sign in',
     title: 'Printable homeschool weeks, planned around each child',
-    lead: 'Each week, CurricuLearn offers three topic ideas built from your child\u2019s interests and the skills they\u2019re ready for. You pick one, and it writes the week: five days of pages to print, and a teacher guide with the answers and the mistakes to watch for. Tell it how the week went, and the next week builds on it.',
+    lead: 'Each week, CurricuLearn offers three topic ideas built from your child\u2019s interests and the skills they\u2019re ready for. You pick one, and it writes the week with an AI service: five days of pages to print, and a teacher guide with the answers and the mistakes to watch for. Tell it how the week went, and the next week builds on it.',
     askInvite: 'Ask for an invite',
     seeSample: 'See a sample week',
     smallGroup: 'We\u2019re starting with a small group of families.',
@@ -52,11 +52,11 @@ export const copy = {
     steps: [
       {
         title: 'Tell us about each child',
-        body: 'A first name, a math grade, a reading and writing grade, and what they love. Up to five children.',
+        body: 'A first name, a math grade, a reading and writing grade (kindergarten to grade 8), and what they love. Up to five children, and each child gets their own week.',
       },
       {
         title: 'Pick one of three ideas',
-        body: 'Every idea covers the same skills. You choose the topic your child will enjoy, or ask for different ideas.',
+        body: 'A week practices about four skills, usually from more than one subject, all inside one topic. Every idea covers the same skills. You choose the topic your child will enjoy, or ask for different ideas.',
       },
       {
         title: 'Print the week',
@@ -129,7 +129,8 @@ export const copy = {
     title: 'Create your account',
     intro: 'You need an invite code from us to sign up.',
     askInvite: 'Don\u2019t have one? Ask for an invite',
-    familyName: 'Family name',
+    familyName: 'Your name',
+    familyNameHint: 'A first name is enough.',
     email: 'Email',
     password: 'Password',
     passwordHint: 'At least 12 characters.',

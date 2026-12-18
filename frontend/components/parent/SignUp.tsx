@@ -76,8 +76,9 @@ function Field(props: {
   );
 }
 
-/** Family name, email, the password twice and an invite code. The code is optional here: the
- * server decides whether sign-up needs one (SIGNUP_MODE). Hands the password up for the code step. */
+/** A name (stored as the family's), email, the password twice and an invite code. The code is
+ * optional here: the server decides whether sign-up needs one (SIGNUP_MODE). Hands the password up
+ * for the code step. */
 export function CreateAccount({
   onRegistered,
   onBack,
@@ -136,7 +137,12 @@ export function CreateAccount({
         {copy.signUp.askInvite}
       </Link>
       <form ref={form} onSubmit={submit} className="mt-6 space-y-4" noValidate>
-        <Field label={copy.signUp.familyName} value={values.family} onChange={set('family')} />
+        <Field
+          label={copy.signUp.familyName}
+          hint={copy.signUp.familyNameHint}
+          value={values.family}
+          onChange={set('family')}
+        />
         <Field
           label={copy.signUp.email}
           type="email"
