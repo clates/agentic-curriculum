@@ -1,4 +1,4 @@
-"""Math kinds for K-2: two-operand, ten frame, number line, speed math (M2.2e).
+"""Math kinds for K-2: two-operand, ten frame, number line, speed math, clocks (M2.2e).
 
 K-2 bounds are enforced here so a model cannot hand a kindergartner a three-digit problem or a
 negative answer. Speed math is typed ``{a, op, b}`` (the renderer also still accepts the older
@@ -166,3 +166,24 @@ def _speed_items(d: SpeedMathData) -> list[ItemRef]:
 
 
 register("speedMath", SpeedMathData, _speed_items)
+
+
+# ── readClockWorksheet ──────────────────────────────────────────────────────
+
+
+class Clock(KindData):
+    hour: Annotated[int, Field(ge=1, le=12)]
+    minute: Annotated[int, Field(ge=0, le=59)]
+
+
+class ReadClockData(KindData):
+    title: Text
+    instructions: Text = "Look at each clock. Write the time on the line below it."
+    clocks: Annotated[list[Clock], Field(min_length=1, max_length=9)]
+
+
+def _clock_items(d: ReadClockData) -> list[ItemRef]:
+    return [ItemRef(f"clocks.{i}", f"Clock {i + 1}") for i in range(len(d.clocks))]
+
+
+register("readClockWorksheet", ReadClockData, _clock_items)
