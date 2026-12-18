@@ -87,15 +87,13 @@ export function Landing() {
             <p className="mt-1 text-neutral-700">{t.sampleBody}</p>
             <ul className="mt-2">
               <li>
-                <a href={SAMPLE.pages} target="_blank" rel="noopener" className={linkClass}>
+                <a href={SAMPLE.pages} className={linkClass}>
                   {t.samplePages}
-                  <span className="sr-only"> {t.newTab}</span>
                 </a>
               </li>
               <li>
-                <a href={SAMPLE.guide} target="_blank" rel="noopener" className={linkClass}>
+                <a href={SAMPLE.guide} className={linkClass}>
                   {t.sampleGuide}
-                  <span className="sr-only"> {t.newTab}</span>
                 </a>
               </li>
             </ul>

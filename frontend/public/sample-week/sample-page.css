@@ -1,0 +1,37 @@
+/* Shared by every sample page in this folder; see sample-page.js. Screen only: print is untouched. */
+.sample-back {
+  display: none;
+}
+
+@media screen {
+  .sample-back {
+    display: block;
+    max-width: 7.5in;
+    margin: 0 auto 16px;
+    font:
+      16px/1.5 'Trebuchet MS',
+      Arial,
+      sans-serif;
+  }
+  .sample-back a {
+    display: inline-block;
+    padding: 10px 14px;
+    background: white;
+    color: #1d4ed8;
+    text-decoration: underline;
+  }
+  .sample-back a:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  /* Narrower than a sheet: keep the sheet's own layout and make the whole of it smaller. */
+  .sample-narrow body {
+    padding: 8px;
+  }
+  .sample-narrow .page {
+    width: 7.5in;
+    max-width: none;
+    zoom: var(--sheet-scale);
+  }
+}

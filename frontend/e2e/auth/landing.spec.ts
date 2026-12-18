@@ -3,6 +3,7 @@
  * Runs in the login project (AUTH_REQUIRED=1, SIGNUP_MODE unset, so invite-only). The backend
  * writes mail to the outbox file the tests read.
  */
+import type { Page } from '@playwright/test';
 import {
   test,
   familyTest,
@@ -30,6 +31,12 @@ async function latestInvite(email: string): Promise<string> {
     )
     .not.toBe('');
   return code;
+}
+
+/** How many Letter sheets the open page prints on. */
+async function letterPages(page: Page): Promise<number> {
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  return pdf.match(/\/Type\s*\/Page\b/g)?.length ?? 0;
 }
 
 const newEmail = () => `${uniqueId('ask')}@example.com`.toLowerCase();
@@ -62,6 +69,51 @@ test.describe('The front page', () => {
     expect(res.status()).toBe(200);
     expect(await res.text()).not.toContain('window.print()');
   });
+
+  for (const { link, file, date } of [
+    { link: /The child.s pages/, file: 'weather-week-pages', date: true },
+    { link: 'The teacher guide', file: 'weather-week-teacher-guide', date: false },
+  ]) {
+    test(`${file} opens in the same tab, fits a 360px phone and leads back`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.goto('/');
+      await page.getByRole('link', { name: link }).click();
+      await expect(page).toHaveURL(new RegExp(`/sample-week/${file}\\.html$`));
+      expect(page.context().pages()).toHaveLength(1);
+
+      // The phone's real width, not the 980px a browser assumes for a page made for desktops.
+      const back = page.getByRole('link', { name: 'Back to the front page' });
+      await expect(back).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(360);
+      await expectNoHorizontalScroll(page, file);
+      if (date) await expect(page.getByText(/^Date:/).first()).toBeInViewport({ ratio: 1 });
+
+      // The whole sheet is made smaller, not squeezed: it keeps its 7.5in layout.
+      const sheet = page.locator('.page').first();
+      expect(await sheet.evaluate((el) => getComputedStyle(el).width)).toBe('720px');
+      const box = (await sheet.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.width).toBeGreaterThan(320);
+      expect(box.x + box.width).toBeLessThanOrEqual(360);
+
+      // On paper: no link, full-size sheets, and as many Letter pages as without the shared files.
+      await page.emulateMedia({ media: 'print' });
+      await expect(back).toBeHidden();
+      expect(await sheet.evaluate((el) => getComputedStyle(el).zoom)).toBe('1');
+      await page.emulateMedia({ media: null });
+      const printed = await letterPages(page);
+      await page.route('**/sample-week/sample-page.*', (route) => route.abort());
+      await page.reload();
+      await expect(back).toHaveCount(0);
+      expect(printed).toBe(await letterPages(page));
+
+      await page.unroute('**/sample-week/sample-page.*');
+      await page.reload();
+      await back.click();
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    });
+  }
 
   test('the privacy and terms links open placeholders that say not yet implemented', async ({
     page,
