@@ -197,7 +197,7 @@ def test_html_shading_renders_filled_wedges():
 def test_html_key_mode():
     frag = _html_frag(show_answers=True)
     assert "Bug:" in frag
-    assert "Bug circled" not in frag
+    assert "I circled the mistake" not in frag
     assert "ea-starter" not in frag  # key mode has no redraw scaffolds
 
 

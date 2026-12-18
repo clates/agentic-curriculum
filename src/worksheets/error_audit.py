@@ -34,7 +34,9 @@ class ErrorAuditSpecimen:
     fix_text: str | None = None  # answer key: corrected version (rewrite mode)
     art: dict | None = None  # optional picture: {"kind": "clock"|"dots"|"partitions", ...}
     #   clock: {"hour": 3.0, "minute": 30, "missing": "minute"|"hour"|None}
-    #     hour is a clock position (3.5 = halfway past 3); minute is 0-59.
+    #     a whole hour moves on with the minutes (3 and 30 draws a correct 3:30); a fractional
+    #     hour is an exact hand position (3.5 = halfway past 3); minute is 0-59.
+    #     "hour_hand" (optional, 0-12) draws the hour hand there instead: the bug to find.
     #   dots: {"rows": 3, "cols": 4} — filled-circle array grid.
     #   partitions: {"parts": N, "broken": i, "shaded": i|[i,...]}
     #     circle cut into N wedges; wedge i is mis-sized (unequal) — the bug
@@ -78,6 +80,10 @@ def _validate_clock_art(art: dict) -> None:
         raise ValueError(f"clock art needs numeric hour, got {art.get('hour')!r}") from None
     if not 0 <= hour <= 12:
         raise ValueError(f"clock art hour must be 0-12, got {hour!r}")
+    hand = art.get("hour_hand")
+    if hand is not None:
+        if isinstance(hand, bool) or not isinstance(hand, (int, float)) or not 0 <= hand <= 12:
+            raise ValueError(f"clock art hour_hand must be 0-12, got {hand!r}")
     minute = art.get("minute", 0)
     if isinstance(minute, bool) or not isinstance(minute, int) or not 0 <= minute <= 59:
         raise ValueError(f"clock art minute must be int 0-59, got {minute!r}")

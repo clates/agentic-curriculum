@@ -2162,9 +2162,22 @@ def _render_prep_check_list(data: dict, primary: str, light: str) -> str:
     return f"{_PREP_CSS}\n{_title_block(title, primary)}\n{intro_html}{''.join(cards)}"
 
 
+def _hour_hand_position(art: dict) -> float:
+    """Where a clock art's hour hand points, on a 0-12 scale.
+
+    A whole ``hour`` is a time, so the hand moves on with the minutes (12:30 -> 12.5). A
+    fractional ``hour`` is already a position. ``hour_hand`` overrides both, to draw it wrong.
+    """
+    if art.get("hour_hand") is not None:
+        return float(art["hour_hand"])
+    hour = float(art.get("hour", 12))
+    return hour + int(art.get("minute", 0)) / 60 if hour.is_integer() else hour
+
+
 def _svg_clock(hour: float, minute: int, missing: str | None, starter: bool = False) -> str:
     """Inline-SVG analog clock face (prints crisply, no image assets).
 
+    *hour* is where the hour hand points (12.5 = halfway from 12 to 1); see _hour_hand_position.
     Numerals are drawn last so hands never cover them. Starter scaffolds
     push numerals inward so the 12-tick doesn't strike through "12".
     """
@@ -2452,7 +2465,7 @@ def _render_error_audit(data: dict, primary: str, light: str) -> str:
     columns = int(data.get("columns", 1))
 
     dh = _opt_day_header(data, title, primary)
-    legend_label = "ASSIGN SUSPECTS:" if adversarial else "SUSPECTS:"
+    legend_label = "Choose a mistake to make:" if adversarial else "What went wrong?"
 
     def art_html(art: dict | None) -> str:
         if not art:
@@ -2461,7 +2474,7 @@ def _render_error_audit(data: dict, primary: str, light: str) -> str:
             return (
                 '<div class="ea-art">'
                 + _svg_clock(
-                    float(art.get("hour", 12)),
+                    _hour_hand_position(art),
                     int(art.get("minute", 0)),
                     art.get("missing"),
                 )
@@ -2508,7 +2521,7 @@ def _render_error_audit(data: dict, primary: str, light: str) -> str:
                         + "</div>"
                     )
         else:
-            stage = '<div class="ea-check"><span class="ea-box"></span>Bug circled</div>'
+            stage = '<div class="ea-check"><span class="ea-box"></span>I circled the mistake</div>'
             if legend:
                 stage += f'<div class="ea-legend-label">{_h(legend_label)}</div>'
                 for entry in legend:
@@ -2550,7 +2563,7 @@ def _render_error_audit(data: dict, primary: str, light: str) -> str:
                     )
             if verify:
                 stage += (
-                    '<div class="ea-check">' '<span class="ea-box"></span>Re-checked my fix</div>'
+                    '<div class="ea-check">' '<span class="ea-box"></span>I checked my fix</div>'
                 )
         cards_html += (
             f'<div class="ea-card" style="border-color:{primary};">'
@@ -2563,8 +2576,8 @@ def _render_error_audit(data: dict, primary: str, light: str) -> str:
     instructions = _h(
         data.get(
             "instructions",
-            "Something is wrong in each case. Circle the bug, "
-            "diagnose it, fix it, then re-check your fix.",
+            "There is a mistake in each one. Circle it, say what went wrong, "
+            "fix it, then check your fix.",
         )
     )
 

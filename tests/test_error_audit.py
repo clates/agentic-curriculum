@@ -186,3 +186,86 @@ def test_fix_scaffold_validation():
                           "addends": ["0.5"], "answer": "3/4"})])
 
 
+
+
+# ── printed labels and clock hands ─────────────────────────────────────────
+
+
+def _html(**over):
+    from src.worksheet_html_renderer import render_worksheet_html
+
+    data = {
+        "title": "Telling Time",
+        "legend": ["Hour hand in the wrong place", "Missing hand"],
+        "fix_mode": "redraw",
+        "specimens": [{"prompt": "Rory says 3:30.", "art": {"kind": "clock", "hour": 3}}],
+    }
+    data.update(over)
+    return render_worksheet_html("errorAuditWorksheet", data, "Monday")
+
+
+@pytest.mark.parametrize("adversarial", [False, True])
+def test_html_labels_are_plain_words_and_every_step_is_still_there(adversarial):
+    frag = _html(adversarial=adversarial)
+    for leftover in ("Bug circled", "SUSPECTS", "Re-checked", "diagnose"):
+        assert leftover not in frag
+    assert "I circled the mistake" in frag
+    assert ("Choose a mistake to make:" if adversarial else "What went wrong?") in frag
+    assert "Missing hand" in frag  # the list to choose from
+    assert "Redraw it fixed" in frag
+    assert "I checked my fix" in frag
+
+
+def test_html_without_legend_or_check_leaves_those_steps_out():
+    frag = _html(legend=[], verify=False)
+    assert "What went wrong?" not in frag
+    assert "I checked my fix" not in frag
+
+
+def _hand_angles(art):
+    """(hour, minute) hand angles in degrees clockwise from 12, read back from the SVG."""
+    import math
+    import re
+
+    frag = _html(fix_mode="none", specimens=[{"prompt": "p", "art": {"kind": "clock", **art}}])
+
+    def angle(width):
+        x, y = re.search(
+            r'<line x1="80" y1="80" x2="([\d.]+)" y2="([\d.]+)" '
+            rf'stroke="black" stroke-width="{width}" stroke-linecap',
+            frag,
+        ).groups()
+        return math.degrees(math.atan2(float(x) - 80, 80 - float(y))) % 360
+
+    return angle(7), angle(4)
+
+
+@pytest.mark.parametrize(
+    "art,hour_angle,minute_angle",
+    [
+        ({"hour": 12, "minute": 30}, 15, 180),  # halfway from 12 to 1
+        ({"hour": 3, "minute": 45}, 112.5, 270),
+        ({"hour": 3, "minute": 0}, 90, 0),
+        ({"hour": 12, "minute": 0}, 0, 0),
+        # a fractional hour is already a position on the face: the minutes are not added twice
+        ({"hour": 12.5, "minute": 30}, 15, 180),
+        ({"hour": 3.5, "minute": 0}, 105, 0),
+        # hour_hand draws a deliberately wrong hour hand
+        ({"hour": 3, "minute": 30, "hour_hand": 3}, 90, 180),
+        ({"hour": 3, "minute": 30, "hour_hand": 6}, 180, 180),
+    ],
+)
+def test_clock_hands(art, hour_angle, minute_angle):
+    def off(a, b):
+        return abs((a - b + 180) % 360 - 180)
+
+    hour, minute = _hand_angles(art)
+    assert off(hour, hour_angle) < 0.5
+    assert off(minute, minute_angle) < 0.5
+
+
+@pytest.mark.parametrize("bad", [-1, 12.5, "three"])
+def test_bad_hour_hand_rejected(bad):
+    art = {"kind": "clock", "hour": 3, "minute": 30, "hour_hand": bad}
+    with pytest.raises(ValueError):
+        generate_error_audit_worksheet([_spec(art=art)])
