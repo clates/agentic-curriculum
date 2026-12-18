@@ -87,7 +87,6 @@ export const copy = {
       'This sample has the child\u2019s pages and the teacher guide. Open them to read or print.',
     samplePages: 'The child\u2019s pages',
     sampleGuide: 'The teacher guide',
-    newTab: '(opens in a new tab)',
     progressTitle: 'How each child is doing',
     progressBody:
       'For each child you see what they have down, what is still shaky and what comes next, subject by subject.',
