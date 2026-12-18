@@ -39,15 +39,15 @@ def test_one_card_per_check_with_all_the_fields_and_tick_boxes():
     assert html.count('class="pc-card"') == 2
     for text in (
         "Monday",
-        "oral",
         "Friday",
-        "quiz",
         "what does the sun do",
         "A good answer sounds like",
     ):
         assert text in html
     assert html.count("Got it") == 2 and html.count("Shaky") == 2 and html.count("Missed") == 2
     assert html.count('class="pc-box"') == 6
+    # The prompt already says how to run the check; the stored kind is an internal label.
+    assert "oral" not in html and "quiz" not in html and "&middot;" not in html
     assert "VA.SCIENCE" not in html  # standards ids are for stored results, not paper
 
 
