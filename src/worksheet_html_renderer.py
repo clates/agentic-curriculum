@@ -24,6 +24,7 @@ from __future__ import annotations
 import html as _html
 import logging
 import random
+import re
 from collections import Counter
 import math
 import os
@@ -106,22 +107,12 @@ _CSS = """\
 
   /* Day header bar */
   .day-header {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
     padding: 5px 10px 5px 12px;
     border-radius: 4px 4px 0 0;
     margin-bottom: 6px;
     color: white;
   }
-  .day-header-label {
-    font-size: 9pt;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    opacity: 0.85;
-  }
-  .day-header-title { font-size: 12pt; font-weight: bold; }
+  .day-header-label { font-size: 11pt; font-weight: bold; }
 
   /* Title / instructions / name-date */
   .ws-title {
@@ -580,16 +571,6 @@ _CSS = """\
     .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-.sm-day-header {
-    display: flex; align-items: baseline; gap: 10px;
-    padding: 5px 10px 5px 12px; border-radius: 4px 4px 0 0;
-    margin-bottom: 6px; color: white;
-  }
-  .sm-day-header-label {
-    font-size: 9pt; font-weight: bold; text-transform: uppercase;
-    letter-spacing: 0.07em; opacity: 0.85;
-  }
-  .sm-day-header-title { font-size: 12pt; font-weight: bold; }
   .sm-title {
     font-size: 15pt; font-weight: bold; line-height: 1.2;
     padding-bottom: 4px; margin-bottom: 4px;
@@ -641,16 +622,6 @@ _CSS = """\
   .nl-svg .nl-blank { fill: none; stroke: #6b7280; stroke-width: 1.2; }
   .nl-svg .nl-mark { fill: #dc3232; }
 
-.ld-day-header {
-    display: flex; align-items: baseline; gap: 10px;
-    padding: 5px 10px 5px 12px; border-radius: 4px 4px 0 0;
-    margin-bottom: 6px; color: white;
-  }
-  .ld-day-header-label {
-    font-size: 9pt; font-weight: bold; text-transform: uppercase;
-    letter-spacing: 0.07em; opacity: 0.85;
-  }
-  .ld-day-header-title { font-size: 12pt; font-weight: bold; }
   .ld-title {
     font-size: 15pt; font-weight: bold; line-height: 1.2;
     padding-bottom: 4px; margin-bottom: 4px;
@@ -1159,11 +1130,11 @@ def _passage_html(text: str) -> str:
     return f'<div class="passage">{_paragraphs(text)}</div>'
 
 
-def _day_header(day_label: str, title: str, primary: str) -> str:
+def _day_header(day_label: str, primary: str) -> str:
+    """The day-coloured bar. It names the day only; the title block below prints the title."""
     return (
         f'<div class="day-header" style="background:{primary};">'
         f'<div class="day-header-label">{_h(day_label)}</div>'
-        f'<div class="day-header-title">{_h(title)}</div>'
         f"</div>"
     )
 
@@ -1176,8 +1147,15 @@ def _title_block(title: str, primary: str) -> str:
 
 
 def _opt_day_header(data: dict, title: str, primary: str) -> str:
+    """Day bar, or nothing without a day. *title* is not printed here; callers print it once."""
     day_label = data.get("day_label", "")
-    return _day_header(day_label, title, primary) if day_label else ""
+    return _day_header(day_label, primary) if day_label else ""
+
+
+def _without_day_prefix(title: str, day_label: str) -> str:
+    """Drop a leading "Monday: " from *title* on a Monday page, where the bar says it already."""
+    prefix = rf"^\s*{re.escape(day_label)}(?::|\s+[\u2013\u2014-])\s+(?=\S)"
+    return re.sub(prefix, "", title, flags=re.I)
 
 
 def _sheet_head(data: dict, title: str, primary: str, instructions: str) -> str:
@@ -2791,10 +2769,7 @@ def _render_venn_diagram(data: dict, primary: str, light: str) -> str:
         else ""
     )
 
-    header = ""
-    day_label = data.get("day_label", "")
-    if day_label:
-        header = f'<div class="ws-day" style="color:{primary};">{_h(day_label)}</div>'
+    header = _opt_day_header(data, title, primary)
 
     return f"""\
 {header}
@@ -3095,17 +3070,8 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
     activity_name = data.get("activity_name", "Activity")
     steps = data.get("steps", []) or []
     show_answers = bool(data.get("show_answers", False))
-    day_label = data.get("day_label", "")
 
-    # Day header (matches the convention of the other HTML renderers).
-    dh = ""
-    if day_label:
-        day = _h(day_label)
-        dh = (
-            f'<div class="day-header" style="background:{primary};">'
-            f'<span class="day-header-label">{day}</span>'
-            f'<span class="day-header-title">{_h(title)}</span></div>'
-        )
+    dh = _opt_day_header(data, title, primary)
 
     instructions = _h(
         data.get(
@@ -3271,18 +3237,10 @@ def _field_box(field: dict, show_answers: bool, light: str, primary: str) -> str
 def _render_story_map(data: dict, primary: str, light: str) -> str:
     """Render a story map worksheet as an HTML fragment."""
     title = data.get("title", "Story Map")
-    day_label = data.get("day_label", "")
     show_answers = bool(data.get("show_answers", False))
     fields = data.get("fields", [])
 
-    dh = (
-        f'<div class="sm-day-header" style="background:{primary};">'
-        f'<div class="sm-day-header-label">{_h(day_label)}</div>'
-        f'<div class="sm-day-header-title">{_h(title)}</div>'
-        f"</div>"
-        if day_label
-        else ""
-    )
+    dh = _opt_day_header(data, title, primary)
 
     story_title_html = _story_title_row() if data.get("story_title_field", True) else ""
 
@@ -3552,20 +3510,12 @@ def _label_slot(label: dict, show_answers: bool) -> str:
 def _render_labeled_diagram(data: dict, primary: str, light: str) -> str:
     """Render a labeled diagram worksheet as an HTML fragment."""
     title = data.get("title", "Labeled Diagram")
-    day_label = data.get("day_label", "")
     show_answers = bool(data.get("show_answers", False))
     word_bank = bool(data.get("word_bank", False))
     image_path = data.get("image_path")
     labels = _label_dicts(data.get("labels", []))
 
-    dh = (
-        f'<div class="ld-day-header" style="background:{_h(primary)};">'
-        f'<div class="ld-day-header-label">{_h(day_label)}</div>'
-        f'<div class="ld-day-header-title">{_h(title)}</div>'
-        f"</div>"
-        if day_label
-        else ""
-    )
+    dh = _opt_day_header(data, title, primary)
 
     diagram = _diagram_html(labels, image_path, primary)
     bank = _word_bank_html(labels, primary, light) if word_bank else ""
@@ -4099,6 +4049,9 @@ def render_worksheet_html(kind: str, data: dict, day_label: str = "") -> str | N
     primary, light = get_day_palette(day_label)
     # Inject day_label so renderers can include the header
     enriched = {**data, "day_label": day_label}
+    # Whole worksheets print a day bar; content blocks don't, so their titles stay as written.
+    if day_label and kind.endswith("Worksheet") and isinstance(data.get("title"), str):
+        enriched["title"] = _without_day_prefix(data["title"], day_label)
     return renderer(enriched, primary, light)
 
 

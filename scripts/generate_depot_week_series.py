@@ -207,7 +207,7 @@ def custom_page(day: str, title: str, instructions: str, body: str) -> str:
     primary, _ = get_day_palette(day)
     return f"""
 <div class="day-header" style="background:{primary};">
-  <div class="day-header-label">{day}</div><div class="day-header-title">{title}</div>
+  <div class="day-header-label">{day}</div>
 </div>
 <div class="ws-title" style="color:{primary};border-bottom-color:{primary};">{title}</div>
 <div class="name-date-row"><span>Dispatcher:&nbsp;&nbsp;___________________________</span>

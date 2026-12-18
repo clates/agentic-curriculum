@@ -60,7 +60,7 @@ PLAYBOOK_CSS = """
     background-size: 100% 5px; background-position: bottom left; background-repeat: no-repeat;
     border-bottom: 1.5px solid #14532d;
   }
-  .day-header-title::before { content: "\\1F3C8  "; }
+  .day-header-label::before { content: "\\1F3C8  "; }
   .passage { border-left-color: #14532d; background: #f4f8f4; line-height: 1.45;
     padding: 6px 10px; }
   .passage p { margin-bottom: 4px; }
@@ -242,8 +242,7 @@ def cover_field_svg() -> str:
 def _header(day_label: str, half: str, title: str, primary: str) -> str:
     return (
         f'<div class="day-header" style="background:{primary};">'
-        f'<div class="day-header-label">{_e(day_label)} &middot; {_e(half)}</div>'
-        f'<div class="day-header-title">{_e(title)}</div></div>'
+        f'<div class="day-header-label">{_e(day_label)} &middot; {_e(half)}</div></div>'
         f'<div class="ws-title" style="color:{primary};border-bottom-color:{primary};">'
         f"{_e(title)}</div>"
         '<div class="name-date-row"><span>Name:&nbsp;&nbsp;___________________________</span>'

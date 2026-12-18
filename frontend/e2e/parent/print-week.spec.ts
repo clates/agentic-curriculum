@@ -54,7 +54,10 @@ test.describe('Print screen: the happy path (real week, real API)', () => {
     const base = `/api/students/${kid.id}/weekly-packets/${kid.packetId}/print`;
     const packet = await openPopup(page, docLink(page, 'packet'));
     expect(packet.url()).toContain(`${base}?doc=packet`);
-    const expected = WEATHER_WEEK.days.flatMap((d) => d.worksheets.map((w) => w.data.title!));
+    // The day bar names the day, so the title drops its "Monday: " prefix.
+    const expected = WEATHER_WEEK.days.flatMap((d) =>
+      d.worksheets.map((w) => w.data.title!.replace(`${d.day}: `, ''))
+    );
     expect(await texts(packet, '.ws-title')).toEqual(expected);
     const dayLabels = await texts(packet, '.day-header-label');
     for (const day of WEEKDAYS) expect(dayLabels).toContain(day);
