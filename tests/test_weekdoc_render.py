@@ -106,6 +106,69 @@ def test_guide_markup_and_entities():
     assert "Sun &rarr; Rain &amp; &lt;script&gt;" in html
 
 
+def _guide_saying(text: str) -> str:
+    """The guide of a week with a titled page, a labelled card and an unnamed page, saying text."""
+    data = minimal_week()
+    two = {"operand_one": 1, "operand_two": 2}
+    data["days"][0]["worksheets"] = [
+        {"id": "mon-1", "kind": "twoOperandWorksheet", "data": {"title": "Add", "problems": [two]}},
+        {"id": "mon-2", "kind": "doingCard", "data": {"label": "Try it", "text": "Pull a box."}},
+        {"id": "mon-3", "kind": "storyPanel", "data": {"who": "Zara", "text": "Hi"}},
+        {"id": "push-pull", "kind": "storyPanel", "data": {"who": "Zara", "text": "Hi"}},
+    ]
+    data["teacher_guide"]["days"][0]["blocks"] = [
+        {"heading": text},
+        {"style": "answer", "paragraphs": [text]},
+    ]
+    html = render_teacher_guide(WeekDoc.model_validate(data), "Zoe")
+    heading = html.split("<h3>")[1].split("</h3>")[0]
+    assert f"<p>{heading}</p>" in html  # headings and paragraphs read the same
+    return heading
+
+
+def test_guide_says_how_the_week_builds():
+    data = minimal_week()
+    data["teacher_guide"]["arc"] = "Sun, then rain"
+    html = render_teacher_guide(WeekDoc.model_validate(data), "Zoe")
+    assert "<strong>How the week builds:</strong> Sun, then rain" in html
+    assert "Causal" not in html
+
+
+@pytest.mark.parametrize(
+    "written, printed",
+    [
+        ("mon-1 (reading)", "“Add” (reading)"),
+        ("**Mon-1:** 3", "<strong>“Add”:</strong> 3"),
+        ("Do mon-1, then mon-2.", "Do “Add”, then “Try it”."),
+        ("mon-1/mon-2", "“Add”/“Try it”"),
+        # The title is already there: say it once.
+        ("Add (mon-1)", "“Add”"),
+        ("mon-1 (Add)", "“Add”"),
+        ("mon-1: Add", "“Add”"),
+        ("“mon-1” first", "“Add” first"),
+        ('"mon-1" first', "“Add” first"),
+        ("mon-1 (twoOperandWorksheet)", "“Add”"),
+        # A page with no title is named by its place in the day.
+        ("mon-3 (story)", "Monday page 3 (story)"),
+    ],
+)
+def test_guide_names_pages_by_title_not_id(written, printed):
+    assert _guide_saying(written) == printed
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "mon-9 is not a page",  # unknown id: nothing to name it by
+        "mon-12 and x-mon-1 and mon-1-a",
+        "a push-pull toy",  # an id, but also ordinary words
+        "Mon-Fri, 10 - 1 = 9",
+    ],
+)
+def test_guide_leaves_text_that_only_looks_like_an_id(text):
+    assert _guide_saying(text) == text
+
+
 def test_prep_sheet_lists_every_check():
     html = render_prep_sheet(_week(), "Zoe")
     assert "Ask what the sun does." in html and "Says it warms the ground." in html

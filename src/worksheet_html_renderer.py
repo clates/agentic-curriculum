@@ -2131,10 +2131,10 @@ PREP_RESULT_LABELS = ("Got it", "Shaky", "Missed")
 
 def _render_prep_check_list(data: dict, primary: str, light: str) -> str:
     """
-    Parent Prep Sheet: one card per check with the day, kind, what to ask or do, what a good
+    Parent Prep Sheet: one card per check with the day, what to ask or do, what a good
     answer sounds like, and Got it / Shaky / Missed tick boxes the parent fills in.
 
-    ``checks`` items: ``{day, kind, prompt, pass_criteria}`` (extra keys such as ``id`` or
+    ``checks`` items: ``{day, prompt, pass_criteria}`` (extra keys such as ``id``, ``kind`` or
     ``standard_id`` are ignored here; they matter for stored results, not for paper).
     """
     title = data.get("title", "Parent Prep Sheet")
@@ -2150,7 +2150,7 @@ def _render_prep_check_list(data: dict, primary: str, light: str) -> str:
         cards.append(
             f'<div class="pc-card" style="border-color:{day_primary};">'
             f'<div class="pc-top" style="color:{day_primary};">'
-            f'{_h(check.get("day", ""))} &middot; {_h(check.get("kind", ""))}</div>'
+            f'{_h(check.get("day", ""))}</div>'
             f'<div class="pc-prompt">{_h(check.get("prompt", ""))}</div>'
             f'<div class="pc-good"><b>A good answer sounds like:</b> '
             f'{_h(check.get("pass_criteria", ""))}</div>'
