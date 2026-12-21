@@ -42,7 +42,13 @@ def now(tmp_path, monkeypatch):
     monkeypatch.setattr(db_utils, "DB_FILE", str(db))
     monkeypatch.setenv("AUTH_REQUIRED", "1")
     monkeypatch.setenv("MAILER_OUTBOX", str(tmp_path / "outbox.jsonl"))
-    for k in ("SMTP_HOST", "AUTH_BACKOFF_SCALE", "AUTH_ALLOWED_HOSTS", "SIGNUP_MODE"):
+    for k in (
+        "SMTP_HOST",
+        "AUTH_BACKOFF_SCALE",
+        "AUTH_ALLOWED_HOSTS",
+        "SIGNUP_MODE",
+        "ADMIN_NOTIFY_EMAIL",
+    ):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(passwords, "CURRENT", passwords.ScryptParams(n=2**10, r=8, p=1))
     passwords._dummy.clear()
@@ -295,6 +301,125 @@ def test_a_cross_site_request_is_refused(client):
     )
     assert r.status_code == 403
     assert rows("SELECT COUNT(*) FROM invite_request") == [(0,)]
+
+
+# --- telling the operator --------------------------------------------------------------------
+
+
+@pytest.fixture
+def operator(monkeypatch):
+    monkeypatch.setenv("ADMIN_NOTIFY_EMAIL", "ops@example.org")
+
+
+def test_a_new_request_mails_the_operator_the_grades_only(client, operator, caplog):
+    with caplog.at_level("DEBUG"):
+        ask(client, grades=["2", "K"])
+    (mail,) = outbox()
+    assert mail["to"] == ["ops@example.org"]
+    assert "Grades: K, 2" in mail["body"]
+    assert EMAIL not in json.dumps(mail) and "ana" not in json.dumps(mail).lower()
+    assert EMAIL not in caplog.text
+    (row,) = rows("SELECT * FROM audit_log")
+    assert EMAIL not in str(row)
+
+
+def test_no_grades_given_says_so(client, operator):
+    ask(client)
+    assert "Grades: not given" in outbox()[0]["body"]
+
+
+def test_several_operator_addresses_get_one_mail(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_NOTIFY_EMAIL", "a@example.org, b@example.org")
+    ask(client)
+    assert [m["to"] for m in outbox()] == [["a@example.org", "b@example.org"]]
+
+
+def test_a_repeat_mails_the_operator_nothing_more(client, operator, now):
+    ask(client)
+    ask(client)  # inside the quiet time
+    now.t += signup.REASK_QUIET_S
+    ask(client)  # counted again, still not new
+    assert rows("SELECT times_asked FROM invite_request") == [(2,)]
+    assert len(outbox()) == 1
+
+
+def test_an_email_with_an_account_mails_the_operator_nothing(client, operator):
+    conn = store.connect()
+    try:
+        store.create_user(conn, EMAIL, PW)
+    finally:
+        conn.close()
+    ask(client)
+    assert outbox() == []
+
+
+def test_a_dropped_request_mails_the_operator_nothing(client, operator, monkeypatch):
+    monkeypatch.setattr(signup, "MAX_WAITING", 0)
+    ask(client)
+    assert outbox() == []
+
+
+@pytest.mark.parametrize("value", [None, "", "  ", " , "])
+def test_no_operator_address_means_no_mail(client, monkeypatch, value):
+    if value is not None:
+        monkeypatch.setenv("ADMIN_NOTIFY_EMAIL", value)
+    ask(client)
+    assert rows("SELECT email FROM invite_request") == [(EMAIL,)]
+    assert outbox() == [] and rows("SELECT * FROM audit_log") == []
+
+
+def test_a_failed_operator_mail_keeps_the_request_and_the_answer(
+    client, operator, monkeypatch, caplog
+):
+    def broken(*_a, **_k):
+        raise mailer.MailError(f"refused {EMAIL}")
+
+    monkeypatch.setattr(mailer, "send", broken)
+    r = ask(client)
+    assert r.status_code == 202 and r.json() == {"status": "received"}
+    assert rows("SELECT email FROM invite_request") == [(EMAIL,)]
+    assert "MailError" in caplog.text and EMAIL not in caplog.text
+
+
+def test_the_operator_mail_goes_out_after_the_request_is_committed(client, operator, monkeypatch):
+    seen = []
+
+    def send(*_a, **_k):  # another connection sees the row and can write: no transaction is open
+        conn = store.connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            seen.extend(conn.execute("SELECT email FROM invite_request").fetchall())
+            conn.execute("ROLLBACK")
+        finally:
+            conn.close()
+
+    monkeypatch.setattr(mailer, "send", send)
+    ask(client)
+    assert seen == [(EMAIL,)]
+
+
+def test_a_flood_of_requests_sends_the_operator_a_few_mails_a_day(operator, now):
+    """The count is in the database, so it holds across processes and restarts, and removing the
+    requests does not reset it."""
+    for i in range(signup.NOTIFY_MAX + 5):
+        signup.keep_request(f"p{i}@example.com", "K")
+        now.t += 1
+    mails = outbox()
+    assert len(mails) == signup.NOTIFY_MAX
+    assert ["last of these" in m["body"] for m in mails] == [False] * (signup.NOTIFY_MAX - 1) + [
+        True
+    ]
+    assert rows("SELECT COUNT(*) FROM invite_request") == [(signup.NOTIFY_MAX + 5,)]
+    conn = store.connect()
+    try:
+        conn.execute("DELETE FROM invite_request")
+    finally:
+        conn.close()
+    signup.keep_request("later@example.com", "")
+    assert len(outbox()) == signup.NOTIFY_MAX
+    now.t += signup.NOTIFY_WINDOW_S
+    signup.keep_request("tomorrow@example.com", "")
+    assert len(outbox()) == signup.NOTIFY_MAX + 1
 
 
 # --- the admin side ------------------------------------------------------------------------
