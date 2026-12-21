@@ -224,6 +224,9 @@ def test_a_hands_on_day_without_materials_warns_but_does_not_fail():
     ]
     week = mutate(lambda w: (_hands_on(w, ["A cup of water"]), _with_say(w)))
     assert warnings(week) == []
+    # a week-wide list counts: the things may be gathered once for the week
+    week = mutate(lambda w: (_hands_on(w), _with_say(w), w.update(materials=["A cup"])))
+    assert warnings(week) == []
 
 
 def test_a_guide_day_without_a_say_script_warns():

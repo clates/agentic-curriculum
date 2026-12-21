@@ -213,7 +213,7 @@ def completeness_warnings(week: WeekDoc) -> list[str]:
     warnings: list[str] = []
     for d in week.days:
         cards = [ws for ws in d.worksheets if ws.kind in HANDS_ON_KINDS]
-        if cards and not d.materials:
+        if cards and not d.materials and not week.materials:
             labels = [
                 str(ws.data.get("label") or ws.data.get("title") or "").strip() for ws in cards
             ]
