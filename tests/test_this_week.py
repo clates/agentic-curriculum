@@ -204,9 +204,24 @@ def test_check_in_keeps_the_sent_week_when_feedback_makes_new_plans(conn):
     _packet(conn, "pk_done", "2026-01-05", "2026-01-02T10:00:00Z")
     _checked_in(conn, "pk_done", "2026-01-09T15:00:00.000000Z")
     _packet(conn, "plan_stu_1_2026-01-05", "2026-01-05", "2026-01-09T15:00:05Z")
-    _packet(conn, "plan_stu_1_2026-01-12", "2026-01-12", "2026-01-12T09:00:00Z")
     assert _check_in_packet(conn, date(2026, 1, 9)) == "pk_done"
-    assert _check_in_packet(conn, date(2026, 1, 20)) == "pk_done"
+    assert _check_in_packet(conn, date(2026, 1, 11)) == "pk_done"  # Sunday: still that week
+
+
+def test_loop_off_each_new_plan_becomes_the_check_in_week_once_its_week_starts(conn):
+    """With the loop off, nothing links packets to week plans: the plans each check-in writes are
+    the weeks the family does. Each one becomes the check-in week from the Monday after."""
+    _packet(conn, "pk_done", "2026-01-05", "2026-01-02T10:00:00Z")
+    _checked_in(conn, "pk_done", "2026-01-09T15:00:00Z")
+    _packet(conn, "plan_stu_1_2026-01-05", "2026-01-05", "2026-01-09T15:00:05Z")
+    assert _check_in_packet(conn, date(2026, 1, 16)) == "plan_stu_1_2026-01-05"
+    _checked_in(conn, "plan_stu_1_2026-01-05", "2026-01-16T15:00:00Z")
+    _packet(conn, "plan_stu_1_2026-01-12", "2026-01-12", "2026-01-16T15:00:05Z")
+    assert _check_in_packet(conn, date(2026, 1, 16)) == "plan_stu_1_2026-01-05"  # thank-you
+    assert _check_in_packet(conn, date(2026, 1, 23)) == "plan_stu_1_2026-01-12"
+    _checked_in(conn, "plan_stu_1_2026-01-12", "2026-01-23T15:00:00Z")
+    _packet(conn, "plan_stu_1_2026-01-19", "2026-01-19", "2026-01-23T15:00:05Z")
+    assert _check_in_packet(conn, date(2026, 1, 30)) == "plan_stu_1_2026-01-19"
 
 
 def test_check_in_moves_on_to_a_loop_week_once_it_is_printed_or_has_begun(conn):

@@ -52,10 +52,13 @@ def _feedback_packet_id(
     """The most recent finished week for this child: what the Friday check-in is about.
 
     Once the child has a check-in, a newer week only counts when the family has used it: it has
-    its own check-in, or it is a loop week that is printed or whose week has begun. A week nobody
-    has done yet, such as the plans a check-in writes in the background, never takes the place of
-    the week the parent just checked in on.
+    its own check-in; or it is a loop week that is printed or whose week has begun; or, for a week
+    on no week plan (the plans a check-in writes in the background, which are the family's weeks
+    when the loop is off), it was written before this Monday. So the plans a check-in writes
+    never take the place of the week the parent just checked in on, but they become next
+    Friday's check-in week once a new week starts.
     """
+    monday = today - timedelta(days=today.weekday())
     row = conn.execute(
         "SELECT p.packet_id FROM weekly_packets p "
         "WHERE p.family_id=? AND p.student_id=? AND p.status='ready' AND ("
@@ -66,8 +69,11 @@ def _feedback_packet_id(
         "  OR EXISTS (SELECT 1 FROM week_plan w "
         "    WHERE w.family_id=p.family_id AND w.packet_id=p.packet_id "
         "    AND (w.status='printed' OR w.week_start<=?))"
+        "  OR (NOT EXISTS (SELECT 1 FROM week_plan w "
+        "      WHERE w.family_id=p.family_id AND w.packet_id=p.packet_id)"
+        "    AND substr(p.created_at, 1, 10) < ?)"
         ") ORDER BY p.week_of DESC, p.created_at DESC LIMIT 1",
-        (family_id, student_id, today.isoformat()),
+        (family_id, student_id, today.isoformat(), monday.isoformat()),
     ).fetchone()
     return row[0] if row else None
 

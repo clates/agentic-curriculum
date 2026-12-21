@@ -12,9 +12,9 @@ row per check with three buttons: **Got it**, **Shaky**, **Missed**.
 Which packet the form is for is `feedback_packet_id` on the child's card in `GET /this-week`
 (`src/this_week.py`): the child's newest ready packet, by `week_of` then creation time. Once the
 child has any check-in, a packet counts only if it has its own check-in or is a loop week
-(`week_plan.packet_id`) that is printed or whose `week_start` has come. A packet that is not on a
-week plan, such as the `plan_…` packets a check-in writes in the background, counts only before
-the child's first check-in or once it has its own.
+(`week_plan.packet_id`) that is printed or whose `week_start` has come. A packet that is not on any
+week plan, such as the `plan_…` packets a check-in writes in the background (the family's weeks
+when `LOOP_JOBS_ENABLED` is off), counts once it was created before the current week's Monday.
 
 ## 2. Submit
 
