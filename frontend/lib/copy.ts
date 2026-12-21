@@ -48,6 +48,8 @@ export const copy = {
     askInvite: 'Ask for an invite',
     seeSample: 'See a sample week',
     smallGroup: 'We\u2019re starting with a small group of families.',
+    price:
+      'It\u2019s free while we\u2019re testing it, through about mid-2027. Chris covers the costs.',
     howTitle: 'How a week works',
     steps: [
       {
@@ -57,6 +59,7 @@ export const copy = {
       {
         title: 'Pick one of three ideas',
         body: 'A week practices about four skills, usually from more than one subject, all inside one topic. Every idea covers the same skills. You choose the topic your child will enjoy, or ask for different ideas.',
+        time: 'From what we\u2019ve seen at home, a day takes about 30 minutes of your time with a child under 5 (up to 45), and 45 minutes to an hour with a child aged 5 to 7.',
       },
       {
         title: 'Print the week',
