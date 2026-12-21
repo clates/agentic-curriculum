@@ -23,6 +23,7 @@ from migrations import apply_migrations  # noqa: E402
 
 PW = "correct horse battery"
 EMAIL = "ana@example.com"
+WHY = "We want more time together, and our son learns best at his own pace."
 INVITE_RE = re.compile(r"\b([ABCDEFGHJKMNPQRSTVWXYZ23456789]{10})\b")
 SIGNIN_RE = re.compile(r"\b(\d{6})\b")
 
@@ -84,7 +85,7 @@ def outbox():
 
 
 def ask(c, email=EMAIL, **extra):
-    return c.post("/auth/request-invite", json={"email": email, **extra})
+    return c.post("/auth/request-invite", json={"email": email, "reason": WHY, **extra})
 
 
 def admin_client():
@@ -172,13 +173,48 @@ def test_a_verified_email_in_open_mode_looks_the_same_and_mails_nothing(client, 
 # --- asking for an invite ------------------------------------------------------------------
 
 
-def test_a_request_keeps_the_email_and_grades_only(client, now):
+def test_a_request_keeps_the_email_grades_and_reason_only(client, now):
     r = ask(client, email="  Ana@Example.COM ", grades=["2", "k", "1"])
     assert r.status_code == 202 and r.json() == {"status": "received"}
-    assert rows("SELECT email, grades, times_asked, invited_at FROM invite_request") == [
-        (EMAIL, "K,1,2", 1, None)
+    assert rows("SELECT email, grades, reason, times_asked, invited_at FROM invite_request") == [
+        (EMAIL, "K,1,2", WHY, 1, None)
     ]
     assert outbox() == []  # nothing is mailed until an admin sends the invite
+
+
+def test_the_reason_is_trimmed_and_kept_on_one_line(client, now):
+    ask(client, reason="  More time\r\n\n together,\tat home.\x00 ")
+    assert rows("SELECT reason FROM invite_request") == [("More time together, at home.",)]
+
+
+@pytest.mark.parametrize("reason", [None, "", "   \n\t "])
+def test_a_request_without_a_reason_is_refused_plainly(client, reason):
+    body = {"email": EMAIL} if reason is None else {"email": EMAIL, "reason": reason}
+    r = client.post("/auth/request-invite", json=body)
+    assert r.status_code == 400
+    assert r.json() == {
+        "detail": "Tell us a little about why you\u2019d like to try homeschooling."
+    }
+    assert rows("SELECT COUNT(*) FROM invite_request") == [(0,)]
+
+
+def test_a_reason_up_to_the_limit_is_kept_and_a_longer_one_refused(client, now):
+    assert ask(client, reason="a" * signup.REASON_MAX).status_code == 202
+    assert rows("SELECT LENGTH(reason) FROM invite_request") == [(signup.REASON_MAX,)]
+    r = ask(client, email="bo@example.com", reason="a" * (signup.REASON_MAX + 1))
+    assert r.status_code == 400
+    assert r.json() == {"detail": f"Keep it to {signup.REASON_MAX} characters, please."}
+    assert rows("SELECT COUNT(*) FROM invite_request") == [(1,)]
+
+
+def test_asking_again_later_keeps_the_latest_reason(client, now):
+    ask(client, reason="First reason.")
+    now.t += 60
+    ask(client, reason="Too soon: not kept.")
+    assert rows("SELECT reason FROM invite_request") == [("First reason.",)]
+    now.t += signup.REASK_QUIET_S
+    ask(client, reason="Latest reason.")
+    assert rows("SELECT reason, times_asked FROM invite_request") == [("Latest reason.", 2)]
 
 
 def test_asking_again_answers_the_same_and_keeps_one_row(client, now):
@@ -217,7 +253,7 @@ def test_the_answer_reads_nothing_about_the_email(client, monkeypatch):
     monkeypatch.setattr(store, "connect", traced)
     monkeypatch.setattr(signup, "keep_request", lambda *a: kept.append(a))
     r = ask(client, grades=["1"])
-    assert r.status_code == 202 and kept == [(EMAIL, "1")]
+    assert r.status_code == 202 and kept == [(EMAIL, "1", WHY)]
     assert seen and not [sql for sql in seen if "invite_request" in sql or "app_user" in sql]
     assert not [sql for sql in seen if EMAIL in sql]
 
@@ -318,6 +354,7 @@ def test_a_new_request_mails_the_operator_the_grades_only(client, operator, capl
     assert mail["to"] == ["ops@example.org"]
     assert "Grades: K, 2" in mail["body"]
     assert EMAIL not in json.dumps(mail) and "ana" not in json.dumps(mail).lower()
+    assert "own pace" not in json.dumps(mail) and "own pace" not in caplog.text  # nor the reason
     assert EMAIL not in caplog.text
     (row,) = rows("SELECT * FROM audit_log")
     assert EMAIL not in str(row)
@@ -402,7 +439,7 @@ def test_a_flood_of_requests_sends_the_operator_a_few_mails_a_day(operator, now)
     """The count is in the database, so it holds across processes and restarts, and removing the
     requests does not reset it."""
     for i in range(signup.NOTIFY_MAX + 5):
-        signup.keep_request(f"p{i}@example.com", "K")
+        signup.keep_request(f"p{i}@example.com", "K", WHY)
         now.t += 1
     mails = outbox()
     assert len(mails) == signup.NOTIFY_MAX
@@ -415,10 +452,10 @@ def test_a_flood_of_requests_sends_the_operator_a_few_mails_a_day(operator, now)
         conn.execute("DELETE FROM invite_request")
     finally:
         conn.close()
-    signup.keep_request("later@example.com", "")
+    signup.keep_request("later@example.com", "", WHY)
     assert len(outbox()) == signup.NOTIFY_MAX
     now.t += signup.NOTIFY_WINDOW_S
-    signup.keep_request("tomorrow@example.com", "")
+    signup.keep_request("tomorrow@example.com", "", WHY)
     assert len(outbox()) == signup.NOTIFY_MAX + 1
 
 
@@ -447,7 +484,12 @@ def test_an_admin_sends_an_invite_that_signs_the_family_up(client, now):
     listed = boss.get("/admin-api/invite-requests").json()
     assert listed["mode"] == "invite"
     [req] = listed["requests"]
-    assert (req["email"], req["grades"], req["invited_at"]) == (EMAIL, ["1"], None)
+    assert (req["email"], req["grades"], req["reason"], req["invited_at"]) == (
+        EMAIL,
+        ["1"],
+        WHY,
+        None,
+    )
 
     r = boss.post(
         f"/admin-api/invite-requests/{req['id']}/invite", headers={"host": "homeschool.test"}

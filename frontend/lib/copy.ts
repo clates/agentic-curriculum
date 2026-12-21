@@ -121,17 +121,20 @@ export const copy = {
   },
   inviteRequest: {
     title: 'Ask for an invite',
-    body: 'Leave your email and we\u2019ll send you an invite code when there\u2019s a place for your family.',
+    body: 'Leave your email and we\u2019ll send you an invite code when there\u2019s a place for your family. Invites are checked weekly.',
     email: 'Email',
+    reason: 'Why would you like to try homeschooling?',
+    reasonHint: 'A sentence or two is plenty. Please leave out your children\u2019s names.',
+    needReason: 'Tell us a little about why you\u2019d like to try homeschooling.',
     grades: 'Grades you teach (optional)',
     grade: (grade: string) => (grade === 'K' ? 'Kindergarten' : `Grade ${grade}`),
     submit: 'Ask for an invite',
     submitting: 'Sending\u2026',
-    note: 'We use your email only to send your invite.',
+    note: 'I use this email only to send your invite. The email you sign up with is tied to your account, and you sign in with it. I read your note only to decide when to invite you.',
     couldNotReach: 'We couldn\u2019t reach CurricuLearn just now. Please try again.',
     doneTitle: 'Thanks, we have your email',
     doneBody: (email: string) =>
-      `We\u2019ll send an invite code to ${email} when there\u2019s a place for your family.`,
+      `We\u2019ll send an invite code to ${email} when there\u2019s a place for your family. Invites are checked weekly.`,
   },
   signUp: {
     title: 'Create your account',
@@ -184,6 +187,7 @@ export const copy = {
     requestsWaiting: (n: number) =>
       n === 0 ? 'No one is waiting.' : n === 1 ? '1 family waiting' : `${n} families waiting`,
     requestsFailed: 'We couldn\u2019t load the requests just now. Please try again.',
+    requestReason: (reason: string) => `\u201c${reason}\u201d`,
     requestGrades: (grades: string) => `Grades: ${grades}`,
     requestNoGrades: 'No grades given',
     requestAsked: (date: string, times: number) =>

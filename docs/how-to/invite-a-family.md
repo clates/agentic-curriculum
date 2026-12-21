@@ -16,7 +16,8 @@ docker compose --env-file .deploy.env up -d --force-recreate   # a restart does 
 Without it, check the admin panel.
 
 1. Sign in as an admin. Open "Admin" in the header. "Invite requests" shows how many families are
-   waiting.
+   waiting, and each family's note on why they'd like to try homeschooling, in quotes. The mail to
+   `ADMIN_NOTIFY_EMAIL` never has the note; read it here.
 2. Press "Send an invite" next to the email. The code goes to them by email, with a link to the
    sign-up page. You don't see the code. If the card says the email already has an account,
    nothing was sent.

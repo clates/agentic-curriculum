@@ -290,6 +290,8 @@ def resend(body: ResendBody, request: Request):
 class InviteRequestBody(BaseModel):
     email: str = Field(max_length=320)
     grades: list[str] = Field(default_factory=list, max_length=len(signup.GRADES))
+    # Required: blank or past signup.REASON_MAX after trimming is a plain 400 (the hard cap is 422).
+    reason: str = Field(default="", max_length=4 * signup.REASON_MAX)
     # Hidden on the form. People leave it empty; form-filling bots don't.
     website: str = Field(default="", max_length=200)
 
@@ -304,12 +306,12 @@ def request_invite(body: InviteRequestBody, request: Request, background: Backgr
     if body.website.strip():
         return INVITE_REQUESTED
     try:
-        result = signup.request_invite(body.email, body.grades, client_ip(request))
+        result = signup.request_invite(body.email, body.grades, client_ip(request), body.reason)
     except registration.RegistrationError as exc:
         raise HTTPException(400, str(exc)) from None
     if held := _held_back(result):
         return held
-    background.add_task(signup.keep_request, result.address, result.grades)
+    background.add_task(signup.keep_request, result.address, result.grades, result.reason)
     return INVITE_REQUESTED
 
 

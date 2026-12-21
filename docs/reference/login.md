@@ -78,7 +78,7 @@ the backend decides whether it is needed. Then "Check your email" asks for the 6
 | `POST /auth/register` | `email`, `password`, `family_name`, `invite_code` (ignored, and may be left out, with `SIGNUP_MODE=open`) | 202 `{"status": "check_email"}`. 400 for a bad email, name or password, or `invalid_invite` |
 | `POST /auth/verify` | `email`, `code`, `password` | the session cookie and `user` on success. 400 `invalid_code` otherwise |
 | `POST /auth/resend` | `email` | 202 `{"status": "check_email"}`, unless the address is held (429) |
-| `POST /auth/request-invite` | `email`, `grades` (optional list of `K` and `1` to `8`), `website` (must be empty) | 202 `{"status": "received"}`. 400 for a bad email or grade. 422 for more than 9 grades |
+| `POST /auth/request-invite` | `email`, `reason` (why the family would like to try homeschooling; required), `grades` (optional list of `K` and `1` to `8`), `website` (must be empty) | 202 `{"status": "received"}`. 400 for a bad email or grade, or a `reason` that is blank or over 500 characters once trimmed. 422 for more than 9 grades or a `reason` over 2000 characters as sent |
 
 429 `too_many_attempts` and 503 `busy` can answer any of them, with `retry_after` in seconds.
 Sign-in to an unverified account with the right password answers 403 `email_not_verified` and
@@ -101,19 +101,20 @@ used, and every registration counts against the address's sign-in limit, like a 
 
 ### Invite requests
 
-Stored in the `invite_request` table (migration 0014).
+Stored in the `invite_request` table (migrations 0014 and 0015).
 
 | Property | Value |
 |---|---|
-| Kept | the email, the grades, when it was first and last asked, how many times, when an invite was sent |
+| Kept | the email, the grades, the reason, when it was first and last asked, how many times, when an invite was sent |
+| Reason | required. Control characters and runs of whitespace become one space, and the ends are trimmed; then 1 to 500 characters. Requests stored before migration 0015 have an empty reason |
 | Answer | the same body and status whether the email is new, asked before or has an account. The answer is sent before the email is looked at; the request is stored afterwards |
 | Email with an account | nothing is stored |
-| Asked again | counts again, and replaces the grades if any are given, only when the last counted ask is over an hour old. Otherwise nothing changes |
+| Asked again | counts again, replaces the reason with the new one, and replaces the grades if any are given, only when the last counted ask is over an hour old. Otherwise nothing changes |
 | Per address | every request counts against the address's sign-in limit (20 in 10 minutes holds it for 10 minutes), whatever the email |
 | `website` filled in | answered 202 and dropped |
 | Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same, and the drop is logged |
 | Mail to the family | none until an admin sends the invite |
-| Mail to the operator | one to `ADMIN_NOTIFY_EMAIL` for each request stored for the first time, with the grades and never the email. At most 10 in any 24 hours; the tenth says it is the last. A failed mail is logged by type, counts towards the 10 and is not retried. With the setting unset, none |
+| Mail to the operator | one to `ADMIN_NOTIFY_EMAIL` for each request stored for the first time, with the grades, never the email or the reason. At most 10 in any 24 hours; the tenth says it is the last. A failed mail is logged by type, counts towards the 10 and is not retried. With the setting unset, none |
 | Waiting requests | listed in the admin panel's "Invite requests" card |
 | Sending | makes a 14-day invite code and mails it with a link to `/signup`. The code is never in an answer |
 | Removed | when its email verifies an account, or when an admin removes it |
@@ -190,7 +191,7 @@ Stored in the `user_permission` table. The only permission is `admin`.
 | `/loop` | admin only. Non-admins are sent home |
 | `/loop-admin/*` | admin only. Everyone else gets 404 |
 | `/admin-api/invites` | admin only. `POST` makes an invite and returns `code` and `expires_at` |
-| `/admin-api/invite-requests` | admin only. `GET` returns `mode` (the sign-up mode) and `requests`, waiting ones first. `POST …/{id}/invite` mails a code and returns `email` and `expires_at`, or 409 `has_account` (nothing made or mailed) when the email already has an account. `DELETE …/{id}` removes the request. 404 for an unknown id |
+| `/admin-api/invite-requests` | admin only. `GET` returns `mode` (the sign-up mode) and `requests`, waiting ones first; each has `id`, `email`, `grades`, `reason`, `requested_at`, `last_requested_at`, `times_asked` and `invited_at`. `POST …/{id}/invite` mails a code and returns `email` and `expires_at`, or 409 `has_account` (nothing made or mailed) when the email already has an account. `DELETE …/{id}` removes the request. 404 for an unknown id |
 | Header | the "Admin" link shows only for admins |
 
 ## The loop console and the audit log
