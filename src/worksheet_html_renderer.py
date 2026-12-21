@@ -810,8 +810,15 @@ _CSS = """\
     line-height: 1;
     margin-right: 26px;
   }
-  .abc-spacing-row { padding: 0 14px; color: #777; font-size: 16pt; font-weight: bold; }
-  .abc-spacing-row span { margin-right: 34px; white-space: nowrap; }
+  .abc-spacing-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 14px;
+    color: #777;
+    font-size: 16pt;
+    font-weight: bold;
+  }
+  .abc-spacing-row span { white-space: nowrap; }
   .abc-words { margin-top: 12px; }
   .abc-words-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .abc-words-col { border: 2px solid; border-radius: 6px; padding: 7px 10px; }
