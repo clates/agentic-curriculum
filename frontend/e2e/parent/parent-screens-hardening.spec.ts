@@ -4,7 +4,7 @@
  * through the loop (needs_attention) and is served as a canned reply.
  */
 import { test, expect } from '../fixtures/test';
-import { createStudent, seedProgress } from '../fixtures/api';
+import { createStudent, seedProgress, waitForGeneratedPlans } from '../fixtures/api';
 import { expectNoBannedWords, expectNoViolations, uniqueId } from '../fixtures/parent';
 import { chooseChild, expectNoHorizontalScroll, newChild } from '../fixtures/e2e-hardening';
 
@@ -104,7 +104,18 @@ test.describe('A 320px-wide phone: nothing scrolls sideways', () => {
   });
 
   test('the check-by-check card, review and done screens', async ({ page, request }) => {
+    test.slow(); // waits for the plans that sending writes in the background
     const kid = await newChild(request, 'w3b', { packet: 'week', plan: 'awaiting_feedback' });
+    // Sending writes new plans in the background, and the done screen waits for This week to
+    // refetch. Hold that refetch until the new plans exist, so the test always meets them (it
+    // used to only when the refetch came late, and then showed "No checks for this week").
+    let sent = false;
+    let release = () => {};
+    const plansWritten = new Promise<void>((r) => (release = r));
+    await page.route('**/api/this-week', async (route) => {
+      if (sent) await plansWritten;
+      await route.continue();
+    });
     await page.goto(`/week/check-in/${kid.id}/by-check`);
     await expect(page.getByText('Check 1 of 10')).toBeVisible({ timeout: 20_000 });
     await expectNoHorizontalScroll(page, 'by-check card');
@@ -112,8 +123,18 @@ test.describe('A 320px-wide phone: nothing scrolls sideways', () => {
     for (let n = 2; n <= 10; n++) await page.getByRole('button', { name: 'Skip this one' }).click();
     await expect(page.getByRole('heading', { name: 'Ready to send?' })).toBeVisible();
     await expectNoHorizontalScroll(page, 'by-check review');
+    sent = true;
     await page.getByRole('button', { name: 'Send' }).click();
+    await waitForGeneratedPlans(request, kid.id);
+    const refetch = page.waitForResponse('**/api/this-week');
+    release();
+    const card = ((await (await refetch).json()).children as { student_id: string }[]).find(
+      (c) => c.student_id === kid.id
+    );
+    // The week just sent stays the check-in week; the new, unused plans do not take its place.
+    expect(card).toMatchObject({ feedback_packet_id: kid.packetId });
     await expect(page.getByRole('status')).toContainText('Thank you!');
+    await expect(page.getByText('No checks for this week')).toHaveCount(0);
     await expectNoHorizontalScroll(page, 'by-check done');
   });
 

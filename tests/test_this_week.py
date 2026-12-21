@@ -173,3 +173,69 @@ def test_check_cards_endpoint_uses_first_name_and_hides_standards(tmp_path, monk
     first = body["checks"][0]
     assert first["prompt"].startswith("Ask Kit:") and "Smith" not in first["prompt"]
     assert set(first) == {"check_id", "day", "prompt", "pass_criteria"}
+
+
+def _packet(conn, pid, week, created):
+    conn.execute(
+        "INSERT INTO weekly_packets (packet_id, student_id, grade_level, subject, week_of, "
+        "status, payload_json, created_at, updated_at, family_id) "
+        "VALUES (?, 'stu_1', 2, 'Math', ?, 'ready', '{}', ?, ?, 'fam_local')",
+        (pid, week, created, created),
+    )
+
+
+def _checked_in(conn, pid, when):
+    conn.execute(
+        "INSERT INTO packet_feedback (packet_id, student_id, completed_at, family_id) "
+        "VALUES (?, 'stu_1', ?, 'fam_local')",
+        (pid, when),
+    )
+
+
+def _check_in_packet(conn, today):
+    conn.commit()
+    cards = this_week_cards(conn, "fam_local", today)["children"]
+    return {c["student_id"]: c for c in cards}["stu_1"]["feedback_packet_id"]
+
+
+def test_check_in_keeps_the_sent_week_when_feedback_makes_new_plans(conn):
+    """Sending a check-in writes new plans in the background. A plan the family never used must not
+    take the sent week's place, or the parent's thank-you turns into 'No checks for this week'."""
+    _packet(conn, "pk_done", "2026-01-05", "2026-01-02T10:00:00Z")
+    _checked_in(conn, "pk_done", "2026-01-09T15:00:00.000000Z")
+    _packet(conn, "plan_stu_1_2026-01-05", "2026-01-05", "2026-01-09T15:00:05Z")
+    assert _check_in_packet(conn, date(2026, 1, 9)) == "pk_done"
+    assert _check_in_packet(conn, date(2026, 1, 11)) == "pk_done"  # Sunday: still that week
+
+
+def test_loop_off_each_new_plan_becomes_the_check_in_week_once_its_week_starts(conn):
+    """With the loop off, nothing links packets to week plans: the plans each check-in writes are
+    the weeks the family does. Each one becomes the check-in week from the Monday after."""
+    _packet(conn, "pk_done", "2026-01-05", "2026-01-02T10:00:00Z")
+    _checked_in(conn, "pk_done", "2026-01-09T15:00:00Z")
+    _packet(conn, "plan_stu_1_2026-01-05", "2026-01-05", "2026-01-09T15:00:05Z")
+    assert _check_in_packet(conn, date(2026, 1, 16)) == "plan_stu_1_2026-01-05"
+    _checked_in(conn, "plan_stu_1_2026-01-05", "2026-01-16T15:00:00Z")
+    _packet(conn, "plan_stu_1_2026-01-12", "2026-01-12", "2026-01-16T15:00:05Z")
+    assert _check_in_packet(conn, date(2026, 1, 16)) == "plan_stu_1_2026-01-05"  # thank-you
+    assert _check_in_packet(conn, date(2026, 1, 23)) == "plan_stu_1_2026-01-12"
+    _checked_in(conn, "plan_stu_1_2026-01-12", "2026-01-23T15:00:00Z")
+    _packet(conn, "plan_stu_1_2026-01-19", "2026-01-19", "2026-01-23T15:00:05Z")
+    assert _check_in_packet(conn, date(2026, 1, 30)) == "plan_stu_1_2026-01-19"
+
+
+def test_check_in_moves_on_to_a_loop_week_once_it_is_printed_or_has_begun(conn):
+    _packet(conn, "pk_done", "2026-01-05", "2026-01-02T10:00:00Z")
+    _checked_in(conn, "pk_done", "2026-01-09T15:00:00Z")
+    _packet(conn, "pk_next", "2026-01-12", "2026-01-10T10:00:00Z")
+    plan = wp.create_plan(conn, "fam_local", "stu_1", "2026-01-12")
+    conn.execute(
+        "UPDATE week_plan SET status='ready', packet_id='pk_next' WHERE plan_id=?", (plan.plan_id,)
+    )
+    # Ready, not printed, and its week has not begun: the sent week is still the one.
+    assert _check_in_packet(conn, date(2026, 1, 10)) == "pk_done"
+    # Its week has begun: the family is doing it, so it is the week to check in on next.
+    assert _check_in_packet(conn, date(2026, 1, 12)) == "pk_next"
+    # Printed early counts too.
+    conn.execute("UPDATE week_plan SET status='printed' WHERE plan_id=?", (plan.plan_id,))
+    assert _check_in_packet(conn, date(2026, 1, 10)) == "pk_next"
