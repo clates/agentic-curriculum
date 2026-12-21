@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { copy } from '@/lib/copy';
 import { BrandName } from '@/components/ui/BrandName';
 
 const NAV_LINKS = [
