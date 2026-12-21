@@ -88,8 +88,7 @@ def coloring_page_fragment(
     primary, light = get_day_palette(day_label)
     return f"""
 <div class="day-header" style="background:{primary};">
-  <div class="day-header-label">Bonus</div>
-  <div class="day-header-title">Coloring Page</div>
+  <div class="day-header-label">Bonus coloring page</div>
 </div>
 <div class="ws-title" style="color:{primary};border-bottom-color:{primary};">{brand}</div>
 <div class="ws-instructions">{subtitle} &mdash; grab your crayons or markers and color it in!</div>

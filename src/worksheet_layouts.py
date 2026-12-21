@@ -13,8 +13,7 @@ Adding a new layout:
   2. Write its CSS as a ``<style>`` string.
   3. Register a ``Layout`` in ``LAYOUTS``.
 
-``classic`` is the historical look and is the default everywhere, so existing
-packets render byte-identically unless a caller opts into another layout.
+``classic`` is the default everywhere: a bar naming the day, then the title once.
 
 Layout ``meta`` keys (all optional unless noted):
   day_label     str   "Monday" — also drives the day colour palette

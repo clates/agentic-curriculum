@@ -126,7 +126,7 @@ HTML string, so the two cannot circularly depend on each other.
 
 | Layout | Look |
 |--------|------|
-| `classic` | The historical style: solid day-colour bar, then the title again, then content. **Default everywhere** — omit the argument and output is unchanged. |
+| `classic` | The historical style: solid day-colour bar naming the day, then the title once, then content. A leading "Monday: " in a worksheet's title is dropped when the bar already says it. **Default everywhere.** |
 | `journal` | Vertical day-coloured spine rail, single title with subtitle, five progress pips, optional running status strip. Used by the fractions week. |
 
 ```python

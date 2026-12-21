@@ -42,7 +42,10 @@ test.describe('Hosted week print documents (structured week)', () => {
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('text/html');
 
-    const expected = WEATHER_WEEK.days.flatMap((d) => d.worksheets.map((w) => w.data.title!));
+    // The day bar names the day, so the title drops its "Monday: " prefix.
+    const expected = WEATHER_WEEK.days.flatMap((d) =>
+      d.worksheets.map((w) => w.data.title!.replace(`${d.day}: `, ''))
+    );
     expect(expected).toHaveLength(11);
     const rendered = await texts(page, '.ws-title');
     expect(rendered).toEqual(expected);
