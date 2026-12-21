@@ -144,6 +144,7 @@ test.describe('The front page', () => {
     await page.goto('/');
     const form = page.locator('#request');
     await expect(form).toContainText('Invites are checked weekly.');
+    await expect(form).toContainText('I read your note only to decide when to invite you.');
     await expect(page.getByLabel(REASON)).toHaveAttribute('maxlength', '500');
     let sent = false;
     page.on('request', (r) => {

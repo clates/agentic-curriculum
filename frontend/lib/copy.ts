@@ -121,7 +121,7 @@ export const copy = {
     grade: (grade: string) => (grade === 'K' ? 'Kindergarten' : `Grade ${grade}`),
     submit: 'Ask for an invite',
     submitting: 'Sending\u2026',
-    note: 'We use your email only to send your invite.',
+    note: 'I use this email only to send your invite. The email you sign up with is tied to your account, and you sign in with it. I read your note only to decide when to invite you.',
     couldNotReach: 'We couldn\u2019t reach CurricuLearn just now. Please try again.',
     doneTitle: 'Thanks, we have your email',
     doneBody: (email: string) =>
