@@ -105,7 +105,7 @@ export const copy = {
     privacy: 'Privacy policy',
     terms: 'Terms',
     readPrivacy: 'Read the privacy policy',
-    contact: 'Write to Chris at',
+    contact: 'Write to me at',
     contactEmail: 'homeschool@chrislates.com',
   },
   notYet: {
