@@ -13,7 +13,9 @@ export default function PickPage({ params }: { params: Promise<{ studentId: stri
   const query = useWeekPlan(studentId);
 
   if (query.isLoading) return <LoadingState />;
-  if (query.error) {
+  // While the ideas are being written the plan is checked every few seconds; one failed check
+  // leaves the screen up for the next.
+  if (query.error && query.data?.status !== 'outlining') {
     const { code } = serverMessage(query.error);
     // A child that is missing or not ours is a plain 404 ("Student not found").
     const notFound = isAxiosError(query.error) && query.error.response?.status === 404;

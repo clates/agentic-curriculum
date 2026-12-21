@@ -4,14 +4,14 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { copy } from '@/lib/copy';
-import { useThisWeek } from '@/lib/thisWeek';
+import { useThisWeekWhileWriting } from '@/lib/thisWeek';
 import { useMe } from '@/lib/useMe';
 import { MAX_CHILDREN } from '@/lib/childLimits';
 import { ChildCard } from '@/components/parent/ChildCard';
 import { EmptyState, QueryState, primaryButton, secondaryButton } from '@/components/parent/states';
 
 export default function ThisWeekPage() {
-  const query = useThisWeek();
+  const query = useThisWeekWhileWriting();
   const { data: me, isLoading: meLoading } = useMe();
   const router = useRouter();
   // Login on and no children yet: this is a new family, so start with the welcome page.
