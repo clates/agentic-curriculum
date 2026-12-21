@@ -109,7 +109,7 @@ class AreaGrid(KindData):
     cols_spec: Annotated[list[Weight], Field(min_length=1, max_length=12)] | None = None
     rows_spec: Annotated[list[Weight], Field(min_length=1, max_length=12)] | None = None
     shaded: list[Annotated[int, Field(ge=0, le=143)]] = Field(default_factory=list)
-    shade_color: Hex = "#ede9fe"
+    shade_color: Hex = "#dbeafe"
     caption: Caption = ""
 
     @model_validator(mode="after")

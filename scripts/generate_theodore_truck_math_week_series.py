@@ -1021,7 +1021,7 @@ TEACHER_GUIDE = """<!DOCTYPE html>
     h2.wed { background: #0f766e; }
     h2.thu { background: #a16207; }
     h2.fri { background: #15803d; }
-    h3 { font-size: 10.5pt; font-weight: bold; color: #444; margin: 8px 0 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+    h3 { font-size: 11pt; font-weight: bold; color: #444; margin: 8px 0 3px; }
     p, li { font-size: 10pt; margin-bottom: 5px; }
     ul { padding-left: 18px; margin-bottom: 8px; }
     .answer-box { background: #fef2f2; border-left: 4px solid #b91c1c; padding: 6px 10px; margin: 4px 0 10px; border-radius: 0 4px 4px 0; font-size: 10pt; }

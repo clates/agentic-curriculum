@@ -42,6 +42,7 @@ The summary rule: if a choice exists only to show that it could be made, delete 
 |---|---|---|
 | Banned words | `cd frontend && npm run lint:copy` | `lib/copy.ts`, the parent screens and sign-in; a screen added to its target list is picked up by `lint:ui` too |
 | Design rules | `cd frontend && npm run lint:ui` | The same files plus the admin screens: rules 1, 3, 4, 5 (heavy shadows) and 6 |
+| Printed pages | `pytest tests/test_print_design_rules.py` | Rule 1 (uppercase labels) and rule 4 (purple) in the packet, teacher guide and prep sheet styles |
 | Week ideas | `pytest tests/test_outline_generator.py` | Jargon, emoji and sales words in model-written titles and hooks |
 | Accessibility, banned words on rendered pages | Playwright, `expectNoViolations` and `expectNoBannedWords` | Each parent screen in the browser tests |
 

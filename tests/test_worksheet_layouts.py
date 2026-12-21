@@ -59,7 +59,7 @@ def test_journal_pips_fill_up_to_day_index():
         {"day_label": "Wednesday", "day_index": 3, "total_days": 5},
         layout="journal",
     )
-    primary = "#7c3aed"  # Wednesday
+    primary = "#9f1239"  # Wednesday
     filled = f'<div class="jr-pip" style="border-color:{primary};background:{primary};">'
     hollow = f'<div class="jr-pip" style="border-color:{primary};">'
     assert html.count(filled) == 3

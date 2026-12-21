@@ -711,15 +711,15 @@ def generate_matter_week_series():
     h1 { font-size: 18pt; color: #1d4ed8; border-bottom: 3px solid #1d4ed8; padding-bottom: 5px; margin-bottom: 12px; }
     h2 { font-size: 13pt; color: #fff; background: #1d4ed8; padding: 5px 10px; border-radius: 3px; margin: 14px 0 6px; }
     h2.tue { background: #15803d; }
-    h2.wed { background: #7c3aed; }
+    h2.wed { background: #9f1239; }
     h2.thu { background: #c2410c; }
     h2.fri { background: #0f766e; }
-    h3 { font-size: 10.5pt; font-weight: bold; color: #444; margin: 8px 0 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+    h3 { font-size: 11pt; font-weight: bold; color: #444; margin: 8px 0 3px; }
     p, li { font-size: 10pt; margin-bottom: 5px; }
     ul { padding-left: 18px; margin-bottom: 8px; }
     .answer-box { background: #f0f4ff; border-left: 4px solid #1d4ed8; padding: 6px 10px; margin: 4px 0 10px; border-radius: 0 4px 4px 0; font-size: 10pt; }
     .answer-box.tue { background: #f0fff4; border-color: #15803d; }
-    .answer-box.wed { background: #f5f0ff; border-color: #7c3aed; }
+    .answer-box.wed { background: #fff1f2; border-color: #9f1239; }
     .answer-box.thu { background: #fff7f0; border-color: #c2410c; }
     .answer-box.fri { background: #f0fff8; border-color: #0f766e; }
     .misconception { background: #fff3cd; border-left: 4px solid #d97706; padding: 6px 10px; margin: 4px 0 8px; border-radius: 0 4px 4px 0; font-size: 10pt; }
