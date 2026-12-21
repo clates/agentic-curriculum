@@ -331,6 +331,18 @@ class ClockArt(VisualData):
     kind: Literal["clock"]
     hour: Annotated[float, Field(ge=0, le=12)] = 12
     minute: Annotated[int, Field(ge=0, le=59)] = 0
+    hour_hand: (
+        Annotated[
+            float,
+            Field(
+                ge=0,
+                le=12,
+                description="Only to draw the hour hand WRONG: the number it points at. Omit for "
+                "a correct clock; the hand then follows hour and minute.",
+            ),
+        ]
+        | None
+    ) = None
     missing: Literal["hour", "minute", "both"] | None = None
 
 

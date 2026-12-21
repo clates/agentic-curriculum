@@ -14,7 +14,7 @@ a URL or a `data:` URI.
 | Source | Data it is drawn from |
 |---|---|
 | Shapes | `circle`, `square`, `rectangle` or `triangle`, by name |
-| Clocks | `hour`, `minute` |
+| Clocks | `hour`, `minute`; `hour_hand` (0 to 12) draws the hour hand in the wrong place for an error audit |
 | Dot arrays | `rows`, `cols` |
 | Fraction wedges | `parts` |
 | Venn circles | labels |

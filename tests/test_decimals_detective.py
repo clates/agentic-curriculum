@@ -144,9 +144,9 @@ def test_html_fragment_contains_stages():
     assert "Decimals Detective" in frag
     for name in ["Line-Up Slip", "Trailing-Zero Myth", "Place Swap"]:
         assert name in frag          # diagnose stage checkboxes
-    assert "Bug circled" in frag     # mark stage
+    assert "I circled the mistake" in frag  # mark stage
     assert "Fix:" in frag            # rewrite stage
-    assert "Re-check" in frag        # verify stage
+    assert "I checked my fix" in frag  # verify stage
     assert "0.5 + 0.25" in frag      # specimen text present
     assert "0.50 + 0.25 = 0.75" not in frag  # no answers on student sheet
 
