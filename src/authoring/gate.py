@@ -23,6 +23,9 @@ OPEN_RESPONSE_KINDS = {
     "storyMapWorksheet",
     "taskList",
 }
+# A 2 or 3 row matching page may keep one row lined up with its answer (3 rows have only two fully
+# mixed orders); a longer page may keep none.
+SHORT_MATCHING_ROWS = 3
 MAX_REPORTED = 12
 
 _PLACEHOLDER = re.compile(
@@ -114,20 +117,24 @@ def _worksheet_problems(day: str, ws: Any) -> list[str]:
         ]
         rights = {_norm(r): i for i, r in enumerate(right)}
         picked: list[int] = []
+        aligned: list[str] = []
         for ref, ans in answers.items():
             hit = rights.get(_norm(ans))
             if hit is None:
                 out.append(f"{where}: answer for {ref} ({ans!r}) is not one of right_items")
             else:
                 picked.append(hit)
+                if ref == f"left_items.{hit}":
+                    aligned.append(ref)
         if len(set(picked)) != len(picked):
             out.append(
                 f"{where}: two left items share one right item; each right item is used once"
             )
-        if len(left) >= 3 and len(picked) == len(left) and picked == list(range(len(left))):
+        if len(aligned) > (1 if len(left) <= SHORT_MATCHING_ROWS else 0):
             out.append(
-                f"{where}: right_items are in the same order as left_items, so each printed row "
-                "shows its own answer; reorder right_items and answer with the matching item"
+                f"{where}: these rows print an item beside its own answer: {', '.join(aligned)}; "
+                "reorder right_items so each one sits on a different row from its left item "
+                "(the answers stay the same)"
             )
     if ws.kind == "wordSortWorksheet" and ws.answers:
         labels = [
