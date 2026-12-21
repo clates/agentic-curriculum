@@ -6,7 +6,9 @@
   invite code.
 - ``open``: anyone can create an account with an email they can confirm. No invite code.
 
-``POST /auth/request-invite`` keeps an email and, if given, the grades the family teaches. Only
+``POST /auth/request-invite`` keeps an email, a short note on why the family would like to try
+homeschooling (required, ``REASON_MAX`` characters at most, whitespace collapsed to single spaces)
+and, if given, the grades the family teaches. Only
 admins see the requests, through ``/admin-api/invite-requests``, which can send one an invite code
 by mail or remove it. A request is deleted when its email confirms an account, or when an admin
 removes it.
@@ -14,11 +16,11 @@ removes it.
 The request route checks the form and counts the request against the caller's address (the same
 limit as resending a sign-in code), then answers; the email is read and stored only after the
 answer has been sent (``keep_request``). An email that asks again within ``REASK_QUIET_S`` changes
-nothing. Past ``MAX_WAITING`` waiting requests new ones are dropped (logged, same answer). No
+nothing; a later counted ask keeps its grades (if any) and its note. Past ``MAX_WAITING`` waiting requests new ones are dropped (logged, same answer). No
 mail goes to the person who asked until an admin sends the invite.
 
 With ``ADMIN_NOTIFY_EMAIL`` set (comma-separated; unset means off), each request stored for the
-first time sends the operator one mail with the grades, never the email that asked. At most
+first time sends the operator one mail with the grades, never the email or the note. At most
 ``NOTIFY_MAX`` go out in ``NOTIFY_WINDOW_S``, counted in ``audit_log`` so the limit holds across
 processes and restarts. A mail that fails is logged by type, counts towards the limit and is not
 retried; the request stays in the admin list.
@@ -30,6 +32,7 @@ import logging
 import os
 import sqlite3
 import threading
+import unicodedata
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -49,6 +52,9 @@ MAX_WAITING = 5000
 # A quiet limit per email: asking again within this many seconds of the last counted ask changes
 # nothing (the answer is the same), so repeats can't run up times_asked or keep rewriting grades.
 REASK_QUIET_S = 3600
+# The note on why the family would like to try homeschooling: required, at most this many characters
+# once trimmed. The form stops typing at the same length.
+REASON_MAX = 500
 
 # The operator's mails: at most this many in any window this long, so a flood can't fill the inbox.
 NOTIFY_MAX = 10
@@ -90,8 +96,9 @@ def invite_required() -> bool:
 class Result:
     kind: str  # "ok" | "locked"
     retry_after: int = 0
-    address: str = ""  # with "ok": the normalized email and grades to hand to keep_request
+    address: str = ""  # with "ok": the normalized email, grades and note to hand to keep_request
     grades: str = ""
+    reason: str = ""
 
 
 def clean_grades(raw: list[str]) -> str:
@@ -102,13 +109,28 @@ def clean_grades(raw: list[str]) -> str:
     return ",".join(g for g in GRADES if g in picked)
 
 
-def request_invite(email: str, grades: list[str], ip: str) -> Result:
+def clean_reason(raw: str) -> str:
+    """The note on one line: control characters and runs of whitespace become one space, ends
+    trimmed. Raises RegistrationError when it is empty or longer than REASON_MAX."""
+    text = "".join(" " if unicodedata.category(c) == "Cc" else c for c in raw)
+    text = " ".join(text.split())
+    if not text:
+        raise registration.RegistrationError(
+            "Tell us a little about why you\u2019d like to try homeschooling."
+        )
+    if len(text) > REASON_MAX:
+        raise registration.RegistrationError(f"Keep it to {REASON_MAX} characters, please.")
+    return text
+
+
+def request_invite(email: str, grades: list[str], ip: str, reason: str = "") -> Result:
     """Check the form and count the request against the caller's address. Reads nothing about the
     email, so the answer can't depend on it; ``keep_request`` stores it after the answer."""
     address = registration.normalize_email(email)
     if not address:
         raise registration.RegistrationError("Enter a valid email address.")
     picked = clean_grades(grades)
+    why = clean_reason(reason)
     conn = store.connect()
     try:
         wait = lockout.reserve_ip(conn, ip, clock.now())
@@ -116,10 +138,10 @@ def request_invite(email: str, grades: list[str], ip: str) -> Result:
         conn.close()
     if wait > 0:
         return Result("locked", retry_after=int(wait))
-    return Result("ok", address=address, grades=picked)
+    return Result("ok", address=address, grades=picked, reason=why)
 
 
-def keep_request(address: str, grades: str) -> None:
+def keep_request(address: str, grades: str, reason: str) -> None:
     """Store a checked request. Runs as a background task after the answer has been sent, so the
     answer goes out before the email is read. A failure is logged by type only. A request stored for
     the first time is then mailed to the operator, after the commit."""
@@ -128,7 +150,7 @@ def keep_request(address: str, grades: str) -> None:
         try:
             conn.execute("BEGIN IMMEDIATE")
             try:
-                is_new = _save_request(conn, address, grades, clock.now())
+                is_new = _save_request(conn, address, grades, reason, clock.now())
                 conn.execute("COMMIT")
             except BaseException:
                 conn.execute("ROLLBACK")
@@ -139,7 +161,7 @@ def keep_request(address: str, grades: str) -> None:
         logger.warning("invite request not kept: %s", type(exc).__name__)
         return
     if is_new:
-        _notify_operator(grades)
+        _notify_operator(grades)  # never the note: it is the family's own words
 
 
 def _notify_operator(grades: str) -> None:
@@ -188,15 +210,17 @@ def _audit_time(seconds: float) -> str:  # the same text as admin_api's audit ro
     return datetime.fromtimestamp(seconds, UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
-def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: float) -> bool:
+def _save_request(
+    conn: sqlite3.Connection, address: str, grades: str, reason: str, now: float
+) -> bool:
     """Inside the transaction: store a new request, count a repeat, or drop it. True when new."""
     found = conn.execute("SELECT 1 FROM invite_request WHERE email=?", (address,)).fetchone()
     if found:  # counted again only when the last counted ask is over REASK_QUIET_S old
         conn.execute(
             "UPDATE invite_request SET last_requested_at=?, times_asked=times_asked+1, "
-            "grades=CASE WHEN ?='' THEN grades ELSE ? END "
+            "grades=CASE WHEN ?='' THEN grades ELSE ? END, reason=? "
             "WHERE email=? AND last_requested_at <= ?",
-            (now, grades, grades, address, now - REASK_QUIET_S),
+            (now, grades, grades, reason, address, now - REASK_QUIET_S),
         )
         return False
     if store.get_user(conn, address):  # already has an account: nothing to keep
@@ -208,9 +232,10 @@ def _save_request(conn: sqlite3.Connection, address: str, grades: str, now: floa
         logger.warning("invite request dropped: %d already waiting", waiting)
         return False
     conn.execute(
-        "INSERT INTO invite_request (request_id, email, grades, requested_at, last_requested_at) "
-        "VALUES (?,?,?,?,?)",
-        (uuid.uuid4().hex, address, grades, now, now),
+        "INSERT INTO invite_request "
+        "(request_id, email, grades, reason, requested_at, last_requested_at) "
+        "VALUES (?,?,?,?,?,?)",
+        (uuid.uuid4().hex, address, grades, reason, now, now),
     )
     return True
 
@@ -225,7 +250,7 @@ def list_requests(conn: sqlite3.Connection) -> list[dict]:
     """Waiting requests first (oldest first), then the ones already sent an invite."""
     rows = conn.execute(
         "SELECT request_id, email, grades, requested_at, last_requested_at, times_asked, "
-        "invited_at FROM invite_request "
+        "invited_at, reason FROM invite_request "
         "ORDER BY invited_at IS NOT NULL, COALESCE(invited_at, requested_at)"
     ).fetchall()
     return [
@@ -237,6 +262,7 @@ def list_requests(conn: sqlite3.Connection) -> list[dict]:
             "last_requested_at": _iso(r[4]),
             "times_asked": r[5],
             "invited_at": _iso(r[6]),
+            "reason": r[7],
         }
         for r in rows
     ]

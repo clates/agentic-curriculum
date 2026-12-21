@@ -11,6 +11,7 @@ interface InviteRequest {
   id: string;
   email: string;
   grades: string[];
+  reason: string;
   requested_at: string;
   times_asked: number;
   invited_at: string | null;
@@ -72,6 +73,11 @@ export function InviteRequestsCard() {
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="font-medium break-all text-neutral-900">{r.email}</p>
+                {r.reason ? (
+                  <p className="text-neutral-900 wrap-anywhere">
+                    {copy.admin.requestReason(r.reason)}
+                  </p>
+                ) : null}
                 <p className="text-sm text-neutral-700">
                   {r.grades.length
                     ? copy.admin.requestGrades(r.grades.join(', '))

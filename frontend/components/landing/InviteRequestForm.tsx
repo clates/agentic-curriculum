@@ -7,12 +7,17 @@ import { copy } from '@/lib/copy';
 import { field, linkClass, primaryButton } from '@/components/parent/classes';
 import { problemFor } from '@/components/parent/SignUp';
 
+/** The longest note on why they'd like to try homeschooling: the server's REASON_MAX. */
+const REASON_MAX = 500;
+
 const t = copy.inviteRequest;
 const GRADES = ['K', '1', '2', '3', '4', '5', '6', '7', '8'] as const;
 
-/** Email and, if they like, the grades they teach. Nothing about a child. */
+/** Email, a short note on why they'd like to try homeschooling, and, if they like, the grades they
+ * teach. Nothing about a child. */
 export function InviteRequestForm() {
   const [email, setEmail] = useState('');
+  const [reason, setReason] = useState('');
   const [grades, setGrades] = useState<string[]>([]);
   const [website, setWebsite] = useState(''); // hidden: people leave it empty, bots fill it
   const [sending, setSending] = useState(false);
@@ -26,11 +31,21 @@ export function InviteRequestForm() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (sending) return;
+    const why = reason.trim();
+    if (!why) {
+      setProblem(t.needReason);
+      return;
+    }
     setSending(true);
     setProblem('');
     const address = email.trim();
     try {
-      await apiClient.post('/auth/request-invite', { email: address, grades, website });
+      await apiClient.post('/auth/request-invite', {
+        email: address,
+        reason: why,
+        grades,
+        website,
+      });
       setSentTo(address);
     } catch (error) {
       setProblem(
@@ -69,6 +84,25 @@ export function InviteRequestForm() {
             onChange={(e) => setEmail(e.target.value)}
             aria-describedby={problem ? 'invite-problem' : undefined}
             className={`${field} max-w-md`}
+          />
+        </div>
+        <div>
+          <label htmlFor="invite-reason" className="text-foreground block font-medium">
+            {t.reason}
+          </label>
+          <p id="invite-reason-hint" className="text-sm text-neutral-700">
+            {t.reasonHint}
+          </p>
+          <textarea
+            id="invite-reason"
+            name="reason"
+            rows={3}
+            required
+            maxLength={REASON_MAX}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            aria-describedby={problem ? 'invite-reason-hint invite-problem' : 'invite-reason-hint'}
+            className={`${field} max-w-xl`}
           />
         </div>
         <fieldset>

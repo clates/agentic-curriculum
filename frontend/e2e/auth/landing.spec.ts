@@ -39,6 +39,7 @@ async function letterPages(page: Page): Promise<number> {
   return pdf.match(/\/Type\s*\/Page\b/g)?.length ?? 0;
 }
 
+const REASON = 'Why would you like to try homeschooling?';
 const newEmail = () => `${uniqueId('ask')}@example.com`.toLowerCase();
 
 test.describe('The front page', () => {
@@ -132,8 +133,29 @@ test.describe('The front page', () => {
   test('a bad email gets a plain message', async ({ page }) => {
     await page.goto('/');
     await page.getByLabel('Email').fill('not an email');
+    await page.getByLabel(REASON).fill('More time together.');
     await page.getByRole('button', { name: 'Ask for an invite' }).click();
     await expect(page.locator('#invite-problem')).toHaveText('Enter a valid email address.');
+  });
+
+  test('the form says invites are checked weekly and asks why, before anything is sent', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const form = page.locator('#request');
+    await expect(form).toContainText('Invites are checked weekly.');
+    await expect(page.getByLabel(REASON)).toHaveAttribute('maxlength', '500');
+    let sent = false;
+    page.on('request', (r) => {
+      if (r.url().includes('/auth/request-invite')) sent = true;
+    });
+    await page.getByLabel('Email').fill(newEmail());
+    await page.getByLabel(REASON).fill('   ');
+    await page.getByRole('button', { name: 'Ask for an invite' }).click();
+    await expect(page.locator('#invite-problem')).toHaveText(
+      'Tell us a little about why you\u2019d like to try homeschooling.'
+    );
+    expect(sent).toBe(false);
   });
 
   familyTest(
@@ -160,9 +182,13 @@ test.describe('From request to account', () => {
       const visitor = await family.newPage();
       await visitor.goto('/');
       await visitor.getByLabel('Email').fill(email);
+      // Markup in the note stays text wherever it shows.
+      const why = `  We'd like <b>more</b> time together. ${email}  `;
+      await visitor.getByLabel(REASON).fill(why);
       await visitor.getByRole('checkbox', { name: 'Grade 1' }).check({ force: true });
       await visitor.getByRole('button', { name: 'Ask for an invite' }).click();
       await expect(visitor.getByRole('status')).toContainText(email);
+      await expect(visitor.getByRole('status')).toContainText('Invites are checked weekly.');
       await expectNoViolations(visitor);
 
       // The admin sends it.
@@ -176,6 +202,8 @@ test.describe('From request to account', () => {
         .getByTestId('invite-requests')
         .getByRole('listitem')
         .filter({ hasText: email });
+      await expect(row).toContainText(`\u201c${why.trim()}\u201d`);
+      await expect(row.locator('b')).toHaveCount(0);
       const send = row.getByRole('button', { name: 'Send an invite' });
       // An email that already has an account gets a plain line (stubbed: the backend's 409).
       await page.route(
