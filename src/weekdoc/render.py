@@ -246,9 +246,9 @@ def _meta_line(pairs: list[list[str]]) -> str:
 
 
 def _quoted(raw: str) -> str:
-    """A line the parent reads aloud, in quotation marks (once, if the author already added them)."""
-    raw = raw.strip()
-    if raw[0] in _QUOTES and raw[-1] in _QUOTES:
+    """A line the parent reads aloud. Bare words get quotation marks; a line that already has
+    them ("Before the sort: “Act it out.”") is printed as written."""
+    if any(q in raw for q in _QUOTES):
         return _text(raw)
     return f"“{_text(raw)}”"
 

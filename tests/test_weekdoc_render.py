@@ -277,13 +277,16 @@ def test_say_block_is_plain_quoted_text_not_an_answer_box():
     data = minimal_week()
     data["teacher_guide"]["days"][0]["blocks"] = [
         {"heading": "What to say"},
-        {"style": "say", "paragraphs": ["Today we watch the sun.", "“Already quoted.”"]},
+        {
+            "style": "say",
+            "paragraphs": ["Today we watch the sun.", "Before the sort: “Act it out.”"],
+        },
         {"style": "answer", "paragraphs": ["Q1: warms it."]},
     ]
     html = render_teacher_guide(WeekDoc.model_validate(data), "Zoe")
     block = html.split('<div class="say">')[1].split("</div>")[0]
     assert "<p>“Today we watch the sun.”</p>" in block
-    assert "<p>“Already quoted.”</p>" in block
+    assert "<p>Before the sort: “Act it out.”</p>" in block
     assert html.count('class="answer-box') == 1  # only the real answer block
     css = html.split(".say")[1].split("}")[0]
     assert "background" not in css and "border" not in css
