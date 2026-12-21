@@ -84,3 +84,23 @@ def test_student_name_token_and_literal_names_are_both_allowed():
     data = minimal_week()
     data["days"][0]["worksheets"][0]["data"]["text"] = "Hello Zoe and {{ student_name }}"
     WeekDoc.model_validate(data)
+
+
+def test_materials_are_optional_and_blank_items_are_rejected():
+    week = WeekDoc.model_validate(minimal_week())
+    assert week.materials == [] and week.days[0].materials == []
+    data = minimal_week()
+    data["materials"] = ["Crayons"]
+    data["days"][0]["materials"] = ["A cup"]
+    week = WeekDoc.model_validate(data)
+    assert week.materials == ["Crayons"] and week.days[0].materials == ["A cup"]
+    data["days"][0]["materials"] = ["  "]
+    with pytest.raises(ValidationError):
+        WeekDoc.model_validate(data)
+
+
+def test_say_is_a_guide_callout_style():
+    data = minimal_week()
+    data["teacher_guide"]["days"][0]["blocks"].append({"style": "say", "paragraphs": ["Hi."]})
+    WeekDoc.model_validate(data)
+    jsonschema.validate(data, json.loads(SCHEMA_FILE.read_text()))

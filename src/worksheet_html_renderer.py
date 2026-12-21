@@ -2109,6 +2109,14 @@ _PREP_CSS = """\
   .pc-ticks { display: flex; gap: 22px; font-size: 10.5pt; }
   .pc-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #333; margin-right: 6px; vertical-align: -2px; }
 </style>"""
+# Only printed with a gather list, so prep sheets without one stay byte-for-byte the same.
+_GATHER_CSS = """\
+<style>
+  .pc-gather { margin: 4px 0 14px; page-break-inside: avoid; break-inside: avoid; }
+  .pc-gather-h { font-size: 12pt; font-weight: bold; margin-bottom: 4px; }
+  .pc-gather-item { font-size: 10.5pt; margin-bottom: 3px; }
+  .pc-gather-days { color: #555; }
+</style>"""
 
 PREP_RESULT_LABELS = ("Got it", "Shaky", "Missed")
 
@@ -2120,10 +2128,15 @@ def _render_prep_check_list(data: dict, primary: str, light: str) -> str:
 
     ``checks`` items: ``{day, prompt, pass_criteria}`` (extra keys such as ``id``, ``kind`` or
     ``standard_id`` are ignored here; they matter for stored results, not for paper).
+
+    ``gather`` (optional) items: ``{item, days}``, where ``days`` says when it is needed
+    ("Monday, Wednesday" or "all week"). They print first, as a tick list headed
+    "Gather before Monday".
     """
     title = data.get("title", "Parent Prep Sheet")
     intro = data.get("instructions", "")
     checks = data.get("checks", []) or []
+    gather = data.get("gather", []) or []
 
     cards = []
     for check in checks:
@@ -2142,8 +2155,20 @@ def _render_prep_check_list(data: dict, primary: str, light: str) -> str:
             f"</div>"
         )
 
+    gather_html = ""
+    if gather:
+        items = "".join(
+            f'<div class="pc-gather-item"><span class="pc-box"></span>{_h(g.get("item", ""))}'
+            + (f' <span class="pc-gather-days">({_h(g["days"])})</span>' if g.get("days") else "")
+            + "</div>"
+            for g in gather
+        )
+        gather_html = (
+            f'{_GATHER_CSS}<div class="pc-gather"><div class="pc-gather-h">Gather before Monday</div>'
+            f"{items}</div>"
+        )
     intro_html = f'<div class="pc-intro">{_h(intro)}</div>' if intro else ""
-    return f"{_PREP_CSS}\n{_title_block(title, primary)}\n{intro_html}{''.join(cards)}"
+    return f"{_PREP_CSS}\n{_title_block(title, primary)}\n{gather_html}{intro_html}{''.join(cards)}"
 
 
 def _hour_hand_position(art: dict) -> float:

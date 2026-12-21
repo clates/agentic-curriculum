@@ -28,7 +28,7 @@ from llm.structured import generate_structured
 from weekdoc import WeekDoc
 
 from .context import ModelStudentContext, Tenant
-from .gate import make_week_check
+from .gate import completeness_warnings, make_week_check
 from .plan import WeekPlan, make_plan_check
 from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
@@ -74,6 +74,7 @@ class RunRecord:
     wall_s: float = 0.0
     packet_id: str | None = None
     uncovered_standards: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)  # gate warnings; never fail the week
     final_errors: list[str] = field(default_factory=list)
 
     @property
@@ -260,6 +261,7 @@ def author_week(
 
     used = {s for d in week.days for s in d.standards} | {c.standard_id for c in week.prep_checks}
     run.uncovered_standards = sorted(allowed - used)
+    run.warnings = completeness_warnings(week)
 
     # ── save ──
     saved = False

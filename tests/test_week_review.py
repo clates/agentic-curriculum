@@ -150,3 +150,13 @@ def test_the_real_fixture_week_reviews_without_error():
     r = wr.review_week(doc, grade=1).to_dict()
     assert len(r["days"]) == 5 and r["verdict"]
     assert all(isinstance(d["words"], int) for d in r["days"])
+
+
+def test_author_warnings_from_the_run_show_as_warnings():
+    run = {
+        "status": "success",
+        "warnings": ["Tuesday has a hands-on card but nothing to gather for it"],
+    }
+    w = week([day("Monday", SIMPLE, ["S.SCI.1"])])
+    r = wr.review_week(w, grade=2, skills=SKILLS, run=run)
+    assert any("Tuesday has a hands-on card" in m for m in flags(r, "warn"))

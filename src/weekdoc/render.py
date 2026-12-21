@@ -66,6 +66,12 @@ _GUIDE_CSS = (
     .discuss { background: #fce7f3; border-left: 4px solid #9d174d; padding: 6px 10px; margin: 4px 0 8px; border-radius: 0 4px 4px 0; font-size: 10pt; }
 """
 )
+# Added only to guides that have a script, so older guides stay byte-for-byte the same.
+_SAY_CSS = """\
+    .say { margin: 4px 0 10px 12px; }
+    .say p { font-size: 10.5pt; }
+"""
+_QUOTES = "\"“”'‘’"
 
 
 class RenderError(ValueError):
@@ -129,19 +135,44 @@ def render_packet(week: WeekDoc, student_name: str | None = None) -> str:
 # ── Parent prep sheet ───────────────────────────────────────────────────────
 
 
+def gather_list(doc: dict[str, Any]) -> list[dict[str, str]]:
+    """One line per thing to gather, saying when it is needed.
+
+    The week-wide list comes first ("all week"), then each day's things in day order. The same
+    thing named twice (any case or spacing) is one line: a week-wide thing stays "all week";
+    a thing several days need lists those days.
+    """
+    lines: dict[str, dict[str, Any]] = {}
+    for item in doc.get("materials") or []:
+        lines.setdefault(_key(item), {"item": item, "days": None})
+    for day in doc["days"]:
+        for item in day.get("materials") or []:
+            line = lines.setdefault(_key(item), {"item": item, "days": []})
+            if line["days"] is not None and day["day"] not in line["days"]:
+                line["days"].append(day["day"])
+    return [
+        {"item": v["item"], "days": "all week" if v["days"] is None else ", ".join(v["days"])}
+        for v in lines.values()
+    ]
+
+
+def _key(item: str) -> str:
+    return " ".join(item.casefold().split())
+
+
 def render_prep_sheet(week: WeekDoc, student_name: str | None = None) -> str:
     doc = _prepared(week, student_name)
     order = [d["day"] for d in doc["days"]]
     checks = sorted(doc["prep_checks"], key=lambda c: order.index(c["day"]))
-    fragment = _r.render_worksheet_html(
-        "prepCheckList",
-        {
-            "title": f"Parent Prep Sheet: {doc['title']}",
-            "instructions": "Run each check, then tick Got it, Shaky or Missed.",
-            "checks": checks,
-        },
-        "",
-    )
+    data = {
+        "title": f"Parent Prep Sheet: {doc['title']}",
+        "instructions": "Run each check, then tick Got it, Shaky or Missed.",
+        "checks": checks,
+    }
+    gather = gather_list(doc)
+    if gather:
+        data["gather"] = gather
+    fragment = _r.render_worksheet_html("prepCheckList", data, "")
     return _r.build_print_packet_html(
         [("", fragment)], packet_title=f"Prep Sheet: {doc['title']}", audience="adult"
     )
@@ -214,9 +245,23 @@ def _meta_line(pairs: list[list[str]]) -> str:
     return f"  <p>{out}</p>"
 
 
+def _quoted(raw: str) -> str:
+    """A line the parent reads aloud. Bare words get quotation marks; a line that already has
+    them ("Before the sort: “Act it out.”") is printed as written."""
+    if any(q in raw for q in _QUOTES):
+        return _text(raw)
+    return f"“{_text(raw)}”"
+
+
+def _gather_line(label: str, items: list[str]) -> str:
+    return f'  <p class="gather"><strong>{label}:</strong> {", ".join(map(_text, items))}</p>'
+
+
 def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
     doc = _prepared(week, student_name)
     g = _name_pages(doc["teacher_guide"], doc["days"])
+    materials = {d["day"]: d.get("materials") or [] for d in doc["days"]}
+    says = False
     pages: list[list[str]] = []
     for i, day in enumerate(g["days"]):
         if i == 0 or day["page_break_before"]:
@@ -224,6 +269,8 @@ def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
         cls = _DAY_CLASS.get(day["day"], "")
         h2_cls = f' class="{cls}"' if cls else ""
         lines = [f"  <h2{h2_cls}>{_text(day['day'])} — {_text(day['title'])}</h2>"]
+        if materials.get(day["day"]):
+            lines.append(_gather_line("Gather", materials[day["day"]]))
         for block in day["blocks"]:
             if block["heading"] is not None:
                 lines.append(f"  <h3>{_text(block['heading'])}</h3>")
@@ -232,7 +279,11 @@ def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
             if div_cls == "answer":
                 div_cls = "answer-box" + (f" {cls}" if cls else "")
             lines.append(f'  <div class="{div_cls}">')
-            lines += [f"    <p>{_text(p)}</p>" for p in block["paragraphs"]]
+            if div_cls == "say":
+                says = True
+                lines += [f"    <p>{_quoted(p)}</p>" for p in block["paragraphs"]]
+            else:
+                lines += [f"    <p>{_text(p)}</p>" for p in block["paragraphs"]]
             lines.append("  </div>")
         pages[-1].append("\n".join(lines))
 
@@ -241,6 +292,8 @@ def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
         head.append(_meta_line(g["meta"]))
     if g["arc"]:
         head.append(f"  <p><strong>How the week builds:</strong> {_text(g['arc'])}</p>")
+    if doc.get("materials"):
+        head.append(_gather_line("Gather for the week", doc["materials"]))
     pages[0].insert(0, "\n".join(head))
 
     summary = g["summary"]
@@ -262,6 +315,7 @@ def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
     title = _text(g["html_title"] or g["title"])
     return (
         '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n'
-        f"  <title>{title}</title>\n  <style>\n{_GUIDE_CSS}  </style>\n</head>\n<body>\n\n"
+        f"  <title>{title}</title>\n  <style>\n{_GUIDE_CSS}{_SAY_CSS if says else ''}  </style>\n"
+        "</head>\n<body>\n\n"
         f"{body}\n\n</body>\n</html>"
     )

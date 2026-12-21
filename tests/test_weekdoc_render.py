@@ -207,3 +207,86 @@ def test_cli_writes_three_files(tmp_path):
         "tiny_teacher_guide.html",
     ]
     assert "Tiny Week for Zoe" in (out / "tiny_packet.html").read_text()
+
+
+# ── What to gather, and what to say (hand-off fix 7) ────────────────────────
+
+
+def _two_day_week(**week_fields) -> dict:
+    data = minimal_week()
+    tue = {
+        "day": "Tuesday",
+        "title": "Next",
+        "standards": ["VA.SCIENCE.K.k.6"],
+        "worksheets": [{"id": "tue-1", "kind": "storyPanel", "data": {"who": "Z", "text": "Hi"}}],
+    }
+    data["days"].append(tue)
+    data["teacher_guide"]["days"].append(
+        {
+            "day": "Tuesday",
+            "title": "Next",
+            "blocks": [{"style": "answer", "paragraphs": ["Q1: yes."]}],
+        }
+    )
+    data.update(week_fields)
+    return data
+
+
+def _gathering_week() -> WeekDoc:
+    data = _two_day_week(materials=["Crayons", "Scissors"])
+    data["days"][0]["materials"] = ["scissors", "A cup of water", "Tape & <glue>"]
+    data["days"][1]["materials"] = ["a cup of water", "A flashlight"]
+    return WeekDoc.model_validate(data)
+
+
+def test_a_week_without_materials_or_say_renders_as_before():
+    week = _week()
+    assert "Gather" not in render_prep_sheet(week, "Zoe")
+    guide = render_teacher_guide(week, "Zoe")
+    assert "Gather" not in guide and ".say" not in guide
+
+
+def test_prep_sheet_opens_with_one_gather_list_saying_which_day_needs_what():
+    html = render_prep_sheet(_gathering_week(), "Zoe")
+    assert "Gather before Monday" in html
+    gather = html.split("Gather before Monday")[1].split('class="pc-card"')[0]
+    assert html.index("Gather before Monday") < html.index("Run each check")
+    # one line per thing, whatever its case; week-wide things say so
+    assert gather.count("pc-gather-item") == 5
+    assert gather.lower().count("scissors") == 1 and gather.lower().count("cup of water") == 1
+    assert "Crayons" in gather and "all week" in gather
+    assert "A cup of water" in gather and "Monday, Tuesday" in gather
+    assert "A flashlight" in gather and "Tuesday" in gather
+    assert "Tape &amp; &lt;glue&gt;" in gather
+    assert "text-transform: uppercase" not in html.split("pc-gather")[1].split("</style>")[0]
+
+
+def test_guide_lists_what_to_gather_at_the_top_of_each_day():
+    html = render_teacher_guide(_gathering_week(), "Zoe")
+    monday = html.split("Monday — Start</h2>")[1].split("<h2")[0]
+    first = monday.strip().splitlines()[0]
+    assert first.startswith('<p class="gather">') and "A cup of water" in first
+    assert "Tape &amp; &lt;glue&gt;" in first
+    tuesday = html.split("Tuesday — Next</h2>")[1]
+    assert tuesday.strip().splitlines()[0].startswith('<p class="gather">')
+    assert "A flashlight" in tuesday.strip().splitlines()[0]
+    assert "Gather for the week:</strong> Crayons, Scissors" in html
+
+
+def test_say_block_is_plain_quoted_text_not_an_answer_box():
+    data = minimal_week()
+    data["teacher_guide"]["days"][0]["blocks"] = [
+        {"heading": "What to say"},
+        {
+            "style": "say",
+            "paragraphs": ["Today we watch the sun.", "Before the sort: “Act it out.”"],
+        },
+        {"style": "answer", "paragraphs": ["Q1: warms it."]},
+    ]
+    html = render_teacher_guide(WeekDoc.model_validate(data), "Zoe")
+    block = html.split('<div class="say">')[1].split("</div>")[0]
+    assert "<p>“Today we watch the sun.”</p>" in block
+    assert "<p>Before the sort: “Act it out.”</p>" in block
+    assert html.count('class="answer-box') == 1  # only the real answer block
+    css = html.split(".say")[1].split("}")[0]
+    assert "background" not in css and "border" not in css
