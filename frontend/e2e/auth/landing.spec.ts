@@ -62,6 +62,17 @@ test.describe('The front page', () => {
     await expectNoHorizontalScroll(page, 'front page');
   });
 
+  test('a visitor sees who runs it, in his words, and can write to him', async ({ page }) => {
+    await page.goto('/');
+    const about = page.getByRole('region', { name: 'Why I built this' });
+    await expect(about).toContainText('Every morning after breakfast, I sit at the kitchen table');
+    await expect(about).toContainText('Chris Lates');
+    const write = page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'homeschool@chrislates.com' });
+    await expect(write).toHaveAttribute('href', 'mailto:homeschool@chrislates.com');
+  });
+
   test('the sample week opens without a sign-in', async ({ page, request }) => {
     await page.goto('/');
     const href = await page.getByRole('link', { name: /The child.s pages/ }).getAttribute('href');

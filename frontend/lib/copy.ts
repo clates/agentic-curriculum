@@ -90,6 +90,11 @@ export const copy = {
     progressTitle: 'How each child is doing',
     progressBody:
       'For each child you see what they have down, what is still shaky and what comes next, subject by subject.',
+    // Chris's own words (approved 21 December 2026). Change only with his say-so.
+    founderTitle: 'Why I built this',
+    founderNote:
+      'Every morning after breakfast, I sit at the kitchen table with my three kids for about an hour and a half, and then we\u2019re done. After starting homeschooling, it was not nearly as scary or intimidating as I had thought. We started with one homeschooled child, then two, and now three. It began as a series of Excel spreadsheets, simple word finds and word searches during COVID, and grew from there. I wanted this to be an entry point for others who may be intimidated by it, especially the curriculum management and making materials day to day.',
+    founderName: 'Chris Lates',
     keepTitle: 'What we keep about your child',
     keep: [
       'A first name, grades, interests, any notes you add, and each week, check-in and progress. No last name, photo or birthday.',
@@ -100,6 +105,8 @@ export const copy = {
     privacy: 'Privacy policy',
     terms: 'Terms',
     readPrivacy: 'Read the privacy policy',
+    contact: 'Write to Chris at',
+    contactEmail: 'homeschool@chrislates.com',
   },
   notYet: {
     privacyTitle: 'Privacy policy',

@@ -104,6 +104,11 @@ export function Landing() {
           <p className="mt-4 text-neutral-700">{t.progressBody}</p>
         </Section>
 
+        <Section title={t.founderTitle} id="founder">
+          <p className="mt-4 max-w-2xl text-neutral-700">{t.founderNote}</p>
+          <p className="text-foreground mt-3 font-semibold">{t.founderName}</p>
+        </Section>
+
         <Section title={t.keepTitle} id="keep">
           <ul className="mt-4 list-disc space-y-2 pl-5 text-neutral-700">
             {t.keep.map((line) => (
@@ -128,6 +133,12 @@ export function Landing() {
           <Link href="/login" className={linkClass}>
             {t.signIn}
           </Link>
+          <p className="text-neutral-700">
+            {t.contact}{' '}
+            <a href={`mailto:${t.contactEmail}`} className={linkClass}>
+              {t.contactEmail}
+            </a>
+          </p>
         </div>
       </footer>
     </div>
