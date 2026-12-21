@@ -176,6 +176,13 @@ def test_bad_input_gets_a_plain_400(client, field, value):
     assert rows("SELECT COUNT(*) FROM invite WHERE used_at IS NOT NULL") == [(0,)]
 
 
+@pytest.mark.parametrize("family", ["   ", "x" * 81])
+def test_a_bad_name_is_refused_in_the_words_of_the_form(client, family):
+    r = register(client, family=family)
+    assert r.status_code == 400
+    assert r.json() == {"detail": "Your name must be 1 to 80 characters."}
+
+
 def test_a_verified_email_registering_again_looks_the_same_and_creates_nothing(client):
     register(client)
     verify(client, last_code())

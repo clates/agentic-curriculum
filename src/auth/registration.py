@@ -123,7 +123,7 @@ def register(
         raise RegistrationError("Enter a valid email address.")
     name = family_name.strip()
     if not 1 <= len(name) <= FAMILY_NAME_MAX:
-        raise RegistrationError(f"Family name must be 1 to {FAMILY_NAME_MAX} characters.")
+        raise RegistrationError(f"Your name must be 1 to {FAMILY_NAME_MAX} characters.")
     try:
         passwords.validate_new_password(password)
     except passwords.PasswordError as exc:

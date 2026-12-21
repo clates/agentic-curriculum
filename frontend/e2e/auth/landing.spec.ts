@@ -201,7 +201,7 @@ test.describe('From request to account', () => {
       await expect(
         visitor.getByRole('link', { name: 'Don’t have one? Ask for an invite' })
       ).toBeVisible();
-      await visitor.getByLabel('Family name').fill('The Askers');
+      await visitor.getByLabel('Your name').fill('The Askers');
       await visitor.getByLabel('Email').fill(email);
       await visitor.getByLabel('Password', { exact: true }).fill(PASSWORD);
       await visitor.getByLabel('Password again').fill(PASSWORD);

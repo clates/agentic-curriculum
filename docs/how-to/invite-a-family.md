@@ -42,7 +42,7 @@ For a different lifetime, add `--days 3`.
 
 ## Send it to the family
 
-Give them the code and the sign-in page. They choose "Create an account" and enter a family name,
+Give them the code and the sign-in page. They choose "Create an account" and enter their name,
 their email, a password twice and the code. A 6-digit code arrives by email; they enter it on the
 "Check your email" step and are signed in.
 
