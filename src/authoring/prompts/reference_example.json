@@ -7,6 +7,24 @@
  "grade_band": "Grade 2",
  "narrator": "Juniper, a small switch engine",
  "arc": "Push and pull start a train (Mon), magnets pull without touching (Tue), gravity pulls without touching (Wed), brakes and friction stop the train (Thu), and magnets lift a maglev train (Fri).",
+ "materials": [
+  "A toy car",
+  "string",
+  "three small boxes",
+  "two bar magnets with N and S marked",
+  "paper clips",
+  "a steel nail",
+  "a metal bottle cap",
+  "aluminum foil",
+  "a crayon",
+  "a rubber band",
+  "a wooden block",
+  "a plastic spoon",
+  "a board or a big hardcover book",
+  "a stack of books",
+  "a bath towel",
+  "masking tape"
+ ],
  "days": [
   {
    "day": "Monday",
@@ -911,15 +929,6 @@
     "title": "Push and Pull",
     "blocks": [
      {
-      "heading": "Gather for the whole week"
-     },
-     {
-      "style": "answer",
-      "paragraphs": [
-       "A toy car, string, three small boxes, two bar magnets with N and S marked, paper clips, a steel nail, a metal bottle cap, aluminum foil, a crayon, a rubber band, a wooden block, a plastic spoon, a board or a big hardcover book, a stack of books, a bath towel and masking tape."
-      ]
-     },
-     {
       "heading": "Today (about 45 minutes)"
      },
      {
@@ -932,7 +941,7 @@
       "heading": "What to say"
      },
      {
-      "style": "answer",
+      "style": "say",
       "paragraphs": [
        "Start: “This week we’re following a little engine named Juniper. Everything a train does starts with a push or a pull. Let’s find out how.”",
        "After the warm-up: “When you moved the car away from you, that was a push. Toward you was a pull. Both are forces.”",
@@ -997,7 +1006,7 @@
       "heading": "What to say"
      },
      {
-      "style": "answer",
+      "style": "say",
       "paragraphs": [
        "Start: “Yesterday every push and pull needed touching. Today we’ll find a force that can pull without touching at all.”",
        "During the sort: “Guess first, then test. Scientists check their guesses.”",
@@ -1061,7 +1070,7 @@
       "heading": "What to say"
      },
      {
-      "style": "answer",
+      "style": "say",
       "paragraphs": [
        "Start: “Magnets pull without touching. Today we meet another pull like that. It’s pulling on you right now.”",
        "Before the math: “When the ones add up to 10 or more, make a new ten and move it to the tens place.”"
@@ -1125,7 +1134,7 @@
       "heading": "What to say"
      },
      {
-      "style": "answer",
+      "style": "say",
       "paragraphs": [
        "Start: “Getting a train going is half the job. Today: how do you stop something that heavy?”",
        "Before the graph: “Each bar shows how many times out of 5 the car made it to the line. Put your finger at the top of a bar and slide it across to read the number.”",
@@ -1190,7 +1199,7 @@
       "heading": "What to say"
      },
      {
-      "style": "answer",
+      "style": "say",
       "paragraphs": [
        "Start: “This train has no wheels touching the track at all. Which force from this week do you think it uses?”",
        "Before writing: “Pretend you’re teaching a little cousin. Tell them how a train starts, goes and stops, in your own words.”"

@@ -113,6 +113,15 @@ def test_reference_example_is_a_complete_week_that_passes_the_gate():
     week = WeekDoc.model_validate(_reference_week())
     allowed = {s["id"] for s in json.loads((ROOT / "standards_data/va_standards.json").read_text())}
     assert completeness_problems(week, allowed_standards=allowed) == []
+    # What to gather is data, and each day's script is a say block, not an answer box.
+    assert week.materials
+    for day in week.teacher_guide.days:
+        styles = [b.style for b in day.blocks if b.style]
+        assert "say" in styles
+        say = next(b for b in day.blocks if b.style == "say")
+        assert all(p.split(":")[0] != "Reading" for p in say.paragraphs)
+    headings = [b.heading for d in week.teacher_guide.days for b in d.blocks if b.heading]
+    assert "Gather for the whole week" not in headings
 
 
 def test_reference_block_shows_an_excerpt_of_the_reference_week():
@@ -124,6 +133,8 @@ def test_reference_block_shows_an_excerpt_of_the_reference_week():
     assert ref["days"][0]["worksheets"][0]["data"]["passage_title"] in block
     assert json.dumps(ref["prep_checks"][0], ensure_ascii=False) in block
     assert ref["teacher_guide"]["summary"]["heading"] in block
+    assert json.dumps(ref["materials"], ensure_ascii=False) in block
+    assert '"style": "say"' in block
     assert "weather" not in block.lower() and "K-1" not in block
     # The whole week is about 40 KB; the prompt carries one page and one guide day of it.
     assert len(block) < 12_000

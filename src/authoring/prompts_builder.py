@@ -75,6 +75,8 @@ def reference_block() -> str:
         "Friday is a capstone. A Parent Prep Sheet of about 10 quick checks; a teacher guide "
         "with answer keys.\n\nExample readingWorksheet (grade 2 level, for shape and quality only):\n"
         + json.dumps(ref["days"][0]["worksheets"][0], ensure_ascii=False)
+        + "\n\nExample week materials (what to gather for the whole week):\n"
+        + json.dumps(ref["materials"], ensure_ascii=False)
         + "\n\nExample prep check:\n"
         + json.dumps(ref["prep_checks"][0], ensure_ascii=False)
         + "\n\nExample teacher_guide day:\n"
