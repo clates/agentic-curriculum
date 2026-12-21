@@ -48,8 +48,7 @@ export const copy = {
     askInvite: 'Ask for an invite',
     seeSample: 'See a sample week',
     smallGroup: 'We\u2019re starting with a small group of families.',
-    price:
-      'It\u2019s free while we\u2019re testing it, through about mid-2027. Chris covers the costs.',
+    price: 'It\u2019s free while we\u2019re testing it, through about mid-2027. I cover the costs.',
     howTitle: 'How a week works',
     steps: [
       {
