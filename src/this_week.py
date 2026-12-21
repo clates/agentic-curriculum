@@ -46,12 +46,28 @@ def first_name_of(metadata_blob: str | None) -> str:
     return name.split(" ")[0] if name else "Your child"
 
 
-def _feedback_packet_id(conn: sqlite3.Connection, family_id: str, student_id: str) -> str | None:
-    """The most recent finished week for this child: what the Friday check-in is about."""
+def _feedback_packet_id(
+    conn: sqlite3.Connection, family_id: str, student_id: str, today: date
+) -> str | None:
+    """The most recent finished week for this child: what the Friday check-in is about.
+
+    Once the child has a check-in, a newer week only counts when the family has used it: it has
+    its own check-in, or it is a loop week that is printed or whose week has begun. A week nobody
+    has done yet, such as the plans a check-in writes in the background, never takes the place of
+    the week the parent just checked in on.
+    """
     row = conn.execute(
-        "SELECT packet_id FROM weekly_packets WHERE family_id=? AND student_id=? "
-        "AND status='ready' ORDER BY week_of DESC, created_at DESC LIMIT 1",
-        (family_id, student_id),
+        "SELECT p.packet_id FROM weekly_packets p "
+        "WHERE p.family_id=? AND p.student_id=? AND p.status='ready' AND ("
+        "  NOT EXISTS (SELECT 1 FROM packet_feedback f "
+        "    WHERE f.family_id=p.family_id AND f.student_id=p.student_id)"
+        "  OR EXISTS (SELECT 1 FROM packet_feedback f "
+        "    WHERE f.family_id=p.family_id AND f.packet_id=p.packet_id)"
+        "  OR EXISTS (SELECT 1 FROM week_plan w "
+        "    WHERE w.family_id=p.family_id AND w.packet_id=p.packet_id "
+        "    AND (w.status='printed' OR w.week_start<=?))"
+        ") ORDER BY p.week_of DESC, p.created_at DESC LIMIT 1",
+        (family_id, student_id, today.isoformat()),
     ).fetchone()
     return row[0] if row else None
 
@@ -81,7 +97,9 @@ def this_week_cards(conn: sqlite3.Connection, family_id: str, today: date) -> di
                 "pick_deadline": plan.pick_deadline,
                 "print_deadline": plan.print_deadline,
                 "packet_id": plan.packet_id,
-                "feedback_packet_id": _feedback_packet_id(conn, family_id, kid["student_id"]),
+                "feedback_packet_id": _feedback_packet_id(
+                    conn, family_id, kid["student_id"], today
+                ),
             }
         )
     return {"children": cards}

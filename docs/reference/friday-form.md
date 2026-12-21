@@ -9,6 +9,13 @@ Read the packet's checks (id, standard, prompt, "what a good answer sounds like"
 the stored week's `prep_checks`. Each check has a stable id for that packet. The form shows one
 row per check with three buttons: **Got it**, **Shaky**, **Missed**.
 
+Which packet the form is for is `feedback_packet_id` on the child's card in `GET /this-week`
+(`src/this_week.py`): the child's newest ready packet, by `week_of` then creation time. Once the
+child has any check-in, a packet counts only if it has its own check-in or is a loop week
+(`week_plan.packet_id`) that is printed or whose `week_start` has come. A packet that is not on a
+week plan, such as the `plan_…` packets a check-in writes in the background, counts only before
+the child's first check-in or once it has its own.
+
 ## 2. Submit
 
 `POST /students/{student_id}/weekly-packets/{packet_id}/feedback` (204 on success)
