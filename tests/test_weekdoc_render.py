@@ -290,3 +290,19 @@ def test_say_block_is_plain_quoted_text_not_an_answer_box():
     assert html.count('class="answer-box') == 1  # only the real answer block
     css = html.split(".say")[1].split("}")[0]
     assert "background" not in css and "border" not in css
+
+
+@pytest.mark.parametrize(
+    "line, printed",
+    [
+        ("Let's look up at the sky.", "“Let's look up at the sky.”"),
+        ("Today we’ll pour water.", "“Today we’ll pour water.”"),
+        ("Before the sort: “Act it out.”", "Before the sort: “Act it out.”"),
+        ('Start: "Watch this."', 'Start: "Watch this."'),
+    ],
+)
+def test_an_apostrophe_does_not_count_as_a_quotation_mark(line, printed):
+    data = minimal_week()
+    data["teacher_guide"]["days"][0]["blocks"].append({"style": "say", "paragraphs": [line]})
+    html = render_teacher_guide(WeekDoc.model_validate(data), "Zoe")
+    assert f"<p>{printed}</p>" in html.split('<div class="say">')[1]

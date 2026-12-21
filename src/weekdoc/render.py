@@ -71,7 +71,8 @@ _SAY_CSS = """\
     .say { margin: 4px 0 10px 12px; }
     .say p { font-size: 10.5pt; }
 """
-_QUOTES = "\"“”'‘’"
+# Double quotation marks only: ' and ’ are also apostrophes ("Let's", "we’ll").
+_QUOTES = '"“”'
 
 
 class RenderError(ValueError):
