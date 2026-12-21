@@ -160,6 +160,51 @@ def _text(raw: str) -> str:
     return re.sub(r"(?<!\*)\*(?!\s)(.+?)(?<!\s)\*(?!\*)", r"<em>\1</em>", escaped)
 
 
+# Ids are slugs the author picks ("mon-1"). Only day-prefixed ones are safe to look for in prose:
+# an id such as "push-pull" could just as well be ordinary words.
+_DAY_ID_RE = re.compile(r"(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*[-_]")
+
+
+def _name_pages(value: Any, days: list[dict[str, Any]]) -> Any:
+    """Return ``value`` with this week's worksheet ids replaced by what the page is called.
+
+    A page is called by its printed title (or a card's label) in quotes, else by its place in the
+    day ("Monday page 3"). An id that isn't in the week is left alone: nothing says what it meant.
+    """
+    names: dict[str, str] = {}
+    patterns = []
+    for day in days:
+        for n, ws in enumerate(day["worksheets"], 1):
+            if not _DAY_ID_RE.match(ws["id"]):
+                continue
+            title = ws["data"].get("title") or ws["data"].get("label")
+            title = title.strip() if isinstance(title, str) else ""
+            names[ws["id"]] = f"“{title}”" if title else f"{day['day']} page {n}"
+            wid = rf"(?<![\w-]){re.escape(ws['id'])}(?![\w-])"
+            said = re.escape(title or names[ws["id"]])
+            # Swallow a title or kind written next to the id, so the page is named once.
+            patterns.append(
+                rf"(?<!\w)[\"“]?{said}[\"”]?\s*\({wid}\)"
+                rf"|(?:[\"“]{wid}[\"”]|{wid})"
+                rf"(?:\s*\((?:{said}|{re.escape(ws['kind'])})\)|:\s*{said}(?=\s*(?:$|[.,;:(])))?"
+            )
+    if not patterns:
+        return value
+    page_re = re.compile("|".join(f"({p})" for p in patterns), re.IGNORECASE)
+    ordered = list(names.values())
+
+    def walk(v: Any) -> Any:
+        if isinstance(v, str):
+            return page_re.sub(lambda m: ordered[m.lastindex - 1], v)
+        if isinstance(v, dict):
+            return {k: walk(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        return v
+
+    return walk(value)
+
+
 def _meta_line(pairs: list[list[str]]) -> str:
     out = ""
     for i, (label, value) in enumerate(pairs):
@@ -170,7 +215,8 @@ def _meta_line(pairs: list[list[str]]) -> str:
 
 
 def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
-    g = _prepared(week, student_name)["teacher_guide"]
+    doc = _prepared(week, student_name)
+    g = _name_pages(doc["teacher_guide"], doc["days"])
     pages: list[list[str]] = []
     for i, day in enumerate(g["days"]):
         if i == 0 or day["page_break_before"]:
@@ -194,7 +240,7 @@ def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
     if g["meta"]:
         head.append(_meta_line(g["meta"]))
     if g["arc"]:
-        head.append(f"  <p><strong>Causal Arc:</strong> {_text(g['arc'])}</p>")
+        head.append(f"  <p><strong>How the week builds:</strong> {_text(g['arc'])}</p>")
     pages[0].insert(0, "\n".join(head))
 
     summary = g["summary"]
