@@ -73,3 +73,15 @@ def test_title_and_instructions_and_packet_embedding():
 def test_empty_checks_render_only_the_title():
     html = render_worksheet_html("prepCheckList", {"checks": []}, "")
     assert 'pc-card"' not in html and "Parent Prep Sheet" in html
+
+
+def test_gather_list_comes_before_the_checks():
+    gather = [{"item": "Scissors", "days": "Monday, Tuesday"}, {"item": "<b>", "days": "all week"}]
+    html = render_worksheet_html("prepCheckList", {"checks": CHECKS, "gather": gather}, "")
+    assert html.index("Gather before Monday") < html.index('class="pc-card"')
+    assert html.count('class="pc-gather-item"') == 2
+    assert "Scissors" in html and "Monday, Tuesday" in html and "&lt;b&gt;" in html
+
+
+def test_no_gather_list_without_materials():
+    assert "Gather" not in render_worksheet_html("prepCheckList", {"checks": CHECKS}, "")

@@ -39,6 +39,15 @@
           "title": "Day",
           "type": "string"
         },
+        "materials": {
+          "description": "Things the parent gathers for this day, e.g. 'a cup of water'.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Materials",
+          "type": "array"
+        },
         "standards": {
           "items": {
             "pattern": "^[A-Z0-9]+(\\.[A-Za-z0-9_-]+)+$",
@@ -101,7 +110,8 @@
                 "answer",
                 "misconception",
                 "extension",
-                "discuss"
+                "discuss",
+                "say"
               ],
               "type": "string"
             },
@@ -110,6 +120,7 @@
             }
           ],
           "default": null,
+          "description": "Callout style. 'say' holds only the words the parent reads aloud.",
           "title": "Style"
         }
       },
@@ -417,6 +428,15 @@
       "minLength": 1,
       "title": "Grade Band",
       "type": "string"
+    },
+    "materials": {
+      "description": "Things the parent gathers once for the whole week.",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
     },
     "narrator": {
       "anyOf": [

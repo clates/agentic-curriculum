@@ -1,8 +1,9 @@
 """Completeness gate (M3.4): what the schema allows but a printable, teachable week cannot lack.
 
 ``completeness_problems`` returns every problem found; ``make_week_check`` wraps it as the
-``check`` hook of ``generate_structured`` so each problem list becomes repair feedback. All
-checks are deterministic.
+``check`` hook of ``generate_structured`` so each problem list becomes repair feedback.
+``completeness_warnings`` lists gaps worth a look that never fail a week (the run record keeps
+them for the review screen). All checks are deterministic.
 """
 
 from __future__ import annotations
@@ -14,6 +15,8 @@ from weekdoc import WeekDoc, item_refs
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 GUIDE_CALLOUTS = ("answer", "misconception", "extension", "discuss")
+# Pages the child does with things off the desk: the day should say what to gather.
+HANDS_ON_KINDS = {"doingCard", "cutCards"}
 MIN_PREP_CHECKS = 8
 MIN_WORKSHEETS_PER_DAY = 2
 # Open-response pages: the child writes or draws something personal, so there is no key to give.
@@ -200,6 +203,29 @@ def completeness_problems(
             if placeholder_hits <= 2:
                 problems.append(f"placeholder text at {path}: {text[:60]!r}")
     return problems
+
+
+def completeness_warnings(week: WeekDoc) -> list[str]:
+    """Gaps a parent would notice but that do not stop the week: they never trigger a repair.
+
+    Worded for the admin review screen, so pages are named by label, never by id.
+    """
+    warnings: list[str] = []
+    for d in week.days:
+        cards = [ws for ws in d.worksheets if ws.kind in HANDS_ON_KINDS]
+        if cards and not d.materials:
+            labels = [
+                str(ws.data.get("label") or ws.data.get("title") or "").strip() for ws in cards
+            ]
+            named = ", ".join(f"“{lab}”" for lab in labels if lab)
+            warnings.append(
+                f"{d.day} has a hands-on card{f' ({named})' if named else ''} "
+                "but nothing to gather for it"
+            )
+    for g in week.teacher_guide.days:
+        if not any(b.style == "say" for b in g.blocks):
+            warnings.append(f"{g.day}'s guide has no script for what to say")
+    return warnings
 
 
 def make_week_check(*, allowed_standards: set[str] | None) -> Callable[[WeekDoc], str | None]:

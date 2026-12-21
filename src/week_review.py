@@ -222,6 +222,8 @@ def review_week(
         if run.get("uncovered_standards"):
             flags.append(Flag("warn", "The author left these skills out: "
                                       + ", ".join(run["uncovered_standards"])))  # fmt: skip
+        for warning in run.get("warnings") or []:
+            flags.append(Flag("warn", warning))
         if run.get("repairs"):
             flags.append(Flag("info", f"The author needed {run['repairs']} rewrite"
                                       f"{'s' if run['repairs'] != 1 else ''} to pass the checks."))  # fmt: skip

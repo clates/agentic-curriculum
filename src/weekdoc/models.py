@@ -26,7 +26,7 @@ _TOKEN_RE = re.compile(r"\{\{\s*([^{}]*?)\s*\}\}")
 _ID_RE = r"^[a-z0-9][a-z0-9_-]{0,63}$"
 
 DayName = Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-GuideStyle = Literal["answer", "misconception", "extension", "discuss"]
+GuideStyle = Literal["answer", "misconception", "extension", "discuss", "say"]
 CheckKind = Literal["quiz", "oral", "review", "activity", "observation"]
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -75,6 +75,10 @@ class Day(_Strict):
     day: DayName
     title: Text
     standards: list[StandardId] = Field(default_factory=list)
+    materials: list[Text] = Field(
+        default_factory=list,
+        description="Things the parent gathers for this day, e.g. 'a cup of water'.",
+    )
     worksheets: Annotated[list[Worksheet], Field(min_length=1)]
 
 
@@ -93,7 +97,10 @@ class GuideBlock(_Strict):
     """A heading, or a styled callout of paragraphs, in a teacher-guide day."""
 
     heading: Text | None = None
-    style: GuideStyle | None = None
+    style: GuideStyle | None = Field(
+        default=None,
+        description="Callout style. 'say' holds only the words the parent reads aloud.",
+    )
     paragraphs: list[Text] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -140,6 +147,10 @@ class WeekDoc(_Strict):
     grade_band: Text
     narrator: Text | None = None
     arc: Text | None = None
+    materials: list[Text] = Field(
+        default_factory=list,
+        description="Things the parent gathers once for the whole week.",
+    )
     days: Annotated[list[Day], Field(min_length=1, max_length=7)]
     prep_checks: Annotated[list[PrepCheck], Field(min_length=1)]
     teacher_guide: TeacherGuide

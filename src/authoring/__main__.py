@@ -84,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         if r.uncovered_standards:
             print(f"uncovered standards: {', '.join(r.uncovered_standards)}")
+        for warning in r.warnings:
+            print(f"warning:       {warning}")
     if result.packet_id:
         print(
             f"saved packet:  {result.packet_id} (family {a.family_id}, student {a.student_id}, "

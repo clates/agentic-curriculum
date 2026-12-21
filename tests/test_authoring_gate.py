@@ -2,7 +2,7 @@
 
 import pytest
 
-from authoring.gate import completeness_problems, make_week_check
+from authoring.gate import completeness_problems, completeness_warnings, make_week_check
 from tests.authoring_fixtures import STANDARDS, good_week, mutate
 from weekdoc import WeekDoc
 
@@ -197,3 +197,37 @@ def test_a_clock_answer_that_does_not_match_the_drawn_clock_fails(wrong):
 
 def test_a_clock_without_an_answer_fails():
     assert any("answers missing for item_refs clocks.1" in p for p in problems(_clock_week("12:30")))
+
+
+def _hands_on(w, materials=None):
+    w["days"][1]["worksheets"].append(
+        {"id": "tue-card", "kind": "doingCard", "data": {"label": "Try it", "text": "Pour water."}}
+    )
+    if materials is not None:
+        w["days"][1]["materials"] = materials
+
+
+def _with_say(w):
+    for g in w["teacher_guide"]["days"]:
+        g["blocks"].append({"style": "say", "paragraphs": ["Today we look up."]})
+
+
+def warnings(week: dict):
+    return completeness_warnings(WeekDoc.model_validate(week))
+
+
+def test_a_hands_on_day_without_materials_warns_but_does_not_fail():
+    week = mutate(lambda w: (_hands_on(w), _with_say(w)))
+    assert problems(week) == []
+    assert warnings(week) == [
+        "Tuesday has a hands-on card (“Try it”) but nothing to gather for it"
+    ]
+    week = mutate(lambda w: (_hands_on(w, ["A cup of water"]), _with_say(w)))
+    assert warnings(week) == []
+
+
+def test_a_guide_day_without_a_say_script_warns():
+    assert problems(good_week()) == []
+    warned = warnings(good_week())
+    assert len(warned) == 5
+    assert warned[0] == "Monday's guide has no script for what to say"
