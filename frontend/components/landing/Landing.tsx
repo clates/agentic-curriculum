@@ -67,6 +67,7 @@ export function Landing() {
                 <div>
                   <h3 className="text-foreground text-lg font-semibold">{step.title}</h3>
                   <p className="mt-1 text-neutral-700">{step.body}</p>
+                  {'time' in step ? <p className="mt-2 text-neutral-700">{step.time}</p> : null}
                 </div>
               </li>
             ))}
@@ -118,6 +119,7 @@ export function Landing() {
         </Section>
 
         <Section title={copy.inviteRequest.title} id="request">
+          <p className="mt-4 text-neutral-700">{t.price}</p>
           <InviteRequestForm />
         </Section>
       </main>

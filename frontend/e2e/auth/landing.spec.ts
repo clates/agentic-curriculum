@@ -81,6 +81,16 @@ test.describe('The front page', () => {
     expect(await res.text()).not.toContain('window.print()');
   });
 
+  test('a visitor sees what it costs and how much of their day it takes', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#request')).toContainText(
+      'It’s free while we’re testing it, through about mid-2027.'
+    );
+    await expect(page.locator('#how').getByRole('listitem').nth(1)).toContainText(
+      'about 30 minutes of your time with a child under 5'
+    );
+  });
+
   for (const { link, file, date } of [
     { link: /The child.s pages/, file: 'weather-week-pages', date: true },
     { link: 'The teacher guide', file: 'weather-week-teacher-guide', date: false },
