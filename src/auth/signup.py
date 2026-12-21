@@ -60,7 +60,7 @@ REASON_MAX = 500
 NOTIFY_MAX = 10
 NOTIFY_WINDOW_S = 24 * 3600
 NOTIFY_ACTION = "invite_requests.notify"
-NOTIFY_SUBJECT = "New CurricuLearn invite request"
+NOTIFY_SUBJECT = "New OtterOtter invite request"
 NOTIFY_BODY = (
     "A family asked for an invite.\n\n"
     "Grades: {grades}\n\n"

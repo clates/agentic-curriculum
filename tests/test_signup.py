@@ -352,6 +352,7 @@ def test_a_new_request_mails_the_operator_the_grades_only(client, operator, capl
         ask(client, grades=["2", "K"])
     (mail,) = outbox()
     assert mail["to"] == ["ops@example.org"]
+    assert mail["subject"] == "New OtterOtter invite request"
     assert "Grades: K, 2" in mail["body"]
     assert EMAIL not in json.dumps(mail) and "ana" not in json.dumps(mail).lower()
     assert "own pace" not in json.dumps(mail) and "own pace" not in caplog.text  # nor the reason
