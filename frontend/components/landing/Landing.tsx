@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { copy } from '@/lib/copy';
+import { BrandName } from '@/components/ui/BrandName';
 import { linkClass, primaryButton, secondaryButton } from '@/components/parent/classes';
 import { InviteRequestForm } from '@/components/landing/InviteRequestForm';
 
@@ -31,7 +32,9 @@ export function Landing() {
   return (
     <div className="bg-background min-h-screen">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-        <p className="text-primary-700 text-xl font-semibold">{copy.app.name}</p>
+        <p className="text-primary-700 text-xl font-semibold">
+          <BrandName />
+        </p>
         <Link href="/login" className={linkClass}>
           {t.signIn}
         </Link>

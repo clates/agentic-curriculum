@@ -274,7 +274,7 @@ export default function StudentsPage() {
               </label>
               <textarea
                 {...register('notes')}
-                className="text-foreground focus:border-primary-500 focus:ring-primary-100 w-full rounded-sm border-2 border-neutral-300 bg-white px-4 py-3 text-base focus:ring-3 focus:outline-none"
+                className="text-foreground focus:border-accent-500 focus:ring-accent-100 w-full rounded-sm border-2 border-neutral-300 bg-white px-4 py-3 text-base focus:ring-3 focus:outline-none"
                 rows={3}
                 placeholder="Anything we should know about how they learn"
               />

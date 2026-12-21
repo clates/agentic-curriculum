@@ -3,3 +3,4 @@ export { Card } from './Card';
 export { Badge } from './Badge';
 export { Input } from './Input';
 export { Modal } from './Modal';
+export { BrandName, OtterMark } from './BrandName';

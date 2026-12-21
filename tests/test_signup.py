@@ -496,7 +496,7 @@ def test_an_admin_sends_an_invite_that_signs_the_family_up(client, now):
     )
     assert r.status_code == 200 and r.json()["email"] == EMAIL and "code" not in r.json()
     [msg] = outbox()
-    assert msg["to"] == [EMAIL] and msg["subject"] == "Your CurricuLearn invite"
+    assert msg["to"] == [EMAIL] and msg["subject"] == "Your OtterOtter invite"
     assert "http://homeschool.test/signup" in msg["body"]
     code = INVITE_RE.search(msg["body"]).group(1)
     assert rows("SELECT invited_at IS NOT NULL FROM invite_request") == [(1,)]

@@ -71,9 +71,9 @@ NOTIFY_LAST = (
     "Later requests are still listed there.\n"
 )
 
-INVITE_SUBJECT = "Your CurricuLearn invite"
+INVITE_SUBJECT = "Your OtterOtter invite"
 INVITE_BODY = (
-    "Thanks for asking about CurricuLearn. Here is your invite code:\n\n"
+    "Thanks for asking about OtterOtter. Here is your invite code:\n\n"
     "{code}\n\n"
     "It works once, until {expires}.\n\n"
     "To create your account, open {signup_url} and enter the code with your email and a "

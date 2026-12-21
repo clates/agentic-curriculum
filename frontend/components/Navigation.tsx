@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { copy } from '@/lib/copy';
+import { BrandName } from '@/components/ui/BrandName';
 
 const NAV_LINKS = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -35,7 +36,7 @@ export function Navigation() {
               href="/dashboard"
               className="text-primary-600 hover:text-primary-700 text-2xl font-semibold"
             >
-              {copy.app.name}
+              <BrandName />
             </a>
             <div className="hidden space-x-6 md:flex">
               {NAV_LINKS.map((link) => (
@@ -61,7 +62,7 @@ export function Navigation() {
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-panel"
               onClick={() => setMenuOpen((open) => !open)}
-              className="hover:text-foreground focus-visible:ring-primary-500 inline-flex h-10 w-10 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 md:hidden"
+              className="hover:text-foreground focus-visible:ring-accent-500 inline-flex h-10 w-10 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 md:hidden"
             >
               <svg
                 className="h-6 w-6"

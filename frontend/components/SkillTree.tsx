@@ -14,8 +14,8 @@ import ReactFlow, {
 import dagre from 'dagre';
 import 'reactflow/dist/style.css';
 
-// [background, text, border], from the Ruled Paper palette: sage for mastered, rule blue for
-// ready, ink grey for locked.
+// [background, text, border], from the Cream and Slate palette: sage for mastered, slate for
+// ready, grey for locked.
 const COLORS: Record<string, [string, string, string]> = {
   mastered: ['var(--color-sage-100)', 'var(--color-sage-800)', 'var(--color-sage-300)'],
   ready: ['var(--color-primary-100)', 'var(--color-primary-800)', 'var(--color-primary-300)'],

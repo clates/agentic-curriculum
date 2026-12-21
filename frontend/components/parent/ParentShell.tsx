@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SignOutButton } from '@/components/parent/SignOutButton';
 import { copy } from '@/lib/copy';
+import { BrandName } from '@/components/ui/BrandName';
 import { useMe } from '@/lib/useMe';
 
 const TABS = [
@@ -36,7 +37,9 @@ export function ParentShell({ children }: { children: ReactNode }) {
     <div className="bg-background min-h-screen">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
-          <span className="text-primary-700 text-xl font-semibold">{copy.app.name}</span>
+          <span className="text-primary-700 text-xl font-semibold">
+            <BrandName />
+          </span>
           <nav aria-label={copy.nav.label} className="hidden gap-6 md:flex">
             {TABS.map((tab) => (
               <Link
@@ -53,13 +56,13 @@ export function ParentShell({ children }: { children: ReactNode }) {
             {isAdmin ? (
               <Link
                 href="/admin"
-                className="flex min-h-11 items-center px-2 text-sm text-neutral-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                className="flex min-h-11 items-center px-2 text-sm text-neutral-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
               >
                 {copy.admin.link}
               </Link>
             ) : null}
             {signedIn ? (
-              <SignOutButton className="min-h-11 px-2 text-sm text-neutral-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600" />
+              <SignOutButton className="min-h-11 px-2 text-sm text-neutral-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600" />
             ) : null}
           </div>
         </div>

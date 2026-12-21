@@ -129,7 +129,7 @@ def test_register_creates_a_family_an_unverified_user_and_mails_a_code(client):
     )
     assert (username, verified_at, family) == (EMAIL, None, "The Anas")
     [msg] = outbox()
-    assert msg["to"] == [EMAIL] and msg["subject"] == "Your sign-in code"
+    assert msg["to"] == [EMAIL] and msg["subject"] == "Your OtterOtter sign-in code"
     assert "15 minutes" in msg["body"] and "ignore" in msg["body"]
     code = last_code()
     assert rows("SELECT purpose, subject, code_hash FROM auth_challenge") == [

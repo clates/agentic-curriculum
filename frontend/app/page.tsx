@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * The front page. A visitor without a session sees what CurricuLearn is and how to get in. A
+ * The front page. A visitor without a session sees what OtterOtter is and how to get in. A
  * signed-in family goes straight to This week, and so does everyone on a server without login
  * (one family, self-hosted), as before.
  */

@@ -7,6 +7,7 @@ import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
 import { NEW_FAMILY_LANDING, safeNext } from '@/lib/auth';
 import { copy } from '@/lib/copy';
+import { BrandName } from '@/components/ui/BrandName';
 import { field, primaryButton } from '@/components/parent/classes';
 import { CheckEmail, CreateAccount, WrongEmail } from '@/components/parent/SignUp';
 
@@ -121,8 +122,8 @@ export function LoginForm({ startAt = 'signin' }: { startAt?: 'signin' | 'create
   return (
     <div className="bg-background min-h-screen">
       <main id="main" className="mx-auto max-w-sm px-4 py-12">
-        <Link href="/" className="text-primary-700 text-xl font-semibold">
-          {copy.app.name}
+        <Link href="/" className="text-primary-700 inline-flex text-xl font-semibold">
+          <BrandName />
         </Link>
         <h1 className="text-foreground mt-6 text-2xl font-semibold">{copy.login.title}</h1>
         <p className="mt-2 text-neutral-700">{copy.login.intro}</p>
@@ -169,7 +170,7 @@ export function LoginForm({ startAt = 'signin' }: { startAt?: 'signin' | 'create
                 onClick={() => setVisible((v) => !v)}
                 aria-pressed={visible}
                 aria-label={visible ? copy.login.hideLabel : copy.login.showLabel}
-                className="mt-1 min-h-11 min-w-16 rounded-md border border-neutral-400 bg-white px-3 text-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                className="mt-1 min-h-11 min-w-16 rounded-md border border-neutral-400 bg-white px-3 text-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
               >
                 {visible ? copy.login.hide : copy.login.show}
               </button>
@@ -193,7 +194,7 @@ export function LoginForm({ startAt = 'signin' }: { startAt?: 'signin' | 'create
                 type="button"
                 onClick={() => submit()}
                 disabled={sending}
-                className="min-h-11 w-full rounded-md border border-neutral-400 bg-white px-6 py-3 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                className="min-h-11 w-full rounded-md border border-neutral-400 bg-white px-6 py-3 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
               >
                 {copy.login.retry}
               </button>
@@ -203,7 +204,7 @@ export function LoginForm({ startAt = 'signin' }: { startAt?: 'signin' | 'create
         <button
           type="button"
           onClick={() => setStep('create')}
-          className="text-primary-700 mt-6 min-h-11 font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+          className="text-primary-700 mt-6 min-h-11 font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
         >
           {copy.login.createLink}
         </button>

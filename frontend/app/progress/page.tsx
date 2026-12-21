@@ -37,7 +37,7 @@ export default function ProgressPage() {
             <select
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
-              className="border-secondary-300 focus:border-primary-500 focus:ring-primary-500 block w-full rounded-md shadow-sm sm:text-sm"
+              className="border-secondary-300 focus:border-accent-500 focus:ring-accent-500 block w-full rounded-md shadow-sm sm:text-sm"
             >
               <option value="">Select a student</option>
               {students?.map((s) => {
@@ -55,7 +55,7 @@ export default function ProgressPage() {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="border-secondary-300 focus:border-primary-500 focus:ring-primary-500 block w-full rounded-md shadow-sm sm:text-sm"
+              className="border-secondary-300 focus:border-accent-500 focus:ring-accent-500 block w-full rounded-md shadow-sm sm:text-sm"
             >
               {systemOptions?.subjects.map((sub) => (
                 <option key={sub} value={sub}>
@@ -71,7 +71,7 @@ export default function ProgressPage() {
             type="checkbox"
             checked={showFullGraph}
             onChange={(e) => setShowFullGraph(e.target.checked)}
-            className="h-4 w-4 rounded border-secondary-300 text-primary-600 focus:ring-primary-500"
+            className="h-4 w-4 rounded border-secondary-300 text-primary-600 focus:ring-accent-500"
           />
           <label htmlFor="show-full-graph" className="ml-2 block text-sm text-neutral-700">
             Show every skill for this subject, not only the ones near your child
