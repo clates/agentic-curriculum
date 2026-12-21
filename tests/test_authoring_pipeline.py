@@ -179,3 +179,10 @@ def test_provider_error_is_typed(env):
 def test_without_student_id_nothing_is_saved(env):
     res = go(ScriptedProvider(text(good_plan()), text(good_week())), env, student_id=None)
     assert res.ok and not res.saved and res.packet_id is None
+
+
+def test_default_run_cap_fits_two_repairs_of_the_default_author_model():
+    """A week with Opus costs about $0.65 to $1.05 with one repair; two repairs must still fit."""
+    from authoring import pipeline
+
+    assert pipeline.DEFAULT_MAX_RUN_USD == 3.0

@@ -34,7 +34,7 @@ from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
 
 MAX_REPAIRS = 4  # per step
-DEFAULT_MAX_RUN_USD = 1.5  # a week costs about $0.10-0.30; override with AUTHOR_MAX_RUN_USD
+DEFAULT_MAX_RUN_USD = 3.0  # an Opus week costs about $0.65-1.05; override with AUTHOR_MAX_RUN_USD
 
 SUCCESS = "success"
 INVALID_INPUT = "invalid_input"

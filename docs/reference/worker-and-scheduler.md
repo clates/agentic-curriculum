@@ -39,7 +39,7 @@ harmless, because every tick action is idempotent.
 | `WORKER_HANDLER_MODULES` | empty | comma-separated modules whose `@handler("kind")` calls register real handlers |
 | `SCHEDULER_INTERVAL_SECONDS` | 300 | tick interval |
 | `SCHEDULER_DEFAULT_TZ` | `America/New_York` | timezone for families whose `family_settings.timezone` is NULL |
-| `AUTHOR_MAX_RUN_USD` | 1.50 | spend cap for one authoring attempt |
+| `AUTHOR_MAX_RUN_USD` | 3.00 | spend cap for one authoring attempt |
 | `AUTHORING_RUNS_DIR` | `authoring_runs/` beside the database | where authoring run records are written |
 | `ALERT_EMAIL_TO` | empty | comma-separated recipients of the dead-job email. Email is off until this and `SMTP_HOST` are set |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | none, 587 | mail relay. STARTTLS, or implicit TLS on port 465 |
@@ -102,7 +102,7 @@ for any plan in `outlining` or `authoring`; the shared key makes that a no-op if
 
 ## Authoring
 
-One attempt typically takes 6 to 12 minutes and costs about $0.10 to $0.35, capped by
-`AUTHOR_MAX_RUN_USD`. An author job gets 3 attempts. Each run writes a record to
-`authoring_runs/<packet_id>.json` next to the database (`/data/authoring_runs/` on the server;
-override with `AUTHORING_RUNS_DIR`): status, model, cost, time, rewrites and the skills left out.
+One attempt with the default author model (`anthropic/claude-opus-5.5`) typically takes 4 to 6
+minutes and costs about $0.65 to $1.05, capped by `AUTHOR_MAX_RUN_USD`. An author job gets 3
+attempts. Each run writes a record to `authoring_runs/<packet_id>.json` next to the database
+(`/data/authoring_runs/` on the server; override with `AUTHORING_RUNS_DIR`): status, model, cost, time, rewrites and the skills left out.

@@ -64,10 +64,19 @@ def test_repair_uses_the_author_model_not_the_repair_task_model():
 
 def test_default_author_model_and_fallback_and_ceiling():
     cfg = task_config("author", env={})
-    assert cfg.model == "z-ai/glm-5.3" and cfg.fallback_model == "z-ai/glm-5.3-flash"
-    assert cfg.max_tokens == 131072  # 943718 vendor max, capped by the task ceiling
+    assert cfg.model == "anthropic/claude-opus-5.5" and cfg.fallback_model == "z-ai/glm-5.3"
+    assert cfg.max_tokens == 64000  # the profile's limit, under the task ceiling
+    assert task_config("author", env={"LLM_MODEL_AUTHOR": "z-ai/glm-5.3"}).max_tokens == 131072
     assert task_config("author", env={"LLM_MODEL_AUTHOR": "tencent/hy4"}).max_tokens == 65536
     assert task_config("author", env={"LLM_MAX_TOKENS_AUTHOR": "5000"}).max_tokens == 5000
+
+
+def test_the_author_model_gets_the_week_schema_in_the_prompt():
+    """Anthropic's schema mode refuses the week schema ("compiled grammar is too large"), so
+    Opus runs in json_object mode, where the schema goes in the prompt."""
+    from llm.config import structured_mode
+
+    assert structured_mode(task_config("author", env={}).model, env={}) == "json_object"
 
 
 def test_env_overrides_models_and_temperature():
@@ -84,7 +93,8 @@ def test_fallback_model_gets_its_own_sampling():
     client = LLMClient(provider, env={"LLM_MAX_ATTEMPTS": "2"}, sleep=lambda _s: None)
     client.complete("author", [{"role": "user", "content": "x"}])
     primary, fallback = provider.requests[0], provider.requests[-1]
-    assert primary.model == "z-ai/glm-5.3" and fallback.model == "z-ai/glm-5.3-flash"
+    assert primary.model == "anthropic/claude-opus-5.5" and fallback.model == "z-ai/glm-5.3"
+    assert (primary.temperature, primary.top_p) == (0.7, None)
     assert (fallback.temperature, fallback.top_p) == (1.0, 0.95)
     qwen = LLMClient(
         ScriptedProvider(LLMServerError("x"), GOOD),
