@@ -124,3 +124,35 @@ def test_speed_math_and_ten_frame_are_recomputed():
         == 7
     )
     assert _expected_arithmetic("readingWorksheet", {}, 0) is None
+
+
+def _clock_week(*answers: str) -> dict:
+    week = good_week()
+    week["days"][0]["worksheets"].append(
+        {
+            "id": "mon-clock",
+            "kind": "readClockWorksheet",
+            "data": {
+                "title": "What Time Is It?",
+                "clocks": [{"hour": 12, "minute": 30}, {"hour": 3, "minute": 5}],
+            },
+            "answers": [
+                {"item_ref": f"clocks.{i}", "answer": a} for i, a in enumerate(answers)
+            ],
+        }
+    )
+    return week
+
+
+def test_clock_answers_that_match_the_drawn_clocks_pass():
+    assert problems(_clock_week("12:30", "3:05")) == []
+
+
+@pytest.mark.parametrize("wrong", ["12:05", "4:05", "3:50", "3:5", "13:05", "five past three"])
+def test_a_clock_answer_that_does_not_match_the_drawn_clock_fails(wrong):
+    found = problems(_clock_week("12:30", wrong))
+    assert len(found) == 1 and "clocks.1" in found[0] and "3:05" in found[0]
+
+
+def test_a_clock_without_an_answer_fails():
+    assert any("answers missing for item_refs clocks.1" in p for p in problems(_clock_week("12:30")))

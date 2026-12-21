@@ -29,6 +29,7 @@ Colours: `#rrggbb` only.
 |------|-----------|
 | `shapeIdWorksheet` | all five modes; shapes from the list above |
 | `errorAuditWorksheet` | clock, dots and partitions art; decimal scaffold |
+| `readClockWorksheet` | clock faces, `hour` 1 to 12 and `minute` 0 to 59 |
 | `pictureSequenceWorksheet` | emoji cards |
 | `vennDiagramWorksheet`, `storyMapWorksheet` | text only |
 | `labeledDiagramWorksheet` | without `image_path`: a numbered, framed diagram box the child draws in or glues a picture into |
