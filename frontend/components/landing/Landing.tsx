@@ -6,10 +6,12 @@ import { linkClass, primaryButton, secondaryButton } from '@/components/parent/c
 import { InviteRequestForm } from '@/components/landing/InviteRequestForm';
 
 const t = copy.landing;
-const SAMPLE = {
-  pages: '/sample-week/weather-week-pages.html',
-  guide: '/sample-week/weather-week-teacher-guide.html',
-};
+/** Each sample's pages, printed from its week by scripts/render_sample_weeks.py. */
+const sampleFiles = (slug: string) => [
+  { href: `/sample-week/${slug}/pages.html`, label: t.samplePages },
+  { href: `/sample-week/${slug}/guide.html`, label: t.sampleGuide },
+  { href: `/sample-week/${slug}/prep.html`, label: t.samplePrep },
+];
 
 /** A section of the front page: a heading and plain text, set apart by space and one rule. */
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -89,17 +91,24 @@ export function Landing() {
           <div id="sample" className="mt-8 scroll-mt-4">
             <h3 className="text-foreground text-lg font-semibold">{t.sampleTitle}</h3>
             <p className="mt-1 text-neutral-700">{t.sampleBody}</p>
-            <ul className="mt-2">
-              <li>
-                <a href={SAMPLE.pages} className={linkClass}>
-                  {t.samplePages}
-                </a>
-              </li>
-              <li>
-                <a href={SAMPLE.guide} className={linkClass}>
-                  {t.sampleGuide}
-                </a>
-              </li>
+            <ul className="mt-4 divide-y divide-neutral-200">
+              {t.samples.map((sample) => (
+                <li key={sample.slug} className="py-3">
+                  <h4 id={`sample-${sample.slug}`} className="text-foreground font-semibold">
+                    {sample.title}
+                  </h4>
+                  <p className="text-neutral-700">{sample.subjects}</p>
+                  <ul aria-labelledby={`sample-${sample.slug}`} className="mt-1">
+                    {sampleFiles(sample.slug).map((file) => (
+                      <li key={file.href}>
+                        <a href={file.href} className={linkClass}>
+                          {file.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
             </ul>
           </div>
         </Section>

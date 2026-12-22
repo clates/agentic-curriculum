@@ -76,10 +76,14 @@ test.describe('The front page', () => {
 
   test('the sample week opens without a sign-in', async ({ page, request }) => {
     await page.goto('/');
-    const href = await page.getByRole('link', { name: /The child.s pages/ }).getAttribute('href');
-    const res = await request.get(href!);
-    expect(res.status()).toBe(200);
-    expect(await res.text()).not.toContain('window.print()');
+    const links = page.locator('#sample').getByRole('link');
+    const hrefs = await links.evaluateAll((els) => els.map((a) => a.getAttribute('href')!));
+    expect(hrefs.length).toBe(12);
+    for (const href of hrefs) {
+      const res = await request.get(href);
+      expect(res.status(), href).toBe(200);
+      expect(await res.text()).not.toContain('window.print()');
+    }
   });
 
   test('a visitor sees what it costs and how much of their day it takes', async ({ page }) => {
@@ -92,14 +96,25 @@ test.describe('The front page', () => {
     );
   });
 
-  for (const { link, file, date } of [
-    { link: /The child.s pages/, file: 'weather-week-pages', date: true },
-    { link: 'The teacher guide', file: 'weather-week-teacher-guide', date: false },
-  ]) {
+  const samples = [
+    { sample: 'Kindergarten: Backyard Birds', slug: 'kindergarten-backyard-birds' },
+    { sample: 'Grade 2: Frogs', slug: 'grade-2-frogs' },
+    { sample: 'Grade 4: Moon Base', slug: 'grade-4-moon-base' },
+    { sample: 'Grade 7: Run a Food Truck', slug: 'grade-7-food-truck' },
+  ];
+  const files = [
+    { link: /The child.s pages/, name: 'pages', date: true },
+    { link: 'The teacher guide', name: 'guide', date: false },
+    { link: 'The prep sheet', name: 'prep', date: false },
+  ];
+  for (const { sample, slug, link, name, date } of samples.flatMap((s) =>
+    files.map((f) => ({ ...s, ...f }))
+  )) {
+    const file = `${slug}/${name}`;
     test(`${file} opens in the same tab, fits a 360px phone and leads back`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto('/');
-      await page.getByRole('link', { name: link }).click();
+      await page.getByRole('list', { name: sample }).getByRole('link', { name: link }).click();
       await expect(page).toHaveURL(new RegExp(`/sample-week/${file}\\.html$`));
       expect(page.context().pages()).toHaveLength(1);
 

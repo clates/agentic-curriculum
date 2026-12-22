@@ -29,3 +29,6 @@ coverage
 # Playwright artifacts
 test-results
 playwright-report
+
+# Sample weeks: model-written data and review records, rendered by scripts/render_sample_weeks.py
+public/sample-week/*/

@@ -1,0 +1,1320 @@
+{
+ "schema_version": 1,
+ "title": "Backyard Birds with Pip",
+ "packet_title": "{{student_name}}'s Backyard Birds Week",
+ "theme": "Backyard Birds",
+ "subject": "Science, Math, and Early Reading",
+ "grade_band": "K",
+ "narrator": "Pip the chickadee, a small black-capped chickadee who visits the bird feeder outside the kitchen window",
+ "arc": "Pip flies in from the feeder to spend the week with {{student_name}}. Monday sets the big idea: every backyard bird needs food, water, shelter, air, and space, and an outdoor hunt finds real ones. Tuesday builds on food: count out loud, write numerals, and use ten frames to add small sets of seeds, then refill the real feeder scoop by counted scoop. Wednesday turns that counting into science: watch the feeder, keep track of each kind of bird, and read a picture graph of who came. Thursday names the visitors and matches each bird name to the letter of its first sound. Friday is the capstone: set up a real bird station that meets every need, label its parts, count the live visitors one more time, and finish a bird book page for Pip.",
+ "materials": [
+  "your bird feeder by the window (or a shallow dish of seeds on a table)",
+  "a bag of birdseed (black-oil sunflower seeds are easy to count)",
+  "a small scoop, a cup, or a big spoon",
+  "a shallow pan or an old pie tin for a water dish",
+  "a jug of water",
+  "20 small counters, such as buttons, pompoms, or pieces of dry cereal",
+  "crayons in many colors",
+  "a timer or a phone timer"
+ ],
+ "days": [
+  {
+   "day": "Monday",
+   "title": "What Birds Need",
+   "standards": [
+    "VA.SCIENCE.K.k.7.a",
+    "VA.ENGLISH.K.k.ffr.3.b"
+   ],
+   "materials": [],
+   "worksheets": [
+    {
+     "id": "mon-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "What Birds Need",
+      "passage_title": "Meet Pip",
+      "instructions": "Before reading: Be a bird! Flap your wings and fly around the room three times. Then find a hiding spot, like a bird in a bush. Tell your grown-up where you hid.",
+      "passage": "Meet Pip! Pip is a chickadee. A chickadee is a little bird with a black cap on its head. Pip eats at the feeder by the window.\n\nPip needs five things to live. She needs food. She eats seeds and bugs. She needs water. She drinks from puddles. She needs shelter. A shelter is a safe place to hide. Pip sleeps in a bush or a tree.\n\nPip needs two more things. She needs air. Air is all around her. She breathes it as she flies. And she needs space. Space is room to fly and sing.\n\nThe feeder gives birds food. But birds need more than food. They need all five things to stay alive.\n\n“Chick-a-dee-dee-dee!” calls Pip. “Come and see what birds need!”",
+      "vocabulary": [
+       {
+        "term": "shelter",
+        "definition": "a safe place to hide and rest"
+       },
+       {
+        "term": "air",
+        "definition": "what a bird breathes, all around it"
+       },
+       {
+        "term": "space",
+        "definition": "room to fly and move"
+       },
+       {
+        "term": "feeder",
+        "definition": "a box or tube that holds seeds for birds"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Name the five things Pip needs to live.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Where does Pip find her food?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Where does Pip sleep?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: Pip is thirsty, but the water dish is dry. What could you do to help? Which of her five needs does that fix?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Food, water, shelter, air, and space."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "In seeds and bugs, and at the feeder."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "In a bush or a tree."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Fill the water dish or the birdbath with fresh water. That fixes Pip's need for water. Any plan that gives her water works."
+      }
+     ]
+    },
+    {
+     "id": "mon-2",
+     "kind": "wordSortWorksheet",
+     "data": {
+      "title": "The Needs Sort",
+      "instructions": "Read each card out loud with your grown-up. Put it under the right sign: Food, Water, or Shelter. Then tell your grown-up the two needs that are not on the signs.",
+      "categories": [
+       {
+        "label": "Food"
+       },
+       {
+        "label": "Water"
+       },
+       {
+        "label": "Shelter"
+       }
+      ],
+      "tiles": [
+       "a nest",
+       "seeds",
+       "a puddle",
+       "worms",
+       "a birdbath",
+       "a bush",
+       "berries",
+       "a creek",
+       "a tree hole"
+      ],
+      "columns": 3
+     },
+     "answers": [
+      {
+       "item_ref": "tiles.0",
+       "answer": "Shelter — a nest is a place to hide"
+      },
+      {
+       "item_ref": "tiles.1",
+       "answer": "Food — seeds are bird food"
+      },
+      {
+       "item_ref": "tiles.2",
+       "answer": "Water — birds drink from puddles"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "Food — worms are bird food"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "Water — birds drink and bathe in a birdbath"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "Shelter — a bush is a place to hide"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "Food — berries are bird food"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "Water — birds drink from a creek"
+      },
+      {
+       "item_ref": "tiles.8",
+       "answer": "Shelter — a tree hole is a place to hide"
+      }
+     ]
+    },
+    {
+     "id": "mon-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Bird Needs Hunt",
+      "text": "Go outside with your grown-up. Be a bird detective!\n\nFind bird food. Look for seeds, berries, or bugs.\n\nFind bird water. Look for a puddle, a birdbath, or a stream.\n\nFind bird shelter. Look for a bush, a tree, or a thick tangle of branches.\n\nFind bird space. Point up at the sky. Say where a bird could fly.\n\nPoint to each thing you find. Tell your grown-up which need it helps a bird with."
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "title": "Counting Seeds",
+   "standards": [
+    "VA.MATH.K.k.1",
+    "VA.SCIENCE.K.k.7.a"
+   ],
+   "materials": [
+    "a tray to catch spilled seeds"
+   ],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Counting Seeds",
+      "passage_title": "Pip Counts Her Seeds",
+      "instructions": "Before reading: Grab a handful of counters. Count them out loud, touching each one. Then count a grown-up's handful. Who has more?",
+      "passage": "Pip the chickadee flies to the feeder. It is time for breakfast.\n\nPip pulls out a seed. She holds it with her foot. One seed!\n\nThen she takes more seeds. She counts them out loud. She says one number for each seed. One, two, three, four, five. Five seeds!\n\nPip can count to ten. On a big morning, she counts all the way to twenty. Twenty seeds is a big breakfast!\n\nA numeral is the mark that shows a number. The numeral 5 means five. The numeral 20 means twenty.\n\nSome mornings the feeder is empty. Zero seeds. Zero means none. Not even one.\n\nOn those mornings, the feeder needs a refill. Scoop, scoop, scoop! Now the seeds are back.\n\n“One, two, three!” says Pip. “Counting makes breakfast fun!”",
+      "vocabulary": [
+       {
+        "term": "count",
+        "definition": "to say one number for each thing, like one, two, three"
+       },
+       {
+        "term": "numeral",
+        "definition": "the mark that shows a number, like 5 or 20"
+       },
+       {
+        "term": "zero",
+        "definition": "none at all"
+       },
+       {
+        "term": "refill",
+        "definition": "to fill up again"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What does zero mean?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Say your numbers out loud, from one to ten. What number comes right after ten?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How many seeds are a big breakfast for Pip?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: You put 3 scoops of seed in the feeder. Then you add 2 more scoops. How many scoops in all? Show it with your counters.",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Zero means none at all. Not even one seed."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Eleven."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Twenty."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Five scoops. Three scoops plus two more scoops is five. Any way of showing it with counters counts."
+      }
+     ]
+    },
+    {
+     "id": "tue-2",
+     "kind": "tenFrameWorksheet",
+     "data": {
+      "title": "Seed Addition",
+      "instructions": "Count the brown seeds. Then count the gold seeds. Say how many seeds in all. Write the numeral on the line.",
+      "problems": [
+       {
+        "addend_a": 2,
+        "addend_b": 3,
+        "label": "seeds Pip ate",
+        "fill_a": "#a0522d",
+        "fill_b": "#e6b422"
+       },
+       {
+        "addend_a": 4,
+        "addend_b": 2,
+        "label": "seeds in the scoop",
+        "fill_a": "#a0522d",
+        "fill_b": "#e6b422"
+       },
+       {
+        "addend_a": 6,
+        "addend_b": 4,
+        "label": "seeds in the dish",
+        "fill_a": "#a0522d",
+        "fill_b": "#e6b422"
+       }
+      ],
+      "equation_lines": 2
+     },
+     "answers": [
+      {
+       "item_ref": "problems.0",
+       "answer": "5"
+      },
+      {
+       "item_ref": "problems.1",
+       "answer": "6"
+      },
+      {
+       "item_ref": "problems.2",
+       "answer": "10"
+      }
+     ]
+    },
+    {
+     "id": "tue-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Scoop and Count",
+      "text": "Refill the feeder with your grown-up! Birds need food every day. A full feeder helps them.\n\nTake the seed bag and your scoop outside.\n\nSay “one scoop.” Pour it in the feeder.\n\nSay “two scoops.” Pour again.\n\nKeep going, one scoop at a time, until the feeder is full.\n\nWhat was the last number you said? Tell your grown-up.\n\nNow watch from the window. Will a bird come to see your work?"
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "Who Came to the Feeder?",
+   "standards": [
+    "VA.MATH.K.k.11",
+    "VA.MATH.K.k.1"
+   ],
+   "materials": [
+    "a clipboard or a big hardcover book, so the count page can travel to the window"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Who Came to the Feeder?",
+      "passage_title": "Pip's Bird Count",
+      "instructions": "Before reading: Look out the window for one minute. Count the birds you see. Tell your grown-up the number.",
+      "passage": "Pip the chickadee sits in the tree. She watches the feeder. Who will come today?\n\nA cardinal lands first. It is bright red. Then two sparrows fly in. They are small and brown. Another chickadee zips in for a seed. It is Pip's cousin!\n\nPip wants to keep track of the birds. Each kind of bird gets its own count. A kind is a type of bird, like a sparrow or a cardinal.\n\nKeeping track of what you see is collecting data. Data is information you can count.\n\nPip makes a picture graph. She draws one bird shape for each bird that comes. One picture stands for one real bird. Four sparrows? Four bird pictures in the sparrow row.\n\nAt the end of the day, Pip looks at her graph. The sparrow row is the longest. “More sparrows came today!” says Pip.",
+      "vocabulary": [
+       {
+        "term": "data",
+        "definition": "information you collect and count"
+       },
+       {
+        "term": "kind",
+        "definition": "a type of bird, like a sparrow or a cardinal"
+       },
+       {
+        "term": "picture graph",
+        "definition": "a chart that shows data with pictures"
+       },
+       {
+        "term": "row",
+        "definition": "pictures lined up side by side"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What do we call the information you collect and count?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "In a picture graph, what does one bird picture stand for?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "One cardinal and two sparrows came. How many birds came in all?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: Pip's graph has a long sparrow row and a short cardinal row. How can you tell which kind came more?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Data."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "One real bird."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Three."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "The sparrow row is longer, so it shows more. Counting the bird pictures in both rows proves it."
+      }
+     ]
+    },
+    {
+     "id": "wed-2",
+     "kind": "pictographWorksheet",
+     "data": {
+      "title": "Who Came to Pip's Feeder?",
+      "instructions": "Each bird picture stands for one real bird. Count the pictures in each row. Then answer the questions.",
+      "symbol": "🐦",
+      "per_symbol": 1,
+      "unit_label": "birds",
+      "rows": [
+       {
+        "label": "Cardinals",
+        "symbols": 4
+       },
+       {
+        "label": "Blue jays",
+        "symbols": 2
+       },
+       {
+        "label": "Sparrows",
+        "symbols": 6
+       },
+       {
+        "label": "Chickadees",
+        "symbols": 3
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How many sparrows came? Count the sparrow row.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which kind of bird came the most?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which kind of bird came the fewest?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How many cardinals and chickadees came in all?",
+        "response_lines": 1
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "6"
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Sparrows"
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Blue jays"
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "7"
+      }
+     ]
+    },
+    {
+     "id": "wed-3",
+     "kind": "taskList",
+     "data": {
+      "tasks": [
+       {
+        "prompt": "Watch your feeder for five minutes.",
+        "detail": "Set the timer. Sit where you can see the feeder. Say “bird!” each time you spot one.",
+        "response_lines": 0
+       },
+       {
+        "prompt": "Count the chickadees you saw. Write the numeral.",
+        "detail": "A chickadee is a tiny bird with a black cap.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Count the sparrows you saw. Write the numeral.",
+        "detail": "Sparrows are small brown birds.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Count the cardinals you saw. Write the numeral.",
+        "detail": "A male cardinal is bright red.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Count any other birds you saw. Write the numeral.",
+        "detail": "Crows, doves, and finches count too.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Say which kind of bird you saw the most.",
+        "detail": "Point to your biggest number. Tell your grown-up.",
+        "response_lines": 0
+       }
+      ],
+      "start_number": 1
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Thursday",
+   "title": "Bird Names and Their Sounds",
+   "standards": [
+    "VA.ENGLISH.K.k.ffr.3.b"
+   ],
+   "materials": [
+    "a small hand mirror, for watching mouths make sounds"
+   ],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Bird Names and Their Sounds",
+      "passage_title": "The Sound at the Start",
+      "instructions": "Before reading: Say “Pip” three times. What sound do you hear at the start? Now say “chick-a-dee-dee-dee” and flap your arms like a little bird.",
+      "passage": "Pip the chickadee loves names. Every bird has one.\n\nSay “chickadee” with Pip. Chick-a-dee! The first sound is /ch/. The letters c and h team up to make the /ch/ sound.\n\nNow say “blue jay.” It starts with the /b/ sound. The letter b makes /b/. Say “cardinal.” It starts with the /k/ sound. Here the letter c makes /k/.\n\nSay “robin.” It starts with /r/. The letter r makes the /r/ sound. Say “sparrow.” It starts with /s/. The letter s makes the /s/ sound.\n\nWords are made of sounds. Letters are the marks for sounds. When you hear a sound, you can find its letter.\n\n“My name starts with /ch/,” says Pip. “What sound does your name start with?”",
+      "vocabulary": [
+       {
+        "term": "letter",
+        "definition": "a mark that stands for a sound, like s or r"
+       },
+       {
+        "term": "first sound",
+        "definition": "the sound at the very start of a word"
+       },
+       {
+        "term": "chickadee",
+        "definition": "a little backyard bird with a black cap"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What sound does “chickadee” start with? Which letters make it?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Say “robin.” What sound do you hear first? Which letter makes it?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Say “sparrow” and “sun.” How are their first sounds the same?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: Which bird name is your favorite? Say it slowly. What sound does it start with?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "/ch/, made by the letters c and h together."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "/r/, made by the letter r."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Both words start with the /s/ sound."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Any bird name your child loves is right. Help your child stretch the first sound, like /s/ in sparrow or /ch/ in chickadee."
+      }
+     ]
+    },
+    {
+     "id": "thu-2",
+     "kind": "matchingWorksheet",
+     "data": {
+      "title": "First Sound Match",
+      "instructions": "Read each bird name. Say its first sound. Draw a line from the name to the letter that makes that sound.",
+      "left_items": [
+       "robin",
+       "sparrow",
+       "blue jay",
+       "cardinal"
+      ],
+      "right_items": [
+       "C",
+       "B",
+       "S",
+       "R"
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "left_items.0",
+       "answer": "R"
+      },
+      {
+       "item_ref": "left_items.1",
+       "answer": "S"
+      },
+      {
+       "item_ref": "left_items.2",
+       "answer": "B"
+      },
+      {
+       "item_ref": "left_items.3",
+       "answer": "C"
+      }
+     ]
+    },
+    {
+     "id": "thu-3",
+     "kind": "alphabetWorksheet",
+     "data": {
+      "title": "S Is for Sparrow",
+      "instructions": "Trace the big letter S with your finger. Then trace it with your crayon. Say each word. Which ones start with /s/? Where is the s hiding in the rest?",
+      "letter": "S",
+      "starting_words": [
+       "sparrow",
+       "seeds",
+       "sun",
+       "song",
+       "six",
+       "squirrel"
+      ],
+      "containing_words": [
+       "nest",
+       "grass",
+       "birdseed"
+      ]
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "Pip's New Bird Station",
+   "standards": [
+    "VA.SCIENCE.K.k.7.a",
+    "VA.MATH.K.k.1",
+    "VA.ENGLISH.K.k.ffr.3.b"
+   ],
+   "materials": [
+    "a hand towel for spills at the water dish"
+   ],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Pip's New Bird Station",
+      "passage_title": "The Big Day",
+      "instructions": "Before reading: Take one scoop of seeds outside and pour it in the feeder. Say “chick-a-dee-dee-dee” on your way back. Today the feeder gets a big job!",
+      "passage": "Today is a big day. {{student_name}}'s family is building a bird station!\n\nPip the chickadee watches from the bush. A station is a spot set up with everything a bird needs.\n\nFirst comes food. They hang the feeder and fill it with seeds. Scoop, scoop, scoop!\n\nNext comes water. They set out a shallow dish. Shallow means not deep. Little birds can drink from it and splash in it. A splash bath helps birds clean their feathers.\n\nThen comes shelter. The bush and the big tree stay right there. Birds can hide in them.\n\nAnd there is more. Air to breathe. Space to fly.\n\nCount the needs at the station. Food. Water. Shelter. Air. Space. That is all five!\n\nPip flies to the top of the tree. “A new station!” she sings. “Come and see!”",
+      "vocabulary": [
+       {
+        "term": "station",
+        "definition": "a place set up for one job, like feeding birds"
+       },
+       {
+        "term": "shallow",
+        "definition": "not deep"
+       },
+       {
+        "term": "bath",
+        "definition": "when a bird cleans its feathers in water"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Name the five things the bird station gives.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Why does the water dish need to be shallow?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Where can a bird find shelter at the station?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: A cold night froze the water dish. What could your family do so birds still get water?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Food, water, shelter, air, and space."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "So little birds can drink and bathe safely. Deep water is hard for them to climb out of."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "In the bush or the big tree."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Pour fresh water every day, or use a heated birdbath. Any plan that keeps water coming in the cold counts."
+      }
+     ]
+    },
+    {
+     "id": "fri-2",
+     "kind": "labeledDiagramWorksheet",
+     "data": {
+      "title": "Draw Your Bird Station",
+      "instructions": "Draw your real bird station in the frame. Then use the word bank to name each part. Write each word on its line.",
+      "word_bank": true,
+      "labels": [
+       {
+        "number": 1,
+        "answer": "feeder",
+        "hint": "it holds the seeds"
+       },
+       {
+        "number": 2,
+        "answer": "water dish",
+        "hint": "for drinks and splash baths"
+       },
+       {
+        "number": 3,
+        "answer": "bush",
+        "hint": "a place to hide"
+       },
+       {
+        "number": 4,
+        "answer": "tree",
+        "hint": "tall, with branches to sing from"
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "labels.0",
+       "answer": "feeder"
+      },
+      {
+       "item_ref": "labels.1",
+       "answer": "water dish"
+      },
+      {
+       "item_ref": "labels.2",
+       "answer": "bush"
+      },
+      {
+       "item_ref": "labels.3",
+       "answer": "tree"
+      }
+     ]
+    },
+    {
+     "id": "fri-3",
+     "kind": "writingScaffoldWorksheet",
+     "data": {
+      "title": "Pip's Bird Book Page",
+      "instructions": "Pick one bird from your week. Draw it at the top of the page. Then finish each sentence with a grown-up. Your grown-up can write your words for you to trace.",
+      "topic": "Backyard birds I know",
+      "sections": [
+       {
+        "label": "My bird",
+        "starter": "My bird is a ",
+        "lines": 1
+       },
+       {
+        "label": "How many I saw",
+        "starter": "I counted ",
+        "lines": 1
+       },
+       {
+        "label": "What it needs",
+        "starter": "My bird needs ",
+        "lines": 2
+       },
+       {
+        "label": "Where I saw it",
+        "starter": "I saw it at the ",
+        "lines": 1
+       }
+      ]
+     },
+     "answers": []
+    }
+   ]
+  }
+ ],
+ "prep_checks": [
+  {
+   "id": "chk-1",
+   "day": "Monday",
+   "standard_id": "VA.SCIENCE.K.k.7.a",
+   "kind": "oral",
+   "prompt": "Ask: “Pip needs five things to live. How many can you name?”",
+   "pass_criteria": "Names at least three of the five (food, water, shelter, air, space) without help, or all five with one hint."
+  },
+  {
+   "id": "chk-2",
+   "day": "Monday",
+   "standard_id": "VA.ENGLISH.K.k.ffr.3.b",
+   "kind": "oral",
+   "prompt": "Show the card that says seeds. Ask: “What letter starts seeds? What sound does it make?”",
+   "pass_criteria": "Names the letter s and makes the /s/ sound."
+  },
+  {
+   "id": "chk-3",
+   "day": "Tuesday",
+   "standard_id": "VA.MATH.K.k.1",
+   "kind": "activity",
+   "prompt": "Set out 14 counters. Ask your child to count them out loud, touching each one.",
+   "pass_criteria": "Counts in order, one number per counter, and ends at fourteen."
+  },
+  {
+   "id": "chk-4",
+   "day": "Tuesday",
+   "standard_id": "VA.MATH.K.k.1",
+   "kind": "quiz",
+   "prompt": "On scrap paper, write 6, 12 and 18 in a row. Ask: “What number is this?” for each mark.",
+   "pass_criteria": "Says six, twelve and eighteen for the right marks."
+  },
+  {
+   "id": "chk-5",
+   "day": "Wednesday",
+   "standard_id": "VA.MATH.K.k.11",
+   "kind": "oral",
+   "prompt": "Look at Who Came to Pip's Feeder? together. Ask: “Which row has the most birds? Which row has the fewest?”",
+   "pass_criteria": "Points to the sparrow row for most and the blue jay row for fewest, and says the longest row has the most."
+  },
+  {
+   "id": "chk-6",
+   "day": "Wednesday",
+   "standard_id": "VA.MATH.K.k.11",
+   "kind": "activity",
+   "prompt": "Watch the feeder together for two minutes. Ask your child to name each kind of bird that comes and say how many of each kind.",
+   "pass_criteria": "Names kinds in your child's own words (red bird, little brown bird) and gives a number for each kind, or says zero if none came."
+  },
+  {
+   "id": "chk-7",
+   "day": "Thursday",
+   "standard_id": "VA.ENGLISH.K.k.ffr.3.b",
+   "kind": "oral",
+   "prompt": "Say these bird names slowly: robin, cardinal, sparrow. Ask your child to say the first sound of each one.",
+   "pass_criteria": "Hears /r/, /k/ and /s/ at the start of the three names. Help with one name is fine."
+  },
+  {
+   "id": "chk-8",
+   "day": "Thursday",
+   "standard_id": "VA.ENGLISH.K.k.ffr.3.b",
+   "kind": "quiz",
+   "prompt": "Make the /b/ sound. Ask: “Which letter makes this sound? What bird starts with it?”",
+   "pass_criteria": "Names the letter b and says blue jay or bird."
+  },
+  {
+   "id": "chk-9",
+   "day": "Friday",
+   "standard_id": "VA.SCIENCE.K.k.7.a",
+   "kind": "oral",
+   "prompt": "Stand at your bird station. Ask: “Where is the food? Where is the water? Where could a bird hide?”",
+   "pass_criteria": "Points to the feeder, the water dish, and a bush or tree, and says which need each one meets."
+  },
+  {
+   "id": "chk-10",
+   "day": "Friday",
+   "standard_id": "VA.MATH.K.k.1",
+   "kind": "quiz",
+   "prompt": "Write the numeral 15 on paper. Ask your child to say the number, then put out that many counters.",
+   "pass_criteria": "Says fifteen and lays out 15 counters, one number per counter."
+  }
+ ],
+ "teacher_guide": {
+  "title": "Backyard Birds with Pip: Parent Guide",
+  "html_title": null,
+  "meta": [
+   [
+    "Narrator",
+    "Pip the chickadee"
+   ],
+   [
+    "Daily time",
+    "About 30 to 40 minutes, with wiggle breaks"
+   ]
+  ],
+  "arc": "Pip flies in from the feeder to spend the week with {{student_name}}. Monday finds the five things every bird needs, first on paper and then outside. Tuesday counts: sets out loud, numerals to 20, ten frames with seeds, and a real feeder refill. Wednesday turns counting into data with a five-minute bird watch and a picture graph. Thursday listens for the first sound in bird names and matches it to its letter. Friday caps the week: build a real bird station that meets every need, label it, count the visitors, and finish a bird book page for Pip.",
+  "days": [
+   {
+    "day": "Monday",
+    "title": "What Birds Need",
+    "page_break_before": false,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Meet Pip. She is a chickadee — a little bird with a black cap. Pip eats at our feeder every day, and all week she will be our guide.”",
+       "After the warm-up: “You found a hiding spot, just like a bird! Birds need five things to live. Let's read about Pip's five needs.”",
+       "Before the sort: “Read each card with me. Then think: does a bird eat it, drink it, or hide in it?”",
+       "After the sort: “Two needs are not on the signs. Air is all around us — take a big breath. Space is room to fly. Where can birds fly around here?”",
+       "Before the hunt: “Now we are bird detectives. We will find real bird food, real bird water, and real bird shelter outside.”"
+      ]
+     },
+     {
+      "heading": "Today (about 35 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up bird flight (3 minutes), the reading page (10), the Needs Sort (10), and the Bird Needs Hunt (10). If sitting is hard, flip it: hunt first, then read and sort."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. Food, water, shelter, air, and space. 2. In seeds and bugs, and at the feeder. 3. In a bush or a tree. 4. Talk about it: fill the water dish or the birdbath with fresh water — that fixes Pip's need for water.",
+       "Needs Sort: Food — seeds, worms, berries. Water — a puddle, a birdbath, a creek. Shelter — a nest, a bush, a tree hole."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Many children think birds live in nests the way we live in houses. Nests are mostly for eggs and babies. The rest of the year, birds sleep tucked into bushes and trees — both count as shelter.",
+       "Air and space are hard to point at. Breathe loudly together and stretch arms out wide. Playing it makes both needs stick better than explaining them."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "On the hunt, find one spot where a bird could not live — no food, no water, nowhere to hide. Ask: “What is missing here?”",
+       "Count the hiding spots you found. Which one would Pip pick for a nap?"
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "The dry-dish question: any plan that gives Pip water works — fill the birdbath, set out a shallow dish, or pour fresh water every day. Ask which of the five needs it fixes.",
+       "After the hunt: “Which need was easiest to find? Which was the trickiest?” Air and space are usually the tricky ones."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "Counting Seeds",
+    "page_break_before": false,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Pip is back. Today is counting day! Pip counts every seed she eats, and today we count with her.”",
+       "Before reading: “Grab a handful of counters. Count them out loud with me, touching each one. Now I will grab a handful. Let's see who has more.”",
+       "Before Seed Addition: “Count the brown seeds. Now the gold seeds. How many in all? Say it, then write the numeral.”",
+       "At the feeder: “Real job time. We fill the feeder one scoop at a time. Say each scoop's number as it goes in.”"
+      ]
+     },
+     {
+      "heading": "Today (about 30 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up handful counting (3 minutes), the reading page (10), Seed Addition (10), and the Scoop and Count job at the feeder (5). The feeder job is the heart of the day — go outside even if it is quick."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. Zero means none at all, not even one. 2. Eleven. 3. Twenty. 4. Talk about it: five scoops — three scoops plus two more makes five. Any way your child shows it with counters counts.",
+       "Seed Addition: 1. 5 (2 + 3). 2. 6 (4 + 2). 3. 10 (6 + 4).",
+       "Scoop and Count: the last number said is the number of scoops. Whatever it is, count along and cheer — the counting is the goal, not a big number."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Counting a seed twice, or skipping one, is normal at this age. Have your child slide each counter out of the pile as it is counted, so every seed gets exactly one number.",
+       "Some children decide zero is not a number because it is nothing. Peek into the empty feeder together: zero seeds is a real number you can say, write, and count."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Count the steps from your door to the feeder, one number per step. Count back down on the way inside — counting down is a fun new trick."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "At the feeder: “How many seeds are in there right now — zero or some?” Peek together and count what you find.",
+       "Ask: “If two chickadees come and each wants two seeds, how many seeds do we need?” (Four.) Let your child build it with counters."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "Who Came to the Feeder?",
+    "page_break_before": false,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Yesterday we counted seeds. Today we count birds! Pip keeps track of every bird that visits, and she needs a helper.”",
+       "Before the graph: “Each bird picture stands for one real bird. Count the pictures in a row, and you know how many came.”",
+       "Before the Bird Count: “Set the timer for five minutes. Watch like a hawk! Tell me each kind of bird you see, and we will write the numbers.”",
+       "After the count: “Point to your biggest number. Which kind won the feeder today?”"
+      ]
+     },
+     {
+      "heading": "Today (about 35 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Window warm-up (5 minutes), the reading page (10), Who Came to Pip's Feeder? (10), and the Bird Count sheet (10). If no birds come during the count, that is fine — zero is real data. Try again later in the day."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. Data. 2. One real bird. 3. Three. 4. Talk about it: the sparrow row is longer, so it shows more. Counting the bird pictures in both rows proves it.",
+       "Who Came to Pip's Feeder?: 1. Six sparrows. 2. Sparrows came the most. 3. Blue jays came the fewest. 4. Seven cardinals and chickadees in all.",
+       "Bird Count sheet: any numbers are right, because they are what your child really saw. Look for one numeral for each kind (backwards digits are fine at this age) and a clear answer to “which kind came the most?” Zero birds means writing zeros — that is real data too."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Children mix up most with favorite. Most means the biggest number, not the bird we like best. Line up your fingers under two rows to check.",
+       "When a row is long, some children count the whole row as one thing. Touch each bird picture one at a time so every bird gets its own number."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "On the back of the Bird Count sheet, draw one bird picture for each bird seen today. Even two birds make a real picture graph."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "“Why do you think so many sparrows came?” Sparrows often travel in a little flock, so several show up at once.",
+       "“If we counted tomorrow, would we get the same numbers? What might change?” Weather, time of day, and cats in the yard all change who visits."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Bird Names and Their Sounds",
+    "page_break_before": false,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Say Pip with me: Piiiip. What sound is at the start? Today we listen for the first sound in bird names.”",
+       "Before First Sound Match: “Read each bird name. Stretch the first sound: blllue jay. Now find the letter that makes that sound.”",
+       "Before S Is for Sparrow: “This is S. Trace it with your finger first, then your crayon. S says /s/, like sparrow and seeds.”",
+       "With the mirror: “Make the /s/ sound and watch your mouth. Now try /b/. What does your mouth do differently?”"
+      ]
+     },
+     {
+      "heading": "Today (about 25 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Sound warm-up (3 minutes), the reading page (8), First Sound Match (7), and S Is for Sparrow (7). A lighter day on purpose — wiggle breaks welcome."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. /ch/, made by the letters c and h together. 2. /r/, made by the letter r. 3. Both words start with the /s/ sound. 4. Talk about it: any bird name your child loves is right — help stretch its first sound.",
+       "First Sound Match: robin — R; sparrow — S; blue jay — B; cardinal — C. Point out that the c in cardinal says /k/, not /s/.",
+       "S Is for Sparrow: no single right answer — tracing the S and hearing /s/ is the goal. Words with s hiding inside: nest, grass, birdseed."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "The letter c is slippery: it says /k/ in cardinal and teams up with h for /ch/ in chickadee. Don't drill it — just name what you notice when it comes up.",
+       "Some children say a letter's name (“ess”) when asked for its sound (/s/). Say the sound slowly and let your child copy your mouth in the mirror."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Sound hunt outside: say /r/ and hunt the yard for anything that starts with it — robin, rock, rake. Three finds wins. Then try /s/: sparrow, seeds, sky."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "“Which bird name was easiest to hear? Which one was tricky?”",
+       "Any real bird around your home counts, even crow. Pick two favorites and compare their first sounds — do they match?"
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "Pip's New Bird Station",
+    "page_break_before": false,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Big day! We are building Pip a bird station. A station is a spot with everything a bird needs. Pip is watching from the bush right now.”",
+       "While building: “Count the scoops with me. Now the water dish — shallow, so little birds can get in and out. Where could a bird hide here?”",
+       "Before Draw Your Bird Station: “Draw our real station. Use the word bank to name each part: feeder, water dish, bush, tree.”",
+       "Before Pip's Bird Book Page: “Pick your favorite bird from our week. Draw it, and we will finish the sentences together.”"
+      ]
+     },
+     {
+      "heading": "Today (about 40 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up seed drop (3 minutes), the reading page (10), building the station (10), Draw Your Bird Station (10), and Pip's Bird Book Page (7). Build the real station before the drawing pages, so the drawing has something true to copy."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. Food, water, shelter, air, and space. 2. So little birds can drink and bathe safely — deep water is hard for them to climb out of. 3. In the bush or the big tree. 4. Talk about it: pour fresh water every day, or use a heated birdbath. Any plan that keeps water coming in the cold counts.",
+       "Draw Your Bird Station: 1. feeder. 2. water dish. 3. bush. 4. tree.",
+       "Pip's Bird Book Page: no single right answer. A strong page names one bird, gives a number your child really counted (anything from 0 to 20), and names at least two needs (food, water, shelter, air, space). Write your child's words and let your child trace them."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Keep the water dish shallow — an inch or two is plenty — and swap the water often. Deep or dirty water is bad for small birds.",
+       "If air and space drop off the five-needs list, flap and breathe loudly together. It is a game, and it brings them back."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Sit by the new station with a snack and wait for the first customer. Even three minutes of watching makes the day real. Draw the first bird that comes."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "“What did we give the birds today? What did the birds give us?” Watching, drawing, and singing outside our window all count.",
+       "“Which need would be hardest for a bird to find in winter?” Water and bugs get scarce — seeds and thick bushes help."
+      ]
+     }
+    ]
+   }
+  ],
+  "summary": {
+   "heading": "By Friday, your child can",
+   "intro": "Use the prep sheet checks to see where things stand. Most children have these down by the end of the week:",
+   "items": [
+    "Name the five things a backyard bird needs — food, water, shelter, air, and space — and point to real ones outside.",
+    "Count out loud to 20, saying one number for each object.",
+    "Read and write numerals from 0 through 20. Backwards digits are normal at this age.",
+    "Add two small sets of seeds with ten frames, up to a sum of 10.",
+    "Read a picture graph: count a row, and find the most and the fewest.",
+    "Say the first sound in bird names like robin, cardinal, and sparrow, and match it to its letter."
+   ],
+   "closing": "Mark anything shaky in your check-ins, and next week will build on it. Keep the feeder filled — Pip is counting on you."
+  }
+ }
+}

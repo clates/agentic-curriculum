@@ -35,6 +35,7 @@ Running the hosted app:
 - [Recover a dead job](how-to/recover-a-dead-job.md)
 - [Read the access log](how-to/read-the-access-log.md)
 - [Handle a request to delete a family's data](how-to/handle-a-deletion-request.md)
+- [Remake the front page's sample weeks](how-to/remake-the-sample-weeks.md)
 - Deploy, roll back, rotate the CI key, move providers: [`deploy/README.md`](../deploy/README.md)
 
 Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
