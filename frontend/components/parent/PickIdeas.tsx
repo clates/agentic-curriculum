@@ -39,7 +39,7 @@ function IdeaCard({
     <label
       data-testid="idea-card"
       data-option={idea.option_id}
-      className={`block min-w-0 cursor-pointer rounded-md border-2 p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-600 ${
+      className={`block min-w-0 cursor-pointer rounded-md border-2 p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-600 ${
         checked ? 'border-primary-600 bg-primary-50' : 'border-neutral-200 bg-white'
       }`}
     >

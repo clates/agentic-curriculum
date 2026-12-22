@@ -13,7 +13,7 @@ export const dangerButton =
 
 /** A text input or select, full width. */
 export const field =
-  'mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
+  'mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600';
 
 /** The quiet link back to This week, above a screen's heading. */
 export function BackLink({ label, href = '/week' }: { label: string; href?: string }) {

@@ -15,7 +15,7 @@ their exceptions and checks, are in [Design rules](../reference/design-rules.md)
 - **Labels from the database.** A field is named for what the parent types ("First name"), not for
   the column it fills. Raw status values such as `generated` never reach the screen.
 - **Decoration standing in for content.** No gradient buttons, hover lifts, blurred scrims,
-  placeholder avatars or a large decorative "404". The Ruled Paper palette and two fonts carry the
+  placeholder avatars or a large decorative "404". The Cream and Slate palette and two fonts carry the
   look; components add colour only where it means something (primary action, danger, done).
 - **Invented numbers.** A count is only shown when it answers a question the parent has. "Active
   Students" implied tracking that doesn't exist, so it became "Students".

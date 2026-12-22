@@ -9,7 +9,7 @@ import { MAX_INTERESTS, MAX_TEXT_LENGTH } from './childLimits';
 
 export const copy = {
   // The product name, in one place: change it here and every screen and page title follows.
-  app: { name: 'CurricuLearn' },
+  app: { name: 'OtterOtter' },
   nav: {
     label: 'Main',
     thisWeek: 'This week',
@@ -39,12 +39,12 @@ export const copy = {
     signingOut: 'Signing out\u2026',
   },
   landing: {
-    metaTitle: 'CurricuLearn: printable homeschool weeks planned around each child',
+    metaTitle: 'OtterOtter: printable homeschool weeks planned around each child',
     metaDescription:
-      'Pick one of three topic ideas for each child. CurricuLearn writes the week: five days of pages to print, a teacher guide with the answers, and a prep sheet.',
+      'Pick one of three topic ideas for each child. OtterOtter writes the week: five days of pages to print, a teacher guide with the answers, and a prep sheet.',
     signIn: 'Sign in',
     title: 'Printable homeschool weeks, planned around each child',
-    lead: 'Each week, CurricuLearn offers three topic ideas built from your child\u2019s interests and the skills they\u2019re ready for. You pick one, and it writes the week with an AI service: five days of pages to print, and a teacher guide with the answers and the mistakes to watch for. Tell it how the week went, and the next week builds on it.',
+    lead: 'Each week, OtterOtter offers three topic ideas built from your child\u2019s interests and the skills they\u2019re ready for. You pick one, and it writes the week with an AI service: five days of pages to print, and a teacher guide with the answers and the mistakes to watch for. Tell it how the week went, and the next week builds on it.',
     askInvite: 'Ask for an invite',
     seeSample: 'See a sample week',
     smallGroup: 'We\u2019re starting with a small group of families.',
@@ -154,7 +154,7 @@ export const copy = {
     submit: 'Ask for an invite',
     submitting: 'Sending\u2026',
     note: 'I use this email only to send your invite. The email you sign up with is tied to your account, and you sign in with it. I read your note only to decide when to invite you.',
-    couldNotReach: 'We couldn\u2019t reach CurricuLearn just now. Please try again.',
+    couldNotReach: 'We couldn\u2019t reach OtterOtter just now. Please try again.',
     doneTitle: 'Thanks, we have your email',
     doneBody: (email: string) =>
       `We\u2019ll send an invite code to ${email} when there\u2019s a place for your family. Invites are checked weekly.`,

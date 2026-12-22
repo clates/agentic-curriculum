@@ -74,7 +74,7 @@ def test_item_refs():
         ("tChartWorksheet", lambda d: d.update(row_count=0)),
         ("featureMatrixWorksheet", lambda d: d.update(items=[])),
         ("featureMatrixWorksheet", lambda d: d.update(properties=[])),
-        ("featureMatrixWorksheet", lambda d: d.update(items=[{"name": "dict items are PIL-only"}])),
+        ("featureMatrixWorksheet", lambda d: d.update(items=[{"name": "dict items not hosted"}])),
         ("matchingWorksheet", lambda d: d.update(right_items=["just one", "two", "three"])),
         ("matchingWorksheet", lambda d: d.update(right_items=["same", "same"])),
         ("matchingWorksheet", lambda d: d.update(left_items=[], right_items=[])),

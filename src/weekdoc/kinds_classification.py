@@ -138,7 +138,7 @@ register("tChartWorksheet", TChartData, _t_chart_items)
 
 
 class FeatureMatrixData(KindData):
-    """Items are plain strings here; the PIL path's dict items are not hosted (AGENTS.md)."""
+    """Items are plain strings here; the factory dataclass's dict items are not hosted (AGENTS.md)."""
 
     title: Text
     instructions: str | None = None

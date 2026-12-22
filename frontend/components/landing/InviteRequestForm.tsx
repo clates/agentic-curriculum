@@ -113,7 +113,7 @@ export function InviteRequestForm() {
               return (
                 <label
                   key={grade}
-                  className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-600 ${
+                  className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-600 ${
                     on
                       ? 'border-primary-600 bg-primary-50 text-primary-800'
                       : 'border-neutral-400 bg-white text-neutral-800'

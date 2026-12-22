@@ -19,7 +19,7 @@ export function Choice({
 }) {
   return (
     <label
-      className={`flex min-h-14 min-w-0 cursor-pointer flex-col justify-center rounded-md border-2 px-4 py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-600 ${
+      className={`flex min-h-14 min-w-0 cursor-pointer flex-col justify-center rounded-md border-2 px-4 py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-600 ${
         checked ? 'border-primary-600 bg-primary-50' : 'border-neutral-200 bg-white'
       }`}
     >

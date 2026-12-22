@@ -1321,20 +1321,20 @@ def kind_prompt(kind: str, samples: dict[str, dict]) -> str:
     )
 
 
+# A 96x96 PNG (white waves on teal), inlined so the harness needs no imaging library.
+_FALLBACK_BADGE_PNG_B64 = (
+    "iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAABGElEQVR42u3bMQ6CMBgGUPEAelQXPYWLHtUT"
+    "4GBCiC2UlqU/ed+moR/m0UIdGC7310mWc0YACBAgQIAAAQIkgAABAgQIECBAAggQIECAAAECJIAAAQIECBAg"
+    "QIAEECBAgABFyzCO4/Th+njXjv88b+mXB+jJA1XVZX/KAXrKS6x4pgMfk5lB06sIf+NXvNePjNtTAErrsl3F"
+    "A4L2bF1i88HpnNx+mlg9dfegpa7aixClp2UftP1q7Hlw9NbTuFH8Ybc9AvrvaQdawq69CFF6/NVo3Umvv5K5"
+    "cxPRf0+xwQyyxAAB6vgmLWYQIECAAAECBAiQAAIECBAgQIAACSBAgAABAgQIkAACBAgQIECAAAESQIAAAQIU"
+    "Ll8Vy6o4PUJjawAAAABJRU5ErkJggg=="
+)
+
+
 def fallback_badge() -> str:
-    """A tiny valid PNG data URI (blue wave badge) made with Pillow, used only as fallback."""
-    import base64
-    import io
-
-    from PIL import Image, ImageDraw
-
-    im = Image.new("RGB", (96, 96), "#0e7490")
-    d = ImageDraw.Draw(im)
-    for x in range(0, 96, 24):
-        d.arc((x - 12, 40, x + 12, 70), 180, 360, fill="#ffffff", width=3)
-    buf = io.BytesIO()
-    im.save(buf, "PNG")
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    """A tiny valid PNG data URI (blue wave badge), used only as fallback."""
+    return "data:image/png;base64," + _FALLBACK_BADGE_PNG_B64
 
 
 NOT_AUTHORABLE = {

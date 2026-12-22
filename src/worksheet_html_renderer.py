@@ -27,7 +27,6 @@ import random
 import re
 from collections import Counter
 import math
-import os
 from typing import Any
 
 try:  # src/ on sys.path (scripts, the app)
@@ -2888,7 +2887,7 @@ def _render_venn_diagram(data: dict, primary: str, light: str) -> str:
 
 
 def _hw_image_html(item: dict) -> str:
-    """Image sprite (PIL _prepare_sprite) or a blank drawing placeholder."""
+    """Image sprite or a blank drawing placeholder."""
     path = item.get("image_path")
     if path:
         return f'<img class="hw-image" src="{_h(path)}" alt="{_h(item.get("text", ""))}">'
@@ -2930,7 +2929,7 @@ def _render_handwriting(data: dict, primary: str, light: str) -> str:
     rows = int(data.get("rows", 4) or 4)
     cols = int(data.get("cols", 2) or 2)
 
-    # Grid of practice cells, capped at rows*cols like the PIL renderer.
+    # Grid of practice cells, capped at rows*cols like the old image renderer.
     cells = "".join(_hw_cell(item, primary) for item in items[: rows * cols])
     grid_style = f"grid-template-columns:repeat({cols},1fr);"
 
@@ -2948,38 +2947,12 @@ def _render_handwriting(data: dict, primary: str, light: str) -> str:
 
 
 def _pc_placeholder_colors(grid_size: int) -> list[list[str]]:
-    """Deterministic diagonal-rainbow pattern for a missing/unreadable image."""
+    """Deterministic diagonal-rainbow pattern for a grid given no ``colors``."""
     n = max(1, int(grid_size))
     return [
         [_PC_PLACEHOLDER_PALETTE[(r + c) % len(_PC_PLACEHOLDER_PALETTE)] for c in range(n)]
         for r in range(n)
     ]
-
-
-def _pc_reference_colors(image_path: str | None, grid_size: int) -> list[list[str]]:
-    """Grid of hex colours sampled from *image_path* (NEAREST, like the PIL renderer).
-
-    Falls back to a deterministic placeholder pattern when the image cannot
-    be resolved or read.
-    """
-    n = max(1, int(grid_size))
-    if image_path and os.path.exists(image_path):
-        try:
-            from PIL import Image  # lazy: only needed when an image resolves
-
-            source = Image.open(image_path).convert("RGBA")
-            bg = Image.new("RGBA", source.size, "WHITE")
-            bg.alpha_composite(source)
-            pixelated = bg.resize((n, n), Image.Resampling.NEAREST)
-            px = pixelated.load()
-            return [
-                ["#{:02x}{:02x}{:02x}".format(*px[c, r][:3]) for c in range(n)] for r in range(n)
-            ]
-        except Exception as exc:
-            import logging
-
-            logging.getLogger(__name__).warning("pixel_copy: cannot read %s: %s", image_path, exc)
-    return _pc_placeholder_colors(n)
 
 
 def _svg_pixel_grid(colors: list, grid_size: int, cell_px: int) -> str:
@@ -3038,7 +3011,9 @@ def _render_pixel_copy(data: dict, primary: str, light: str) -> str:
 
     Two grids side by side: the coloured reference (left) and the blank copy
     grid (right), plus a colour legend below.  Data keys: title, instructions,
-    image_path, grid_size, day_label (injected by the dispatch wrapper).
+    colors (rows of hex strings), grid_size, day_label (injected by the dispatch
+    wrapper).  Without ``colors`` the reference shows a placeholder pattern; an
+    ``image_path`` is ignored (no image is read).
     """
     title = data.get("title", "Pixel Copy")
     instructions = _h(
@@ -3046,11 +3021,9 @@ def _render_pixel_copy(data: dict, primary: str, light: str) -> str:
             "instructions", "Look at the colors on the left. Copy them to the grid on the right!"
         )
     )
-    image_path = data.get("image_path", "")
     grid_size = int(data.get("grid_size", 24) or 24)
 
-    # Hosted weeks pass a validated ``colors`` matrix (never a path); offline callers don't.
-    ref_colors = data.get("colors") or _pc_reference_colors(image_path, grid_size)
+    ref_colors = data.get("colors") or _pc_placeholder_colors(grid_size)
     cell_px = _pc_cell_px(grid_size)
 
     ref_svg = _svg_pixel_grid(ref_colors, grid_size, cell_px)
@@ -3077,7 +3050,7 @@ def _render_pixel_copy(data: dict, primary: str, light: str) -> str:
 
 
 def _trace_row(char: str) -> str:
-    """One ruled line with four fading trace letters (PIL 'trace-a-long')."""
+    """One ruled line with four fading trace letters ('trace-a-long')."""
     chars = "".join(
         f'<span class="abc-trace-char" style="color:rgba(0,0,0,{op:.2f});">{_h(char)}</span>'
         for op in _TRACE_OPACITIES
@@ -3091,7 +3064,7 @@ def _free_line() -> str:
 
 
 def _spacing_line(letter: str) -> str:
-    """Spacing practice row of '__  __' starter blanks (PIL line 4)."""
+    """Spacing practice row of '__  __' starter blanks."""
     pairs = "".join("<span>__&nbsp;&nbsp;__</span>" for _ in range(8))
     return (
         f'<div class="abc-practice-label">Write {_h(letter)} {_h(letter.lower())} '
@@ -3116,7 +3089,7 @@ def _render_alphabet(data: dict, primary: str, light: str) -> str:
     Data keys: letter, starting_words, containing_words,
     character_image_path (optional), title, instructions, day_label.
     """
-    # Factory upper-cases the letter; normalize raw data the same way (PIL parity).
+    # Factory upper-cases the letter; normalize raw data the same way.
     letter = str(data.get("letter", "A") or "A")[:1].upper()
     starting_words = list(data.get("starting_words", []) or [])
     containing_words = list(data.get("containing_words", []) or [])
@@ -3195,7 +3168,7 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
         image_path = step.get("image_path")
 
         # Number box: filled with the correct order in answer-key mode,
-        # blank otherwise (mirrors the PIL renderer).
+        # blank otherwise (mirrors the old image renderer).
         num_inner = ""
         num_cls = "seq-num"
         if show_answers and correct_order is not None:
@@ -3246,7 +3219,7 @@ def _fib_segment_fields(seg: Any) -> tuple[str | None, int | None, bool]:
 def _render_fill_in_the_blank(data: dict, primary: str, light: str) -> str:
     """Render a fill-in-the-blank worksheet as an HTML fragment.
 
-    Mirrors the PIL renderer: text flows inline, each gap is an underlined
+    Mirrors the old image renderer: text flows inline, each gap is an underlined
     slot with its gray "(n)" number above the line, newline segments become
     paragraph breaks, and the word bank appears as a dashed box of shuffled
     tiles below the passage. With show_answers, each gap slot carries the
@@ -3371,7 +3344,7 @@ def _render_story_map(data: dict, primary: str, light: str) -> str:
 
 
 def _fmt_num(value: float) -> str:
-    """Format a tick value the same way the PIL renderer labels ticks."""
+    """Format a tick value the same way the old image renderer labelled ticks."""
     return str(int(value)) if float(value) == int(value) else str(value)
 
 
@@ -3402,7 +3375,7 @@ def _svg_number_line(task: Any, show_answers: bool, primary: str) -> str:
     hidden = [float(x) for x in _task_get(task, "hidden_positions", []) or []]
     marks = [float(x) for x in _task_get(task, "mark_positions", []) or []]
 
-    # Tick values — same drift-guarded loop as the PIL renderer.
+    # Tick values — same drift-guarded loop as the old image renderer.
     positions: list[float] = []
     val = start
     while val <= end + step * 0.001:
@@ -3561,7 +3534,7 @@ def _diagram_html(labels: list[dict], image_path: str | None, primary: str) -> s
     else:
         inner = '<div class="ld-diagram-placeholder">[ Diagram ]</div>'
 
-    # Numbered callout circles spread across the box, mirroring the PIL layout
+    # Numbered callout circles spread across the box, mirroring the old image layout
     n = len(labels)
     dots: list[str] = []
     for idx, lbl in enumerate(labels):
@@ -4131,7 +4104,7 @@ _RENDERERS = {
     "twoOperandWorksheet": _render_two_operand,
     "letterWorksheet": _render_letter,
     "prepCheckList": _render_prep_check_list,
-    "mathWorksheet": _render_two_operand,  # legacy PIL math → HTML two-operand
+    "mathWorksheet": _render_two_operand,  # legacy math kind → HTML two-operand
 }
 
 #: Worksheet kinds that have an HTML renderer.

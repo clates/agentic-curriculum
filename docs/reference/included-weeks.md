@@ -14,12 +14,11 @@ goes to `<theme>_week_series/` at the repo root, which git ignores.
 | `generate_money_week_series.py` | K–1 | Math, social studies | Printable packet and teacher guide |
 | `generate_game_theory_week_series.py` | 1–2 | Games, logic, math | Printable packet and teacher guide. Each day is built around a family game |
 | `generate_test_taking_strategies_series.py` | K–1 | Study skills | Printable packet and teacher guide. Two days, not five |
-| `generate_biomes_week_series.py` | 1 | Science | PNG and PDF worksheets |
-| `generate_math_week_series.py` | K–1 | Mathematics | PNG and PDF worksheets |
-| `generate_motion_week_series.py` | K–1 | Science | PNG and PDF worksheets |
+| `generate_math_week_series.py` | K–1 | Mathematics | None (archived) |
+| `generate_motion_week_series.py` | K–1 | Science | None (archived) |
 
 The first seven use the current packet format and can be read without running anything in
-[`examples/`](../../examples/). The last three are older: they write separate image files.
+[`examples/`](../../examples/). The last two were archived when the image renderer was removed: they print a notice and exit.
 
 `scripts/` also holds earlier themed sets (Minecraft, Star Wars, phonics, farm animals and others)
 written before `/generate-week` existed. They run, but don't follow the current structure.

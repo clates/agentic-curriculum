@@ -5,10 +5,11 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/lib/api';
 import { copy } from '@/lib/copy';
+import { BrandName } from '@/components/ui/BrandName';
 import { field, primaryButton } from '@/components/parent/classes';
 
 const linkButton =
-  'text-primary-700 min-h-11 font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
+  'text-primary-700 min-h-11 font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600';
 
 /** What to tell the person for a refused call. A 400 may carry a plain sentence from the server;
  * a 503 means the server is up but busy, which is not the same as not reaching it. */
@@ -31,8 +32,8 @@ function Page({ title, intro, children }: { title: string; intro: string; childr
   return (
     <div className="bg-background min-h-screen">
       <main id="main" className="mx-auto max-w-sm px-4 py-12">
-        <Link href="/" className="text-primary-700 text-xl font-semibold">
-          {copy.app.name}
+        <Link href="/" className="text-primary-700 inline-flex text-xl font-semibold">
+          <BrandName />
         </Link>
         <h1 className="text-foreground mt-6 text-2xl font-semibold">{title}</h1>
         <p className="mt-2 text-neutral-700">{intro}</p>

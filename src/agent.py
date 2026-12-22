@@ -47,7 +47,7 @@ RESOURCE_GUIDANCE = """If a printable worksheet would measurably help the lesson
 
 Choose the type that best reinforces the lesson objective. Err on the side of generating more worksheets rather than fewer — human discretion will trim what isn't needed. A multi-topic or longer session should have several; even a focused lesson benefits from reinforcement variety.
 
-MATH (rendered as print-ready PDF via Pillow):
+MATH:
 1. `mathWorksheet` — vertical two-operand math drill.
    Requires: `problems` list (each: `operand_one`, `operand_two`, `operator`: "+" or "-").
    Optional: `title`, `instructions`.
