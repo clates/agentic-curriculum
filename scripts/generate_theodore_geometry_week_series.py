@@ -37,7 +37,7 @@ Standards (Virginia SOL, Math, Grade K):
   Friday    -- capstone review of K.k.10, K.k.12, K.k.13, K.k.2
 
 Bonus backup activities: 4 real vehicle-brand logos/emblems, converted to coloring-page line art
-(PIL grayscale + CONTOUR filter) and embedded as base64 data URIs so this script fully reproduces
+(grayscale + contour filter, done once when the week was written) and embedded as base64 data URIs so this script fully reproduces
 the week offline with no network dependency. Personal, non-commercial, non-distributed home use.
 Sources (Wikimedia Commons, licence-checked at fetch time):
   - Mack Trucks badge photo -- CC BY-SA 4.0, "Mack Truck Logo.jpg"

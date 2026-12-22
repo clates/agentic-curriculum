@@ -35,7 +35,7 @@ class WorksheetArtifactPlan:
     kind: str
     filename_hint: str
     metadata: dict
-    # Set for Pillow-rendered types (mathWorksheet, readingWorksheet fallback)
+    # Set for factory-built types (mathWorksheet); the agent has no renderer for these
     worksheet: Worksheet | ReadingWorksheet | None = None
     # Set for HTML-rendered types; passed directly to worksheet_html_renderer
     html_data: dict | None = None
@@ -97,7 +97,7 @@ _HTML_KINDS = (
     "wordSortWorksheet",
     "writingScaffoldWorksheet",
     "tChartWorksheet",
-    # Ported from PIL → HTML (PR #113)
+    # Ported to HTML from the old image renderer (PR #113)
     "vennDiagramWorksheet",
     "handwritingWorksheet",
     "pixelCopyWorksheet",
@@ -119,7 +119,7 @@ def build_worksheets_from_requests(
     plans: List[WorksheetArtifactPlan] = []
     errors: List[WorksheetRequestError] = []
 
-    # Pillow-rendered
+    # Factory-built (no HTML plan; see WorksheetArtifactPlan.worksheet)
     if resources.mathWorksheet:
         try:
             plans.append(_build_math_worksheet(resources.mathWorksheet))

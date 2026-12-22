@@ -34,9 +34,8 @@ class TenFrameProblem:
     label: str = ""  # optional story context, e.g. "Sam has 8 red marbles..."
     fill_a: str = "black"  # counter style for frame A: CSS color or emoji
     fill_b: str = "black"  # counter style for frame B: CSS color or emoji
-    # A fill is a CSS color name/hex (rendered as a colored dot in every
-    # renderer) or an emoji character (rendered as a glyph in HTML; PIL
-    # has no emoji font and falls back to a black dot).
+    # A fill is a CSS color name/hex (rendered as a colored dot) or an emoji
+    # character (rendered as a glyph).
 
     @property
     def total(self) -> int:

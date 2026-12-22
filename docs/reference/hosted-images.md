@@ -33,7 +33,7 @@ Colours: `#rrggbb` only.
 | `pictureSequenceWorksheet` | emoji cards |
 | `vennDiagramWorksheet`, `storyMapWorksheet` | text only |
 | `labeledDiagramWorksheet` | without `image_path`: a numbered, framed diagram box the child draws in or glues a picture into |
-| PIL or raster art (photos, logos, `image_path` on handwriting or labeled diagrams) | not hosted |
+| Raster art (photos, logos, `image_path` on handwriting or labeled diagrams) | not hosted |
 
 ## Answer fields
 

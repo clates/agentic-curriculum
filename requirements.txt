@@ -11,9 +11,6 @@ openai>=3.74.1,<4.0.0
 # Pydantic is a dependency of FastAPI but explicitly listed for clarity
 pydantic>=2.14.4,<3.0.0
 
-# Worksheet rendering helpers (13.x carries the fixes for the 10.x advisories)
-Pillow>=13.0.0,<14.0.0
-
 # IANA timezone data for the scheduler's family-local windows (zoneinfo)
 tzdata>=2026.6
 

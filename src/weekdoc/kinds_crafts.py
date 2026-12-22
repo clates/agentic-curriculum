@@ -4,10 +4,9 @@ How the server produces these deterministically, with no model-written code and 
 
 * **pixelCopyWorksheet** is a validated color matrix (``colors``: n x n hex strings, n in
   4..32, at most 6 distinct colors, at least 2). The renderer turns the matrix into inline SVG
-  (``_svg_pixel_grid``). The offline renderer's ``image_path`` (a server file read, sampled
-  with Pillow) is NOT a hosted field: the model forbids it, so a hosted week can never make the
-  server open a path. The renderer has one additive hook: a ``colors`` matrix in the data wins
-  over ``image_path``. Offline callers never pass ``colors``, so their output is unchanged.
+  (``_svg_pixel_grid``). ``image_path`` is NOT a hosted field: the model forbids it, so a hosted
+  week can never name a server path. The renderer reads no image files either: a page without
+  ``colors`` gets a placeholder pattern.
 * **colorTask** pairs a figure with a color key. The renderer recurses into ``_render_block``
   for the figure, so the figure here is a closed, validated union of the five procedural
   figures (strips, circles, area, number line, hearts), each drawn by CSS/HTML from numbers.

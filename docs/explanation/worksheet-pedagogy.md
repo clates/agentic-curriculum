@@ -171,9 +171,9 @@ A guide to the 14 printable worksheet types available in this system. Each entry
 
 ## 8. Pixel Copy (`pixel_copy`)
 
-**What it is:** A source image is rendered as a pixelated grid on the left; students reproduce the color pattern in a blank grid on the right using colored pencils or markers.
+**What it is:** A small coloured picture, given as a grid of colours, is shown on the left; students reproduce the color pattern in a blank grid on the right using colored pencils or markers.
 
-**Key parameters:** `image_path`, `grid_size` (cells per side), `title`, `instructions`
+**Key parameters:** `colors` (rows of hex colours), `grid_size` (cells per side), `title`, `instructions`
 
 **Strengths**
 - Develops fine motor control and visual-spatial reasoning simultaneously.
@@ -185,7 +185,7 @@ A guide to the 14 printable worksheet types available in this system. Each entry
 **Weaknesses**
 - Contains no academic content on its own; it is a motor/perceptual skill activity rather than a subject-matter learning tool.
 - Requires colored pencils or markers — a materials dependency that may not always be available.
-- Grid accuracy depends heavily on the source image and grid resolution; a poorly chosen image produces an unrecognizable result that reduces motivation.
+- Grid accuracy depends heavily on the chosen picture and grid resolution; a poorly chosen picture produces an unrecognizable result that reduces motivation.
 - Does not produce any text or demonstrable content knowledge.
 - Scaling up `grid_size` increases fine motor demand significantly; an inappropriate grid size makes the task either trivial or tediously difficult.
 

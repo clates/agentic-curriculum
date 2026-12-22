@@ -21,7 +21,7 @@ Hosted with a limit
     is the extension point if the product wants pre-drawn diagrams; none ships today.
 
 Not hosted
-    Anything needing a raster image (PIL-made art, photos, logos, ``image_path`` on the
+    Anything needing a raster image (generated art, photos, logos, ``image_path`` on the
     handwriting/labeled kinds): it cannot be produced deterministically from structured data.
 
 Answer keys: ``show_answers`` and the per-field answer slots that only print in answer mode

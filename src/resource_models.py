@@ -278,7 +278,7 @@ class TChartWorksheetRequest(_Strict):
 class ResourceRequests(_Strict):
     """Wrapper that mirrors daily_plan[n].resources."""
 
-    # Pillow-rendered (fallback for types without HTML renderer)
+    # Factory-built two-operand drill (no html_data plan)
     mathWorksheet: Optional[MathWorksheetRequest] = Field(default=None)
 
     # HTML-rendered worksheet types
