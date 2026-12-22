@@ -268,20 +268,6 @@
         "fill_b": "#e6b422"
        },
        {
-        "addend_a": 3,
-        "addend_b": 3,
-        "label": "seeds on the ground",
-        "fill_a": "#a0522d",
-        "fill_b": "#e6b422"
-       },
-       {
-        "addend_a": 5,
-        "addend_b": 2,
-        "label": "seeds for the cardinal",
-        "fill_a": "#a0522d",
-        "fill_b": "#e6b422"
-       },
-       {
         "addend_a": 6,
         "addend_b": 4,
         "label": "seeds in the dish",
@@ -302,14 +288,6 @@
       },
       {
        "item_ref": "problems.2",
-       "answer": "6"
-      },
-      {
-       "item_ref": "problems.3",
-       "answer": "7"
-      },
-      {
-       "item_ref": "problems.4",
        "answer": "10"
       }
      ]
@@ -1022,7 +1000,7 @@
       "style": "answer",
       "paragraphs": [
        "Reading page: 1. Zero means none at all, not even one. 2. Eleven. 3. Twenty. 4. Talk about it: five scoops — three scoops plus two more makes five. Any way your child shows it with counters counts.",
-       "Seed Addition: 1. 5 (2 + 3). 2. 6 (4 + 2). 3. 6 (3 + 3). 4. 7 (5 + 2). 5. 10 (6 + 4).",
+       "Seed Addition: 1. 5 (2 + 3). 2. 6 (4 + 2). 3. 10 (6 + 4).",
        "Scoop and Count: the last number said is the number of scoops. Whatever it is, count along and cheer — the counting is the goal, not a big number."
       ]
      },

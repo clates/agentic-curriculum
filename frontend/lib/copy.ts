@@ -84,11 +84,34 @@ export const copy = {
         body: 'What to gather before Monday, and a few quick checks to do with your child.',
       },
     ],
-    sampleTitle: 'A sample week: weather, for kindergarten and first grade',
+    sampleTitle: 'Sample weeks',
     sampleBody:
-      'This sample has the child\u2019s pages and the teacher guide. Open them to read or print.',
+      'Each sample is a week the app wrote for a made-up child. We checked every page and fixed the mistakes we found before putting it here. Open the pages to read or print them.',
+    samples: [
+      {
+        slug: 'kindergarten-backyard-birds',
+        title: 'Kindergarten: Backyard Birds',
+        subjects: 'Science, math and reading. A grown-up reads every page aloud.',
+      },
+      {
+        slug: 'grade-2-frogs',
+        title: 'Grade 2: Frogs',
+        subjects: 'Science, math, reading and writing.',
+      },
+      {
+        slug: 'grade-4-moon-base',
+        title: 'Grade 4: Moon Base',
+        subjects: 'Science and math.',
+      },
+      {
+        slug: 'grade-7-food-truck',
+        title: 'Grade 7: Run a Food Truck',
+        subjects: 'Economics, math and persuasive writing.',
+      },
+    ],
     samplePages: 'The child\u2019s pages',
     sampleGuide: 'The teacher guide',
+    samplePrep: 'The prep sheet',
     progressTitle: 'How each child is doing',
     progressBody:
       'For each child you see what they have down, what is still shaky and what comes next, subject by subject.',

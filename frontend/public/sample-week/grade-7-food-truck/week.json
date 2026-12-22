@@ -32,7 +32,7 @@
       "title": "Bea's Big Choice",
       "passage_title": "Meet Chef Bea",
       "instructions": "Before reading: Go to the kitchen. Pick two snacks you like. You can have only one today. Choose one now, and keep the other one in your head. You will need it after the reading.",
-      "passage": "Meet Chef Bea. Beatriz Ruiz — everyone calls her Chef Bea — owns one small food truck. Its name is The Rolling Sizzle. Bea runs the whole truck by herself. She cooks. She sells. She keeps every number in a beat-up notebook she calls her truck book.\n\nBea's truck is small. Four burners. One griddle. One little cooler. Her lunch rush is two hours long. Her budget is thin.\n\nThat is scarcity. Scarcity means you cannot have or do everything you want. There is never enough time, money, or room. Bea cannot serve every dish in town. She cannot cook every hour of the day. She must choose.\n\nHer notebook has a list. Tacos? Breakfast burritos? A soup cart? On her old corner, tacos sold best. So Bea chose tacos. She let the breakfast burrito cart go.\n\nEconomists have a name for what you let go. Opportunity cost. The opportunity cost of a choice is the best thing you gave up to get it. Bea chose tacos. Her opportunity cost was the breakfast cart she did not start.\n\nEvery choice has one. Choose tacos, give up burritos. Park downtown, give up the ballpark. Spend on a bigger griddle, give up the second cooler.\n\n“Tacos first,” Bea writes. “Everything else waits its turn.”",
+      "passage": "Meet Chef Bea. Beatriz Ruiz — everyone calls her Chef Bea — owns one small food truck. Its name is The Rolling Sizzle. Bea runs the whole truck by herself. She cooks. She sells. She keeps every number in a beat-up notebook she calls her truck book. (Bea, her truck and her numbers are made up.)\n\nBea's truck is small. Four burners. One griddle. One little cooler. Her lunch rush is two hours long. Her budget is thin.\n\nThat is scarcity. Scarcity means you cannot have or do everything you want. There is never enough time, money, or room. Bea cannot serve every dish in town. She cannot cook every hour of the day. She must choose.\n\nHer notebook has a list. Tacos? Breakfast burritos? A soup cart? On her old corner, tacos sold best. So Bea chose tacos. She let the breakfast burrito cart go.\n\nEconomists have a name for what you let go. Opportunity cost. The opportunity cost of a choice is the best thing you gave up to get it. Bea chose tacos. Her opportunity cost was the breakfast cart she did not start.\n\nEvery choice has one. Choose tacos, give up burritos. Park downtown, give up the ballpark. Spend on a bigger griddle, give up the second cooler.\n\n“Tacos first,” Bea writes. “Everything else waits its turn.”",
       "vocabulary": [
        {
         "term": "scarcity",
@@ -188,7 +188,7 @@
      "data": {
       "title": "Scale Up the Recipe",
       "passage_title": "Bea's Notebook, Page 2: The Forty-Taco Order",
-      "instructions": "Before reading: Find a box or bag of food in the kitchen. Find the word serving on the label. Say out loud how much one serving is. That word is about to matter a lot.",
+      "instructions": "Before reading: Find the word serving on a food label and say how much one serving is.",
       "passage": "Bea's phone buzzes at 7:04 a.m. An office three blocks away wants 40 tacos for a noon party.\n\nBea smiles. Then she reads her recipe card, and the smile slips. The card feeds four.\n\nHer recipe for 4 servings: 1 pound of beef, 8 tortillas, 2 tomatoes, 1 cup of salsa.\n\n“No panic,” she writes. “Just multiply.”\n\nThis is scaling up. To scale a recipe, multiply every ingredient by the same number. Forty servings is ten times four servings. So every ingredient gets times ten.\n\n 1 pound of beef × 10 = 10 pounds\n 8 tortillas × 10 = 80 tortillas\n 2 tomatoes × 10 = 20 tomatoes\n 1 cup of salsa × 10 = 10 cups\n\nSame recipe. Same taste. Ten times the food. Every part grows by the same number, so the ratios stay equal. Two equal ratios make a proportion, like 1 pound of beef for 4 servings and 10 pounds for 40 servings.\n\nThen Bea shops. On the shelf: tortilla packs. Twelve tortillas cost $3.00. The big pack holds 24 tortillas for $4.80. Bea hunts for the unit price. A unit rate is the cost (or amount) of exactly one thing. One tortilla from the 12-pack: $3.00 ÷ 12 = $0.25. One tortilla from the 24-pack: $4.80 ÷ 24 = $0.20.\n\nSame tortillas. The big pack charges less for one. Bea takes the big pack.\n\n“Cooking is math you can eat,” she writes.",
       "vocabulary": [
        {
@@ -353,8 +353,8 @@
      "data": {
       "title": "The Break-Even Plan",
       "passage_title": "Bea's Notebook, Page 3: The Fair Fee",
-      "instructions": "Before reading: Say out loud one thing a food truck must pay for before the first customer ever shows up. Then guess how many tacos a truck must sell before it earns any money at all. Keep your guess — the reading will test it.",
-      "passage": "The county fair is coming. A food truck gets a spot for a permit fee: $40 for the weekend. Bea pays that before she sells one single taco.\n\nEach taco costs Bea $1 to make. Tortilla, meat, salsa. She sells it for $4. So each taco leaves $3 in her pocket.\n\nBea writes it down:\n\n Cost per taco: $1. Price: $4. Profit per taco: $3. Fair fee: $40, paid first.\n\nHer goal: end the fair with $80 of profit. How many tacos does that take?\n\n“Algebra time,” says Bea.\n\nShe calls the mystery number x.\n\n x = tacos sold at the fair\n\nEach taco brings $3, so x tacos bring 3x dollars. Then subtract the $40 fee. She wants $80 left.\n\n 3x - 40 = 80\n\nThis is a two-step equation. Two moves will free x.\n\nMove one: add 40 to both sides. An equals sign means both sides match, so they must stay matched.\n\n 3x - 40 + 40 = 80 + 40\n 3x = 120\n\nMove two: divide both sides by 3.\n\n x = 120 ÷ 3\n x = 40\n\nForty tacos. Bea checks it: 40 × $3 = $120. Then $120 - $40 = $80. Goal met.\n\nOne more line goes in the book. “Sell 13 tacos and I lose a dollar. 13 × 3 = 39, and 39 - 40 = -1. Sell 14 and I turn the corner.” The point where money coming in equals money going out is called break-even. For this fair, that point is 40 ÷ 3 = 13.33 tacos, so fourteen real tacos.",
+      "instructions": "Before reading: Name one cost a food truck pays before its first sale, and guess how many tacos it must sell.",
+      "passage": "The county fair is coming. A food truck gets a spot for a permit fee: $40 for the weekend. Bea pays that before she sells one single taco.\n\nEach taco costs Bea $1 to make. Tortilla, meat, salsa. She sells it for $4. So each taco leaves $3 in her pocket.\n\nHer goal: end the fair with $80 of profit. How many tacos does that take? She calls the mystery number x: x = tacos sold at the fair.\n\nEach taco brings $3, so x tacos bring 3x dollars. Then subtract the $40 fee. She wants $80 left.\n\n 3x - 40 = 80\n\nThis is a two-step equation. Move one: add 40 to both sides. An equals sign means both sides match, so they must stay matched.\n\n 3x - 40 + 40 = 80 + 40\n 3x = 120\n\nMove two: divide both sides by 3.\n\n x = 120 ÷ 3\n x = 40\n\nForty tacos. Bea checks it: 40 × $3 = $120. Then $120 - $40 = $80. Goal met.\n\nOne more line goes in the book. “Sell 13 tacos and I lose a dollar. 13 × 3 = 39, and 39 - 40 = -1. Sell 14 and I turn the corner.” The point where money coming in equals money going out is called break-even. For this fair, that point is 40 ÷ 3 = 13.33 tacos, so fourteen real tacos.",
       "vocabulary": [
        {
         "term": "equation",
@@ -380,11 +380,11 @@
        },
        {
         "prompt": "Solve 3x - 40 = 80. Show both moves in your notebook, then write the answer here.",
-        "response_lines": 3
+        "response_lines": 2
        },
        {
         "prompt": "Bea says 14 tacos turns the corner. Use the equation 3x - 40 = 0 to find the exact break-even number of tacos.",
-        "response_lines": 3
+        "response_lines": 2
        },
        {
         "prompt": "LET'S DISCUSS: It rains all weekend, and Bea sells only 10 tacos. Does she make money or lose money? How much, and how do you know?",
@@ -516,7 +516,7 @@
      "data": {
       "title": "Three Trucks, Three Rules",
       "passage_title": "Bea's Notebook, Page 4: The Corner Market",
-      "instructions": "Before reading: Look at two foods in your kitchen. Say one rule you can tell the government makes about food. Then say who picked what your family ate for dinner last night.",
+      "instructions": "Before reading: Name one rule the government makes about food, and say who picked last night's dinner.",
       "passage": "11:55 a.m. One corner downtown. Three food trucks in a row. The Rolling Sizzle sells tacos. Bun Brothers sells burgers. Casa Verde sells smoothies. All three want the same lunch crowd.\n\nThat is competition: sellers trying to win the same buyers. Each truck tries to win you. Better food. Lower prices. Faster lines. New ideas.\n\nNobody orders these trucks around. Bea picks tacos because people buy them. Bun Brothers picks burgers. Casa Verde picks smoothies. The trucks set their own prices too. Charge too much, and buyers walk two steps to the next truck.\n\nA market is any place buyers and sellers meet, and this corner works like a free market. In a free market, buyers and sellers make the choices: what to sell, what to charge, which job to take.\n\nThe corner changes fast, because everyone wants an edge. Bea's mango salsa is an innovation — a new idea no other truck has. Her faster folding line is productivity — more tacos from the same ten minutes. In a free market, better ideas and faster work win customers.\n\nNow imagine a different set of rules. In a command economy, the government makes the big choices: what gets made, what it costs, who works which job. The corner would get orders: “You sell rice. You sell soup. You, report to the cannery.” No truck picks anything.\n\nMost real countries are not one or the other. They are mixed economies. People pick their own work, and owners pick their menus and prices. The government adds rules where safety and fairness matter. Bea chooses her menu. Bea sets her prices. But Bea needs a city health permit, and her food must pass inspection.\n\n“Three trucks, one corner,” Bea writes. “The market picks the winners. I just have to be worth picking.”",
       "vocabulary": [
        {
@@ -539,7 +539,7 @@
       "questions": [
        {
         "prompt": "In a free market, who decides what the trucks sell and what they charge?",
-        "response_lines": 2
+        "response_lines": 1
        },
        {
         "prompt": "Name one way competition pushed Bea to get better. Is it innovation or productivity?",
@@ -547,7 +547,7 @@
        },
        {
         "prompt": "List two big choices the government makes in a command economy.",
-        "response_lines": 2
+        "response_lines": 1
        },
        {
         "prompt": "LET'S DISCUSS: Is the city in Bea's story a free market, a command economy, or a mixed economy? Give one piece of proof from the passage.",
@@ -664,7 +664,7 @@
         "response_lines": 1
        },
        {
-        "prompt": "Bea earns $2 of profit on each lemonade. What was her lemonade profit on Saturday?",
+        "prompt": "Bea earns $0.50 of profit on each lemonade. What was her lemonade profit on Saturday?",
         "response_lines": 1
        },
        {
@@ -688,7 +688,7 @@
       },
       {
        "item_ref": "questions.3",
-       "answer": "40"
+       "answer": "10"
       },
       {
        "item_ref": "questions.4",
@@ -712,8 +712,8 @@
      "data": {
       "title": "The Big Pitch",
       "passage_title": "Bea's Notebook, Page 5: The Loan",
-      "instructions": "Before reading: Say out loud one thing you are great at. Then say one fact that proves it. You just made a claim and gave evidence. Today Bea does it for money.",
-      "passage": "There it is, in the restaurant-supply store window: a griddle with two flat tops. Price tag: $2,000.\n\nBea's savings: $312 and a dream.\n\nSo she does what business owners do. She asks for a loan.\n\nA bank does not lend money for a smile. A loan officer listens for one thing: a reason to say yes. Bea has to persuade. To persuade is to win someone over with good reasons, not with begging.\n\nHer truck book holds the recipe — not for food, for a pitch:\n\n A claim: one clear sentence with your point of view.\n Evidence: numbers and facts that back the claim.\n Reasoning: words like because, so, and therefore that tie the evidence to the claim.\n\nHere is Bea's pitch:\n\n“Please lend The Rolling Sizzle $2,000. We will pay it back before summer ends. On a busy Saturday I sell about 60 tacos. Each one costs $1 to make and sells for $4, so I clear $3 on every taco. That is about $180 on a busy day, so twelve busy days cover your $2,000. My customers come back too — half my lunch crowd orders twice a month. Because my costs are low and my crowd is loyal, paying you back is not a hope. It is a plan.”\n\nRead that pitch again. The first sentence is her claim. The numbers are her evidence: 60 tacos, $1 and $4, $3 a taco, $180 a day, twelve days. The sentences that lean on so and because are her reasoning, tying the evidence to the claim.\n\nThe loan officer taps her pen. “What if it rains all summer?”\n\n“Then I sell soup from the same truck,” says Bea. “My menu can change. My plan can too.”\n\nThe pen stops tapping. It starts writing.",
+      "instructions": "Before reading: Say one thing you are great at and one fact that proves it. That is a claim and its evidence.",
+      "passage": "There it is, in the restaurant-supply store window: a griddle with two flat tops. Price tag: $2,000.\n\nBea's savings: $312 and a dream.\n\nSo she does what business owners do. She asks for a loan.\n\nA bank does not lend money for a smile. A loan officer listens for one thing: a reason to say yes. Bea has to persuade. To persuade is to win someone over with good reasons, not with begging.\n\nHer truck book holds the recipe — not for food, for a pitch:\n\n A claim: one clear sentence with your point of view.\n Evidence: numbers and facts that back the claim.\n Reasoning: words like because, so, and therefore that tie the evidence to the claim.\n\nHere is Bea's pitch:\n\n“Please lend The Rolling Sizzle $2,000. We will pay it back before summer ends. On a busy Saturday I sell about 60 tacos. Each one costs $1 to make and sells for $4, so I clear $3 on every taco. That is about $180 on a busy day, so twelve busy days cover your $2,000. My customers come back too — half my lunch crowd orders twice a month. Because my costs are low and my crowd is loyal, paying you back is not a hope. It is a plan.”\n\nThe loan officer taps her pen. “What if it rains all summer?”\n\n“Then I sell soup from the same truck,” says Bea. “My menu can change. My plan can too.”\n\nThe pen stops tapping. It starts writing.",
       "vocabulary": [
        {
         "term": "claim",
@@ -735,11 +735,11 @@
       "questions": [
        {
         "prompt": "What is Bea's claim? Write it in your own words.",
-        "response_lines": 2
+        "response_lines": 1
        },
        {
         "prompt": "List three pieces of evidence in Bea's pitch.",
-        "response_lines": 3
+        "response_lines": 2
        },
        {
         "prompt": "Find her reasoning. Which connecting words does she use to tie evidence to the claim?",
@@ -843,37 +843,37 @@
        {
         "label": "The name of my truck",
         "starter": "My food truck will be called",
-        "lines": 2
+        "lines": 1
        },
        {
         "label": "My claim",
         "starter": "My truck is a smart bet because",
-        "lines": 3
+        "lines": 2
        },
        {
         "label": "Evidence one: my numbers",
         "starter": "My best item will cost about",
-        "lines": 3
+        "lines": 2
        },
        {
         "label": "Evidence two: my crowd",
         "starter": "My customers will come back because",
-        "lines": 3
+        "lines": 2
        },
        {
         "label": "Evidence three: my proof",
         "starter": "I already know people like my food because",
-        "lines": 3
+        "lines": 2
        },
        {
         "label": "My reasoning",
         "starter": "Those numbers matter because",
-        "lines": 4
+        "lines": 3
        },
        {
         "label": "My ask",
         "starter": "So I am asking for",
-        "lines": 3
+        "lines": 2
        }
       ]
      },
@@ -1281,7 +1281,7 @@
       "paragraphs": [
        "Reading page: 1. The buyers and sellers themselves — owners pick menus and prices, buyers pick where to spend. Not the government. 2. The mango salsa is innovation, or the faster line is productivity; either one, named correctly, counts. 3. Any two: what gets made, what things cost, who works which job. 4. Discuss: a mixed economy — free choices plus rules, proven by the health permit and inspections.",
        "Which Rules Where?: rows 1, 3, and 5 get free market and mixed. Rows 2 and 6 get command only. Rows 4 and 7 get mixed only.",
-       "One Saturday at The Rolling Sizzle: 1. Tacos, 60 sold. 2. 3 times as many. 3. 15 more churros. 4. $40 of lemonade profit. 5. 6 trays."
+       "One Saturday at The Rolling Sizzle: 1. Tacos, 60 sold. 2. 3 times as many. 3. 15 more churros. 4. $10 of lemonade profit. 5. 6 trays."
       ]
      },
      {
