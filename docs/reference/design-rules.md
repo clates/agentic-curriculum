@@ -50,4 +50,4 @@ The summary rule: if a choice exists only to show that it could be made, delete 
 lines. For a real exception, put a comment containing `design-rules: allow` and the reason on the
 line or the line above (a toast or dialog with `shadow-lg` needs one). The older desktop screens
 (Dashboard, Students, Plans, Progress Map) are not covered by either lint; they show only with the
-login off.
+login off, except the Progress Map, which opens in the parent shell when the login is on.
