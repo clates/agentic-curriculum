@@ -63,6 +63,23 @@ test.describe('The front page', () => {
     await expectNoHorizontalScroll(page, 'front page');
   });
 
+  test('on a phone the page pictures scroll sideways in their own band, by keyboard too', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/');
+    const strip = page.getByRole('region', { name: 'Grade 2: Frogs' });
+    await expect(strip.getByRole('img')).toHaveCount(6);
+    const wider = await strip.evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(wider, 'the strip is wider than a phone, so it scrolls inside its band').toBe(true);
+    await expectNoHorizontalScroll(page, 'front page with the strip');
+    await strip.focus();
+    await expect(strip).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expectNoViolations(page);
+  });
+
   test('a visitor sees who runs it, in his words, and can write to him', async ({ page }) => {
     await page.goto('/');
     const about = page.getByRole('region', { name: 'Why I built this' });

@@ -109,21 +109,31 @@ export function Landing() {
 
         <div className="border-y border-neutral-200 bg-white">
           <Section id="print" title={t.printTitle} className={`${wrap} py-12`}>
-            <p className="text-foreground mt-5 font-semibold">{t.stripWeek}</p>
-            <ul className="mt-3 flex gap-4 overflow-x-auto pb-2">
-              {strip.map((page) => (
-                <li key={page.src} className="w-36 shrink-0 sm:w-40">
-                  <Image
-                    src={page.src}
-                    alt={t.stripAlt(page.label)}
-                    width={480}
-                    height={621}
-                    className={`${paper} w-full`}
-                  />
-                  <p className="mt-2 text-neutral-700">{page.label}</p>
-                </li>
-              ))}
-            </ul>
+            <p id="strip-week" className="text-foreground mt-5 font-semibold">
+              {t.stripWeek}
+            </p>
+            {/* On a phone the strip scrolls sideways; tabIndex lets a keyboard reach and scroll it. */}
+            <div
+              role="region"
+              aria-labelledby="strip-week"
+              tabIndex={0}
+              className="focus-visible:outline-accent-600 mt-3 overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <ul className="flex gap-4">
+                {strip.map((page) => (
+                  <li key={page.src} className="w-36 shrink-0 sm:w-40">
+                    <Image
+                      src={page.src}
+                      alt={t.stripAlt(page.label)}
+                      width={480}
+                      height={621}
+                      className={`${paper} w-full`}
+                    />
+                    <p className="mt-2 text-neutral-700">{page.label}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <dl className="mt-8 grid gap-6 sm:grid-cols-3">
               {t.printed.map((doc) => (
                 <div key={doc.title}>
