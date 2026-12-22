@@ -14,7 +14,7 @@ writes.
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
 | `EDITS.md` | Every change made after the model wrote the week |
-| `thumbs/` | Pictures of the first page of each day and of the teacher guide, for the front page's strip. Screenshots of `pages.html` and `guide.html` taken on 22 December 2026, 480 by 621 pixels. Take them again if the week changes |
+| `thumbs/` | Pictures of one page from each day (the first page on Monday and Wednesday, the second on Tuesday, Thursday and Friday) and of the top of the teacher guide, for the front page's strip. Screenshots of `pages.html` and `guide.html` taken on 22 December 2026, 480 by 621 pixels. Take them again if the week changes |
 
 ## How it was made
 

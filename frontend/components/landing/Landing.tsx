@@ -14,7 +14,7 @@ const sampleFiles = (slug: string) => [
   { href: `/sample-week/${slug}/prep.html`, label: t.samplePrep },
 ];
 
-/** Pictures of the Grade 2 Frogs sample: the first page of each day, then the teacher guide.
+/** Pictures of the Grade 2 Frogs sample: one page from each day, then the teacher guide.
  * Screenshots of the live pages (480 by 621, letter shape); see that week's README. */
 const THUMBS = '/sample-week/grade-2-frogs/thumbs';
 const strip = [
