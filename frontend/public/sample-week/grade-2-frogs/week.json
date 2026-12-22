@@ -38,7 +38,7 @@
       "title": "Eggs in the Pond",
       "passage_title": "Meet Lily",
       "instructions": "Before reading: Fill a shallow dish with a little water. Float 10 small paper circles on the top. Tap the side of the dish and watch the circles drift together. Tell your grown-up what the little raft makes you think of.",
-      "passage": "Meet Lily! Lily is a green frog. She lives in a small pond with ducks, fish and tall grass. She sits on a lily pad and tells her own story.\n\nHer story starts before she looked like a frog. A mother frog lays her eggs in the pond water. Each egg is tiny, round and dark. Each one sits in a blob of jelly. The jelly holds the eggs together in one big raft. The raft floats near the top of the water, where the sun warms it.\n\nLily was one of hundreds of eggs in that raft!\n\nAnimals grow and change in steps. Those steps are called a life cycle. A frog's life cycle starts with an egg. Then comes a tadpole. Then comes a froglet. At last comes a grown frog, like Lily.\n\n\"My story started as a tiny egg,\" says Lily. \"Just like every frog's story.\"",
+      "passage": "Meet Lily! Lily is a green frog. She lives in a small pond with ducks, fish and tall grass. She sits on a lily pad and tells her own story.\n\nHer story starts before she looked like a frog. A mother frog lays her eggs in the pond water. Each egg is tiny, round and dark. Each one sits in a blob of jelly. The jelly holds the eggs together in one big raft. The raft floats near the top of the water, where the sun warms it.\n\nLily was one of thousands of eggs in that raft!\n\nAnimals grow and change in steps. Those steps are called a life cycle. A frog's life cycle starts with an egg. Then comes a tadpole. Then comes a froglet. At last comes a grown frog, like Lily.\n\n\"My story started as a tiny egg,\" says Lily. \"Just like every frog's story.\"",
       "vocabulary": [
        {
         "term": "life cycle",
@@ -179,7 +179,7 @@
       "title": "The Tadpole Hatches",
       "passage_title": "Out Pops a Tadpole",
       "instructions": "Before reading: Put a straw in a cup of water and blow softly to make bubbles. Then take the straw out and blow air on your hand. Tell your grown-up which one was easier, and guess why.",
-      "passage": "A few weeks pass. The eggs sit in their raft. Then each egg wiggles and hatches. Something was inside!\n\nOut pops a tadpole. A tadpole is a baby frog. It does not look like a frog at all. It looks like a tiny fish.\n\n\"I was as long as a grain of rice,\" says Lily. \"I had a long, wiggly tail. No legs at all!\"\n\nThe tadpole breathes with gills. Gills are small flaps on the side of the head. They take air out of the water. A tadpole can stay under water all day.\n\nThe tadpole swims by wiggling its tail back and forth. It eats algae, tiny green plants that grow in the pond. It munches and swims all day long.\n\nLily was a tadpole for many weeks. But big changes were coming.",
+      "passage": "A few days pass. The eggs sit in their raft. Then each egg wiggles and hatches. Something was inside!\n\nOut pops a tadpole. A tadpole is a baby frog. It does not look like a frog at all. It looks like a tiny fish.\n\n\"I was as long as a grain of rice,\" says Lily. \"I had a long, wiggly tail. No legs at all!\"\n\nThe tadpole breathes with gills. Gills are small flaps on the side of the head. They take in oxygen, a gas that is mixed into the water. So a tadpole can stay under the water.\n\nThe tadpole swims by wiggling its tail back and forth. It eats algae, tiny green living things that grow in the pond. Algae are a bit like plants. It munches and swims all day long.\n\nLily was a tadpole for many weeks. But big changes were coming.",
       "vocabulary": [
        {
         "term": "tadpole",
@@ -191,11 +191,11 @@
        },
        {
         "term": "gills",
-        "definition": "small flaps on the head that take air out of the water"
+        "definition": "small flaps on the head that take in oxygen from the water"
        },
        {
         "term": "algae",
-        "definition": "tiny green plants that grow in water"
+        "definition": "tiny green living things, a bit like plants, that grow in water"
        }
       ],
       "questions": [
@@ -208,11 +208,11 @@
         "response_lines": 1
        },
        {
-        "prompt": "A tadpole never comes up for air. What does that tell you about gills?",
+        "prompt": "A tadpole can stay under the water. What do its gills do?",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Fish have gills too, just like a tadpole. Why do fish and tadpoles get to stay under water all day while you have to come up for air?",
+        "prompt": "LET'S DISCUSS: Fish have gills too, just like a tadpole. Why can fish and tadpoles stay under the water while you have to come up for air?",
         "response_lines": 0
        }
       ]
@@ -228,11 +228,11 @@
       },
       {
        "item_ref": "questions.2",
-       "answer": "Gills take air out of the water, so a tadpole does not need to come up to breathe."
+       "answer": "Gills take in oxygen from the water, so a tadpole can stay under the water."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Fish and tadpoles have gills that take air out of the water. We do not have gills. Our lungs take air from the sky, so we must come up to breathe."
+       "answer": "Fish and tadpoles have gills that take in oxygen from the water. We do not have gills. Our lungs take air from the sky, so we must come up to breathe."
       }
      ]
     },
@@ -252,12 +252,12 @@
        {
         "number": 2,
         "answer": "gills",
-        "hint": "take air out of the water"
+        "hint": "take in oxygen from the water"
        },
        {
         "number": 3,
         "answer": "mouth",
-        "hint": "munches tiny green plants"
+        "hint": "munches algae"
        }
       ]
      },
@@ -293,8 +293,8 @@
        "keeps the eggs safe and together",
        "wiggles to swim",
        "the first stage of a frog's life",
-       "eats tiny green plants",
-       "takes air out of the water"
+       "eats algae",
+       "takes in oxygen from the water"
       ]
      },
      "answers": [
@@ -304,11 +304,11 @@
       },
       {
        "item_ref": "left_items.1",
-       "answer": "Takes air out of the water"
+       "answer": "Takes in oxygen from the water"
       },
       {
        "item_ref": "left_items.2",
-       "answer": "Eats tiny green plants"
+       "answer": "Eats algae"
       },
       {
        "item_ref": "left_items.3",
@@ -458,7 +458,7 @@
       "title": "Almost a Frog",
       "passage_title": "The Last Big Change",
       "instructions": "Before reading: Put a tiny paper scrap on the table. Try to pick it up with one finger, without sliding it. Hard? Now press a small piece of tape on your fingertip and tap the scrap. Tell your grown-up what happened.",
-      "passage": "The big changes came fast. Lily is now a froglet. A froglet is a young frog with just a little tail left.\n\nHer tail got shorter and shorter. One day it was gone! Her body had soaked it up for food while her legs grew.\n\nSomething new grew inside her: lungs. Lungs take in air from the sky. Lily swam up and took her very first breath at the top of the pond.\n\nHer eyes moved to the top of her head. Her mouth grew wide. Her tongue grew long and sticky.\n\nA fly landed on a leaf. Zap! Out shot Lily's tongue. The fly stuck to it. Yum.\n\nLily hopped out onto the shore. \"The pond was my whole world,\" she says. \"Now the shore is mine too!\"",
+      "passage": "The big changes came fast. Lily is now a froglet. A froglet is a young frog with just a little tail left.\n\nHer tail got shorter and shorter. One day it was gone! Her body had soaked it up for food while her legs grew.\n\nSomething new grew inside her: lungs. Lungs take in air from the sky. Lily swam up and took a big breath at the top of the pond.\n\nHer eyes moved to the top of her head. Her mouth grew wide. Her tongue grew long and sticky.\n\nA fly landed on a leaf. Zap! Out shot Lily's tongue. The fly stuck to it. Yum.\n\nLily hopped out onto the shore. \"The pond was my whole world,\" she says. \"Now the shore is mine too!\"",
       "vocabulary": [
        {
         "term": "froglet",
@@ -580,7 +580,7 @@
        "eats bugs",
        "has a long wiggly tail",
        "breathes with lungs",
-       "eats tiny green plants",
+       "eats algae",
        "climbs onto lily pads",
        "lives only in the water"
       ]
@@ -588,7 +588,7 @@
      "answers": [
       {
        "item_ref": "columns.0",
-       "answer": "Breathes with gills; has a long wiggly tail; eats tiny green plants; lives only in the water."
+       "answer": "Breathes with gills; has a long wiggly tail; eats algae; lives only in the water."
       },
       {
        "item_ref": "columns.1",
@@ -615,7 +615,7 @@
       "title": "Lily's Whole Story",
       "passage_title": "The Whole Story",
       "instructions": "Before reading: Act out Lily's story with your body! Curl up small like an egg. Wiggle like a tadpole. Squat and kick like a tadpole with new legs. Then stand up and hop like a grown frog. Tell your grown-up the four things you just acted out.",
-      "passage": "Lily sits on her lily pad and tells her story to the little frogs of the pond.\n\n\"I began as a tiny egg in a jelly raft,\" she says. \"Then I hatched into a tadpole. I breathed with gills. I swam with my tail. I munched tiny green plants all day.\"\n\n\"Then my back legs grew, and my front legs too. My lungs grew. My tail went away. I climbed out of the water. At last I was a grown frog!\"\n\n\"One day I will lay my own eggs in this pond. Those eggs will be the start of a brand-new life cycle.\"\n\nA life cycle goes round and round. Each step is called a stage. The last stage is an adult, a full-grown animal.\n\nFrogs are not the only ones with a life cycle. A caterpillar grows into a butterfly. A puppy grows into a dog. Every animal grows and changes in its own way.\n\n\"And that,\" says Lily, \"is my whole story. For now!\"",
+      "passage": "Lily sits on her lily pad and tells her story to the little frogs of the pond.\n\n\"I began as a tiny egg in a jelly raft,\" she says. \"Then I hatched into a tadpole. I breathed with gills. I swam with my tail. I munched algae all day.\"\n\n\"Then my back legs grew, and my front legs too. My lungs grew. My tail went away. I climbed out of the water. At last I was a grown frog!\"\n\n\"One day I will lay my own eggs in this pond. Those eggs will be the start of a brand-new life cycle.\"\n\nA life cycle goes round and round. Each step is called a stage. The last stage is an adult, a full-grown animal.\n\nFrogs are not the only ones with a life cycle. A caterpillar grows into a butterfly. A puppy grows into a dog. Every animal grows and changes in its own way.\n\n\"And that,\" says Lily, \"is my whole story. For now!\"",
       "vocabulary": [
        {
         "term": "life cycle",
@@ -681,7 +681,7 @@
         "correct_order": 5
        },
        {
-        "text": "Hundreds of eggs float in a jelly raft on the pond.",
+        "text": "Thousands of eggs float in a jelly raft on the pond.",
         "correct_order": 1
        },
        {
@@ -820,7 +820,7 @@
    "standard_id": "VA.MATH.2.2.8",
    "kind": "activity",
    "prompt": "Hand your child the ruler and one new object, like a spoon. Ask for a guess first, then have them measure it to the nearest inch.",
-   "pass_criteria": "Gives a sensible guess, then lines up the ruler at the end and reads whole inches."
+   "pass_criteria": "Gives a sensible guess, then lines up the 0 mark with the end of the spoon and reads whole inches."
   },
   {
    "id": "chk-6",
@@ -867,10 +867,6 @@
   "title": "Teacher Guide: Lily's Life in the Pond",
   "html_title": null,
   "meta": [
-   [
-    "Standards",
-    "VA.SCIENCE.2.2.4.a, VA.MATH.2.2.8, VA.ENGLISH.2.2.ri.1.a, VA.ENGLISH.2.2.w.1.a"
-   ],
    [
     "Time",
     "About 45 to 50 minutes a day, five days"
@@ -945,7 +941,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Add paper circles to the raft one at a time and count together. Then ask: “A mother frog lays hundreds of eggs. Why so many?” (Some eggs get eaten by fish and birds, so laying many gives some a chance to grow up.)"
+       "Add paper circles to the raft one at a time and count together. Then ask: “A mother frog lays thousands of eggs. Why so many?” (Some eggs get eaten by fish and birds, so laying many gives some a chance to grow up.)"
       ]
      },
      {
@@ -1004,9 +1000,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "The Tadpole Hatches reading: 1. She looked like a tiny fish, with a long wiggly tail and no legs. 2. Her gills. 3. Gills take air out of the water, so a tadpole does not need to come up. Discuss: fish and tadpoles have gills that take air out of the water; we have lungs that take air from the sky.",
+       "The Tadpole Hatches reading: 1. She looked like a tiny fish, with a long wiggly tail and no legs. 2. Her gills. 3. Gills take in oxygen from the water, so a tadpole can stay under the water. Discuss: fish and tadpoles have gills that take in oxygen from the water; we have lungs that take air from the sky.",
        "Draw and Label a Tadpole: 1 tail, 2 gills, 3 mouth.",
-       "Match the Part to Its Job: Tail — wiggles to swim; Gills — takes air out of the water; Mouth — eats tiny green plants; Egg — the first stage of a frog's life; Jelly — keeps the eggs safe and together."
+       "Match the Part to Its Job: Tail — wiggles to swim; Gills — takes in oxygen from the water; Mouth — eats algae; Egg — the first stage of a frog's life; Jelly — keeps the eggs safe and together."
       ]
      },
      {
@@ -1019,7 +1015,7 @@
       "style": "misconception",
       "paragraphs": [
        "Children often want to draw legs on the tadpole. Tadpoles have no legs at all. Legs are tomorrow's news.",
-       "Some children think gills blow bubbles, or that tadpoles drink the water to breathe. Say it simply: gills are small flaps that grab the air mixed into the water."
+       "Some children think gills blow bubbles, or that tadpoles drink the water to breathe. Say it simply: gills are small flaps that take in oxygen, a gas mixed into the water."
       ]
      },
      {
@@ -1104,7 +1100,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "The most common ruler error is lining up the strip with the 1 instead of the ruler's very end. Show that the strip starts where the inch marks start.",
+       "The most common ruler error is lining up the strip with the 1 instead of the 0. On many rulers the 0 mark sits a little in from the end, so show where the 0 is.",
        "Watch for mixing up inches and pounds. A ruler finds inches, how long. A scale finds pounds, how heavy."
       ]
      },
@@ -1178,7 +1174,7 @@
       "paragraphs": [
        "Almost a Frog reading: 1. It got shorter and shorter until it was gone. 2. They take in air from the sky. 3. Her tongue zaps out and the fly sticks to it. Discuss: a grown frog breathes with lungs, so if she is trapped under water and cannot reach the top, she could drown.",
        "Why Did That Happen? 1. She could kick and swim fast. 2. She could swim up and take air at the top of the pond. 3. One day her tail was gone and she was almost a frog. 4. Bugs stick to her tongue, and she eats them. Accept any effect that makes sense with the reading.",
-       "Tadpole or Frog? Tadpole: breathes with gills; has a long wiggly tail; eats tiny green plants; lives only in the water. Grown-up frog: hops with four legs; eats bugs; breathes with lungs; climbs onto lily pads."
+       "Tadpole or Frog? Tadpole: breathes with gills; has a long wiggly tail; eats algae; lives only in the water. Grown-up frog: hops with four legs; eats bugs; breathes with lungs; climbs onto lily pads."
       ]
      },
      {
@@ -1191,7 +1187,7 @@
       "style": "misconception",
       "paragraphs": [
        "Children often say the tail falls off. It does not. The body absorbs the tail and uses it for food while the legs finish growing.",
-       "Some children keep the tadpole's menu for the frog. Frogs eat bugs and other small creatures, not the tiny green plants tadpoles munch."
+       "Some children keep the tadpole's menu for the frog. Frogs eat bugs and other small creatures, not the algae tadpoles munch."
       ]
      },
      {
