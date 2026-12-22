@@ -7,8 +7,8 @@ This document outlines the architecture, constraints, and "Instructional Pair" s
 ## 1. Core Architecture
 The system is built on a modular Python framework:
 *   **`src/worksheets/`**: Logic for specific data structures (e.g., `MatchingWorksheet`, `ReadingWorksheet`).
-*   **`src/worksheets/factory.py`**: A unified entry point to create worksheet objects from dictionary payloads. Required for PIL rendering; **not needed** for HTML rendering.
-*   **`src/worksheet_renderer.py`**: 🗑️ **REMOVED** — The legacy PIL/Pillow engine has been deleted. All 24 worksheet types render via `src/worksheet_html_renderer.py` (HTML + inline SVG + print CSS). Use `render_worksheet_html(kind, data_dict, day_label)` + `build_print_packet_html(pages, title)`.
+*   **`src/worksheets/factory.py`**: A unified entry point to create worksheet objects from dictionary payloads. **Not needed** for rendering: the HTML renderer takes plain dicts.
+*   **`src/worksheet_renderer.py`**: 🗑️ **REMOVED** — The legacy image engine has been deleted, and the project no longer depends on an imaging library. All 24 worksheet types render via `src/worksheet_html_renderer.py` (HTML + inline SVG + print CSS). Use `render_worksheet_html(kind, data_dict, day_label)` + `build_print_packet_html(pages, title)`.
 *   **`src/worksheet_html_renderer.py`**: The preferred engine for printable worksheet packets. Produces clean, browser-printable HTML with day-colour theming. Two key functions:
     *   `render_worksheet_html(kind, data, day_label) -> str | None` — renders one worksheet to an HTML fragment. `kind` uses **camelCase** strings (e.g. `"readingWorksheet"`, `"featureMatrixWorksheet"`). `data` is a plain dict — **do not pass a WorksheetFactory object**.
     *   `build_print_packet_html(pages, packet_title) -> str` — assembles a list of `(day_label, fragment)` tuples into a single printable HTML document that auto-opens the browser print dialog on load.
@@ -17,7 +17,6 @@ The system is built on a modular Python framework:
 | Situation | Use |
 |-----------|-----|
 | Single printable packet for a student | **HTML** (`render_worksheet_html` + `build_print_packet_html`) |
-| PNG/PDF files needed for individual download | PIL (deprecated) |
 | Embedding in the API weekly-plan flow | HTML (agent.py already uses this) |
 
 ---
@@ -35,34 +34,34 @@ Stick strictly to **CVC** (Cat, Pig), **CCVC** (Snow, Frog), and **CVCC** (Raft,
 
 ## 3. Supported Worksheet Types
 
-24 types are registered in `WorksheetFactory`. The table below shows the factory key (snake_case), the HTML renderer kind (camelCase, for `render_worksheet_html`), and which renderer supports each type.
+24 types are registered in `WorksheetFactory`. The table below shows the factory key (snake_case) and the HTML renderer kind (camelCase, for `render_worksheet_html`). Every type renders as HTML.
 
-| Factory key | HTML kind | HTML | PIL |
-|-------------|-----------|------|-----|
-| `reading_comprehension` | `readingWorksheet` | ✓ | ✓ |
-| `feature_matrix` | `featureMatrixWorksheet` | ✓ | ✓ |
-| `tree_map` | `treeMapWorksheet` | ✓ | ✓ |
-| `odd_one_out` | `oddOneOutWorksheet` | ✓ | ✓ |
-| `matching` | `matchingWorksheet` | ✓ | ✓ |
-| `cause_effect` | `causeEffectWorksheet` | ✓ | ✓ |
-| `frayer_model` | `frayerModelWorksheet` | ✓ | ✓ |
-| `word_sort` | `wordSortWorksheet` | ✓ | ✓ |
-| `writing_scaffold` | `writingScaffoldWorksheet` | ✓ | ✓ |
-| `t_chart` | `tChartWorksheet` | ✓ | ✓ |
-| `handwriting` | `handwritingWorksheet` | ✓ | ✓ |
-| `pixel_copy` | `pixelCopyWorksheet` | ✓ | ✓ |
-| `alphabet` | `alphabetWorksheet` | ✓ | ✓ |
-| `fill_in_the_blank` | `fillInBlankWorksheet` | ✓ | ✓ |
-| `sequencing` | `sequencingWorksheet` | ✓ | ✓ |
-| `venn_diagram` | `vennDiagramWorksheet` | ✓ | ✓ |
-| `story_map` | `storyMapWorksheet` | ✓ | ✓ |
-| `number_line` | `numberLineWorksheet` | ✓ | ✓ |
-| `labeled_diagram` | `labeledDiagramWorksheet` | ✓ | ✓ |
-| `two_operand` | `twoOperandWorksheet` | ✓ | ✓ |
-| `error_audit` | `errorAuditWorksheet` | ✓ | ✓ |
-| `ten_frame` | `tenFrameWorksheet` | ✓ | ✓ |
-| — | `letterWorksheet` | ✓ | — |
-| — | `readClockWorksheet` | ✓ | — |
+| Factory key | HTML kind |
+|-------------|-----------|
+| `reading_comprehension` | `readingWorksheet` |
+| `feature_matrix` | `featureMatrixWorksheet` |
+| `tree_map` | `treeMapWorksheet` |
+| `odd_one_out` | `oddOneOutWorksheet` |
+| `matching` | `matchingWorksheet` |
+| `cause_effect` | `causeEffectWorksheet` |
+| `frayer_model` | `frayerModelWorksheet` |
+| `word_sort` | `wordSortWorksheet` |
+| `writing_scaffold` | `writingScaffoldWorksheet` |
+| `t_chart` | `tChartWorksheet` |
+| `handwriting` | `handwritingWorksheet` |
+| `pixel_copy` | `pixelCopyWorksheet` |
+| `alphabet` | `alphabetWorksheet` |
+| `fill_in_the_blank` | `fillInBlankWorksheet` |
+| `sequencing` | `sequencingWorksheet` |
+| `venn_diagram` | `vennDiagramWorksheet` |
+| `story_map` | `storyMapWorksheet` |
+| `number_line` | `numberLineWorksheet` |
+| `labeled_diagram` | `labeledDiagramWorksheet` |
+| `two_operand` | `twoOperandWorksheet` |
+| `error_audit` | `errorAuditWorksheet` |
+| `ten_frame` | `tenFrameWorksheet` |
+| — | `letterWorksheet` |
+| — | `readClockWorksheet` |
 
 ### `letterWorksheet` (HTML-only)
 A letter the student reads, a frame for writing back, or both, plus an optional cut-and-fold
@@ -95,7 +94,7 @@ The checklist is where conventions practice lives (capitals, end punctuation, a 
 greeting, spelling checks). Add new editing skills as checklist items, not renderer changes.
 
 ### Critical data-format difference: `feature_matrix`
-The **HTML renderer** expects `items` as a **list of plain strings** (row labels). The **PIL factory** expects `items` as a list of dicts with `name` and `checked_properties` keys. Mixing these up produces broken output with no error.
+The **HTML renderer** expects `items` as a **list of plain strings** (row labels). The **factory dataclass** (`WorksheetFactory`) expects `items` as a list of dicts with `name` and `checked_properties` keys. Mixing these up produces broken output with no error.
 
 ```python
 # HTML path — items are strings
@@ -104,7 +103,7 @@ add("featureMatrixWorksheet", {
     "properties": ["Needs Food", "Needs Water"],
 })
 
-# PIL path — items are dicts
+# Factory dataclass — items are dicts
 WorksheetFactory.create("feature_matrix", {
     "items": [{"name": "Dog", "checked_properties": ["Needs Food"]}],
     "properties": ["Needs Food", "Needs Water"],
@@ -203,7 +202,7 @@ Always shuffle word banks so the display order does not match the answer key or 
 For science or nature topics, include a brief teacher-led outdoor observation activity in the `instructions` field of each reading worksheet. Frame it as a before/during/after activity tied to that day's concept (e.g., "Before reading: go outside and find 3 living things and 3 nonliving things").
 
 ### Character Hook (Consistent Narrator)
-For multi-day series, a recurring character grounding each passage improves engagement and continuity. Introduce the character explicitly on Day 1 with a "meet X" sentence before the science content begins. The character should be a living thing themselves when the topic is biology (e.g., Finn the Frog for a "What Is Life?" unit). See `generate_biomes_week_series.py` (Minecraft Steve) and `generate_life_week_series.py` (Finn the Frog) as examples.
+For multi-day series, a recurring character grounding each passage improves engagement and continuity. Introduce the character explicitly on Day 1 with a "meet X" sentence before the science content begins. The character should be a living thing themselves when the topic is biology (e.g., Finn the Frog for a "What Is Life?" unit).
 
 ### Words and Decoration on Printed Pages
 Follow `docs/reference/design-rules.md` (emoji only as things the child counts, sorts or reads as a
@@ -219,7 +218,7 @@ When requesting new worksheets, providing this context ensures the best results:
 > **Set Structure**: [e.g., Instructional Pair: Reading + Feature Matrix]  
 > **Constraint**: [e.g., Only use CVC words / Include the Three Laws of Motion]  
 > **Aesthetic**: [e.g., Character hook: Finn the Frog / Pixel Art]  
-> **Output Format**: [e.g., Single printable HTML packet / Individual PNG+PDF files]  
+> **Output Format**: [e.g., Single printable HTML packet]  
 > **Educational Goal**: [e.g., Identify the difference between a planet and a star]
 
 ---
@@ -232,8 +231,6 @@ python3 scripts/generate_[theme]_series.py
 (If a `venv/` exists: `venv/bin/python3 scripts/generate_[theme]_series.py`)
 
 **HTML path** (preferred for printable packets): outputs a single `[theme]_series/[theme].html`. Open in any browser — the print dialog opens automatically.
-
-**PIL path** (image-heavy or standalone files): outputs to `[theme]_series/` as both `.png` (screen preview) and `.pdf` (print-ready), one file per worksheet.
 
 ---
 

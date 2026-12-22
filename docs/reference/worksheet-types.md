@@ -817,96 +817,24 @@ WorksheetFactory.register("custom_type", create_custom_worksheet)
 
 ## Rendering Worksheets
 
-After creating a worksheet, use the rendering functions to generate printable files:
+Worksheets render only as HTML, through `src/worksheet_html_renderer.py`. The dataclasses above
+hold data; no function turns them into PNG or PDF files. Print a packet from the browser to get a
+PDF.
+
+| Function | Returns |
+|---|---|
+| `render_worksheet_html(kind, data, day_label)` | One HTML fragment, or `None` for an unknown `kind`. `kind` is camelCase (`"readingWorksheet"`); `data` is a plain dict, not a worksheet object. |
+| `build_print_packet_html(pages, packet_title)` | One printable HTML document from a list of `(day_label, fragment)` tuples. |
 
 ```python
-from src.worksheets import generate_two_operand_math_worksheet
-<!-- PIL renderer removed — all rendering is now HTML via worksheet_html_renderer -->
+from src.worksheet_html_renderer import build_print_packet_html, render_worksheet_html
 
-worksheet = generate_two_operand_math_worksheet(
-    problems=[{"operand_one": 3, "operand_two": 2, "operator": "+"}],
+page = render_worksheet_html(
+    "twoOperandWorksheet",
+    {"problems": [{"operand_one": 3, "operand_two": 2, "operator": "+"}]},
+    "Monday",
 )
-
-# Generate PNG
-render_worksheet_to_image(worksheet, "output/worksheet.png")
-
-# Generate PDF
-render_worksheet_to_pdf(worksheet, "output/worksheet.pdf")
-```
-
-For reading worksheets:
-
-```python
-from src.worksheets import generate_reading_comprehension_worksheet
-from src.worksheet_html_renderer import render_worksheet_html  # was: PIL renderer
-from src.worksheets import (
-    render_reading_worksheet_to_pdf,
-    render_reading_worksheet_to_image,
-)
-
-worksheet = generate_reading_comprehension_worksheet(
-    passage_title="Story",
-    passage="Content...",
-    questions=[{"prompt": "Question?"}],
-)
-
-render_reading_worksheet_to_image(worksheet, "output/reading.png")
-render_reading_worksheet_to_pdf(worksheet, "output/reading.pdf")
-```
-
-For structural relationship worksheets:
-
-```python
-from src.worksheets import (
-    generate_venn_diagram_worksheet,
-    generate_feature_matrix_worksheet,
-    generate_odd_one_out_worksheet,
-    generate_tree_map_worksheet,
-)
-from src.worksheet_html_renderer import render_worksheet_html  # was: PIL renderer
-from src.worksheets import (
-    render_venn_diagram_to_pdf,
-    render_venn_diagram_to_image,
-    render_feature_matrix_to_pdf,
-    render_feature_matrix_to_image,
-    render_odd_one_out_to_pdf,
-    render_odd_one_out_to_image,
-    render_tree_map_to_pdf,
-    render_tree_map_to_image,
-)
-
-# Venn Diagram
-venn = generate_venn_diagram_worksheet(
-    left_label="Mammals",
-    right_label="Reptiles",
-    word_bank=["dog", "snake", "whale"],
-)
-render_venn_diagram_to_image(venn, "output/venn.png")
-render_venn_diagram_to_pdf(venn, "output/venn.pdf")
-
-# Feature Matrix
-matrix = generate_feature_matrix_worksheet(
-    items=["Dog", "Fish", "Bird"],
-    properties=["Has Fur", "Can Fly", "Lives in Water"],
-)
-render_feature_matrix_to_image(matrix, "output/matrix.png")
-render_feature_matrix_to_pdf(matrix, "output/matrix.pdf")
-
-# Odd One Out
-odd = generate_odd_one_out_worksheet(
-    rows=[{"items": ["dog", "cat", "car", "bird"]}],
-)
-render_odd_one_out_to_image(odd, "output/odd.png")
-render_odd_one_out_to_pdf(odd, "output/odd.pdf")
-
-# Tree Map
-tree = generate_tree_map_worksheet(
-    root_label="Animals",
-    branches=[{"label": "Mammals", "slot_count": 3}],
-    word_bank=["dog", "cat", "whale"],
-)
-render_tree_map_to_image(tree, "output/tree.png")
-render_tree_map_to_pdf(tree, "output/tree.pdf")
+html = build_print_packet_html([("Monday", page)], "Math practice")
 ```
 
 ---
