@@ -1,9 +1,11 @@
 @import 'tailwindcss';
 
 :root {
-  /* Ruled Paper: a composition notebook. Paper, blue-black ink, rule blue, margin red. */
-  --background: #fbfcfe;
-  --foreground: #1b2433;
+  /* Cream and Slate: cream paper, slate ink, as in the OtterOtter mark. River blue marks keyboard
+     focus and reed ochre marks the current step. Accent options to compare:
+     docs/brand/palette-samples.html. */
+  --background: #f6f1e6;
+  --foreground: #1f2933;
 }
 
 @theme inline {
@@ -11,45 +13,61 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* Rule blue: the lines on notebook paper. Primary actions and links */
-  --color-primary-50: #eef4fc;
-  --color-primary-100: #dce8f8;
-  --color-primary-200: #b9d1f1;
-  --color-primary-300: #8db4e8;
-  --color-primary-400: #5b90d6;
-  --color-primary-500: #3874c2;
-  --color-primary-600: #2560a8;
-  --color-primary-700: #1d4e8a;
-  --color-primary-800: #173d6b;
-  --color-primary-900: #10294a;
-  --color-primary-950: #0a1b31;
+  /* White is a warm paper white, for boxes that sit on the cream page */
+  --color-white: #fffcf6;
 
-  /* Highlighter: the current step, gentle attention. Fill only below 600; text uses 600 and up */
-  --color-secondary-50: #fffbe8;
-  --color-secondary-100: #fff1a8;
-  --color-secondary-200: #fce37a;
-  --color-secondary-300: #f2cd4c;
-  --color-secondary-400: #e0b12c;
-  --color-secondary-500: #c2931a;
-  --color-secondary-600: #8e690f;
-  --color-secondary-700: #76570d;
-  --color-secondary-800: #553f0a;
-  --color-secondary-900: #372906;
-  --color-secondary-950: #231a04;
+  /* Slate: primary actions, links and the mark */
+  --color-primary-50: #f3f6f9;
+  --color-primary-100: #e7ebf0;
+  --color-primary-200: #d0d7df;
+  --color-primary-300: #b1bcc7;
+  --color-primary-400: #8594a5;
+  --color-primary-500: #4f637a;
+  --color-primary-600: #405266;
+  --color-primary-700: #334355;
+  --color-primary-800: #263444;
+  --color-primary-900: #1b2735;
+  --color-primary-950: #151f2c;
 
-  /* Ink: blue-black text and blue-grey rules. 500 and 600 are close on purpose: both are muted
-     text, and 500 is the lightest that still reads at 4.5:1 on the lightest fill (100). */
-  --color-neutral-50: #f5f8fc;
-  --color-neutral-100: #ebf0f7;
-  --color-neutral-200: #d6e2f0;
-  --color-neutral-300: #b9c6d8;
-  --color-neutral-400: #8e9bb0;
-  --color-neutral-500: #5c687c;
-  --color-neutral-600: #556275;
-  --color-neutral-700: #3d4859;
-  --color-neutral-800: #2a3444;
-  --color-neutral-900: #1b2433;
-  --color-neutral-950: #0f1520;
+  /* Reed ochre: the current step, gentle attention. Fill only below 600; text uses 600 and up */
+  --color-secondary-50: #faf2e0;
+  --color-secondary-100: #f5ebd2;
+  --color-secondary-200: #ecdcb6;
+  --color-secondary-300: #e1c993;
+  --color-secondary-400: #d2b265;
+  --color-secondary-500: #c49a2c;
+  --color-secondary-600: #7d611c;
+  --color-secondary-700: #695117;
+  --color-secondary-800: #554113;
+  --color-secondary-900: #45340f;
+  --color-secondary-950: #3c2c0c;
+
+  /* Slate greys, from cream to ink: text and rules. 500 is the lightest muted text that still
+     reads at 4.5:1 on the lightest fill (100) and on the page. */
+  --color-neutral-50: #f4f0e8;
+  --color-neutral-100: #ebe9e2;
+  --color-neutral-200: #dadad5;
+  --color-neutral-300: #c0c2c1;
+  --color-neutral-400: #93999f;
+  --color-neutral-500: #5a6573;
+  --color-neutral-600: #495360;
+  --color-neutral-700: #3b444f;
+  --color-neutral-800: #2d353f;
+  --color-neutral-900: #212831;
+  --color-neutral-950: #191f28;
+
+  /* River blue: the keyboard focus ring, nothing else */
+  --color-accent-50: #e8f0f7;
+  --color-accent-100: #d8e4f1;
+  --color-accent-200: #b9cee4;
+  --color-accent-300: #92b3d3;
+  --color-accent-400: #6291be;
+  --color-accent-500: #2f6fa8;
+  --color-accent-600: #275d8e;
+  --color-accent-700: #204d76;
+  --color-accent-800: #193e60;
+  --color-accent-900: #13304d;
+  --color-accent-950: #0f2840;
 
   /* Done: green, used only for finished or correct */
   --color-sage-50: #eff7f2;
@@ -64,7 +82,7 @@
   --color-sage-900: #123320;
   --color-sage-950: #0b2114;
 
-  /* Margin red: the notebook's margin line. Only for things to fix */
+  /* Red: only for things to fix */
   --color-danger-50: #fdf1f0;
   --color-danger-100: #fadfdc;
   --color-danger-200: #f3bdb7;
@@ -77,7 +95,7 @@
   --color-danger-900: #4a1511;
   --color-danger-950: #300d0b;
 
-  /* Cool neutrals: the same ink scale */
+  /* Cool neutrals: the same slate scale */
   --color-cool-50: var(--color-neutral-50);
   --color-cool-100: var(--color-neutral-100);
   --color-cool-200: var(--color-neutral-200);
@@ -104,10 +122,10 @@
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
 
-  /* Shadows - ink toned */
-  --shadow-sm: 0 1px 2px 0 rgb(27 36 51 / 0.05);
-  --shadow-md: 0 2px 4px 0 rgb(27 36 51 / 0.08);
-  --shadow-lg: 0 4px 8px 0 rgb(27 36 51 / 0.12);
+  /* Shadows - slate toned */
+  --shadow-sm: 0 1px 2px 0 rgb(31 41 51 / 0.05);
+  --shadow-md: 0 2px 4px 0 rgb(31 41 51 / 0.08);
+  --shadow-lg: 0 4px 8px 0 rgb(31 41 51 / 0.12);
 }
 
 body {

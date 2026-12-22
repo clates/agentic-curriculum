@@ -352,6 +352,7 @@ def test_a_new_request_mails_the_operator_the_grades_only(client, operator, capl
         ask(client, grades=["2", "K"])
     (mail,) = outbox()
     assert mail["to"] == ["ops@example.org"]
+    assert mail["subject"] == "New OtterOtter invite request"
     assert "Grades: K, 2" in mail["body"]
     assert EMAIL not in json.dumps(mail) and "ana" not in json.dumps(mail).lower()
     assert "own pace" not in json.dumps(mail) and "own pace" not in caplog.text  # nor the reason
@@ -496,7 +497,7 @@ def test_an_admin_sends_an_invite_that_signs_the_family_up(client, now):
     )
     assert r.status_code == 200 and r.json()["email"] == EMAIL and "code" not in r.json()
     [msg] = outbox()
-    assert msg["to"] == [EMAIL] and msg["subject"] == "Your CurricuLearn invite"
+    assert msg["to"] == [EMAIL] and msg["subject"] == "Your OtterOtter invite"
     assert "http://homeschool.test/signup" in msg["body"]
     code = INVITE_RE.search(msg["body"]).group(1)
     assert rows("SELECT invited_at IS NOT NULL FROM invite_request") == [(1,)]

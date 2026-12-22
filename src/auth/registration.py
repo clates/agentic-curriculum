@@ -41,7 +41,7 @@ CODES_PER_DAY = 10
 DAY_S = 86400
 FAMILY_NAME_MAX = 80
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
-SUBJECT = "Your sign-in code"
+SUBJECT = "Your OtterOtter sign-in code"
 BODY = (
     "Your sign-in code is {code}.\n\n"
     "It expires in 15 minutes.\n\n"

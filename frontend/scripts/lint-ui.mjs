@@ -23,7 +23,7 @@ const RULES = [
   { re: /\b(backdrop-blur|blur-(sm|md|lg|xl|2xl|3xl))\b/, why: 'blur (rule 4)' },
   {
     re: /\b(bg|text|border|ring|from|to|fill|stroke)-(indigo|violet|purple|fuchsia)-\d/,
-    why: 'purple accent (rule 4: the palette is primary blue, neutral, danger, success)',
+    why: 'purple accent (rule 4: the palette is slate, cream, ochre, river blue, danger, success)',
   },
   {
     re: /\bhover:(-?translate-|scale-|shadow-(lg|xl|2xl))/,

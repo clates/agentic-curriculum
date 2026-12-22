@@ -60,7 +60,7 @@ REASON_MAX = 500
 NOTIFY_MAX = 10
 NOTIFY_WINDOW_S = 24 * 3600
 NOTIFY_ACTION = "invite_requests.notify"
-NOTIFY_SUBJECT = "New CurricuLearn invite request"
+NOTIFY_SUBJECT = "New OtterOtter invite request"
 NOTIFY_BODY = (
     "A family asked for an invite.\n\n"
     "Grades: {grades}\n\n"
@@ -71,9 +71,9 @@ NOTIFY_LAST = (
     "Later requests are still listed there.\n"
 )
 
-INVITE_SUBJECT = "Your CurricuLearn invite"
+INVITE_SUBJECT = "Your OtterOtter invite"
 INVITE_BODY = (
-    "Thanks for asking about CurricuLearn. Here is your invite code:\n\n"
+    "Thanks for asking about OtterOtter. Here is your invite code:\n\n"
     "{code}\n\n"
     "It works once, until {expires}.\n\n"
     "To create your account, open {signup_url} and enter the code with your email and a "

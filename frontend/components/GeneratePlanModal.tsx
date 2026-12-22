@@ -7,7 +7,7 @@ import type { WeeklyPacketDetail } from '@/lib/api';
 
 const labelClass = 'text-secondary-700 mb-1 block text-sm font-medium';
 const selectClass =
-  'border-secondary-300 focus:border-primary-500 focus:ring-primary-500 block w-full rounded-md shadow-sm sm:text-sm';
+  'border-secondary-300 focus:border-accent-500 focus:ring-accent-500 block w-full rounded-md shadow-sm sm:text-sm';
 
 export interface GeneratePlanModalProps {
   isOpen: boolean;
