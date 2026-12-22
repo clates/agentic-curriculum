@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { copy } from '@/lib/copy';
@@ -13,15 +14,40 @@ const sampleFiles = (slug: string) => [
   { href: `/sample-week/${slug}/prep.html`, label: t.samplePrep },
 ];
 
-/** A section of the front page: a heading and plain text, set apart by space and one rule. */
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/** Pictures of the Grade 2 Frogs sample: the first page of each day, then the teacher guide.
+ * Screenshots of the live pages (480 by 621, letter shape); see that week's README. */
+const THUMBS = '/sample-week/grade-2-frogs/thumbs';
+const strip = [
+  ...['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].map((file, i) => ({
+    src: `${THUMBS}/${file}.jpg`,
+    label: t.stripDays[i],
+  })),
+  { src: `${THUMBS}/teacher-guide.jpg`, label: t.stripGuide },
+];
+
+/** A printed page shown on screen: white paper, a thin edge, letter-shaped. */
+const paper = 'block h-auto rounded-sm border border-neutral-300 bg-white';
+
+/** The page's width, shared by the header, every band and the footer. */
+const wrap = 'mx-auto max-w-6xl px-4';
+
+/** A section with its heading, labelled so it reads as a region. */
+function Section({
+  id,
+  title,
+  className = '',
+  headingClass = 'text-foreground text-2xl font-semibold sm:text-3xl',
+  children,
+}: {
+  id: string;
+  title: string;
+  className?: string;
+  headingClass?: string;
+  children: ReactNode;
+}) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-heading`}
-      className="border-t border-neutral-200 py-10"
-    >
-      <h2 id={`${id}-heading`} className="text-foreground text-2xl font-semibold">
+    <section id={id} aria-labelledby={`${id}-heading`} className={`scroll-mt-4 ${className}`}>
+      <h2 id={`${id}-heading`} className={headingClass}>
         {title}
       </h2>
       {children}
@@ -33,7 +59,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export function Landing() {
   return (
     <div className="bg-background min-h-screen">
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
+      <header className={`${wrap} flex items-center justify-between py-4`}>
         <p className="text-primary-700 text-xl font-semibold">
           <BrandName />
         </p>
@@ -42,102 +68,158 @@ export function Landing() {
         </Link>
       </header>
 
-      <main id="main" className="mx-auto max-w-3xl px-4">
-        <div className="py-10">
-          <h1 className="text-foreground text-3xl leading-tight font-semibold sm:text-4xl">
-            {t.title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-neutral-700">{t.lead}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href="#request" className={primaryButton}>
-              {t.askInvite}
-            </a>
-            <a href="#sample" className={secondaryButton}>
-              {t.seeSample}
-            </a>
+      <main id="main">
+        <div
+          className={`${wrap} grid gap-10 py-10 sm:py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-center`}
+        >
+          <div>
+            <h1 className="text-foreground text-3xl leading-tight font-semibold sm:text-5xl">
+              {t.title}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg text-neutral-700">{t.lead}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#request" className={primaryButton}>
+                {t.askInvite}
+              </a>
+              <a href="#sample" className={secondaryButton}>
+                {t.seeSample}
+              </a>
+            </div>
+            <p className="mt-3 text-neutral-700">{t.smallGroup}</p>
           </div>
-          <p className="mt-3 text-neutral-700">{t.smallGroup}</p>
+          <div className="flex max-w-md items-start gap-4">
+            <Image
+              src={strip[0].src}
+              alt={t.heroPagesAlt}
+              width={480}
+              height={621}
+              priority
+              className={`${paper} w-[52%] min-w-0`}
+            />
+            <Image
+              src={strip[5].src}
+              alt={t.heroGuideAlt}
+              width={480}
+              height={621}
+              priority
+              className={`${paper} mt-12 w-[44%] min-w-0`}
+            />
+          </div>
         </div>
 
-        <Section title={t.howTitle} id="how">
-          <ol className="mt-6 space-y-6">
-            {t.steps.map((step, i) => (
-              <li key={step.title} className="flex gap-4">
-                <span
-                  aria-hidden="true"
-                  className="text-primary-700 w-6 shrink-0 text-xl font-semibold"
-                >
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="text-foreground text-lg font-semibold">{step.title}</h3>
-                  <p className="mt-1 text-neutral-700">{step.body}</p>
-                  {'time' in step ? <p className="mt-2 text-neutral-700">{step.time}</p> : null}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        <Section title={t.printTitle} id="print">
-          <dl className="mt-6 space-y-4">
-            {t.printed.map((doc) => (
-              <div key={doc.title}>
-                <dt className="text-foreground font-semibold">{doc.title}</dt>
-                <dd className="text-neutral-700">{doc.body}</dd>
-              </div>
-            ))}
-          </dl>
-          <div id="sample" className="mt-8 scroll-mt-4">
-            <h3 className="text-foreground text-lg font-semibold">{t.sampleTitle}</h3>
-            <p className="mt-1 text-neutral-700">{t.sampleBody}</p>
-            <ul className="mt-4 divide-y divide-neutral-200">
-              {t.samples.map((sample) => (
-                <li key={sample.slug} className="py-3">
-                  <h4 id={`sample-${sample.slug}`} className="text-foreground font-semibold">
-                    {sample.title}
-                  </h4>
-                  <p className="text-neutral-700">{sample.subjects}</p>
-                  <ul aria-labelledby={`sample-${sample.slug}`} className="mt-1">
-                    {sampleFiles(sample.slug).map((file) => (
-                      <li key={file.href}>
-                        <a href={file.href} className={linkClass}>
-                          {file.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+        <div className="border-y border-neutral-200 bg-white">
+          <Section id="print" title={t.printTitle} className={`${wrap} py-12`}>
+            <p className="text-foreground mt-5 font-semibold">{t.stripWeek}</p>
+            <ul className="mt-3 flex gap-4 overflow-x-auto pb-2">
+              {strip.map((page) => (
+                <li key={page.src} className="w-36 shrink-0 sm:w-40">
+                  <Image
+                    src={page.src}
+                    alt={t.stripAlt(page.label)}
+                    width={480}
+                    height={621}
+                    className={`${paper} w-full`}
+                  />
+                  <p className="mt-2 text-neutral-700">{page.label}</p>
                 </li>
               ))}
             </ul>
-          </div>
-        </Section>
+            <dl className="mt-8 grid gap-6 sm:grid-cols-3">
+              {t.printed.map((doc) => (
+                <div key={doc.title}>
+                  <dt className="text-foreground text-lg font-semibold">{doc.title}</dt>
+                  <dd className="mt-1 text-neutral-700">{doc.body}</dd>
+                </div>
+              ))}
+            </dl>
+            <div id="sample" className="mt-10 scroll-mt-4 border-t border-neutral-200 pt-8">
+              <h3 className="text-foreground text-xl font-semibold">{t.sampleTitle}</h3>
+              <p className="mt-1 max-w-3xl text-neutral-700">{t.sampleBody}</p>
+              <ul className="mt-4 divide-y divide-neutral-200">
+                {t.samples.map((sample) => (
+                  <li
+                    key={sample.slug}
+                    className="grid gap-x-6 py-3 md:grid-cols-[16rem_minmax(0,1fr)_auto] md:items-center"
+                  >
+                    <h4 id={`sample-${sample.slug}`} className="text-foreground font-semibold">
+                      {sample.title}
+                    </h4>
+                    <p className="text-neutral-700">{sample.subjects}</p>
+                    <ul
+                      aria-labelledby={`sample-${sample.slug}`}
+                      className="flex flex-wrap gap-x-5"
+                    >
+                      {sampleFiles(sample.slug).map((file) => (
+                        <li key={file.href}>
+                          <a href={file.href} className={linkClass}>
+                            {file.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Section>
+        </div>
 
-        <Section title={t.progressTitle} id="progress">
-          <p className="mt-4 text-neutral-700">{t.progressBody}</p>
-        </Section>
-
-        <Section title={t.founderTitle} id="founder">
-          <p className="mt-4 max-w-2xl text-neutral-700">{t.founderNote}</p>
-          <p className="text-foreground mt-3 font-semibold">{t.founderName}</p>
-        </Section>
-
-        <Section title={t.keepTitle} id="keep">
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-neutral-700">
-            {t.keep.map((line) => (
-              <li key={line}>{line}</li>
+        <Section id="how" title={t.howTitle} className={`${wrap} py-14`}>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {t.steps.map((step, i) => (
+              <li key={step.title}>
+                <span aria-hidden="true" className="text-primary-500 block text-4xl font-bold">
+                  {i + 1}
+                </span>
+                <h3 className="text-foreground mt-2 text-lg font-semibold">{step.title}</h3>
+                <p className="mt-1 text-neutral-700">{step.body}</p>
+              </li>
             ))}
-          </ul>
+          </ol>
+          <p className="text-foreground mt-10 max-w-3xl border-t border-neutral-200 pt-6 text-xl">
+            {t.dayTime}
+          </p>
         </Section>
 
-        <Section title={copy.inviteRequest.title} id="request">
-          <p className="mt-4 text-neutral-700">{t.price}</p>
-          <InviteRequestForm />
-        </Section>
+        <div className="bg-primary-800">
+          <Section
+            id="founder"
+            title={t.founderTitle}
+            className="mx-auto max-w-3xl px-4 py-16"
+            headingClass="text-primary-200 text-2xl font-semibold"
+          >
+            <p className="mt-5 text-xl leading-relaxed text-neutral-50">{t.founderNote}</p>
+            <p className="mt-4 text-lg font-semibold text-neutral-50">{t.founderName}</p>
+          </Section>
+        </div>
+
+        <div className={`${wrap} grid gap-12 py-14 md:grid-cols-2`}>
+          <div>
+            <Section id="keep" title={t.keepTitle}>
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-neutral-700">
+                {t.keep.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </Section>
+            <Section
+              id="progress"
+              title={t.progressTitle}
+              className="mt-10 border-t border-neutral-200 pt-8"
+              headingClass="text-foreground text-xl font-semibold"
+            >
+              <p className="mt-2 text-neutral-700">{t.progressBody}</p>
+            </Section>
+          </div>
+          <Section id="request" title={copy.inviteRequest.title}>
+            <p className="mt-4 text-neutral-700">{t.price}</p>
+            <InviteRequestForm />
+          </Section>
+        </div>
       </main>
 
       <footer className="border-t border-neutral-200">
-        <div className="mx-auto flex max-w-3xl flex-wrap gap-x-6 px-4 py-6">
+        <div className={`${wrap} flex flex-wrap gap-x-6 py-6`}>
           <Link href="/privacy" className={linkClass}>
             {t.privacy}
           </Link>
