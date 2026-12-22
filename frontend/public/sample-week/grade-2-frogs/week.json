@@ -1,0 +1,1292 @@
+{
+ "schema_version": 1,
+ "title": "From Egg to Frog",
+ "packet_title": "{{student_name}}'s Frog Week",
+ "theme": "Frogs: from egg to tadpole to frog",
+ "subject": "Science",
+ "grade_band": "2",
+ "narrator": "Puddle, a one-inch spring peeper frog who lives in a small farm pond and tells the story of how she grew from an egg.",
+ "arc": "Puddle tells her own life cycle one stage at a time: eggs laid in soft jelly in the pond (Monday), tadpoles that swim with tails and breathe with gills (Tuesday), growing legs and lungs while the tail shrinks into a froglet (Wednesday), a grown bug-catching frog and weighing to the pound (Thursday), and a Friday capstone that puts the whole cycle in order and retells it as Puddle's story with time words.",
+ "materials": [
+  "a small clear bowl",
+  "crayons",
+  "a ruler marked in inches",
+  "a kitchen or bathroom scale that shows pounds",
+  "something labeled one pound, like a bag of sugar or a bag of flour",
+  "a magnifying glass",
+  "a small notebook or sketch pad",
+  "a roll of masking tape"
+ ],
+ "days": [
+  {
+   "day": "Monday",
+   "title": "Eggs in the Pond",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "materials": [
+    "a peeled grape",
+    "a cup of cool water"
+   ],
+   "worksheets": [
+    {
+     "id": "mon-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Eggs in the Pond",
+      "passage_title": "Meet Puddle",
+      "instructions": "Before reading: Pour cool water into a clear bowl. Float one peeled grape on top. Wiggle the bowl a little. Tell your grown-up how the grape floats and jiggles. Then go read about a real frog egg.",
+      "passage": "Meet Puddle! Puddle is a spring peeper. A spring peeper is a very small frog. Puddle is one inch long. That is about as long as a bottle cap. She lives in a small farm pond.\n\nPuddle was not always a frog. Every frog starts out as an egg. Here is how Puddle began.\n\nLast spring, a mother frog came to the pond. She picked a quiet spot near the edge. Tall grass grew there. The water was still and warm.\n\nShe laid her eggs in the water. A frog egg does not sit alone. Each tiny egg floats in a blob of soft jelly. The jelly is clear and wobbly. Each egg looks like a small dark dot inside.\n\nWhy jelly? The jelly keeps each egg wet. It also holds the egg on the plant so it will not wash away. The sun warms the water. The eggs warm up and grow.\n\nAfter about two weeks, pop! The eggs begin to hatch.\n\n“That is where I began,” says Puddle. “In a blob of jelly, in the quiet end of the pond.”",
+      "vocabulary": [
+       {
+        "term": "spring peeper",
+        "definition": "a very small frog that lives near ponds and wet grass"
+       },
+       {
+        "term": "egg",
+        "definition": "a tiny round case where a baby animal grows"
+       },
+       {
+        "term": "jelly",
+        "definition": "the soft, see-through stuff around a frog egg"
+       },
+       {
+        "term": "hatch",
+        "definition": "to break out of an egg"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How long is Puddle? What is she about as long as?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Where did the mother frog lay her eggs? Tell what that spot was like.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "What are two things the jelly does for the eggs?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: You find a jelly blob with one egg in it, sitting on dry grass by the pond. What will happen to the egg? What could you do to help?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "One inch long, about as long as a bottle cap."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "In the water, at the quiet edge of the pond near the tall grass, where the water was still and warm."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "The jelly keeps each egg wet, and it holds the egg on the plant so it does not wash away."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "The egg will dry out and stop growing, because frog eggs need water to stay wet. Gently move it back into the pond."
+      }
+     ]
+    },
+    {
+     "id": "mon-2",
+     "kind": "labeledDiagramWorksheet",
+     "data": {
+      "title": "Label the Jelly Blob",
+      "instructions": "Draw one egg blob the way the story tells it. Draw a big, wobbly, clear blob of jelly floating in pond water. Draw one tiny dark dot inside it. Draw wavy lines around the blob for water. Then write the right word for each number.",
+      "word_bank": false,
+      "labels": [
+       {
+        "number": 1,
+        "answer": "jelly",
+        "hint": "the soft, see-through stuff around the egg"
+       },
+       {
+        "number": 2,
+        "answer": "egg",
+        "hint": "the tiny dark dot in the middle"
+       },
+       {
+        "number": 3,
+        "answer": "pond water",
+        "hint": "the wet stuff all around the blob"
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "labels.0",
+       "answer": "jelly"
+      },
+      {
+       "item_ref": "labels.1",
+       "answer": "egg"
+      },
+      {
+       "item_ref": "labels.2",
+       "answer": "pond water"
+      }
+     ]
+    },
+    {
+     "id": "mon-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Pond Walk",
+      "text": "Walk with your grown-up to a pond, a puddle, or a birdbath. Go slow and stay quiet. Look closely at the water and the plants. Can you find a blob of clear jelly on a plant? Those may be eggs! Can you find tiny wiggly swimmers? Those may be tadpoles. Use your magnifying glass. Look, but do not touch, and take nothing home. Draw what you see in your notebook. If you find nothing, draw the pond and mark the spot where a frog would hide her eggs."
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "title": "Tadpoles Hatch!",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "materials": [
+    "a bowl of water"
+   ],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Tadpoles Hatch!",
+      "passage_title": "Out of the Egg",
+      "instructions": "Before reading: Put a little water in a bowl. Wiggle your fingers under the water, like a swimming tail. Watch the water move. Tell your grown-up what your fingers pushed. Then read what hatched.",
+      "passage": "Two weeks went by. One warm morning, the jelly blobs began to pop. Pop! Pop! Out of each blob came a tiny tadpole!\n\nA tadpole does not look like a frog. It looks like a little fish. It has a big round head and a long, wiggly tail. It has no legs. Not even one!\n\nA tadpole swims like a fish. It moves its tail from side to side. The tail pushes the water. That push makes the tadpole go.\n\nA tadpole breathes like a fish, too. It breathes with gills. Gills take air right out of the water. So a tadpole can stay under all day. It never has to pop up for a breath.\n\nLittle Puddle swam and swam. She ate algae. Algae are tiny green plants that grow on rocks and stems in the water. When a big fish came near, she hid in the weeds.\n\n“I was a hungry little tadpole,” says Puddle. “But wait till you hear what grew next!”",
+      "vocabulary": [
+       {
+        "term": "tadpole",
+        "definition": "a baby frog that looks like a little fish"
+       },
+       {
+        "term": "gills",
+        "definition": "body parts that take air out of water"
+       },
+       {
+        "term": "algae",
+        "definition": "tiny green plants that grow in water"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Name two ways a tadpole is like a fish.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "How does a tadpole's tail help it swim?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "What did Puddle eat when she was a tadpole?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: Could you stay underwater all day like a tadpole? Why not? What would you need to stay down there?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "It swims with a tail like a fish, and it breathes underwater with gills."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "The tail pushes the water, and that push makes the tadpole go."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Algae, the tiny green plants that grow on rocks and stems in the water."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "No. People breathe air with lungs and must come up for a breath. You would need a snorkel or an air tank. Tadpoles do not need one, because their gills take air right out of the water."
+      }
+     ]
+    },
+    {
+     "id": "tue-2",
+     "kind": "causeEffectWorksheet",
+     "data": {
+      "title": "What Happened Because?",
+      "instructions": "Read each cause on the left. It already happened. Now think: what happened because of it? Write the effect on the lines. Short answers are fine, and your own words are best.",
+      "pairs": [
+       {
+        "cause": "A mother frog laid her eggs in blobs of soft jelly.",
+        "effect_lines": 2
+       },
+       {
+        "cause": "A tadpole wiggled its long tail from side to side.",
+        "effect_lines": 2
+       },
+       {
+        "cause": "A tadpole used its gills under the water.",
+        "effect_lines": 2
+       },
+       {
+        "cause": "A big fish swam close to Puddle's weeds.",
+        "effect_lines": 2
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "pairs.0.effect",
+       "answer": "The jelly kept the eggs wet and held them on the plants so they did not wash away."
+      },
+      {
+       "item_ref": "pairs.1.effect",
+       "answer": "The tail pushed the water, and the tadpole swam."
+      },
+      {
+       "item_ref": "pairs.2.effect",
+       "answer": "The tadpole got air from the water and could stay under all day without coming up."
+      },
+      {
+       "item_ref": "pairs.3.effect",
+       "answer": "Puddle hid very still in the weeds until the fish swam away."
+      }
+     ]
+    },
+    {
+     "id": "tue-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Tadpole Wiggle Race",
+      "text": "Make a start line and a finish line on the floor with masking tape. Now cross the room like a tadpole: lie on your belly and wiggle across like a swimming tail. No arms or legs allowed! Then cross again like a froglet, on your hands and knees, using arms and legs. Which way was faster? Which way was easier to turn? Tell your grown-up why new legs help a young frog hop out of the pond."
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "The Tadpole Grows Legs",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.MATH.2.2.8"
+   ],
+   "materials": [
+    "a crayon",
+    "a spoon",
+    "a shoe"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "The Tadpole Grows Legs",
+      "passage_title": "Legs at Last",
+      "instructions": "Before reading: Find the inch marks on your ruler. Hold your thumb and finger one inch apart. Now find one thing in the room that is about one inch long. Keep it nearby. Then read about the biggest change in Puddle's life.",
+      "passage": "Time went by. Puddle the tadpole grew. Then one day, big changes began.\n\nFirst, two back legs popped out. They were tiny at first. Then they grew big and strong. Puddle could kick! Next, two front legs grew. Now she had four legs. Two back legs. Two front legs.\n\nThen Puddle's tail began to shrink. The tail did not fall off. Her body used it up as she grew. It got shorter and shorter. Soon there was just a little stub.\n\nInside Puddle, something new grew. Lungs! Lungs take in air. Now Puddle could breathe out of the water.\n\nOne sunny day, Puddle kicked with all four legs. She hopped up onto the bank. She was a froglet! A froglet is a young frog. She looked like a tiny frog, with just a bit of tail left.\n\nSoon that was gone, too.\n\n“Look at me now!” says Puddle. “Legs! Lungs! And a whole pond to hop in.”",
+      "vocabulary": [
+       {
+        "term": "lungs",
+        "definition": "body parts that take in air so an animal can breathe out of water"
+       },
+       {
+        "term": "shrink",
+        "definition": "to get smaller"
+       },
+       {
+        "term": "froglet",
+        "definition": "a young frog that has just finished being a tadpole"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Which legs grew first? Which legs grew next?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "What happened to Puddle's tail? Did it fall off?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "What new body part let Puddle breathe air out of the water?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: A puppy grows into a big dog. Does the puppy grow new legs or new lungs as it grows? How is growing up different for a dog and for a frog?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "The two back legs came first. Then the two front legs grew."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "The tail did not fall off. It got shorter and shorter as her body used it up, until it was gone."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Lungs. Lungs take in air so she could breathe out of the water."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "No. A puppy is born with all four legs and its lungs already. A frog changes its whole body as it grows: new legs, new lungs, and the tail disappears. Dogs mostly just get bigger."
+      }
+     ]
+    },
+    {
+     "id": "wed-2",
+     "kind": "barGraphWorksheet",
+     "data": {
+      "title": "How Long Are Real Frogs?",
+      "instructions": "Each bar shows about how long one grown frog is, from nose to tail end. The numbers show inches. Read the bars, then answer the questions.",
+      "categories": [
+       "Spring peeper",
+       "Wood frog",
+       "Green frog",
+       "Leopard frog",
+       "Bullfrog"
+      ],
+      "values": [
+       1,
+       2,
+       3,
+       3,
+       6
+      ],
+      "y_max": 6,
+      "y_step": 1,
+      "x_label": "Kind of frog",
+      "y_label": "Length in inches",
+      "height_in": 3,
+      "show_values": true,
+      "questions": [
+       {
+        "prompt": "Which frog is the longest?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which frog is the shortest?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How many inches long is the green frog?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How many inches longer is the bullfrog than the spring peeper?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which two frogs are about the same length?",
+        "response_lines": 1
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "The bullfrog."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "The spring peeper."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "3"
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "5"
+      },
+      {
+       "item_ref": "questions.4",
+       "answer": "The green frog and the leopard frog."
+      }
+     ]
+    },
+    {
+     "id": "wed-3",
+     "kind": "taskList",
+     "data": {
+      "tasks": [
+       {
+        "prompt": "Grab a crayon. Before you measure, guess how many inches long it is. Say your guess out loud. Then measure it with your ruler.",
+        "detail": "Write your guess on the first line. Write the real length in inches on the second line.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Do it again with a spoon. Guess first. Then measure.",
+        "detail": "Write your guess and the real length in inches.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Do it one more time with your shoe. Guess first. Then measure.",
+        "detail": "Write your guess and the real length in inches.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Go outside and find a stick or a leaf. Guess how long it is. Then measure it.",
+        "detail": "Write your guess and the real length in inches.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Find one thing in the room that is just one inch long. Write its name, then measure it to check.",
+        "detail": "Write it like this: bottle cap, 1 inch.",
+        "response_lines": 1
+       }
+      ],
+      "start_number": 1
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Thursday",
+   "title": "The Bug-Catching Frog",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.MATH.2.2.8"
+   ],
+   "materials": [
+    "five things to weigh, like a toy car, a book, and a stuffed animal"
+   ],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "The Bug-Catching Frog",
+      "passage_title": "Eyes Up, Tongue Out",
+      "instructions": "Before reading: Pick up a shoe in one hand and a crayon in the other. Which one pulls your hand down more? Tell your grown-up which is heavier. Today you will learn what a frog can weigh.",
+      "passage": "Puddle is a grown frog now. She lives at the edge of the pond. Her whole body is built for one big job: catching bugs.\n\nLook at her eyes. They sit on top of her head. They are big and round. Puddle can sit in the grass and spot a bug far away.\n\nPuddle breathes air now. Her lungs puff in and out. She sits on a warm rock in the sun.\n\nA fly lands on a leaf. Puddle does not chase it. She sits still as a stone. Then, quick as a blink, her mouth opens. Out flips her tongue!\n\nA frog's tongue is long. It is sticky. It is hooked to the front of her mouth. The tongue hits the fly. It sticks. Then it pulls the fly back in. Gulp!\n\nFrogs do not chase their food. They wait. Their tongues do the hard work.\n\nHow big can a frog get? A big bullfrog can be about six inches long. It can weigh about one pound. That is a heavy frog! Little Puddle weighs far, far less than one pound.\n\n“Being small suits me,” says Puddle. “I catch bugs just the same.”",
+      "vocabulary": [
+       {
+        "term": "still",
+        "definition": "not moving at all"
+       },
+       {
+        "term": "tongue",
+        "definition": "the long, sticky part in a frog's mouth that it uses to catch food"
+       },
+       {
+        "term": "bullfrog",
+        "definition": "a very big frog that can weigh about one pound"
+       },
+       {
+        "term": "pound",
+        "definition": "a way to measure weight; a big bullfrog weighs about one of these"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Where are a frog's eyes? Why are they good for hunting?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How does Puddle catch a fly without chasing it?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "About how much does a big bullfrog weigh?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: Puddle sits as still as a stone when she hunts. Why does sitting so still help her? What would happen if she hopped around a lot?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "On top of her head. They are big and round, so she can see bugs all around and spot them from far away."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "She sits as still as a stone. Her tongue flips out, sticks to the fly, and pulls it back into her mouth."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "About one pound."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Sitting still keeps the bug calm so it stays close, and it helps a small frog hide from bigger animals like birds and snakes. If she hopped around, the bug would fly away."
+      }
+     ]
+    },
+    {
+     "id": "thu-2",
+     "kind": "wordSortWorksheet",
+     "data": {
+      "title": "Heavier or Lighter Than a Pound?",
+      "instructions": "A big bullfrog weighs about one pound. Read each animal tile. Would it pull the scale down more than one pound, or less? Point to the pile it belongs in. Then write each tile under the right heading.",
+      "categories": [
+       {
+        "label": "Weighs MORE than one pound"
+       },
+       {
+        "label": "Weighs LESS than one pound"
+       }
+      ],
+      "tiles": [
+       "a dragonfly",
+       "a duck",
+       "a pond snail",
+       "a snapping turtle",
+       "a spring peeper frog",
+       "a muskrat",
+       "a minnow",
+       "a beaver"
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "tiles.0",
+       "answer": "Weighs LESS than one pound"
+      },
+      {
+       "item_ref": "tiles.1",
+       "answer": "Weighs MORE than one pound"
+      },
+      {
+       "item_ref": "tiles.2",
+       "answer": "Weighs LESS than one pound"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "Weighs MORE than one pound"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "Weighs LESS than one pound"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "Weighs MORE than one pound"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "Weighs LESS than one pound"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "Weighs MORE than one pound"
+      }
+     ]
+    },
+    {
+     "id": "thu-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "The One-Pound Hunt",
+      "text": "Set your one-pound bag and the scale on the table. Find five things to weigh, like a toy, a book, and a shoe. Pick up the pound bag in one hand and your thing in the other. Guess out loud: heavier or lighter than one pound? Then set your thing on the scale and check. Give yourself one tally mark for every good guess. Count your marks when you have weighed all five."
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "Puddle's Story",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.ENGLISH.2.2.ri.1.a",
+    "VA.ENGLISH.2.2.w.1.a"
+   ],
+   "materials": [
+    "a clear spot on the floor"
+   ],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Puddle's Story",
+      "passage_title": "One Frog's Whole Story",
+      "instructions": "Before reading: Stand up tall. Now be each stage of a frog. Curl up small like an egg. Wiggle low like a tadpole. Crouch and hop like a froglet. Take one big hop like a grown frog. Then read Puddle's whole story.",
+      "passage": "Puddle is a grown spring peeper. She is one inch long. She lives in a small farm pond. But Puddle was not always a frog. Let her tell you her whole story, from the very start.\n\n“I began as one tiny egg,” says Puddle. “My mother laid me in the pond. I floated in a blob of soft jelly. The jelly kept me wet and safe in the quiet water.”\n\n“Then I hatched! I was a tadpole. I looked like a little fish. I had a long tail and no legs. My gills let me breathe underwater. I ate tiny green plants all day.”\n\n“After many weeks, I began to change. My back legs came first. Then my front legs. My tail shrank until it was gone. I grew lungs. I hopped out of the pond as a froglet!”\n\n“Now I am a grown frog. I sit still on a rock. My big eyes watch for bugs. My sticky tongue snaps them up.”\n\n“Next spring, I will lay my own eggs in this pond. Then the story starts all over again. That is a frog's life cycle. It is my story, too!”",
+      "vocabulary": [
+       {
+        "term": "life cycle",
+        "definition": "the steps of an animal's life as it grows up and has young of its own"
+       },
+       {
+        "term": "hatch",
+        "definition": "to break out of an egg"
+       },
+       {
+        "term": "gills",
+        "definition": "body parts that take air out of water"
+       },
+       {
+        "term": "froglet",
+        "definition": "a young frog that has just finished being a tadpole"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Where did Puddle begin? What kept her safe?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Write the four stages of Puddle's life, in order. Start with the egg.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "How is Puddle different now from when she was a tadpole? Name two ways.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: Next spring, Puddle will lay eggs of her own. What will her babies need in the pond? Name two things the pond gives them.",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "As a tiny egg inside a blob of soft jelly in the quiet pond water. The jelly kept her wet and safe."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Egg, tadpole, froglet, grown frog."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Any two: she has four legs and no tail; she breathes air with lungs instead of gills; she catches bugs with a sticky tongue."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Calm, warm water so the jelly eggs stay wet and safe; plants and weeds for tadpoles to hide in from big fish; tiny green plants for tadpoles to eat. The same pond things helped Puddle grow."
+      }
+     ]
+    },
+    {
+     "id": "fri-2",
+     "kind": "matchingWorksheet",
+     "data": {
+      "title": "What Can Each One Do?",
+      "instructions": "Each stage of a frog's life can do different things. Draw a line from each stage on the left to what it can do on the right. Use each right card one time.",
+      "left_items": [
+       "Egg",
+       "Tadpole",
+       "Froglet",
+       "Adult frog"
+      ],
+      "right_items": [
+       "Swims with a tail and breathes with gills underwater.",
+       "Sits still and snaps up bugs with a sticky tongue.",
+       "Floats inside a soft jelly blob in the pond.",
+       "Hops on four new legs while its tail shrinks."
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "left_items.0",
+       "answer": "Floats inside a soft jelly blob in the pond."
+      },
+      {
+       "item_ref": "left_items.1",
+       "answer": "Swims with a tail and breathes with gills underwater."
+      },
+      {
+       "item_ref": "left_items.2",
+       "answer": "Hops on four new legs while its tail shrinks."
+      },
+      {
+       "item_ref": "left_items.3",
+       "answer": "Sits still and snaps up bugs with a sticky tongue."
+      }
+     ]
+    },
+    {
+     "id": "fri-3",
+     "kind": "writingScaffoldWorksheet",
+     "data": {
+      "title": "Puddle's Life Story",
+      "instructions": "Tell Puddle's story in order. Finish each starter with one or two short sentences in your own words. Start every part with its time word. When you finish, turn the page over and draw your favorite stage.",
+      "topic": "How Puddle grew from an egg to a grown frog",
+      "sections": [
+       {
+        "label": "First",
+        "starter": "First, Puddle was an egg in ",
+        "lines": 2
+       },
+       {
+        "label": "Then",
+        "starter": "Then she hatched. She was a tadpole with ",
+        "lines": 2
+       },
+       {
+        "label": "Next",
+        "starter": "Next, she grew ",
+        "lines": 2
+       },
+       {
+        "label": "Finally",
+        "starter": "Finally, Puddle was a grown frog. She ",
+        "lines": 2
+       }
+      ]
+     },
+     "answers": []
+    }
+   ]
+  }
+ ],
+ "prep_checks": [
+  {
+   "id": "chk-1",
+   "day": "Monday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "oral",
+   "prompt": "Ask: “Where did Puddle begin, and what kept her egg wet and safe?”",
+   "pass_criteria": "Says Puddle began as an egg laid in pond water, and the blob of jelly kept the egg wet and safe."
+  },
+  {
+   "id": "chk-2",
+   "day": "Monday",
+   "standard_id": "VA.ENGLISH.2.2.ri.1.a",
+   "kind": "review",
+   "prompt": "Ask: “Why did the mother frog pick the quiet spot by the grass for her eggs?” Then ask one more why question about the story.",
+   "pass_criteria": "Gives a reason from the story, like still water keeps the eggs safe, and answers your extra why with an idea from the page."
+  },
+  {
+   "id": "chk-3",
+   "day": "Tuesday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "quiz",
+   "prompt": "Ask: “What body part lets a tadpole breathe underwater, and what does it do?”",
+   "pass_criteria": "Says gills, and says gills take air right out of the water."
+  },
+  {
+   "id": "chk-4",
+   "day": "Tuesday",
+   "standard_id": "VA.ENGLISH.2.2.ri.1.a",
+   "kind": "oral",
+   "prompt": "Ask: “How is a tadpole like a fish? Name two ways from the story.”",
+   "pass_criteria": "Names two ways: swims with a tail, breathes underwater with gills, or eats things that grow in the water."
+  },
+  {
+   "id": "chk-5",
+   "day": "Wednesday",
+   "standard_id": "VA.MATH.2.2.8",
+   "kind": "activity",
+   "prompt": "Hand over the ruler. Say: “Show me one inch, then find one thing in the room about one inch long. Measure it to check.”",
+   "pass_criteria": "Finds an object close to one inch and measures it to the nearest inch with the ruler."
+  },
+  {
+   "id": "chk-6",
+   "day": "Wednesday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "oral",
+   "prompt": "Ask: “Tell me what happened to Puddle in Wednesday's story. What grew, and what went away?”",
+   "pass_criteria": "Says back legs then front legs grew, and the tail shrank away. May add that lungs grew so she could breathe air."
+  },
+  {
+   "id": "chk-7",
+   "day": "Thursday",
+   "standard_id": "VA.MATH.2.2.8",
+   "kind": "quiz",
+   "prompt": "Ask: “About how much does a big bullfrog weigh? Is that more or less than you weigh?”",
+   "pass_criteria": "Says about one pound, and knows a person weighs many, many pounds more."
+  },
+  {
+   "id": "chk-8",
+   "day": "Thursday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "observation",
+   "prompt": "Watch the One-Pound Hunt. Ask: “Before you put it on the scale, is your guess heavier or lighter than a pound?” for two of the things.",
+   "pass_criteria": "Guesses out loud before checking both times, and lifts the one-pound bag to compare each time."
+  },
+  {
+   "id": "chk-9",
+   "day": "Friday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "review",
+   "prompt": "Say the stages out of order: grown frog, tadpole, egg, froglet. Say: “Put me in the right order.”",
+   "pass_criteria": "Orders them egg, tadpole, froglet, grown frog."
+  },
+  {
+   "id": "chk-10",
+   "day": "Friday",
+   "standard_id": "VA.ENGLISH.2.2.w.1.a",
+   "kind": "oral",
+   "prompt": "Say: “Tell Puddle's whole story out loud. Use first, then, next and finally.”",
+   "pass_criteria": "Retells the life cycle in order, uses at least three time words, and names one detail per stage, like jelly, gills, a shrinking tail or a sticky tongue."
+  }
+ ],
+ "teacher_guide": {
+  "title": "From Egg to Frog: Parent Guide",
+  "html_title": null,
+  "meta": [
+   [
+    "Grade",
+    "2"
+   ],
+   [
+    "Child",
+    "{{student_name}}"
+   ]
+  ],
+  "arc": "Puddle the spring peeper tells her own life cycle one stage at a time: eggs in jelly in the pond (Monday), tadpoles with tails and gills (Tuesday), legs, lungs and a shrinking tail into a froglet (Wednesday), a grown bug-catching frog and weighing to the pound (Thursday), and a Friday capstone that orders the whole cycle and retells it with time words.",
+  "days": [
+   {
+    "day": "Monday",
+    "title": "Eggs in the Pond",
+    "page_break_before": false,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “This week we are following a tiny frog named Puddle through her whole life, from egg to grown frog. First, let's float a pretend frog egg.”",
+       "After the warm-up: “That grape floats and jiggles like a frog egg in jelly. Real frog eggs are even smaller than that grape.”",
+       "Before the reading: “Read Puddle's story out loud to me. If a word feels too big, we will say it together.”",
+       "Before the jelly blob picture: “Draw it just like the story tells it: a wobbly clear blob, one dark dot inside, and water all around.”",
+       "Before the pond walk: “We are quiet lookers at the pond. Eyes only, no touching, and we take nothing home. Your notebook is for drawing what you see.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up bowl of water (5 minutes), the Meet Puddle reading page (15), the Label the Jelly Blob picture (10), the Pond Walk card (15, or longer if the pond is good)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. One inch, about as long as a bottle cap. 2. In the water at the quiet, grassy edge of the pond, where the water was still and warm. 3. The jelly keeps each egg wet, and it holds the egg on the plant so it does not wash away. 4. The egg will dry out, because frog eggs need water to stay wet and grow. Gently move it back into the pond.",
+       "Label the Jelly Blob: label 1 is the jelly, label 2 is the egg dot, label 3 is the pond water. Check that each number sits by the right part of the drawing. Neat second-grade spelling counts; the hints are there to help."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Many children picture frog eggs in a nest, like bird eggs. Most mother frogs lay their eggs right in the water and then leave. The jelly does the protecting, not the parent.",
+       "Some children think one wobbly blob is one big egg. Each dark dot is one egg. Spring peepers like Puddle lay their eggs one at a time, each in its own small blob of jelly."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Wiggle the bowl and watch the pretend egg blob sway. Ask why calm, still water is a better spot for eggs than a wavy spot.",
+       "On the pond walk, count the dark dots you can see in one egg blob, then draw a circle for each dot in the notebook."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "The dry-grass egg: it will dry out and stop growing, because frog eggs need water. Ask your child what to do about it (gently put it back in the pond).",
+       "Ask why a bird can keep its eggs in a dry nest but a frog cannot (bird eggs have hard shells; frog eggs are soft and need wet jelly)."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "Tadpoles Hatch!",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Yesterday Puddle was an egg. Today her egg pops open. Let's wiggle like tadpoles first.”",
+       "During the warm-up: “Wiggle your fingers under the water. Feel the water move. A tadpole pushes water with its tail just like that, to swim.”",
+       "Before the pairs: “Read each cause out loud. It already happened. Now tell me what happened because of it, and write it short.”",
+       "Before the wiggle race: “First you are a tadpole with no legs at all. Belly only! Then you get legs. Let's see which way wins.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up water bowl (5 minutes), the Out of the Egg reading page (15), the What Happened Because page (10), the Tadpole Wiggle Race card (15)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. It swims with its tail like a fish, and it breathes underwater with gills. 2. The tail pushes the water, and that push makes the tadpole go. 3. Algae, the tiny green plants that grow on rocks and stems in the water. 4. No. People breathe air with lungs and must come up for a breath. A snorkel or an air tank would help us stay down longer. Tadpoles do not need one, because their gills take air right out of the water.",
+       "What Happened Because: any effect that truly follows the cause counts, in child words. Good samples: the jelly keeps the eggs wet and stuck on the plant; the tail push makes the tadpole swim; gills let the tadpole stay under all day; Puddle hides very still in the weeds until the fish goes away."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Children often call tadpoles baby fish. They do look like fish, but check the passage with them: fish stay fish, and a tadpole turns into a frog.",
+       "Watch for “tadpoles breathe air through their mouths.” Gills take air from the water. Lungs come later, when the tadpole becomes a frog."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "If you have a pet fish, or can visit one, find the gill flap on its cheek. Ask why the fish never comes up for a breath.",
+       "Draw a before-and-after page: the tadpole on one half, the same animal as a froglet on the other half."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Could your child stay under all day like a tadpole? People need air, so a snorkel or a tank would be needed. Then ask what would happen to a tadpole left on dry grass (it would dry out and could not breathe)."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "The Tadpole Grows Legs",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Today Puddle gets her legs, and you get a ruler. First, show me one inch on your ruler with your thumb and finger.”",
+       "After the warm-up: “Good. Now find me something in the room that is about one inch long. We will check it with the ruler later.”",
+       "Before the graph: “Each bar shows about how long a real grown frog is, in inches. Find Puddle's bar first. She is a spring peeper.”",
+       "During the measure-it list: “Guess before you measure, every single time. Then check. A close guess is a win.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up with the ruler (5 minutes), the Legs at Last reading page (15), the How Long Are Real Frogs graph (10), the measure-it list (15)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. The back legs came first, then the front legs. 2. The tail did not fall off. It shrank as her body used it up, little by little, until it was gone. 3. Lungs, which take in air. 4. A puppy is born with all four legs and its lungs already. A frog grows new parts: legs and lungs, and the tail disappears. Dogs mostly just get bigger; frogs change their whole shape.",
+       "Frog graph: longest, the bullfrog; shortest, the spring peeper; the green frog is 3 inches; the bullfrog is 5 inches longer than the spring peeper (6 take away 1 is 5); the green frog and the leopard frog are the same length.",
+       "Measure-it list: there is no printed key, because every home has different things. A good page shows a guess written first, then the real length, for the crayon, the spoon, the shoe and one thing from outside, plus the name of a one-inch find. Accept any guess within an inch or so; guessing first is the habit we are building."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "“About” matters on the graph. These are typical grown sizes, not rules. A young bullfrog can be smaller than a big green frog.",
+       "Watch for measuring from the edge of the ruler. Line the 1-inch mark up with the end of the thing, and read the closest whole inch."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Measure something long, like the edge of a table, in inches. Say the number out loud, then check it together.",
+       "Measure a favorite toy frog or a picture of a frog. Ask: is it longer than Puddle, the spring peeper?"
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "The puppy question: puppies are born with their parts and mostly grow bigger. Frogs rebuild their bodies. Ask which of Puddle's changes feels biggest to your child: the legs, the lungs, or losing the tail."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "The Bug-Catching Frog",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Today Puddle is a grown bug-catcher, and we are going to lift, guess and weigh.”",
+       "After the warm-up: “The hand that feels the bigger pull is holding the heavier thing. Weight is that pull down.”",
+       "Before the sort: “The bullfrog is our pound marker. Sort the animals: would each one pull the scale down more than a bullfrog, or less?”",
+       "Before the hunt: “Guess out loud before you check, every single time. No peeking at the scale first.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up with two things (5 minutes), the Eyes Up, Tongue Out reading page (15), the Heavier or Lighter Than a Pound sort (10), the One-Pound Hunt card (15)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. On top of her head, big and round, so she can see bugs all around and spot them from far away. 2. She sits as still as a stone. Her tongue flips out, sticks to the fly, and pulls it back into her mouth. 3. About one pound. 4. Sitting still keeps the bug calm so it stays close, and it helps a small frog hide from bigger animals like birds and snakes. If she hopped around, the bug would fly away.",
+       "Heavier or Lighter: more than one pound, a duck, a snapping turtle, a muskrat and a beaver. Less than one pound, a dragonfly, a pond snail, a spring peeper frog and a minnow."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Heavy and big are not the same. A pillow is big and light. A can of soup is small and heavy. The scale decides, not the eyes.",
+       "Some children guess “light” for slow animals like the turtle. Ask them to picture how much water sits inside that shell, then let the scale settle it."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Weigh two things together. Guess first: will the number go up by more than a pound?",
+       "Find the biggest thing in the house that still weighs less than a pound, and the smallest thing that weighs more. Test the best guesses on the scale."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Sticky tongues: ask why a tongue works better than teeth for a fly on the wing (it grabs in one quick flip, while a fly would escape a mouth). Ask what else sits very still before it strikes, like a cat or a heron."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "Puddle's Story",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Last day with Puddle! We will act out her whole life, then put it in order and write it down.”",
+       "During the warm-up: “Egg: curl up small. Tadpole: wiggle low. Froglet: crouch and hop. Grown frog: one big hop, then blink like you caught a fly.”",
+       "Before the matching: “Read each stage, then hunt for the one thing it can do. Cross out each right card as you use it, so nothing gets used twice.”",
+       "Before the writing: “Use the starter words: first, then, next, finally. One or two short lines each. After that, draw your favorite stage on the back.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up frog moves (5 minutes), the One Frog's Whole Story reading page (15), the What Can Each One Do match (10), the Puddle's Life Story writing page (15)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading: 1. A tiny egg in a blob of soft jelly, in the quiet pond water. The jelly kept her wet and safe. 2. Egg, then tadpole, then froglet, then grown frog. 3. Any two: four legs instead of none; no tail; lungs instead of gills; a sticky tongue for bugs. 4. Her babies will need calm, warm water so the jelly stays wet, plants and weeds to hide in from big fish, and tiny green plants to eat. The same pond things helped Puddle.",
+       "What Can Each One Do: the egg floats inside a soft jelly blob; the tadpole swims with a tail and breathes with gills; the froglet hops on four new legs while its tail shrinks; the adult frog sits still and snaps up bugs with a sticky tongue.",
+       "Puddle's Life Story: no single right answer. A good one puts the four stages in order, finishes each starter with one or two short sentences, and starts every part with a time word. Look for one detail per stage: jelly, gills and tail, growing legs and lungs, then big eyes and a sticky tongue."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Some children call the froglet a baby tadpole. Keep the ladder clean: egg, tadpole, froglet, grown frog. One animal, four shapes.",
+       "Watch for stories that start at the tadpole. The cycle starts at the egg, and it loops around when Puddle lays eggs of her own."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Fold a sheet of paper into four squares. Draw one stage in each square, in order, and label each one.",
+       "Act out Puddle's whole story for the family, one hop per stage."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Life circles: ask what other animal babies look nothing like their parents (a butterfly starts as a caterpillar). Ask how a chick is like Puddle (it also starts as an egg) and how it is different (it hatches already looking like a little chicken)."
+      ]
+     }
+    ]
+   }
+  ],
+  "summary": {
+   "heading": "By Friday, your child can",
+   "intro": "Use the prep sheet checks to see where things stand. Most children have these down by the end of the week:",
+   "items": [
+    "Name the four stages of a frog's life cycle: egg, tadpole, froglet, grown frog, and say what each one can do.",
+    "Explain why mother frogs lay their eggs in water, and what the soft jelly does for the eggs.",
+    "Say how a tadpole swims with its tail and breathes underwater with gills.",
+    "Tell how a tadpole changes as it grows: back legs, then front legs, then lungs, then its tail shrinks away.",
+    "Measure to the nearest inch with a ruler after guessing, and weigh things to the pound on a scale.",
+    "Retell Puddle's whole story in order, with time words like first, then, next and finally, in three or more sentences."
+   ],
+   "closing": "Mark anything shaky on the check-in sheet, and next week will come back to it."
+  }
+ }
+}
