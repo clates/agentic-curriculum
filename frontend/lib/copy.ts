@@ -44,49 +44,59 @@ export const copy = {
       'Pick one of three topic ideas for each child. OtterOtter writes the week: five days of pages to print, a teacher guide with the answers, and a prep sheet.',
     signIn: 'Sign in',
     title: 'Printable homeschool weeks, planned around each child',
-    lead: 'Each week, OtterOtter offers three topic ideas built from your child\u2019s interests and the skills they\u2019re ready for. You pick one, and it writes the week with an AI service: five days of pages to print, and a teacher guide with the answers and the mistakes to watch for. Tell it how the week went, and the next week builds on it.',
+    lead: 'Each week OtterOtter suggests three topic ideas built around what your child loves and the skills they\u2019re ready for next. Once you pick one, it uses an AI service to write the whole week, five days of pages to print along with a teacher guide that has the answers and the mistakes to watch for, and after you tell it how the week went, the next week builds on it.',
     askInvite: 'Ask for an invite',
     seeSample: 'See a sample week',
-    smallGroup: 'We\u2019re starting with a small group of families.',
-    price: 'It\u2019s free while we\u2019re testing it, through about mid-2027. I cover the costs.',
+    smallGroup: 'For now I\u2019m starting with a small group of families.',
+    price:
+      'It\u2019s free while I\u2019m testing it, through about the middle of 2027, and I\u2019m covering the costs myself.',
     howTitle: 'How a week works',
     steps: [
       {
-        title: 'Tell us about each child',
-        body: 'A first name, a math grade, a reading and writing grade (kindergarten to grade 8), and what they love. Up to five children, and each child gets their own week.',
+        title: 'Tell me about each child',
+        body: 'Add each child\u2019s first name, their math grade and their reading and writing grade (anywhere from kindergarten to grade 8), and what they love. You can add up to five children, and each one gets their own week.',
       },
       {
         title: 'Pick one of three ideas',
-        body: 'A week practices about four skills, usually from more than one subject, all inside one topic. Every idea covers the same skills. You choose the topic your child will enjoy, or ask for different ideas.',
-        time: 'From what we\u2019ve seen at home, a day takes about 30 minutes of your time with a child under 5 (up to 45), and 45 minutes to an hour with a child aged 5 to 7.',
+        body: 'Each week works on about four skills, usually from more than one subject and all wrapped inside one topic, and since all three ideas cover the same skills, you just choose the topic your child will enjoy most or ask for a fresh set of ideas.',
       },
       {
         title: 'Print the week',
-        body: 'Your child\u2019s pages for Monday to Friday, your teacher guide and a prep sheet.',
+        body: 'Print your child\u2019s pages for Monday through Friday, along with your teacher guide and a prep sheet for the week.',
       },
       {
-        title: 'Tell us how it went',
-        body: 'A quick check-in at the end of the week, or go skill by skill. The next week starts from there.',
+        title: 'Tell me how it went',
+        body: 'At the end of the week you can do a quick check-in or go through it skill by skill, and the next week starts from there.',
       },
     ],
+    dayTime:
+      'From what we\u2019ve seen at home, a day takes about 30 minutes of your time with a child under 5, up to 45 on the top end, and somewhere between 45 minutes and an hour with a child aged 5 to 7.',
     printTitle: 'What you print each week',
     printed: [
       {
         title: 'Your child\u2019s pages',
-        body: 'Worksheets for each day, Monday to Friday, set in a typeface made for beginning readers.',
+        body: 'These are the worksheets for every day from Monday through Friday, set in a typeface made for beginning readers.',
       },
       {
         title: 'Your teacher guide',
-        body: 'The answers, what to say each day, and the mistakes children often make.',
+        body: 'It has the answers, what to say each day, and the mistakes children most often make.',
       },
       {
         title: 'Your prep sheet',
-        body: 'What to gather before Monday, and a few quick checks to do with your child.',
+        body: 'It lists what to gather before Monday and a few quick checks to do with your child.',
       },
     ],
+    // The strip of page pictures under "What you print each week": the Grade 2 Frogs sample.
+    stripWeek: 'Grade 2: Frogs',
+    stripDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    stripGuide: 'Your teacher guide',
+    stripAlt: (what: string) => `${what}, from the Grade 2 Frogs sample week`,
+    heroPagesAlt:
+      'A child\u2019s page from the Grade 2 Frogs sample week: Monday, Eggs in the Pond',
+    heroGuideAlt: 'The teacher guide from the same sample week',
     sampleTitle: 'Sample weeks',
     sampleBody:
-      'Each sample is a week the app wrote for a made-up child. We checked every page and fixed the mistakes we found before putting it here. Open the pages to read or print them.',
+      'Each sample is a week the app wrote for a made-up child, so feel free to open the pages to read or print them.',
     samples: [
       {
         slug: 'kindergarten-backyard-birds',
@@ -120,11 +130,11 @@ export const copy = {
     founderNote:
       'Every morning after breakfast, I sit at the kitchen table with my three kids for about an hour and a half, and then we\u2019re done. After starting homeschooling, it was not nearly as scary or intimidating as I had thought. We started with one homeschooled child, then two, and now three. It began as a series of Excel spreadsheets, simple word finds and word searches during COVID, and grew from there. I wanted this to be an entry point for others who may be intimidated by it, especially the curriculum management and making materials day to day.',
     founderName: 'Chris Lates',
-    keepTitle: 'What we keep about your child',
+    keepTitle: 'What I keep about your child',
     keep: [
-      'A first name, grades, interests, any notes you add, and each week, check-in and progress. No last name, photo or birthday.',
-      'Children don\u2019t have accounts or use the app. You do, and the week is on paper.',
-      'To write each week, an AI service reads your child\u2019s first name, grades, interests and any notes you add. Leave out anything private.',
+      'The only things I keep about your child are their first name, grades and interests, any notes you add, and each week along with its check-in and progress.',
+      'The app is just for you, and your kids only ever see the week on paper.',
+      'To write each week, an AI service reads your child\u2019s first name, grades, interests and any notes you add, so it\u2019s best to leave anything private out of those notes.',
       'You can remove a child and their weeks from the app at any time.',
     ],
     privacy: 'Privacy policy',
@@ -144,20 +154,21 @@ export const copy = {
   },
   inviteRequest: {
     title: 'Ask for an invite',
-    body: 'Leave your email and we\u2019ll send you an invite code when there\u2019s a place for your family. Invites are checked weekly.',
+    body: 'Leave your email and I\u2019ll send you an invite code once there\u2019s a spot for your family. I go through the requests every week.',
     email: 'Email',
     reason: 'Why would you like to try homeschooling?',
-    reasonHint: 'A sentence or two is plenty. Please leave out your children\u2019s names.',
-    needReason: 'Tell us a little about why you\u2019d like to try homeschooling.',
+    reasonHint:
+      'A sentence or two is plenty, and please leave your children\u2019s names out of it.',
+    needReason: 'Tell me a little about why you\u2019d like to try homeschooling.',
     grades: 'Grades you teach (optional)',
     grade: (grade: string) => (grade === 'K' ? 'Kindergarten' : `Grade ${grade}`),
     submit: 'Ask for an invite',
     submitting: 'Sending\u2026',
-    note: 'I use this email only to send your invite. The email you sign up with is tied to your account, and you sign in with it. I read your note only to decide when to invite you.',
+    note: 'I only use this email to send your invite, and I only read your note to decide when to invite you. Once you sign up, the email you use becomes your account and it\u2019s how you sign in.',
     couldNotReach: 'We couldn\u2019t reach OtterOtter just now. Please try again.',
-    doneTitle: 'Thanks, we have your email',
+    doneTitle: 'Thanks, I have your email',
     doneBody: (email: string) =>
-      `We\u2019ll send an invite code to ${email} when there\u2019s a place for your family. Invites are checked weekly.`,
+      `I\u2019ll send an invite code to ${email} once there\u2019s a spot for your family. I go through the requests every week.`,
   },
   signUp: {
     title: 'Create your account',

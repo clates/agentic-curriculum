@@ -116,7 +116,7 @@ def clean_reason(raw: str) -> str:
     text = " ".join(text.split())
     if not text:
         raise registration.RegistrationError(
-            "Tell us a little about why you\u2019d like to try homeschooling."
+            "Tell me a little about why you\u2019d like to try homeschooling."
         )
     if len(text) > REASON_MAX:
         raise registration.RegistrationError(f"Keep it to {REASON_MAX} characters, please.")

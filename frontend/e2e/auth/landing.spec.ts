@@ -63,6 +63,41 @@ test.describe('The front page', () => {
     await expectNoHorizontalScroll(page, 'front page');
   });
 
+  test('on a phone the page pictures scroll sideways in their own band, by keyboard too', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/');
+    const strip = page.getByRole('region', { name: 'Grade 2: Frogs' });
+    await expect(strip.getByRole('img')).toHaveCount(6);
+    const wider = await strip.evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(wider, 'the strip is wider than a phone, so it scrolls inside its band').toBe(true);
+    await expectNoHorizontalScroll(page, 'front page with the strip');
+    await strip.focus();
+    await expect(strip).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expectNoViolations(page);
+  });
+
+  test('on a tablet each sample week’s description stays clear of its links', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('/');
+    const rows = page.locator('#sample > ul > li');
+    await expect(rows).toHaveCount(4);
+    for (const row of await rows.all()) {
+      const text = (await row.locator(':scope > p').boundingBox())!;
+      const links = (await row.locator(':scope > ul').boundingBox())!;
+      const apart =
+        text.x + text.width <= links.x ||
+        links.x + links.width <= text.x ||
+        text.y + text.height <= links.y ||
+        links.y + links.height <= text.y;
+      expect(apart, `${await row.locator('h4').innerText()}: text and links overlap`).toBe(true);
+      expect(text.width, 'the description gets room to read').toBeGreaterThan(200);
+    }
+  });
+
   test('a visitor sees who runs it, in his words, and can write to him', async ({ page }) => {
     await page.goto('/');
     const about = page.getByRole('region', { name: 'Why I built this' });
@@ -89,9 +124,9 @@ test.describe('The front page', () => {
   test('a visitor sees what it costs and how much of their day it takes', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#request')).toContainText(
-      'It’s free while we’re testing it, through about mid-2027.'
+      'It’s free while I’m testing it, through about the middle of 2027'
     );
-    await expect(page.locator('#how').getByRole('listitem').nth(1)).toContainText(
+    await expect(page.locator('#how')).toContainText(
       'about 30 minutes of your time with a child under 5'
     );
   });
@@ -174,13 +209,13 @@ test.describe('The front page', () => {
     await expect(page.locator('#invite-problem')).toHaveText('Enter a valid email address.');
   });
 
-  test('the form says invites are checked weekly and asks why, before anything is sent', async ({
+  test('the form says requests are read every week and asks why, before anything is sent', async ({
     page,
   }) => {
     await page.goto('/');
     const form = page.locator('#request');
-    await expect(form).toContainText('Invites are checked weekly.');
-    await expect(form).toContainText('I read your note only to decide when to invite you.');
+    await expect(form).toContainText('I go through the requests every week.');
+    await expect(form).toContainText('I only read your note to decide when to invite you.');
     await expect(page.getByLabel(REASON)).toHaveAttribute('maxlength', '500');
     let sent = false;
     page.on('request', (r) => {
@@ -190,7 +225,7 @@ test.describe('The front page', () => {
     await page.getByLabel(REASON).fill('   ');
     await page.getByRole('button', { name: 'Ask for an invite' }).click();
     await expect(page.locator('#invite-problem')).toHaveText(
-      'Tell us a little about why you\u2019d like to try homeschooling.'
+      'Tell me a little about why you\u2019d like to try homeschooling.'
     );
     expect(sent).toBe(false);
   });
@@ -225,7 +260,9 @@ test.describe('From request to account', () => {
       await visitor.getByRole('checkbox', { name: 'Grade 1' }).check({ force: true });
       await visitor.getByRole('button', { name: 'Ask for an invite' }).click();
       await expect(visitor.getByRole('status')).toContainText(email);
-      await expect(visitor.getByRole('status')).toContainText('Invites are checked weekly.');
+      await expect(visitor.getByRole('status')).toContainText(
+        'I go through the requests every week.'
+      );
       await expectNoViolations(visitor);
 
       // The admin sends it.

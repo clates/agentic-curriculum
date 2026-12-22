@@ -193,7 +193,7 @@ def test_a_request_without_a_reason_is_refused_plainly(client, reason):
     r = client.post("/auth/request-invite", json=body)
     assert r.status_code == 400
     assert r.json() == {
-        "detail": "Tell us a little about why you\u2019d like to try homeschooling."
+        "detail": "Tell me a little about why you\u2019d like to try homeschooling."
     }
     assert rows("SELECT COUNT(*) FROM invite_request") == [(0,)]
 
