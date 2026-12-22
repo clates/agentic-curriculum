@@ -12,7 +12,8 @@ Seven edits. Edits 1, 2 and 6 fix facts the gate cannot check; edit 4 fixes the 
    that is mixed into the water. So a young tadpole can stay under the water." The same idea was
    fixed in the two "gills" definitions, two answers, a prep check, the guide's "Watch for" and
    the guide's Tuesday answer ("gills let the tadpole stay under all day" became "stay under the
-   water").
+   water"). The Tuesday discussion question and the guide's "Talk about it" line asked whether you
+   could "stay underwater all day like a tadpole"; both now say "under the water like a tadpole".
 2. **Spring peeper eggs sit on plants; they don't float.** The Monday and Friday readings, the
    jelly-blob drawing instructions and the Friday matching card said the egg "floats". Peepers
    lay each egg on a plant under the water, and the passage itself said the jelly "holds the egg
@@ -27,8 +28,11 @@ Seven edits. Edits 1, 2 and 6 fix facts the gate cannot check; edit 4 fixes the 
 5. **Monday's warm-up no longer floats a grape.** It said to float a peeled grape (a grape usually
    sinks in plain water) and called it a model of a floating egg; the script and extension said the
    same. Now the child presses a dab of clear hair gel onto a leaf, pushes a peppercorn or dark
-   bead into it, and checks that the "egg" stays on the leaf in water. Monday's gather list, the
-   "What to say" line and the extension match.
+   bead into it, holds the leaf under the water with a spoon (a leaf floats) and looks right away
+   (the gel softens in water). Monday's gather list, the "What to say" lines (the Start line said
+   "let's float a pretend frog egg"; now "make") and the extension match, and the guide's plan
+   for the day adds: keep the gel away from mouths and eyes, wash hands after, and keep
+   peppercorns and beads away from little brothers and sisters.
 6. **Algae are not plants.** "Algae are tiny green plants" (reading, definition, two answers and
    Friday's reading and answer) became "tiny green living things, a bit like plants", or simply
    "algae".

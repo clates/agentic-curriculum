@@ -38,7 +38,7 @@
      "data": {
       "title": "Eggs in the Pond",
       "passage_title": "Meet Puddle",
-      "instructions": "Before reading: Press a pea-sized dab of clear hair gel onto a leaf. Push one peppercorn or small dark bead into it. Lower the leaf into a clear bowl of cool water and wiggle the bowl a little. Does the model egg stay on the leaf? Tell your grown-up. Then go read about a real frog egg.",
+      "instructions": "Before reading: Press a pea-sized dab of clear hair gel onto a leaf. Push one peppercorn or small dark bead into it. Hold the leaf under the water in a clear bowl with a spoon, and wiggle the bowl a little. Look right away: does the model egg stay on the leaf? Tell your grown-up. Then go read about a real frog egg.",
       "passage": "Meet Puddle! Puddle is a spring peeper. A spring peeper is a very small frog. Puddle is one inch long. That is about as long as a bottle cap. She lives in a small farm pond.\n\nPuddle was not always a frog. Every frog starts out as an egg. Here is how Puddle began.\n\nLast spring, a mother frog came to the pond. She picked a quiet spot near the edge. Tall grass grew there. The water was still and warm.\n\nShe laid her eggs on a plant under the water. A frog egg does not sit alone. Each tiny egg sits in its own blob of soft jelly. The jelly is clear and wobbly. Each egg looks like a small dark dot inside.\n\nWhy jelly? The jelly keeps each egg wet. It also holds the egg on the plant so it will not wash away. The sun warms the water. The eggs warm up and grow.\n\nAfter about two weeks, pop! The eggs begin to hatch.\n\n“That is where I began,” says Puddle. “In a blob of jelly, in the quiet end of the pond.”",
       "vocabulary": [
        {
@@ -194,7 +194,7 @@
         "response_lines": 1
        },
        {
-        "prompt": "LET'S DISCUSS: Could you stay underwater all day like a tadpole? Why not? What would you need to stay down there?",
+        "prompt": "LET'S DISCUSS: Could you stay under the water like a tadpole? Why not? What would you need to stay down there?",
         "response_lines": 0
        }
       ]
@@ -861,7 +861,7 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “This week we are following a tiny frog named Puddle through her whole life, from egg to grown frog. First, let's float a pretend frog egg.”",
+       "Start: “This week we are following a tiny frog named Puddle through her whole life, from egg to grown frog. First, let's make a pretend frog egg.”",
        "After the warm-up: “The jelly held the dark dot on the leaf, even when the water moved. Real frog eggs stick to plants the same way, and each one is even smaller than your model.”",
        "Before the reading: “Read Puddle's story out loud to me. If a word feels too big, we will say it together.”",
        "Before the jelly blob picture: “Draw it just like the story tells it: a wobbly clear blob, one dark dot inside, and water all around.”",
@@ -877,7 +877,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Warm-up bowl of water (5 minutes), the Meet Puddle reading page (15), the Label the Jelly Blob picture (10), the Pond Walk card (15, or longer if the pond is good)."
+       "Warm-up bowl of water (5 minutes; keep the gel away from mouths and eyes, wash hands after, and keep peppercorns and beads away from little brothers and sisters), the Meet Puddle reading page (15), the Label the Jelly Blob picture (10), the Pond Walk card (15, or longer if the pond is good)."
       ]
      },
      {
@@ -1014,7 +1014,7 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Could your child stay under all day like a tadpole? People need air, so a snorkel or a tank would be needed. Then ask what would happen to a tadpole left on dry grass (it would dry out and could not breathe)."
+       "Could your child stay under the water like a tadpole? People need air, so a snorkel or a tank would be needed. Then ask what would happen to a tadpole left on dry grass (it would dry out and could not breathe)."
       ]
      }
     ]
