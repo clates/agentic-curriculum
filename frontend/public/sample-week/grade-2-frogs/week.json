@@ -6,7 +6,7 @@
  "subject": "Science with reading, writing and math",
  "grade_band": "2",
  "narrator": "Lily, a green frog who lives in a small pond and tells the story of her own life, starting Monday with a meet-Lily sentence before the lesson.",
- "arc": "Each day adds the next stage of Lily's life cycle, so the week is one growing story: Monday, tiny eggs float in a jelly raft on the pond and we learn what a life cycle is; Tuesday, a tadpole wiggles out of an egg, breathes with gills and eats pond plants; Wednesday, back legs grow first and then front legs, and we measure lengths in inches and weights in pounds like frog scientists; Thursday, the tail shrinks, lungs breathe air and a sticky tongue catches bugs; Friday, the whole egg-to-frog cycle is put in order and retold in writing with time-order words.",
+ "arc": "Each day adds the next stage of Lily's life cycle, so the week is one growing story: Monday, tiny eggs float in a jelly raft on the pond and we learn what a life cycle is; Tuesday, a tadpole wiggles out of an egg, breathes with gills and eats algae; Wednesday, back legs grow first and then front legs, and we measure lengths in inches and weights in pounds like frog scientists; Thursday, the tail shrinks, lungs breathe air and a sticky tongue catches bugs; Friday, the whole egg-to-frog cycle is put in order and retold in writing with time-order words.",
  "materials": [
   "a shallow dish or pie pan",
   "a plastic cup",
@@ -974,7 +974,7 @@
       "style": "say",
       "paragraphs": [
        "Start: “Yesterday Lily was an egg floating in the raft. Today the egg wiggles. Something hatches, and it does not look like a frog yet.”",
-       "At the cup and straw: “Blow softly and make bubbles. Getting air out of water is hard work. Now blow on your hand with the straw out of the water. Air from the sky is easy to get.”",
+       "At the cup and straw: “Blow softly and make bubbles. Pushing air through water is hard work. Now blow on your hand. Easy! You need air, so you can't breathe under water. A tadpole's gills take in oxygen from the water instead.”",
        "Before the drawing: “A tadpole looks like a tiny fish. Draw it big, and leave room for all three labels.”",
        "Before the match: “Draw a line from each word to the job it does. Your labeled drawing can help you.”"
       ]
@@ -1039,7 +1039,7 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The bubble warm-up: air from water versus air from the sky sets up Thursday, when Lily's gills are replaced by lungs. Ask your child to remember which one felt easier.",
+       "The bubble warm-up: people need air, and tadpoles get oxygen from the water with gills. This sets up Thursday, when Lily's gills are replaced by lungs. Ask your child which one felt easier.",
        "The tadpole drawing: ask which part Lily would miss most if she lost it, the tail for swimming, the gills for breathing or the mouth for eating. Any answer is fine if the reason is good."
       ]
      }

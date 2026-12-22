@@ -16,11 +16,15 @@ standard codes.
    "gills" definition, the diagram hint, the matching item, three answers and the guide's Tuesday
    answers and "Watch for". Thursday's reading said Lily "took her very first breath" at the top
    of the pond; now "took a big breath".
+   The guide's Tuesday bubble warm-up ("Getting air out of water is hard work… Air from the sky
+   is easy to get") and its "Talk about it" line now say people need air and a tadpole's gills take
+   in oxygen from the water.
 2. **Algae are not plants.** "Algae, tiny green plants" (Tuesday's reading and definition) became
    "tiny green living things", with "Algae are a bit like plants." Elsewhere "tiny green plants"
    became "algae": the diagram hint, the matching item and its answer, the "Tadpole or Frog?" word
    bank and answer, Friday's reading, and the guide's Tuesday and Thursday answers and Thursday
-   "Watch for".
+   "Watch for". The week's summary arc (not printed) said the tadpole "eats pond plants"; now
+   "eats algae".
 3. **Green frog eggs hatch in days.** Tuesday's reading began "A few weeks pass." Green frog eggs
    hatch in 3 to 6 days. Now "A few days pass."
 4. **A green frog lays thousands of eggs.** Monday's reading ("one of hundreds of eggs"), Friday's
