@@ -2727,7 +2727,7 @@ _LD_CSS = """\
   .ld-diagram { position: relative; border: 2px solid #555; border-radius: 6px; min-height: 2.5in; margin: 8px 0 12px; overflow: hidden; }
   .ld-diagram img { width: 100%; display: block; }
   .ld-diagram-placeholder { color: #aaa; font-size: 16pt; text-align: center; padding: 1.2in 0; }
-  .ld-callout { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: white; border: 2px solid #222; display: flex; align-items: center; justify-content: center; font-size: 10pt; font-weight: bold; transform: translate(-50%, -50%); }
+  .ld-callout { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: white; border: 2px solid #222; color: #222; display: flex; align-items: center; justify-content: center; font-size: 10pt; font-weight: bold; transform: translate(-50%, -50%); }
   .ld-word-bank { border-radius: 4px; padding: 7px 9px; margin: 8px 0; }
   .ld-word-bank-title { font-size: 9pt; font-weight: bold; margin-bottom: 5px; }
   .ld-word-bank-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -3528,11 +3528,11 @@ def _label_dicts(labels: list) -> list[dict]:
 
 
 def _diagram_html(labels: list[dict], image_path: str | None, primary: str) -> str:
-    """Diagram box: image if provided, else placeholder, with callout dots."""
+    """Diagram box: image if provided, else a blank drawing space, with callout dots."""
     if image_path:
         inner = f'<img src="{_h(image_path)}" alt="Diagram">'
     else:
-        inner = '<div class="ld-diagram-placeholder">[ Diagram ]</div>'
+        inner = '<div class="ld-diagram-placeholder"></div>'  # blank: the child draws here
 
     # Numbered callout circles spread across the box, mirroring the old image layout
     n = len(labels)

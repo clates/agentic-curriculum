@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import re
 
 import pytest
 from pydantic import ValidationError
@@ -170,6 +171,36 @@ def test_labeled_diagram_prints_the_placeholder_box_with_no_img_tag():
     marker, data = CASES["labeledDiagramWorksheet"]
     html = render_packet(_week("labeledDiagramWorksheet", marker, data))
     assert "ld-diagram-placeholder" in html and "<img" not in html
+
+
+def _winning_declarations(html: str, selector: str) -> dict[str, str]:
+    """Merge every rule for *selector* in document order: later rules win, as in the browser."""
+    css = re.sub(
+        r"/\*.*?\*/", "", "".join(re.findall(r"<style>(.*?)</style>", html, re.S)), flags=re.S
+    )
+    winning: dict[str, str] = {}
+    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if selector in (s.strip() for s in selectors.split(",")):
+            for decl in body.split(";"):
+                if ":" in decl:
+                    prop, value = decl.split(":", 1)
+                    winning[prop.strip()] = value.strip().lower()
+    return winning
+
+
+def test_labeled_diagram_callout_numbers_show_against_their_circle():
+    marker, data = CASES["labeledDiagramWorksheet"]
+    html = render_packet(_week("labeledDiagramWorksheet", marker, data))
+    callout = _winning_declarations(html, ".ld-callout")
+    white = {"white", "#fff", "#ffffff"}
+    assert callout["background"] in white  # an outlined circle prints on any printer
+    assert callout["color"] not in white
+
+
+def test_labeled_diagram_leaves_the_drawing_box_blank():
+    marker, data = CASES["labeledDiagramWorksheet"]
+    html = render_packet(_week("labeledDiagramWorksheet", marker, data))
+    assert "[ Diagram ]" not in html
 
 
 @pytest.mark.parametrize("color", ['red" onload="x', "red", "#12", "url(http://x)", "#gggggg"])
