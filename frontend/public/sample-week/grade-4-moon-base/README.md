@@ -8,7 +8,7 @@ standards data has no Virginia grade 4 English standards yet.
 
 | File | What it is |
 |---|---|
-| `week.json` | The week as data, as the author model wrote it, with the edits in `EDITS.md` |
+| `week.json` | The week as data, as the author model wrote it, with the edit in `EDITS.md` |
 | `pages.html` | The child's pages (15 sheets) |
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
@@ -39,7 +39,7 @@ The child is made up. `child.json` held only the allowlisted fields:
 
 | | |
 |---|---|
-| Runs | Two runs. This is the first. Both were sound; this one needed no edits, and the second ran out of output tokens on its first try and cost $0.98 |
+| Runs | Two runs. This is the first. Both were sound; this one needed only one edit (who watches the Moon), and the second ran out of output tokens on its first try and cost $0.98 |
 | This run | $0.16 on OpenRouter, 10 minutes, no repairs |
 | Gate | `completeness_problems`: none, against `standards_data/va_standards.json` |
 | Printed | 15 child's pages, each one Letter sheet in Chromium's print preview; the teacher guide and prep sheet run over several pages |
@@ -57,6 +57,7 @@ Checked on 21 December 2026.
 | There is ice in craters near the Moon's poles that never see sunlight | Correct | NASA "Moon Facts": "high concentrations of ice water in the permanently shadowed regions of the lunar poles" |
 | The Moon orbits Earth about once a month; Earth orbits the Sun once a year | Correct | NASA Science |
 | The Moon reflects sunlight; half is always lit; four major phases about a week apart; first quarter lit on the right, third on the left (seen from Virginia) | Correct | NASA Science, "Moon Phases" |
+| The Moon's phases are watched from a window at the base on the Moon | **Was wrong, fixed** (edit 1) | Phases are seen from Earth; the watcher is now at Mission Control on Earth |
 | A day on the Moon lasts about one Earth month: about two weeks of light, two of dark | Correct | NASA Science (a lunar day is about 29.5 Earth days) |
 | In sunlight the ground gets hot enough to boil water; in the dark it is colder than anywhere on Earth | Correct | NASA: about 250 °F in daylight and about -208 °F at night, colder in shadowed polar craters |
 | The Moon's gravity raises two tidal bulges; most shores get two highs and two lows a day | Correct | NOAA Ocean Service, "What causes tides?" and "the lunar day" |

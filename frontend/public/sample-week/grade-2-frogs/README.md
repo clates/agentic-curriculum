@@ -57,6 +57,8 @@ Checked on 21 December 2026.
 | The jelly keeps each egg wet | Correct | Standard; frog eggs have no shell |
 | The eggs hatch after about two weeks | Correct for cool water | Sources give 3 to 4 days in warm water and 10 to 14 days in cold water (ADW, Missouri Department of Conservation) |
 | A tadpole has a tail and no legs, swims by pushing water with its tail, and eats algae | Correct | ADW, spring peeper and green frog accounts |
+| Algae are tiny green plants | **Was loose, fixed** (edit 6) | Algae are plant-like living things but not plants (Encyclopaedia Britannica, "algae"); now "tiny green living things, a bit like plants" |
+| A peeled grape floats in water like a frog egg (Monday warm-up) | **Was wrong, fixed** (edit 5) | A grape usually sinks in plain water, and peeper eggs don't float; the warm-up now sticks a model egg to a leaf |
 | Gills take in air from the water; a tadpole never has to come up for a breath | **Was wrong, fixed** (edit 1) | Gills take in dissolved oxygen, not air, and many tadpoles do gulp air at the surface. Now "Gills take in oxygen, a gas that is mixed into the water" |
 | Back legs first, then front legs; the tail shrinks as the body uses it up; lungs grow; a froglet has a bit of tail left | Correct | ADW, green frog metamorphosis; standard developmental sequence |
 | A frog's eyes sit on top of its head; its sticky tongue is attached at the front of the mouth; frogs wait for prey | Correct | Standard frog anatomy and behaviour (ADW) |

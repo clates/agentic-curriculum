@@ -156,7 +156,7 @@
       "title": "Why the Moon Changes Shape",
       "passage_title": "Mission Log 2: The Moon's Oldest Trick",
       "instructions": "Before reading: in a dim room, shine your flashlight at a mirror. See the light bounce back at you. The mirror makes no light of its own — it only bounces the flashlight's light. Keep that in your head while you read about the Moon.",
-      "passage": "“Last night a trainee ran up to me in a panic. ‘The Moon has a bite taken out of it! It is shrinking!’ I laughed. The Moon is just fine. It is playing its oldest trick. Today you learn how the trick works.”\n\nThat is Mission Log 2 from Commander Nova, your crew boss at Bright Bay Moon Base.\n\nThe Moon does not make its own light. It looks bright because sunlight bounces off it. The Moon reflects the Sun's light, the way a mirror reflects a flashlight. Half of the Moon is always lit by the Sun. The other half is always dark.\n\nSo why does the Moon seem to change shape every night? The Moon travels around Earth, about once a month. As it moves, we see different amounts of the lit half. The shape we see is called a phase. The four major phases come about one week apart.\n\nNew moon. The Moon sits between Earth and the Sun. The dark half faces us, so we see no Moon at all.\n\nFirst quarter. About one week later, half of the Moon's face glows, lit on the right. The Moon looks like it is growing.\n\nFull moon. About one week after that, the whole face glows. The Moon is a bright round plate in the sky.\n\nThird quarter. About one week later, half of the face glows again, this time lit on the left. The Moon looks like it is shrinking.\n\nThen the cycle starts over with another new moon.\n\nNova's mission note: “Nothing eats the Moon, crew. The Sun lights it, Earth watches it, and the Moon circles us. Draw the Moon from your window tonight. Bring your drawing to Friday's launch.”",
+      "passage": "“Last night a trainee at Mission Control on Earth ran up to me in a panic. ‘The Moon has a bite taken out of it! It is shrinking!’ I laughed. The Moon is just fine. It is playing its oldest trick. Today you learn how the trick works.”\n\nThat is Mission Log 2 from Commander Nova, your crew boss at Bright Bay Moon Base.\n\nThe Moon does not make its own light. It looks bright because sunlight bounces off it. The Moon reflects the Sun's light, the way a mirror reflects a flashlight. Half of the Moon is always lit by the Sun. The other half is always dark.\n\nSo why does the Moon seem to change shape every night? The Moon travels around Earth, about once a month. As it moves, we see different amounts of the lit half. The shape we see is called a phase. The four major phases come about one week apart.\n\nNew moon. The Moon sits between Earth and the Sun. The dark half faces us, so we see no Moon at all.\n\nFirst quarter. About one week later, half of the Moon's face glows, lit on the right. The Moon looks like it is growing.\n\nFull moon. About one week after that, the whole face glows. The Moon is a bright round plate in the sky.\n\nThird quarter. About one week later, half of the face glows again, this time lit on the left. The Moon looks like it is shrinking.\n\nThen the cycle starts over with another new moon.\n\nNova's mission note: “Nothing eats the Moon, crew. The Sun lights it, Earth watches it, and the Moon circles us. Draw the Moon from your window tonight. Bring your drawing to Friday's launch.”",
       "vocabulary": [
        {
         "term": "reflect",
@@ -214,7 +214,7 @@
      "kind": "matchingWorksheet",
      "data": {
       "title": "Name That Phase",
-      "instructions": "Draw a line from each phase name to the words that tell what the Moon looked like from the base window. Use each line of Moon words exactly once.",
+      "instructions": "Draw a line from each phase name to the words that tell what the Moon looked like from a Mission Control window on Earth. Use each line of Moon words exactly once.",
       "left_items": [
        "Full moon",
        "New moon",
@@ -826,7 +826,7 @@
         "response_lines": 1
        },
        {
-        "prompt": "Launch night. A rocket lands at Bright Bay tonight. Commander Nova wants a bright Moon in the sky for the landing. Write the best phase for launch night, and tell why in one sentence.",
+        "prompt": "Launch night. A rocket leaves Earth for Bright Bay tonight. Mission Control wants a bright Moon in the night sky over the launch pad. Write the best phase for launch night, and tell why in one sentence.",
         "detail": "Your phases page from Tuesday can help.",
         "response_lines": 2
        }

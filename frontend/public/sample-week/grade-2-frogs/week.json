@@ -26,7 +26,9 @@
     "VA.ENGLISH.2.2.ri.1.a"
    ],
    "materials": [
-    "a peeled grape",
+    "a leaf from outside",
+    "a pea-sized dab of clear hair gel",
+    "a peppercorn or a small dark bead",
     "a cup of cool water"
    ],
    "worksheets": [
@@ -36,8 +38,8 @@
      "data": {
       "title": "Eggs in the Pond",
       "passage_title": "Meet Puddle",
-      "instructions": "Before reading: Pour cool water into a clear bowl. Float one peeled grape on top. Wiggle the bowl a little. Tell your grown-up how the grape floats and jiggles. Then go read about a real frog egg.",
-      "passage": "Meet Puddle! Puddle is a spring peeper. A spring peeper is a very small frog. Puddle is one inch long. That is about as long as a bottle cap. She lives in a small farm pond.\n\nPuddle was not always a frog. Every frog starts out as an egg. Here is how Puddle began.\n\nLast spring, a mother frog came to the pond. She picked a quiet spot near the edge. Tall grass grew there. The water was still and warm.\n\nShe laid her eggs in the water. A frog egg does not sit alone. Each tiny egg sits in its own blob of soft jelly. The jelly is clear and wobbly. Each egg looks like a small dark dot inside.\n\nWhy jelly? The jelly keeps each egg wet. It also holds the egg on the plant so it will not wash away. The sun warms the water. The eggs warm up and grow.\n\nAfter about two weeks, pop! The eggs begin to hatch.\n\n“That is where I began,” says Puddle. “In a blob of jelly, in the quiet end of the pond.”",
+      "instructions": "Before reading: Press a pea-sized dab of clear hair gel onto a leaf. Push one peppercorn or small dark bead into it. Lower the leaf into a clear bowl of cool water and wiggle the bowl a little. Does the model egg stay on the leaf? Tell your grown-up. Then go read about a real frog egg.",
+      "passage": "Meet Puddle! Puddle is a spring peeper. A spring peeper is a very small frog. Puddle is one inch long. That is about as long as a bottle cap. She lives in a small farm pond.\n\nPuddle was not always a frog. Every frog starts out as an egg. Here is how Puddle began.\n\nLast spring, a mother frog came to the pond. She picked a quiet spot near the edge. Tall grass grew there. The water was still and warm.\n\nShe laid her eggs on a plant under the water. A frog egg does not sit alone. Each tiny egg sits in its own blob of soft jelly. The jelly is clear and wobbly. Each egg looks like a small dark dot inside.\n\nWhy jelly? The jelly keeps each egg wet. It also holds the egg on the plant so it will not wash away. The sun warms the water. The eggs warm up and grow.\n\nAfter about two weeks, pop! The eggs begin to hatch.\n\n“That is where I began,” says Puddle. “In a blob of jelly, in the quiet end of the pond.”",
       "vocabulary": [
        {
         "term": "spring peeper",
@@ -163,7 +165,7 @@
       "title": "Tadpoles Hatch!",
       "passage_title": "Out of the Egg",
       "instructions": "Before reading: Put a little water in a bowl. Wiggle your fingers under the water, like a swimming tail. Watch the water move. Tell your grown-up what your fingers pushed. Then read what hatched.",
-      "passage": "Two weeks went by. One warm morning, the jelly blobs began to pop. Pop! Pop! Out of each blob came a tiny tadpole!\n\nA tadpole does not look like a frog. It looks like a little fish. It has a big round head and a long, wiggly tail. It has no legs. Not even one!\n\nA tadpole swims like a fish. It moves its tail from side to side. The tail pushes the water. That push makes the tadpole go.\n\nA tadpole breathes like a fish, too. It breathes with gills. Gills take in oxygen, a gas that is mixed into the water. So a young tadpole can stay under the water.\n\nLittle Puddle swam and swam. She ate algae. Algae are tiny green plants that grow on rocks and stems in the water. When a big fish came near, she hid in the weeds.\n\n“I was a hungry little tadpole,” says Puddle. “But wait till you hear what grew next!”",
+      "passage": "Two weeks went by. One warm morning, the jelly blobs began to pop. Pop! Pop! Out of each blob came a tiny tadpole!\n\nA tadpole does not look like a frog. It looks like a little fish. It has a big round head and a long, wiggly tail. It has no legs. Not even one!\n\nA tadpole swims like a fish. It moves its tail from side to side. The tail pushes the water. That push makes the tadpole go.\n\nA tadpole breathes like a fish, too. It breathes with gills. Gills take in oxygen, a gas that is mixed into the water. So a young tadpole can stay under the water.\n\nLittle Puddle swam and swam. She ate algae. Algae are tiny green living things, a bit like plants, that grow on rocks and stems in the water. When a big fish came near, she hid in the weeds.\n\n“I was a hungry little tadpole,” says Puddle. “But wait till you hear what grew next!”",
       "vocabulary": [
        {
         "term": "tadpole",
@@ -175,7 +177,7 @@
        },
        {
         "term": "algae",
-        "definition": "tiny green plants that grow in water"
+        "definition": "tiny green living things, a bit like plants, that grow in water"
        }
       ],
       "questions": [
@@ -208,7 +210,7 @@
       },
       {
        "item_ref": "questions.2",
-       "answer": "Algae, the tiny green plants that grow on rocks and stems in the water."
+       "answer": "Algae, the tiny green living things that grow on rocks and stems in the water."
       },
       {
        "item_ref": "questions.3",
@@ -618,7 +620,7 @@
       "title": "Puddle's Story",
       "passage_title": "One Frog's Whole Story",
       "instructions": "Before reading: Stand up tall. Now be each stage of a frog. Curl up small like an egg. Wiggle low like a tadpole. Crouch and hop like a froglet. Take one big hop like a grown frog. Then read Puddle's whole story.",
-      "passage": "Puddle is a grown spring peeper. She is one inch long. She lives in a small farm pond. But Puddle was not always a frog. Let her tell you her whole story, from the very start.\n\n“I began as one tiny egg,” says Puddle. “My mother laid me in the pond. I sat in a blob of soft jelly, stuck to a pond plant. The jelly kept me wet and safe in the quiet water.”\n\n“Then I hatched! I was a tadpole. I looked like a little fish. I had a long tail and no legs. My gills let me breathe underwater. I ate tiny green plants all day.”\n\n“After many weeks, I began to change. My back legs came first. Then my front legs. My tail shrank until it was gone. I grew lungs. I hopped out of the pond as a froglet!”\n\n“Now I am a grown frog. I sit still on a rock. My big eyes watch for bugs. My sticky tongue snaps them up.”\n\n“Next spring, I will lay my own eggs in this pond. Then the story starts all over again. That is a frog's life cycle. It is my story, too!”",
+      "passage": "Puddle is a grown spring peeper. She is one inch long. She lives in a small farm pond. But Puddle was not always a frog. Let her tell you her whole story, from the very start.\n\n“I began as one tiny egg,” says Puddle. “My mother laid me in the pond. I sat in a blob of soft jelly, stuck to a pond plant. The jelly kept me wet and safe in the quiet water.”\n\n“Then I hatched! I was a tadpole. I looked like a little fish. I had a long tail and no legs. My gills let me breathe underwater. I ate algae all day.”\n\n“After many weeks, I began to change. My back legs came first. Then my front legs. My tail shrank until it was gone. I grew lungs. I hopped out of the pond as a froglet!”\n\n“Now I am a grown frog. I sit still on a rock. My big eyes watch for bugs. My sticky tongue snaps them up.”\n\n“Next spring, I will lay my own eggs in this pond. Then the story starts all over again. That is a frog's life cycle. It is my story, too!”",
       "vocabulary": [
        {
         "term": "life cycle",
@@ -671,7 +673,7 @@
       },
       {
        "item_ref": "questions.3",
-       "answer": "Calm, warm water so the jelly eggs stay wet and safe; plants and weeds for tadpoles to hide in from big fish; tiny green plants for tadpoles to eat. The same pond things helped Puddle grow."
+       "answer": "Calm, warm water so the jelly eggs stay wet and safe; plants and weeds for tadpoles to hide in from big fish; algae for tadpoles to eat. The same pond things helped Puddle grow."
       }
      ]
     },
@@ -808,7 +810,7 @@
   {
    "id": "chk-8",
    "day": "Thursday",
-   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "standard_id": "VA.MATH.2.2.8",
    "kind": "observation",
    "prompt": "Watch the One-Pound Hunt. Ask: “Before you put it on the scale, is your guess heavier or lighter than a pound?” for two of the things.",
    "pass_criteria": "Guesses out loud before checking both times, and lifts the one-pound bag to compare each time."
@@ -860,7 +862,7 @@
       "style": "say",
       "paragraphs": [
        "Start: “This week we are following a tiny frog named Puddle through her whole life, from egg to grown frog. First, let's float a pretend frog egg.”",
-       "After the warm-up: “That grape floats and jiggles like a frog egg in jelly. Real frog eggs are even smaller than that grape.”",
+       "After the warm-up: “The jelly held the dark dot on the leaf, even when the water moved. Real frog eggs stick to plants the same way, and each one is even smaller than your model.”",
        "Before the reading: “Read Puddle's story out loud to me. If a word feels too big, we will say it together.”",
        "Before the jelly blob picture: “Draw it just like the story tells it: a wobbly clear blob, one dark dot inside, and water all around.”",
        "Before the pond walk: “We are quiet lookers at the pond. Eyes only, no touching, and we take nothing home. Your notebook is for drawing what you see.”"
@@ -913,7 +915,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Wiggle the bowl and watch the pretend egg blob sway. Ask why calm, still water is a better spot for eggs than a wavy spot.",
+       "Wiggle the bowl harder and watch whether the model egg stays on the leaf. Ask why calm, still water is a better spot for eggs than a wavy spot.",
        "On the pond walk, count the dark dots you can see in one egg blob, then draw a circle for each dot in the notebook."
       ]
      },
@@ -973,8 +975,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading: 1. It swims with its tail like a fish, and it breathes underwater with gills. 2. The tail pushes the water, and that push makes the tadpole go. 3. Algae, the tiny green plants that grow on rocks and stems in the water. 4. No. People breathe air with lungs and must come up for a breath. A snorkel or an air tank would help us stay down longer. Tadpoles do not need one, because their gills take in oxygen from the water.",
-       "What Happened Because: any effect that truly follows the cause counts, in child words. Good samples: the jelly keeps the eggs wet and stuck on the plant; the tail push makes the tadpole swim; gills let the tadpole stay under all day; Puddle hides very still in the weeds until the fish goes away."
+       "Reading: 1. It swims with its tail like a fish, and it breathes underwater with gills. 2. The tail pushes the water, and that push makes the tadpole go. 3. Algae, the tiny green living things that grow on rocks and stems in the water. 4. No. People breathe air with lungs and must come up for a breath. A snorkel or an air tank would help us stay down longer. Tadpoles do not need one, because their gills take in oxygen from the water.",
+       "What Happened Because: any effect that truly follows the cause counts, in child words. Good samples: the jelly keeps the eggs wet and stuck on the plant; the tail push makes the tadpole swim; gills let the tadpole stay under the water; Puddle hides very still in the weeds until the fish goes away."
       ]
      },
      {
@@ -1229,7 +1231,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading: 1. A tiny egg in a blob of soft jelly, in the quiet pond water. The jelly kept her wet and safe. 2. Egg, then tadpole, then froglet, then grown frog. 3. Any two: four legs instead of none; no tail; lungs instead of gills; a sticky tongue for bugs. 4. Her babies will need calm, warm water so the jelly stays wet, plants and weeds to hide in from big fish, and tiny green plants to eat. The same pond things helped Puddle.",
+       "Reading: 1. A tiny egg in a blob of soft jelly, in the quiet pond water. The jelly kept her wet and safe. 2. Egg, then tadpole, then froglet, then grown frog. 3. Any two: four legs instead of none; no tail; lungs instead of gills; a sticky tongue for bugs. 4. Her babies will need calm, warm water so the jelly stays wet, plants and weeds to hide in from big fish, and algae to eat. The same pond things helped Puddle.",
        "What Can Each One Do: the egg sits inside a soft jelly blob on a pond plant; the tadpole swims with a tail and breathes with gills; the froglet hops on four new legs while its tail shrinks; the adult frog sits still and snaps up bugs with a sticky tongue.",
        "Puddle's Life Story: no single right answer. A good one puts the four stages in order, finishes each starter with one or two short sentences, and starts every part with a time word. Look for one detail per stage: jelly, gills and tail, growing legs and lungs, then big eyes and a sticky tongue."
       ]

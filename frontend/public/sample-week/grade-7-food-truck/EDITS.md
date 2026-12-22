@@ -4,7 +4,7 @@ Changes made to `week.json` after the author model (`z-ai/glm-5.3`) wrote it, so
 be described truthfully. The unedited week is the first version of `week.json` in this folder's
 git history.
 
-Four edits. Edit 4 is layout only and covers five sheets.
+Five edits. Edit 4 is layout only and covers five sheets.
 
 1. **Monday's reading says the numbers are made up.** Added "(Bea, her truck and her numbers are
    made up.)" to the first paragraph, so no price reads as real data.
@@ -22,3 +22,5 @@ Four edits. Edit 4 is layout only and covers five sheets.
    - Thursday's reading: shorter warm-up instructions; two answer boxes cut from two lines to one.
    - Friday's reading: shorter warm-up instructions; two answer boxes cut by one line.
    - Friday's "My Truck, My Pitch" frame: each box one line shorter.
+5. **No standard codes in the guide header.** The teacher guide's header printed
+   "Standards: VA.MATH.7.7.3, …". That row was removed; the other three samples had none.
