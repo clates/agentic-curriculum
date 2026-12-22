@@ -96,7 +96,7 @@ export const copy = {
     heroGuideAlt: 'The teacher guide from the same sample week',
     sampleTitle: 'Sample weeks',
     sampleBody:
-      'Each sample is a week the app wrote for a made-up child, and I checked every page and fixed the mistakes I found before putting it up here, so feel free to open the pages to read or print them.',
+      'Each sample is a week the app wrote for a made-up child, so feel free to open the pages to read or print them.',
     samples: [
       {
         slug: 'kindergarten-backyard-birds',
