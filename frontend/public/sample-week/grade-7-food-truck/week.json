@@ -1,0 +1,1423 @@
+{
+ "schema_version": 1,
+ "title": "Run a Food Truck",
+ "packet_title": "{{student_name}}'s Food Truck Week",
+ "theme": "Running Chef Bea's food truck: kitchen choices, recipe math, break-even, the corner market, and the big pitch",
+ "subject": "Math, history and social science, and English writing",
+ "grade_band": "7",
+ "narrator": "Chef Bea (Beatriz Ruiz), the young owner of a one-woman food truck called The Rolling Sizzle, who builds her business one choice at a time and keeps a beat-up notebook full of truck math.",
+ "arc": "{{student_name}} follows Chef Bea through one big week: she makes hard menu choices under scarcity and pays attention to opportunity cost, scales her taco recipe with proportions and unit rates, writes two-step equations to find her break-even point, studies the free market her truck competes in and how command and mixed economies work, then ends by pitching a loan with claims, evidence, and reasoning — and {{student_name}} writes a persuasive pitch for a food truck of their own.",
+ "materials": [
+  "a notebook for truck math (this week it belongs to the owner of a food truck)",
+  "a pad of sticky notes (about 10)",
+  "a timer (a phone stopwatch works)",
+  "measuring cups",
+  "measuring spoons"
+ ],
+ "days": [
+  {
+   "day": "Monday",
+   "title": "Bea's Big Choice",
+   "standards": [
+    "VA.HISTORY.7.ce.11"
+   ],
+   "materials": [
+    "your kitchen pantry or fridge"
+   ],
+   "worksheets": [
+    {
+     "id": "mon-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Bea's Big Choice",
+      "passage_title": "Meet Chef Bea",
+      "instructions": "Before reading: Go to the kitchen. Pick two snacks you like. You can have only one today. Choose one now, and keep the other one in your head. You will need it after the reading.",
+      "passage": "Meet Chef Bea. Beatriz Ruiz — everyone calls her Chef Bea — owns one small food truck. Its name is The Rolling Sizzle. Bea runs the whole truck by herself. She cooks. She sells. She keeps every number in a beat-up notebook she calls her truck book. (Bea, her truck and her numbers are made up.)\n\nBea's truck is small. Four burners. One griddle. One little cooler. Her lunch rush is two hours long. Her budget is thin.\n\nThat is scarcity. Scarcity means you cannot have or do everything you want. There is never enough time, money, or room. Bea cannot serve every dish in town. She cannot cook every hour of the day. She must choose.\n\nHer notebook has a list. Tacos? Breakfast burritos? A soup cart? On her old corner, tacos sold best. So Bea chose tacos. She let the breakfast burrito cart go.\n\nEconomists have a name for what you let go. Opportunity cost. The opportunity cost of a choice is the best thing you gave up to get it. Bea chose tacos. Her opportunity cost was the breakfast cart she did not start.\n\nEvery choice has one. Choose tacos, give up burritos. Park downtown, give up the ballpark. Spend on a bigger griddle, give up the second cooler.\n\n“Tacos first,” Bea writes. “Everything else waits its turn.”",
+      "vocabulary": [
+       {
+        "term": "scarcity",
+        "definition": "not having enough time, money, or room to do everything you want"
+       },
+       {
+        "term": "opportunity cost",
+        "definition": "the best thing you give up when you make a choice"
+       },
+       {
+        "term": "producer",
+        "definition": "someone who makes things or offers services to sell, like Chef Bea"
+       },
+       {
+        "term": "consumer",
+        "definition": "someone who buys things, like a lunch customer"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What does scarcity mean? Give one example of scarcity from Bea's truck.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Bea chose tacos. What was her opportunity cost, and why is it that one thing?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Bea could park downtown at lunch or by the ballpark after school. If she parks downtown, what is her opportunity cost?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: You have $5 and one snack stop today. Pick your snack. Now tell me the opportunity cost — and why it is not every snack you did not pick.",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Scarcity means you cannot have or do everything you want. Any example from the truck works: four burners, one griddle, one little cooler, a two-hour lunch rush, or a thin budget."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "The breakfast burrito cart she did not start. It was her best idea given up when she chose tacos, and opportunity cost is the single best thing given up."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "The ballpark crowd after school. That is the best other spot she gave up by parking downtown."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "The opportunity cost is the one best snack he passed up, not every snack he did not choose. Listen for him to name one."
+      }
+     ]
+    },
+    {
+     "id": "mon-2",
+     "kind": "wordSortWorksheet",
+     "data": {
+      "title": "Bea's Three Buckets",
+      "instructions": "Bea wrote nine choices in her truck book. Sort each tile into the bucket where it fits. Tip: “How to make it” means the way she cooks or sets up. “For whom” means the crowd she aims at.",
+      "categories": [
+       {
+        "label": "What to make"
+       },
+       {
+        "label": "How to make it"
+       },
+       {
+        "label": "For whom to make it"
+       }
+      ],
+      "tiles": [
+       "Add a spicy mango taco to the menu",
+       "Buy a bigger griddle for the truck",
+       "Sell lunch packs to the office crowd",
+       "Drop the soup idea; it takes too long to cook",
+       "Set up an assembly line: fold, stuff, tape",
+       "Give a student deal after school",
+       "Cook the meat early and warm it up at lunch",
+       "Keep the menu to just three items",
+       "Serve big meals to the basketball team after practice"
+      ],
+      "columns": 3
+     },
+     "answers": [
+      {
+       "item_ref": "tiles.0",
+       "answer": "What to make"
+      },
+      {
+       "item_ref": "tiles.1",
+       "answer": "How to make it"
+      },
+      {
+       "item_ref": "tiles.2",
+       "answer": "For whom to make it"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "What to make"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "How to make it"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "For whom to make it"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "How to make it"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "What to make"
+      },
+      {
+       "item_ref": "tiles.8",
+       "answer": "For whom to make it"
+      }
+     ]
+    },
+    {
+     "id": "mon-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Kitchen Scarcity Hunt",
+      "text": "You will need: your kitchen, eight sticky notes, and your truck math notebook.\n1. Pick eight items from the pantry or fridge. Cereal, pasta, canned beans, sauce, snack bars — anything.\n2. Look closely at each one. If it is running low, stick a note on it that says LOW.\n3. Count how many are low. That is today's scarcity report.\n4. Plan one snack you could really make with what is left.\n5. Name the snack you are NOT having because you picked that one. Say it in a sentence that starts: “The opportunity cost of my snack is”.\n6. Write both snacks in your notebook, then give your scarcity report to someone at home."
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "title": "Scale Up the Recipe",
+   "standards": [
+    "VA.MATH.7.7.3"
+   ],
+   "materials": [
+    "two mixing bowls",
+    "1 cup of dry cereal",
+    "half a cup of pretzels",
+    "a quarter cup of raisins or chocolate chips"
+   ],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Scale Up the Recipe",
+      "passage_title": "Bea's Notebook, Page 2: The Forty-Taco Order",
+      "instructions": "Before reading: Find the word serving on a food label and say how much one serving is.",
+      "passage": "Bea's phone buzzes at 7:04 a.m. An office three blocks away wants 40 tacos for a noon party.\n\nBea smiles. Then she reads her recipe card, and the smile slips. The card feeds four.\n\nHer recipe for 4 servings: 1 pound of beef, 8 tortillas, 2 tomatoes, 1 cup of salsa.\n\n“No panic,” she writes. “Just multiply.”\n\nThis is scaling up. To scale a recipe, multiply every ingredient by the same number. Forty servings is ten times four servings. So every ingredient gets times ten.\n\n 1 pound of beef × 10 = 10 pounds\n 8 tortillas × 10 = 80 tortillas\n 2 tomatoes × 10 = 20 tomatoes\n 1 cup of salsa × 10 = 10 cups\n\nSame recipe. Same taste. Ten times the food. Every part grows by the same number, so the ratios stay equal. Two equal ratios make a proportion, like 1 pound of beef for 4 servings and 10 pounds for 40 servings.\n\nThen Bea shops. On the shelf: tortilla packs. Twelve tortillas cost $3.00. The big pack holds 24 tortillas for $4.80. Bea hunts for the unit price. A unit rate is the cost (or amount) of exactly one thing. One tortilla from the 12-pack: $3.00 ÷ 12 = $0.25. One tortilla from the 24-pack: $4.80 ÷ 24 = $0.20.\n\nSame tortillas. The big pack charges less for one. Bea takes the big pack.\n\n“Cooking is math you can eat,” she writes.",
+      "vocabulary": [
+       {
+        "term": "scale up",
+        "definition": "to multiply every part of a recipe by the same number"
+       },
+       {
+        "term": "proportion",
+        "definition": "two equal ratios, like 1 pound of beef for 4 servings and 10 pounds for 40 servings"
+       },
+       {
+        "term": "unit rate",
+        "definition": "a rate for exactly one thing, like the cost of one tortilla"
+       },
+       {
+        "term": "ratio",
+        "definition": "a comparison of two amounts, like 8 tortillas to 4 servings"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How many pounds of beef does Bea need for 40 servings? Show how you know.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "What is the unit price of one tortilla in the 12-pack? What about in the 24-pack?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Bea's spice mix uses 2 tablespoons for 4 servings. How much does she need for 20 servings?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: Bea's soup recipe feeds 6. A party asks for 45 servings. What number would Bea multiply by? Why is that tricky? What would you do instead?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "10 pounds. 40 ÷ 4 = 10, so 1 × 10 = 10 pounds of beef."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "One tortilla from the 12-pack costs $0.25 ($3.00 ÷ 12). One from the 24-pack costs $0.20 ($4.80 ÷ 24)."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "10 tablespoons. 20 ÷ 4 = 5, and 5 × 2 = 10."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "45 ÷ 6 = 7.5. Multiplying every amount by 7.5 means half-steps of some foods, like half an egg. It is smarter to make 48 servings (multiply by 8 and keep leftovers) or 42 (multiply by 7 and be three short)."
+      }
+     ]
+    },
+    {
+     "id": "tue-2",
+     "kind": "taskList",
+     "data": {
+      "start_number": 1,
+      "tasks": [
+       {
+        "prompt": "Bea's breakfast burritos: 4 servings use 8 eggs. How many eggs does she need for 40 servings?",
+        "detail": "40 is how many times bigger than 4?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Bea's lemonade: 6 servings use 2 lemons. How many lemons for 30 servings?",
+        "detail": "Find the multiplier first: 30 ÷ 6.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Bea's salsa: 4 servings use 2 tomatoes. How many tomatoes for 30 servings?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Bea sells 3 tacos for $7.50. What does one taco cost?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "A 5-pound bag of shredded cheese costs $15.00. What is the price per pound?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "The truck drives 120 miles on 8 gallons of gas. What is the unit rate in miles per gallon?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Napkins come 200 in a pack for $4.00. What does one napkin cost?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "One batch of lemonade pours 12 cups. How many batches does Bea need for 36 cups?",
+        "response_lines": 1
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "tasks.0",
+       "answer": "80"
+      },
+      {
+       "item_ref": "tasks.1",
+       "answer": "10"
+      },
+      {
+       "item_ref": "tasks.2",
+       "answer": "15"
+      },
+      {
+       "item_ref": "tasks.3",
+       "answer": "2.50"
+      },
+      {
+       "item_ref": "tasks.4",
+       "answer": "3"
+      },
+      {
+       "item_ref": "tasks.5",
+       "answer": "15"
+      },
+      {
+       "item_ref": "tasks.6",
+       "answer": "0.02"
+      },
+      {
+       "item_ref": "tasks.7",
+       "answer": "3"
+      }
+     ]
+    },
+    {
+     "id": "tue-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Triple the Snack Batch",
+      "text": "You will need: measuring cups, measuring spoons, two mixing bowls, dry cereal, pretzels, and raisins (or chocolate chips).\n1. Mix one serve in the first bowl: 1/4 cup of cereal, 2 tablespoons of pretzels, 1 tablespoon of raisins.\n2. Now build the truck batch. Triple every amount, and measure into the second bowl: 3/4 cup of cereal, 6 tablespoons of pretzels, 3 tablespoons of raisins.\n3. Check it: pour the small mix into the big bowl. Does the big one look like three of the small one?\n4. Write the proportions in your truck notebook: 1/4 × 3 = 3/4, and 2 × 3 = 6, and 1 × 3 = 3.\n5. Eat your data."
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "The Break-Even Plan",
+   "standards": [
+    "VA.MATH.7.7.12",
+    "VA.MATH.7.7.3"
+   ],
+   "materials": [
+    "20 six-inch paper squares",
+    "about 40 small paper scraps",
+    "a roll of tape"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "The Break-Even Plan",
+      "passage_title": "Bea's Notebook, Page 3: The Fair Fee",
+      "instructions": "Before reading: Name one cost a food truck pays before its first sale, and guess how many tacos it must sell.",
+      "passage": "The county fair is coming. A food truck gets a spot for a permit fee: $40 for the weekend. Bea pays that before she sells one single taco.\n\nEach taco costs Bea $1 to make. Tortilla, meat, salsa. She sells it for $4. So each taco leaves $3 in her pocket.\n\nHer goal: end the fair with $80 of profit. How many tacos does that take? She calls the mystery number x: x = tacos sold at the fair.\n\nEach taco brings $3, so x tacos bring 3x dollars. Then subtract the $40 fee. She wants $80 left.\n\n 3x - 40 = 80\n\nThis is a two-step equation. Move one: add 40 to both sides. An equals sign means both sides match, so they must stay matched.\n\n 3x - 40 + 40 = 80 + 40\n 3x = 120\n\nMove two: divide both sides by 3.\n\n x = 120 ÷ 3\n x = 40\n\nForty tacos. Bea checks it: 40 × $3 = $120. Then $120 - $40 = $80. Goal met.\n\nOne more line goes in the book. “Sell 13 tacos and I lose a dollar. 13 × 3 = 39, and 39 - 40 = -1. Sell 14 and I turn the corner.” The point where money coming in equals money going out is called break-even. For this fair, that point is 40 ÷ 3 = 13.33 tacos, so fourteen real tacos.",
+      "vocabulary": [
+       {
+        "term": "equation",
+        "definition": "a math sentence with an equals sign"
+       },
+       {
+        "term": "variable",
+        "definition": "a letter that stands for a number you do not know yet"
+       },
+       {
+        "term": "profit",
+        "definition": "money left over after all costs are paid"
+       },
+       {
+        "term": "break-even",
+        "definition": "the point where money coming in equals money going out"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "In the equation 3x - 40 = 80, what does x stand for?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Solve 3x - 40 = 80. Show both moves in your notebook, then write the answer here.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Bea says 14 tacos turns the corner. Use the equation 3x - 40 = 0 to find the exact break-even number of tacos.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: It rains all weekend, and Bea sells only 10 tacos. Does she make money or lose money? How much, and how do you know?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "x is the number of tacos Bea sells at the fair."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Add 40 to both sides: 3x = 120. Divide both sides by 3: x = 40 tacos."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "3x = 40, so x = 40 ÷ 3 = 13.33 tacos (13 and 1/3). The first whole taco that makes money is 14."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "She loses $10. Ten tacos bring 10 × 3 = 30 dollars, and 30 - 40 = -10. The $40 fee is paid no matter what."
+      }
+     ]
+    },
+    {
+     "id": "wed-2",
+     "kind": "taskList",
+     "data": {
+      "start_number": 1,
+      "tasks": [
+       {
+        "prompt": "Bea's cash box starts the day with $5. Each taco sold adds $2 of profit. After the lunch rush, she counts $25. Write the equation in your notebook. How many tacos did she sell?",
+        "detail": "Let x = tacos sold. Profit plus the starting $5 equals the total.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "The fair permit costs $40. Ingredients cost $3 per taco. Bea wants her total fair costs to come to exactly $100. How many tacos is that?",
+        "detail": "Let x = tacos. Fee plus food equals total.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Bea pulled $12 out of the cash box for the bus. Each taco adds $4 of profit. At closing, she counts $60. How many tacos did she sell?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "A party order costs $15 for delivery plus $5 per person for tacos. The whole order costs $90. How many people are eating?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Each cup of lemonade earns Bea $0.50. She starts with $4 in the cash box. How many cups until the cash box holds $10?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Bea's notebook has a practice problem: 6x - 8 = 70. Solve it.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "A new menu sign costs $30. Bea has saved $6. She adds $4 of profit each day. Write the equation in your notebook. How many days until she can buy the sign?",
+        "detail": "Let x = days. Saved money plus daily profit equals the cost.",
+        "response_lines": 3
+       },
+       {
+        "prompt": "Pick your favorite problem from this page. Put your answer back into its story and show the check.",
+        "detail": "Example from story 1: put the answer back in and see if both sides match.",
+        "response_lines": 3
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "tasks.0",
+       "answer": "10"
+      },
+      {
+       "item_ref": "tasks.1",
+       "answer": "20"
+      },
+      {
+       "item_ref": "tasks.2",
+       "answer": "18"
+      },
+      {
+       "item_ref": "tasks.3",
+       "answer": "15"
+      },
+      {
+       "item_ref": "tasks.4",
+       "answer": "12"
+      },
+      {
+       "item_ref": "tasks.5",
+       "answer": "13"
+      },
+      {
+       "item_ref": "tasks.6",
+       "answer": "6"
+      },
+      {
+       "item_ref": "tasks.7",
+       "answer": "Answers vary. A good check puts the answer back into the story, like 2(10) + 5 = 25 for the cash-box problem, which matches the $25 she counts."
+      }
+     ]
+    },
+    {
+     "id": "wed-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "The Taco Assembly Line",
+      "text": "You will need: 20 six-inch paper squares, about 40 small paper scraps, tape, and a timer.\n1. Round one — one taco at a time. Fold a square into a pocket, stuff in two scraps, tape it shut. Finish all ten that way, start to finish each. Time the round.\n2. Round two — the assembly line. Use ten fresh squares. Fold all ten pockets first. Then stuff all ten. Then tape all ten. Time this round too.\n3. Find your unit rate for each round: 10 tacos ÷ your minutes.\n4. Write both rates in your truck notebook. Which line made more tacos per minute?\n5. Bonus: if someone is home, run a three-person line — fold, stuff, tape. Time it and compare.\nMore tacos from the same ten minutes is productivity. Bea would be proud."
+     },
+     "answers": []
+    }
+   ]
+  },
+  {
+   "day": "Thursday",
+   "title": "Three Trucks, Three Rules",
+   "standards": [
+    "VA.HISTORY.7.ce.11",
+    "VA.MATH.7.7.3"
+   ],
+   "materials": [],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Three Trucks, Three Rules",
+      "passage_title": "Bea's Notebook, Page 4: The Corner Market",
+      "instructions": "Before reading: Name one rule the government makes about food, and say who picked last night's dinner.",
+      "passage": "11:55 a.m. One corner downtown. Three food trucks in a row. The Rolling Sizzle sells tacos. Bun Brothers sells burgers. Casa Verde sells smoothies. All three want the same lunch crowd.\n\nThat is competition: sellers trying to win the same buyers. Each truck tries to win you. Better food. Lower prices. Faster lines. New ideas.\n\nNobody orders these trucks around. Bea picks tacos because people buy them. Bun Brothers picks burgers. Casa Verde picks smoothies. The trucks set their own prices too. Charge too much, and buyers walk two steps to the next truck.\n\nA market is any place buyers and sellers meet, and this corner works like a free market. In a free market, buyers and sellers make the choices: what to sell, what to charge, which job to take.\n\nThe corner changes fast, because everyone wants an edge. Bea's mango salsa is an innovation — a new idea no other truck has. Her faster folding line is productivity — more tacos from the same ten minutes. In a free market, better ideas and faster work win customers.\n\nNow imagine a different set of rules. In a command economy, the government makes the big choices: what gets made, what it costs, who works which job. The corner would get orders: “You sell rice. You sell soup. You, report to the cannery.” No truck picks anything.\n\nMost real countries are not one or the other. They are mixed economies. People pick their own work, and owners pick their menus and prices. The government adds rules where safety and fairness matter. Bea chooses her menu. Bea sets her prices. But Bea needs a city health permit, and her food must pass inspection.\n\n“Three trucks, one corner,” Bea writes. “The market picks the winners. I just have to be worth picking.”",
+      "vocabulary": [
+       {
+        "term": "competition",
+        "definition": "sellers trying to win the same buyers"
+       },
+       {
+        "term": "free market",
+        "definition": "an economy where buyers and sellers make the choices"
+       },
+       {
+        "term": "command economy",
+        "definition": "an economy where the government makes the big choices"
+       },
+       {
+        "term": "mixed economy",
+        "definition": "an economy with free choices plus government rules"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "In a free market, who decides what the trucks sell and what they charge?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Name one way competition pushed Bea to get better. Is it innovation or productivity?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "List two big choices the government makes in a command economy.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: Is the city in Bea's story a free market, a command economy, or a mixed economy? Give one piece of proof from the passage.",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "The buyers and sellers themselves. The owners pick what to sell and what to charge, and buyers pick where to spend. Not the government."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "The mango salsa is innovation (a new idea to win customers), or the faster folding line is productivity (more tacos from the same time). Either one, named correctly, counts."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Any two of: what gets made, what things cost, who works which job."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "A mixed economy. Proof: the trucks pick their own menus and prices (free choices), but Bea needs a city health permit and her food must pass inspection (government rules)."
+      }
+     ]
+    },
+    {
+     "id": "thu-2",
+     "kind": "featureMatrixWorksheet",
+     "data": {
+      "title": "Which Rules Where?",
+      "instructions": "Each row below is a rule about how an economy works. Tick the boxes for every economy where that rule fits. Some rules fit more than one economy.",
+      "items": [
+       "Owners decide what to make and what to charge.",
+       "The government plans what gets made and what it costs.",
+       "People pick their own jobs.",
+       "The city inspects food trucks for safety, but owners still pick their own menus.",
+       "Two food trucks compete for the same lunch crowd.",
+       "The government owns most farms and factories.",
+       "The government makes some safety rules, but people still run their own trucks."
+      ],
+      "properties": [
+       "Free market",
+       "Command economy",
+       "Mixed economy"
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "items.0",
+       "answer": "Free market and mixed economy."
+      },
+      {
+       "item_ref": "items.1",
+       "answer": "Command economy only."
+      },
+      {
+       "item_ref": "items.2",
+       "answer": "Free market and mixed economy."
+      },
+      {
+       "item_ref": "items.3",
+       "answer": "Mixed economy only."
+      },
+      {
+       "item_ref": "items.4",
+       "answer": "Free market and mixed economy."
+      },
+      {
+       "item_ref": "items.5",
+       "answer": "Command economy only."
+      },
+      {
+       "item_ref": "items.6",
+       "answer": "Mixed economy only."
+      }
+     ]
+    },
+    {
+     "id": "thu-3",
+     "kind": "barGraphWorksheet",
+     "data": {
+      "title": "One Saturday at The Rolling Sizzle",
+      "instructions": "Read the bar graph. It shows what The Rolling Sizzle sold on one busy Saturday. Answer each question on the lines.",
+      "categories": [
+       "Tacos",
+       "Lemonades",
+       "Churros",
+       "Fruit cups"
+      ],
+      "values": [
+       60,
+       20,
+       30,
+       15
+      ],
+      "y_max": 70,
+      "y_step": 5,
+      "x_label": "Menu item",
+      "y_label": "Number sold that Saturday",
+      "height_in": 3,
+      "show_values": false,
+      "questions": [
+       {
+        "prompt": "Which item sold the most, and how many?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How many times as many tacos as lemonades were sold?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How many more churros than fruit cups were sold?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Bea earns $0.50 of profit on each lemonade. What was her lemonade profit on Saturday?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Taco trays hold 10 tacos. How many trays did Bea sell on Saturday?",
+        "response_lines": 1
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Tacos, 60."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "3"
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "15"
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "10"
+      },
+      {
+       "item_ref": "questions.4",
+       "answer": "6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "The Big Pitch",
+   "standards": [
+    "VA.ENGLISH.7.7.w.1.c"
+   ],
+   "materials": [],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "The Big Pitch",
+      "passage_title": "Bea's Notebook, Page 5: The Loan",
+      "instructions": "Before reading: Say one thing you are great at and one fact that proves it. That is a claim and its evidence.",
+      "passage": "There it is, in the restaurant-supply store window: a griddle with two flat tops. Price tag: $2,000.\n\nBea's savings: $312 and a dream.\n\nSo she does what business owners do. She asks for a loan.\n\nA bank does not lend money for a smile. A loan officer listens for one thing: a reason to say yes. Bea has to persuade. To persuade is to win someone over with good reasons, not with begging.\n\nHer truck book holds the recipe — not for food, for a pitch:\n\n A claim: one clear sentence with your point of view.\n Evidence: numbers and facts that back the claim.\n Reasoning: words like because, so, and therefore that tie the evidence to the claim.\n\nHere is Bea's pitch:\n\n“Please lend The Rolling Sizzle $2,000. We will pay it back before summer ends. On a busy Saturday I sell about 60 tacos. Each one costs $1 to make and sells for $4, so I clear $3 on every taco. That is about $180 on a busy day, so twelve busy days cover your $2,000. My customers come back too — half my lunch crowd orders twice a month. Because my costs are low and my crowd is loyal, paying you back is not a hope. It is a plan.”\n\nThe loan officer taps her pen. “What if it rains all summer?”\n\n“Then I sell soup from the same truck,” says Bea. “My menu can change. My plan can too.”\n\nThe pen stops tapping. It starts writing.",
+      "vocabulary": [
+       {
+        "term": "claim",
+        "definition": "one clear sentence that states your point of view"
+       },
+       {
+        "term": "evidence",
+        "definition": "facts and numbers that support a claim"
+       },
+       {
+        "term": "reasoning",
+        "definition": "words and logic that tie evidence to a claim"
+       },
+       {
+        "term": "persuade",
+        "definition": "to win someone over with good reasons"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What is Bea's claim? Write it in your own words.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "List three pieces of evidence in Bea's pitch.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Find her reasoning. Which connecting words does she use to tie evidence to the claim?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: You are the loan officer. Ask Bea one more tough question before you say yes. What would you ask, and what answer would you believe?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Something like: Lend The Rolling Sizzle $2,000, and it will be paid back before summer ends."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Any three: about 60 tacos on a busy Saturday; $1 to make and $4 to sell; $3 of profit per taco; about $180 on a busy day; twelve busy days cover the loan; half her lunch crowd orders twice a month."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Her reasoning sits in the so and because sentences: “so I clear $3 on every taco” and “Because my costs are low and my crowd is loyal.” Her connecting words are so and because."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Good questions dig at risk: What if the fair cancels? What if beef doubles in price? What if a chain truck parks next door? A believable answer names a backup plan, not just hope."
+      }
+     ]
+    },
+    {
+     "id": "fri-2",
+     "kind": "matchingWorksheet",
+     "data": {
+      "title": "Week Words at Work",
+      "instructions": "Draw a line from each week word to the truck example that matches it. Each example is used exactly once.",
+      "left_items": [
+       "Scarcity",
+       "Opportunity cost",
+       "Unit rate",
+       "Break-even",
+       "Two-step equation",
+       "Productivity",
+       "Innovation",
+       "Mixed economy"
+      ],
+      "right_items": [
+       "Tortilla packs: 12 for $3.00 means 25 cents for one tortilla.",
+       "Buyers and sellers choose freely, but Bea still needs a city health permit.",
+       "Bea's mango salsa — a new menu idea no other truck on the block has.",
+       "Bea chose tacos over a breakfast cart; the breakfast cart was what she gave up.",
+       "Bea has one small truck and only four burners, so she cannot cook every dish in town.",
+       "3x - 40 = 80, solved by adding 40 to both sides and then dividing by 3.",
+       "The point where money coming in equals money going out — no profit, no loss.",
+       "Bea cooks the meat in the morning and warms it at lunch, so she serves more people each hour."
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "left_items.0",
+       "answer": "Bea has one small truck and only four burners, so she cannot cook every dish in town."
+      },
+      {
+       "item_ref": "left_items.1",
+       "answer": "Bea chose tacos over a breakfast cart; the breakfast cart was what she gave up."
+      },
+      {
+       "item_ref": "left_items.2",
+       "answer": "Tortilla packs: 12 for $3.00 means 25 cents for one tortilla."
+      },
+      {
+       "item_ref": "left_items.3",
+       "answer": "The point where money coming in equals money going out — no profit, no loss."
+      },
+      {
+       "item_ref": "left_items.4",
+       "answer": "3x - 40 = 80, solved by adding 40 to both sides and then dividing by 3."
+      },
+      {
+       "item_ref": "left_items.5",
+       "answer": "Bea cooks the meat in the morning and warms it at lunch, so she serves more people each hour."
+      },
+      {
+       "item_ref": "left_items.6",
+       "answer": "Bea's mango salsa — a new menu idea no other truck on the block has."
+      },
+      {
+       "item_ref": "left_items.7",
+       "answer": "Buyers and sellers choose freely, but Bea still needs a city health permit."
+      }
+     ]
+    },
+    {
+     "id": "fri-3",
+     "kind": "writingScaffoldWorksheet",
+     "data": {
+      "title": "My Truck, My Pitch",
+      "instructions": "This is your pitch, so fill every box with full sentences. Use real numbers — your own, or ones you invent and label. When you finish, read the whole pitch out loud to hear how it lands.",
+      "topic": "Persuade a lender (or your family) to back your food truck.",
+      "sections": [
+       {
+        "label": "The name of my truck",
+        "starter": "My food truck will be called",
+        "lines": 1
+       },
+       {
+        "label": "My claim",
+        "starter": "My truck is a smart bet because",
+        "lines": 2
+       },
+       {
+        "label": "Evidence one: my numbers",
+        "starter": "My best item will cost about",
+        "lines": 2
+       },
+       {
+        "label": "Evidence two: my crowd",
+        "starter": "My customers will come back because",
+        "lines": 2
+       },
+       {
+        "label": "Evidence three: my proof",
+        "starter": "I already know people like my food because",
+        "lines": 2
+       },
+       {
+        "label": "My reasoning",
+        "starter": "Those numbers matter because",
+        "lines": 3
+       },
+       {
+        "label": "My ask",
+        "starter": "So I am asking for",
+        "lines": 2
+       }
+      ]
+     },
+     "answers": []
+    }
+   ]
+  }
+ ],
+ "prep_checks": [
+  {
+   "id": "chk-1",
+   "day": "Monday",
+   "standard_id": "VA.HISTORY.7.ce.11",
+   "kind": "oral",
+   "prompt": "Ask: “What does scarcity mean? Give me one example from Bea's truck.”",
+   "pass_criteria": "Says something like not having enough to do everything you want, then gives a real example: four burners, one griddle, a short lunch rush, or a thin budget."
+  },
+  {
+   "id": "chk-2",
+   "day": "Monday",
+   "standard_id": "VA.HISTORY.7.ce.11",
+   "kind": "observation",
+   "prompt": "Ask for the Kitchen Scarcity Hunt report: “Which items were low, what snack did you pick, and what did you give up?”",
+   "pass_criteria": "Names his chosen snack and names the other snack as the one he gave up — his opportunity cost."
+  },
+  {
+   "id": "chk-3",
+   "day": "Tuesday",
+   "standard_id": "VA.MATH.7.7.3",
+   "kind": "quiz",
+   "prompt": "Say: “A recipe for 4 servings uses 8 eggs. How many eggs for 40 servings?”",
+   "pass_criteria": "80 eggs. He should say he multiplied by 10, because 40 is ten times 4."
+  },
+  {
+   "id": "chk-4",
+   "day": "Tuesday",
+   "standard_id": "VA.MATH.7.7.3",
+   "kind": "quiz",
+   "prompt": "Say: “A 24-ounce jar of salsa costs $4.80. What does one ounce cost?”",
+   "pass_criteria": "$0.20 per ounce, from 4.80 divided by 24."
+  },
+  {
+   "id": "chk-5",
+   "day": "Wednesday",
+   "standard_id": "VA.MATH.7.7.12",
+   "kind": "quiz",
+   "prompt": "Say: “Solve 2x + 5 = 25. Then tell me what your answer means in the cash-box story.”",
+   "pass_criteria": "x = 10, from subtracting 5 on both sides and dividing by 2. Says it means 10 tacos were sold."
+  },
+  {
+   "id": "chk-6",
+   "day": "Wednesday",
+   "standard_id": "VA.MATH.7.7.12",
+   "kind": "review",
+   "prompt": "Say: “A cooler costs $36. You have $6 saved, and you add $5 of profit each day. Write the equation and tell me how many days.”",
+   "pass_criteria": "Writes 5x + 6 = 36 and solves it: x = 6 days."
+  },
+  {
+   "id": "chk-7",
+   "day": "Thursday",
+   "standard_id": "VA.HISTORY.7.ce.11",
+   "kind": "oral",
+   "prompt": "Ask: “Name one way a mixed economy works like a free market, and one way it is different.”",
+   "pass_criteria": "Same: people pick their jobs and owners choose what to sell. Different: a mixed economy adds government rules, like a health permit."
+  },
+  {
+   "id": "chk-8",
+   "day": "Thursday",
+   "standard_id": "VA.MATH.7.7.3",
+   "kind": "quiz",
+   "prompt": "Say: “The truck sold 60 tacos and 20 lemonades on Saturday. How many times as many tacos is that?”",
+   "pass_criteria": "3 times, from 60 divided by 20."
+  },
+  {
+   "id": "chk-9",
+   "day": "Friday",
+   "standard_id": "VA.ENGLISH.7.7.w.1.c",
+   "kind": "review",
+   "prompt": "Read My Truck, My Pitch. Check that the claim is one clear sentence and that each evidence box gives a real number or fact.",
+   "pass_criteria": "A claim you can point to, three pieces of evidence that are facts or numbers rather than opinions, and a specific ask at the end."
+  },
+  {
+   "id": "chk-10",
+   "day": "Friday",
+   "standard_id": "VA.ENGLISH.7.7.w.1.c",
+   "kind": "activity",
+   "prompt": "Have him read his pitch out loud to you, loan-officer style. Then ask one tough question, like “What if it rains all summer?”",
+   "pass_criteria": "He reads a complete pitch with a claim, numbers, reasoning, and an ask — and answers your question with a reason, not just hope."
+  }
+ ],
+ "teacher_guide": {
+  "title": "Run a Food Truck: Teacher Guide",
+  "html_title": null,
+  "meta": [
+   [
+    "Grade",
+    "7"
+   ],
+   [
+    "Theme",
+    "Running Chef Bea's food truck, The Rolling Sizzle"
+   ]
+  ],
+  "arc": "One week, one food truck. Monday is choices under scarcity, Tuesday scales a recipe, Wednesday finds break-even with a two-step equation, Thursday compares how economies set rules, and Friday pitches a loan with claims, evidence, and reasoning.",
+  "days": [
+   {
+    "day": "Monday",
+    "title": "Bea's Big Choice",
+    "page_break_before": false,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “{{student_name}}, meet Chef Bea. She runs a one-woman food truck called The Rolling Sizzle, and this week you run it beside her. Her notebook is your notebook.”",
+       "Warm-up: “Pick two snacks in the kitchen. You can have only one today. Choose now — and remember the one you left behind.”",
+       "After the reading: “The snack you gave up has a name in economics, and Bea gave something up too. Now sort the choices she wrote down.”",
+       "Before the hunt: “Your turn to be the owner. Owners check what is running low before they plan tomorrow. Report back when your eight items are done.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Pantry warm-up (5), the reading page (15), the three-bucket sort (10), the Kitchen Scarcity Hunt (15)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. Scarcity means you cannot have or do everything you want; any of these counts — four burners, one griddle, one cooler, a two-hour rush, a thin budget. 2. The breakfast burrito cart, because opportunity cost is the single best idea she gave up. 3. The ballpark crowd after school, the best other spot she gave up. 4. Discuss: the one best snack passed up, not every snack.",
+       "Three-bucket sort. What to make: the mango taco, dropping the soup, keeping the menu at three. How to make it: the bigger griddle, the assembly line, cooking early and warming at lunch. For whom: office lunch packs, the student deal, the basketball team.",
+       "Kitchen Scarcity Hunt: no fixed answers. Look for eight items checked, the low ones marked LOW, one snack chosen, and the other snack named out loud as what he gave up."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Scarcity is not the same as being broke. Wants always run bigger than what is on hand, even for a rich owner. Bea's limits are burners, cooler, time, and budget.",
+       "Opportunity cost is the single best thing given up, not everything he did not pick. If he lists three give-ups, ask him to narrow it to the best one."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Hand him a pretend $10 budget and a grocery store ad. He plans one day of truck specials without going over. Then ask what his $10 could not buy — that missing thing is the opportunity cost."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "The snack pick: have him say a full sentence, “The opportunity cost of my chips is the pretzels.” Then swap roles — you pick a snack and he names your opportunity cost.",
+       "The sort tiles: the assembly line is how she makes tacos; the student deal is who she makes them for. If he argues a tile both ways and his reason holds up, let him keep it."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "Scale Up the Recipe",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Big news. An office wants 40 tacos, and Bea's recipe card feeds four. Today you find out what a cook does about that.”",
+       "Before the problems: “Take these to your truck notebook. For every problem, find the multiplier first, then multiply.”",
+       "Before the snack batch: “Measure everything. No guessing. Then triple it and measure again — that is a proportion you get to eat.”"
+      ]
+     },
+     {
+      "heading": "Today (about 50 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Label warm-up (5), the reading page (15), the eight recipe problems (20), the Triple the Snack Batch card (10)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. 10 pounds of beef, because 40 ÷ 4 = 10 and 1 × 10 = 10. 2. $0.25 per tortilla in the 12-pack and $0.20 in the 24-pack. 3. 10 tablespoons of spice, because 20 ÷ 4 = 5 and 5 × 2 = 10. 4. Discuss: 45 ÷ 6 = 7.5, and half-steps of food are trouble. Making 48 (times 8) or 42 (times 7) is smarter.",
+       "Eight recipe problems: 1. 80 eggs. 2. 10 lemons. 3. 15 tomatoes. 4. $2.50 per taco. 5. $3 per pound. 6. 15 miles per gallon. 7. $0.02 per napkin. 8. 3 batches.",
+       "Triple the Snack Batch: not graded. Look for real measuring — 3/4 cup of cereal, 6 tablespoons of pretzels, 3 tablespoons of raisins — and the three proportions written in his notebook."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "The big slip is adding 10 instead of multiplying by 10. 8 eggs plus 10 is 18, which is about 9 servings. 8 times 10 is 80, which is 40 servings. Scaling uses multipliers.",
+       "Second slip: judging a pack by its sticker price. The 24-pack costs more at the register and less per tortilla. Unit price is what compares."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Run it in reverse: find a real recipe that serves 6 or 8 and rewrite it for 2. Halving is scaling too — the multiplier is 1/2. Cooking the result counts as math."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "The soup question: 45 is 7.5 batches of 6. Would he make 48 and eat leftovers, or 42 and come up short for three people? No wrong answer, but he needs a reason.",
+       "Ask whether the bigger pack is always the better buy. (No — food spoils, shelves fill, cash runs short. Unit price is one part of the choice.)"
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "The Break-Even Plan",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Bea can cook 40 tacos. Today the question is whether they earn her money. Notebook and timer, please.”",
+       "Before the problems: “Every story hides one number. Write the equation first, solve second, check third. Both sides of the equals sign stay matched.”",
+       "Before the assembly line: “Two timed rounds, honest numbers. Then you will have proof which line is faster.”"
+      ]
+     },
+     {
+      "heading": "Today (about 55 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up (5), the fair-fee reading page (15), the eight equation stories (20), the assembly-line rounds and rates (15)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. x is the number of tacos sold at the fair. 2. Add 40 to both sides: 3x = 120. Divide by 3: x = 40 tacos. 3. 3x = 40, so x = 40 ÷ 3 = 13.33 (13 and 1/3) tacos; 14 is the first whole taco that makes money. 4. Discuss: 10 × 3 = 30, and 30 - 40 = -10, so she loses $10. The fee is paid no matter what.",
+       "Eight equation stories: 1. 2x + 5 = 25, so 10 tacos. 2. 3x + 40 = 100, so 20 tacos. 3. 4x - 12 = 60, so 18 tacos. 4. 5x + 15 = 90, so 15 people. 5. 0.5x + 4 = 10, so 12 cups. 6. 6x - 8 = 70, so x = 13. 7. 4x + 6 = 30, so 6 days. 8. Answers vary — a good check puts the answer back, like 2(10) + 5 = 25.",
+       "The Taco Assembly Line: times vary. Look for both rates (10 ÷ his minutes), both written in the notebook, and a sentence naming the faster round."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "The classic slip is working on one side only. Say it out loud until it sticks: whatever happens to one side of the equals sign happens to the other.",
+       "Second slip: calling the $4 price a profit. Revenue is $4; the $1 cost comes out first, so profit is $3. And the $40 fee is gone before taco one sells."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "In the truck notebook, build a profit table for 3x - 40 with x = 0, 10, 20, 30, 40. Ask him where the numbers turn positive. (Between 13 and 14 tacos — that is break-even, drawn.)"
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "The rain question: 10 tacos bring $30, and $30 - $40 is a $10 loss. Ask him what the minus sign means in dollars.",
+       "Compare his two assembly-line rates. Which round would he use as an owner? Then ask what that speed does to the 40-taco goal in the fair-fee story."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Three Trucks, Three Rules",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Three trucks. One corner. One lunch crowd. Today you name who decides what happens out there.”",
+       "Before the grid: “Read each rule and tick every economy it fits. Some rules fit more than one column.”",
+       "Before the graph: “Read the bars first. Question 2 asks how many times as many, so divide — don't just subtract.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up (3), the corner-market reading page (15), Which Rules Where? (12), One Saturday at The Rolling Sizzle (15)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. The buyers and sellers themselves — owners pick menus and prices, buyers pick where to spend. Not the government. 2. The mango salsa is innovation, or the faster line is productivity; either one, named correctly, counts. 3. Any two: what gets made, what things cost, who works which job. 4. Discuss: a mixed economy — free choices plus rules, proven by the health permit and inspections.",
+       "Which Rules Where?: rows 1, 3, and 5 get free market and mixed. Rows 2 and 6 get command only. Rows 4 and 7 get mixed only.",
+       "One Saturday at The Rolling Sizzle: 1. Tacos, 60 sold. 2. 3 times as many. 3. 15 more churros. 4. $10 of lemonade profit. 5. 6 trays."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "A mixed economy is not half-controlled, half-free. Most choices run free, and rules step in where safety and fairness matter, like permits.",
+       "If he says “the market decides” like a machine is in charge, nudge him: a market is people, buyers and sellers making choices."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Find one real rule your city gives food trucks (a permit, a parking law). Then name one choice the same owner makes freely every day. That pair is a mixed economy in the wild."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Ask what happens if Casa Verde copies the mango salsa. (Bea needs a new idea — that is competition driving innovation.)",
+       "Flip it: would a command economy ever invent a mango salsa? Who would even find out that people wanted one?"
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "The Big Pitch",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Last day. Bea needs $2,000, and one person can say yes: the loan officer. Watch how she asks.”",
+       "After the reading: “Claim, evidence, reasoning. Find all three in her pitch before you write one word of your own.”",
+       "Before the writing: “Your truck. Your claim. Your numbers. End with the ask — and make me want to say yes.”"
+      ]
+     },
+     {
+      "heading": "Today (about 55 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm-up (3), the loan reading page (12), Week Words at Work (10), My Truck, My Pitch (30)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page: 1. The claim, in his own words: lend the truck $2,000 and it will be paid back before summer ends. 2. Any three pieces of evidence: about 60 tacos on a busy Saturday; $1 to make, $4 to sell; $3 profit per taco; about $180 a busy day; twelve busy days cover the loan; half the lunch crowd orders twice a month. 3. The so and because sentences — “so I clear $3 on every taco” and “Because my costs are low and my crowd is loyal.” 4. Discuss: questions that dig at risk, and answers that show a backup plan.",
+       "Week Words at Work: Scarcity goes with the small truck and four burners. Opportunity cost goes with the breakfast cart. Unit rate goes with 12 tortillas for $3.00. Break-even goes with money in equal to money out. Two-step equation goes with 3x - 40 = 80. Productivity goes with cooking early to serve more each hour. Innovation goes with the mango salsa. Mixed economy goes with free choices plus a health permit.",
+       "My Truck, My Pitch: answers vary. A strong pitch states one clear claim, backs it with three real numbers or facts, ties each one back with because or so, and ends with a specific ask."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Evidence is not opinion. “My tacos are the best” is a claim, not proof. Numbers and facts carry a pitch.",
+       "A claim with no ask is just a mood. Every pitch ends by asking for something specific — an amount, a yes, a date."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Have him read the pitch out loud, loan-officer style, for the family. Every listener asks one tough question. His answers, on paper, are where real persuasion starts."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Play loan officer. Ask the rain question first, then your own: What if a chain truck parks next door? What if the fair cancels? A good pitch answers with a plan, not a hope."
+      ]
+     }
+    ]
+   }
+  ],
+  "summary": {
+   "heading": "By Friday, your child can",
+   "intro": "Use the prep sheet checks to see where things stand. Most kids have these down by the end of the week:",
+   "items": [
+    "Explain scarcity and opportunity cost with a real example from a kitchen or a truck.",
+    "Scale a recipe up by multiplying every ingredient by the same number, and say why the taste stays the same.",
+    "Find and compare unit prices to pick the better buy.",
+    "Write and solve a two-step equation like 3x - 40 = 80, and check it by putting the answer back in.",
+    "Compare a free market, a command economy, and a mixed economy using rules from a real corner.",
+    "Read a bar graph and answer how-many-times-as-many questions with division.",
+    "Write a persuasive pitch: a claim, real evidence, reasoning that ties it together, and a clear ask."
+   ],
+   "closing": "Mark anything shaky in your check-in, and next week will come back to it."
+  }
+ }
+}

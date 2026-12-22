@@ -1,0 +1,60 @@
+# Remake the front page's sample weeks
+
+The front page links four sample weeks in `frontend/public/sample-week/<slug>/`. Each holds
+`week.json`, the three printed pages made from it (`pages.html`, `guide.html`, `prep.html`), an
+`EDITS.md` and a `README.md` with a fact check. Follow these steps when the renderer changes,
+when the author model or prompt changes, or when a sample is wrong.
+
+## After a renderer change
+
+`tests/test_sample_weeks.py` fails when a sample's pages no longer match a fresh render.
+
+1. Print the pages again from the committed weeks:
+
+   ```bash
+   venv/bin/python scripts/render_sample_weeks.py
+   ```
+
+2. Open the changed pages in a browser. Check print preview at Letter (one sheet per page) and a
+   360px-wide window (no sideways scroll).
+3. Commit the new pages with the renderer change.
+
+## After an author model or prompt change
+
+The samples must show what families get, so write them again with the model and prompt the app
+uses.
+
+1. Make a standards database outside the repo:
+
+   ```bash
+   CURRICULUM_DB_PATH=/tmp/std.db venv/bin/python src/ingest_standards.py
+   ```
+
+2. Write the week with the made-up child, topic and standards listed in the sample's
+   `README.md`. Never use a real child's profile. Don't pass `--model`, so the run uses the app's
+   own author model:
+
+   ```bash
+   cd src
+   CURRICULUM_DB_PATH=/tmp/std.db ../venv/bin/python -m authoring --student-json child.json \
+     --topic "Backyard Birds" --standards <ids from README.md> --no-save --out-dir /tmp/birds
+   ```
+
+3. Copy `week.json` into the sample's folder and commit it unchanged, so the folder's history
+   keeps the model's own version.
+4. Review the week against the checklist in the front-page hand-off: grade fit, every factual
+   sentence against a named source, answer keys, the gather list and scripts, nothing from the
+   machinery, and one Letter page per sheet.
+5. Fix only small things, in `week.json`, and list each one in `EDITS.md`. If a week needs more
+   than about five edits, or a factual or answer-key error got past the gate, fix the cause in
+   the pipeline and write the week again instead.
+6. Update the fact-check table and the run details in `README.md`.
+7. Run `venv/bin/python scripts/render_sample_weeks.py`, check the pages as above, and commit.
+
+## Add or remove a sample
+
+1. Add the folder as above, and its child's made-up first name to `NAMES` in
+   `scripts/render_sample_weeks.py`.
+2. Add the sample to `landing.samples` in `frontend/lib/copy.ts` and to the `samples` list in
+   `frontend/e2e/auth/landing.spec.ts`.
+3. Keep each sample's line on the front page to its grade, topic and subjects. The parent's time per day is stated once, in step two of "How a week works" (`landing.steps` in `copy.ts`), from the owner's own experience.
