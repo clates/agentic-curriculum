@@ -80,6 +80,24 @@ test.describe('The front page', () => {
     await expectNoViolations(page);
   });
 
+  test('on a tablet each sample week’s description stays clear of its links', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('/');
+    const rows = page.locator('#sample > ul > li');
+    await expect(rows).toHaveCount(4);
+    for (const row of await rows.all()) {
+      const text = (await row.locator(':scope > p').boundingBox())!;
+      const links = (await row.locator(':scope > ul').boundingBox())!;
+      const apart =
+        text.x + text.width <= links.x ||
+        links.x + links.width <= text.x ||
+        text.y + text.height <= links.y ||
+        links.y + links.height <= text.y;
+      expect(apart, `${await row.locator('h4').innerText()}: text and links overlap`).toBe(true);
+      expect(text.width, 'the description gets room to read').toBeGreaterThan(200);
+    }
+  });
+
   test('a visitor sees who runs it, in his words, and can write to him', async ({ page }) => {
     await page.goto('/');
     const about = page.getByRole('region', { name: 'Why I built this' });

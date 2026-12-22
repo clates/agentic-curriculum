@@ -149,7 +149,7 @@ export function Landing() {
                 {t.samples.map((sample) => (
                   <li
                     key={sample.slug}
-                    className="grid gap-x-6 py-3 md:grid-cols-[16rem_minmax(0,1fr)_auto] md:items-center"
+                    className="grid gap-x-6 py-3 lg:grid-cols-[16rem_minmax(0,1fr)_auto] lg:items-center"
                   >
                     <h4 id={`sample-${sample.slug}`} className="text-foreground font-semibold">
                       {sample.title}
