@@ -95,9 +95,11 @@ def test_the_page_review_sends_each_days_sheets_as_pictures(env):  # noqa: F811
     assert images[0]["image_url"]["url"].startswith("data:image/png;base64,")
 
 
-def test_a_failed_review_is_recorded_and_the_week_is_kept(env):  # noqa: F811
+def test_a_failed_review_is_recorded_and_the_week_is_kept(env, monkeypatch):  # noqa: F811
+    # No browser for the page pictures, even where Playwright's Chromium is installed.
+    monkeypatch.setattr("authoring.pipeline.chromium_screenshotter", lambda: None)
     provider = ScriptedProvider(text(good_plan()), text(good_week()), LLMAuthError("no"))
-    res = run(provider, review="flag")  # no browser in tests: the page review can't run either
+    res = run(provider, review="flag")
     assert res.ok and res.saved and res.run.review == "failed"
     assert any(e.startswith("fact review: LLMAuthError") for e in res.run.review_errors)
     assert any("no browser" in e for e in res.run.review_errors)
