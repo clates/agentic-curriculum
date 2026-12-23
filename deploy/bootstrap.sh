@@ -16,6 +16,7 @@ APP_DIR=/srv/curriculum
 DEPLOY_USER=deploy
 DEPLOY_SCRIPT_DEST=/usr/local/sbin/curriculum-deploy.sh
 CADDY_ENV="$APP_DIR/caddy.env"
+SITES_DIR=/srv/caddy/sites
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 DOMAIN=""
@@ -135,6 +136,11 @@ run mkdir -p "$APP_DIR/data" "$APP_DIR/artifacts" "$APP_DIR/logs"
 run chown "$DEPLOY_USER:$DEPLOY_USER" "$APP_DIR"
 # The container's app user is uid 1000, same as deploy.sh's chown.
 run chown 1000:1000 "$APP_DIR/data" "$APP_DIR/artifacts" "$APP_DIR/logs"
+
+# Site files for other apps on this server (docs/how-to/host-another-site.md). Made here because
+# Docker would otherwise create the missing mount as root, and the deploy user could not write to it.
+say "creating $SITES_DIR"
+run install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 755 "$SITES_DIR"
 
 # --- 4. deploy script (root-owned: the deploy user must not be able to edit it) ---------------
 say "installing $DEPLOY_SCRIPT_DEST (root:root 755)"
