@@ -447,6 +447,8 @@
      "id": "wed-3",
      "kind": "taskList",
      "data": {
+      "title": "Watch Your Own Feeder",
+      "instructions": "Watch your feeder with your grown-up. Count each kind of bird and write the numeral.",
       "tasks": [
        {
         "prompt": "Watch your feeder for five minutes.",

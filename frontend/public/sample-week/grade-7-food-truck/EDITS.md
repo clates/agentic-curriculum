@@ -4,7 +4,7 @@ Changes made to `week.json` after the author model (`z-ai/glm-5.3`) wrote it, so
 be described truthfully. The unedited week is the first version of `week.json` in this folder's
 git history.
 
-Five edits. Edit 4 is layout only and covers five sheets.
+Six edits. Edits 4 and 6 are layout only.
 
 1. **Monday's reading says the numbers are made up.** Added "(Bea, her truck and her numbers are
    made up.)" to the first paragraph, so no price reads as real data.
@@ -24,3 +24,6 @@ Five edits. Edit 4 is layout only and covers five sheets.
    - Friday's "My Truck, My Pitch" frame: each box one line shorter.
 5. **No standard codes in the guide header.** The teacher guide's header printed
    "Standards: VA.MATH.7.7.3, …". That row was removed; the other three samples had none.
+6. **Titles and instruction lines for the two task pages.** Tuesday's and Wednesday's problem pages had
+   neither, so they printed with no day bar, title or name line. Now "Scale Up Bea's Recipes" and "Bea's
+   Break-Even Math", each with one instruction sentence. These are what the packet now prints at the top of every page (day bar, title, name line, instructions). The author prompt asks for both from 2026-12-23, and the gate refuses a new week without them; this week was written before that, so the lines were added by hand. They change no fact or answer.

@@ -31,7 +31,7 @@ from typing import Annotated, Any
 
 from pydantic import Field, field_validator, model_validator
 
-from .kinds import ItemRef, KindData, register
+from .kinds import ItemRef, KindData, PageHead, register
 from .kinds_comprehension import Text
 
 _HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
@@ -154,7 +154,7 @@ class RichSection(KindData):
         return self
 
 
-class RichTextData(KindData):
+class RichTextData(PageHead):
     sections: Annotated[list[RichSection], Field(min_length=1, max_length=20)]
 
 
@@ -179,7 +179,7 @@ class Task(KindData):
     response_lines: Annotated[int, Field(ge=0, le=10)] = 0
 
 
-class TaskListData(KindData):
+class TaskListData(PageHead):
     tasks: Annotated[list[Task], Field(min_length=1, max_length=20)]
     start_number: Annotated[int, Field(ge=1, le=99)] = 1
 

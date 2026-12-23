@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import TypeAdapter
-from weekdoc import HOSTED_KINDS
+from weekdoc import ATTACHED_KINDS, HOSTED_KINDS
 
 PROMPTS_DIR = Path(__file__).with_name("prompts")
 
@@ -34,8 +34,19 @@ def _ref_patterns() -> dict[str, list[str]]:
     return json.loads((PROMPTS_DIR / "kind_ref_patterns.json").read_text(encoding="utf-8"))
 
 
+# Kinds a week may still hold (older weeks, offline scripts) but the author is never offered:
+# decorative or parent-facing blocks that are never a child's page. doingCard stays on the menu:
+# it is a real activity, and it prints at the foot of a page.
+MENU_HIDDEN = ATTACHED_KINDS - {"doingCard"}
+
+
 def hosted_kinds() -> list[str]:
     return list(HOSTED_KINDS)
+
+
+def menu_kinds() -> list[str]:
+    """The kinds the planner may choose from: every hosted kind except MENU_HIDDEN."""
+    return [k for k in HOSTED_KINDS if k not in MENU_HIDDEN]
 
 
 def purpose(kind: str) -> str:
@@ -50,7 +61,7 @@ def purpose(kind: str) -> str:
 def kind_menu(kinds: list[str] | None = None) -> str:
     """One line per kind: ``- kind [answerable|no answers]: purpose``."""
     lines = []
-    for kind in kinds or hosted_kinds():
+    for kind in kinds or menu_kinds():
         asks = "answerable" if HOSTED_KINDS[kind].enumerate is not None else "no answers"
         lines.append(f"- {kind} [{asks}]: {purpose(kind)}")
     return "\n".join(lines)

@@ -9,7 +9,7 @@ standards data has no Virginia grade 4 English standards yet.
 | File | What it is |
 |---|---|
 | `week.json` | The week as data, as the author model wrote it, with the edit in `EDITS.md` |
-| `pages.html` | The child's pages (15 sheets) |
+| `pages.html` | The child's pages (13 sheets; each hands-on card prints at the foot of a page) |
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
 | `EDITS.md` | Every change made after the model wrote the week |
@@ -42,7 +42,7 @@ The child is made up. `child.json` held only the allowlisted fields:
 | Runs | Two runs. This is the first. Both were sound; this one needed only one edit (who watches the Moon), and the second ran out of output tokens on its first try and cost $0.98 |
 | This run | $0.16 on OpenRouter, 10 minutes, no repairs |
 | Gate | `completeness_problems`: none, against `standards_data/va_standards.json` |
-| Printed | 15 child's pages, each one Letter sheet in Chromium's print preview; the teacher guide and prep sheet run over several pages |
+| Printed | 13 child's sheets. Before the hands-on cards moved onto pages (23 December 2026) each page was one Letter sheet in Chromium's print preview; not checked again since; the teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
 
 ## Fact check

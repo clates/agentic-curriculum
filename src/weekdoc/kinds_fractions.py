@@ -23,7 +23,7 @@ from typing import Annotated
 
 from pydantic import Field, StringConstraints, model_validator
 
-from .kinds import ItemRef, KindData, register
+from .kinds import ItemRef, KindData, PageHead, register
 
 MAX_PARTS = 12
 
@@ -90,7 +90,7 @@ class Strip(KindData):
         return self
 
 
-class FractionStripsData(KindData):
+class FractionStripsData(PageHead):
     strips: Annotated[list[Strip], Field(min_length=1, max_length=8)]
     width_in: Inches = 6.0
     height_in: Inches = 0.44
@@ -125,7 +125,7 @@ class Circle(KindData):
         return self
 
 
-class FractionCirclesData(KindData):
+class FractionCirclesData(PageHead):
     circles: Annotated[list[Circle], Field(min_length=1, max_length=8)]
     size_in: Inches = 1.5
 
@@ -173,7 +173,7 @@ class Grid(KindData):
         return self
 
 
-class FractionAreaData(KindData):
+class FractionAreaData(PageHead):
     grids: Annotated[list[Grid], Field(min_length=1, max_length=8)]
     size_in: Inches = 1.9
 
@@ -207,7 +207,7 @@ class FractionLine(KindData):
         return self
 
 
-class FractionNumberLineData(KindData):
+class FractionNumberLineData(PageHead):
     lines: Annotated[list[FractionLine], Field(min_length=1, max_length=6)]
     width_in: Inches = 6.0
 

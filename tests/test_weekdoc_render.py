@@ -148,8 +148,9 @@ def test_guide_says_how_the_week_builds():
         ("“mon-1” first", "“Add” first"),
         ('"mon-1" first', "“Add” first"),
         ("mon-1 (twoOperandWorksheet)", "“Add”"),
-        # A page with no title is named by its place in the day.
-        ("mon-3 (story)", "Monday page 3 (story)"),
+        # A block with no title is named by the sheet it prints on: a story panel is not a sheet
+        # of its own, so it sits at the foot of Monday's first page.
+        ("mon-3 (story)", "Monday page 1 (story)"),
     ],
 )
 def test_guide_names_pages_by_title_not_id(written, printed):

@@ -450,6 +450,8 @@
      "id": "wed-3",
      "kind": "taskList",
      "data": {
+      "title": "Train Number Stories",
+      "instructions": "Read each story. Write the answer on the lines.",
       "tasks": [
        {
         "prompt": "Juniper pulls 24 cars. She hooks on 18 more. How many cars is she pulling now?",

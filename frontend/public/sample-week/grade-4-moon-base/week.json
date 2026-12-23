@@ -387,6 +387,8 @@
      "id": "wed-3",
      "kind": "fractionStrips",
      "data": {
+      "title": "Cut and Compare Fraction Strips",
+      "instructions": "Cut the first four strips on their lines. Then name the shaded part of each of the last three strips.",
       "strips": [
        {
         "denominator": 1,
@@ -552,6 +554,8 @@
      "id": "thu-2",
      "kind": "taskList",
      "data": {
+      "title": "The Mission Clock",
+      "instructions": "Read each task. Write the time or the number of minutes on the line.",
       "tasks": [
        {
         "prompt": "A spacewalk starts at 9:15 a.m. It lasts 40 minutes. Write the time the spacewalk ends.",
@@ -617,6 +621,8 @@
      "id": "thu-3",
      "kind": "comparePairs",
      "data": {
+      "title": "Which Tank Holds More?",
+      "instructions": "Write <, > or = in each box.",
       "pairs": [
        {
         "left": "1/2 tank",
@@ -804,6 +810,8 @@
      "id": "fri-2",
      "kind": "taskList",
      "data": {
+      "title": "Moon Base Opening Day",
+      "instructions": "Do each task. Write your answer on the lines when a task has lines.",
       "tasks": [
        {
         "prompt": "Build your Moon base with your blocks. Give it four parts: a habitat, a greenhouse, a power room, and an air lock. Put a sticky note on each part. Then point to each part and tell your grown-up its job.",

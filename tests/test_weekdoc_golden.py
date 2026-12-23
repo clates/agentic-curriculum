@@ -17,7 +17,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from src.weekdoc import HOSTED_KINDS, WeekDoc, load_week
+from src.weekdoc import HOSTED_KINDS, WeekDoc, is_page, load_week
 from src.weekdoc.render import render_packet, render_prep_sheet, render_teacher_guide
 from tests.test_weekdoc_kinds_blocks import CASES as BLOCKS
 from tests.test_weekdoc_kinds_classification import CASES as CLASSIFICATION
@@ -142,4 +142,5 @@ def test_a_week_using_every_hosted_kind_validates_against_the_schema_and_renders
     jsonschema.validate(doc, json.loads(SCHEMA.read_text()))
     week = WeekDoc.model_validate(doc)
     html = render_packet(week, "Zoe")
-    assert html.count('class="page') == len(samples)
+    # Attached blocks (cards, notes) print at the foot of a page, not on a sheet of their own.
+    assert html.count('class="page') == sum(1 for kind in samples if is_page(kind))

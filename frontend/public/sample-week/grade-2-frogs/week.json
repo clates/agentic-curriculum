@@ -400,6 +400,8 @@
      "id": "wed-2",
      "kind": "taskList",
      "data": {
+      "title": "Measure the Tadpole and the Frog",
+      "instructions": "Guess first, then measure. Write each number on its line.",
       "start_number": 1,
       "tasks": [
        {

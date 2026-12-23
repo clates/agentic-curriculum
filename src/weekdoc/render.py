@@ -27,6 +27,7 @@ except ImportError:  # scripts put src/ on sys.path
     import worksheet_html_renderer as _r  # type: ignore
     from print_fonts import font_face_css, font_stack  # type: ignore
 
+from .kinds import HEADLESS_PAGE_KINDS, is_page
 from .models import WeekDoc
 
 DEFAULT_NAME = "your child"
@@ -115,7 +116,17 @@ def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> 
     state = random.getstate()
     random.seed(zlib.crc32(ws_id.encode()))
     try:
-        fragment = _r.render_worksheet_html(kind, data, day)
+        if kind in HEADLESS_PAGE_KINDS:
+            # The head (day bar, title, name line, instructions) comes from the packet; the
+            # block itself prints only its body. speedMath would print its own title box, so
+            # it gets the body-only form too.
+            body = {k: v for k, v in data.items() if k not in ("title", "instructions")}
+            fragment = _r.render_worksheet_html(kind, body, day)
+            if fragment and fragment.strip():
+                head = _r.page_head_html(day, data.get("title"), data.get("instructions"))
+                fragment = f"{head}\n{fragment}"
+        else:
+            fragment = _r.render_worksheet_html(kind, data, day)
     finally:
         random.setstate(state)
     if not fragment or not fragment.strip():
@@ -123,14 +134,37 @@ def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> 
     return fragment
 
 
+def packet_pages(doc: dict[str, Any]) -> list[tuple[str, str]]:
+    """The printed sheets of a prepared week, as (day, html) pairs in order.
+
+    A page kind is one sheet. An attached block (a hands-on card, a note) is not a sheet: it
+    prints at the foot of the day's previous page, or of the day's next page when it comes
+    first. A day with no page at all prints its blocks together on one sheet with a page head.
+    """
+    sheets: list[tuple[str, str]] = []
+    for day in doc["days"]:
+        name = day["day"]
+        pages: list[list[str]] = []
+        waiting: list[str] = []  # blocks that came before the day's first page
+        for ws in day["worksheets"]:
+            fragment = _render_worksheet(ws["kind"], ws["data"], name, ws["id"])
+            if is_page(ws["kind"]):
+                pages.append([fragment] + [_r.attached_html(b) for b in waiting])
+                waiting = []
+            elif pages:
+                pages[-1].append(_r.attached_html(fragment))
+            else:
+                waiting.append(fragment)
+        if waiting:  # no page that day to hold them
+            head = _r.page_head_html(name, day.get("title"), None)
+            pages.append([head] + [_r.attached_html(b) for b in waiting])
+        sheets += [(name, "\n".join(parts)) for parts in pages]
+    return sheets
+
+
 def render_packet(week: WeekDoc, student_name: str | None = None) -> str:
     doc = _prepared(week, student_name)
-    pages = [
-        (day["day"], _render_worksheet(ws["kind"], ws["data"], day["day"], ws["id"]))
-        for day in doc["days"]
-        for ws in day["worksheets"]
-    ]
-    return _r.build_print_packet_html(pages, packet_title=doc["packet_title"])
+    return _r.build_print_packet_html(packet_pages(doc), packet_title=doc["packet_title"])
 
 
 # ── Parent prep sheet ───────────────────────────────────────────────────────
@@ -206,12 +240,14 @@ def _name_pages(value: Any, days: list[dict[str, Any]]) -> Any:
     names: dict[str, str] = {}
     patterns = []
     for day in days:
-        for n, ws in enumerate(day["worksheets"], 1):
+        n = 0
+        for ws in day["worksheets"]:
+            n += 1 if is_page(ws["kind"]) else 0
             if not _DAY_ID_RE.match(ws["id"]):
                 continue
             title = ws["data"].get("title") or ws["data"].get("label")
             title = title.strip() if isinstance(title, str) else ""
-            names[ws["id"]] = f"“{title}”" if title else f"{day['day']} page {n}"
+            names[ws["id"]] = f"“{title}”" if title else f"{day['day']} page {max(n, 1)}"
             wid = rf"(?<![\w-]){re.escape(ws['id'])}(?![\w-])"
             said = re.escape(title or names[ws["id"]])
             # Swallow a title or kind written next to the id, so the page is named once.

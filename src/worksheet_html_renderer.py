@@ -889,6 +889,7 @@ _BLOCK_CSS = """\
   .fx-story p:last-child { margin-bottom: 0; }
 
   /* Hands-on card */
+  .fx-attached { margin-top: 14px; break-inside: avoid; page-break-inside: avoid; }
   .fx-doing {
     border: 2px dashed #b9b9b9; border-radius: 6px;
     padding: 8px 11px 8px 34px; position: relative; background: #fafafa;
@@ -1156,6 +1157,24 @@ def _title_block(title: str, primary: str) -> str:
         f'<div class="ws-title" style="color:{primary};border-bottom-color:{primary};">'
         f"{_h(title)}</div>"
     )
+
+
+def page_head_html(day_label: str, title: str | None, instructions: str | None) -> str:
+    """The standard page head for a page whose renderer prints none of its own: the day bar,
+    the title, the name and date line and the instructions (title and instructions optional)."""
+    primary, _light = get_day_palette(day_label)
+    parts = [_day_header(day_label, primary)] if day_label else []
+    if title:
+        parts.append(_title_block(title, primary))
+    parts.append(_name_date())
+    if instructions:
+        parts.append(f'<div class="ws-instructions">{_h(instructions)}</div>')
+    return "\n".join(parts)
+
+
+def attached_html(fragment: str) -> str:
+    """A small block (a hands-on card, a note) printed on a page that belongs to another kind."""
+    return f'<div class="fx-attached">{fragment}</div>'
 
 
 def _opt_day_header(data: dict, title: str, primary: str) -> str:

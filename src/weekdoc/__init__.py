@@ -1,6 +1,14 @@
 """Structured weeks (WeekDoc): models, hosted-kind registry, storage, rendering."""
 
-from .kinds import HOSTED_KINDS, ItemRef, UnknownKindError, item_refs  # noqa: F401
+from .kinds import (  # noqa: F401
+    ATTACHED_KINDS,
+    HEADLESS_PAGE_KINDS,
+    HOSTED_KINDS,
+    ItemRef,
+    UnknownKindError,
+    is_page,
+    item_refs,
+)
 from . import (  # noqa: F401
     kinds_blocks,
     kinds_classification,

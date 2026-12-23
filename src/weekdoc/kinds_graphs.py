@@ -21,7 +21,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from .kinds import ItemRef, KindData, register
+from .kinds import ItemRef, KindData, PageHead, register
 from .kinds_comprehension import Text
 from .kinds_math import TwoOperandData, _two_operand_items
 
@@ -136,7 +136,7 @@ class ComparePair(KindData):
     right: Side
 
 
-class ComparePairsData(KindData):
+class ComparePairsData(PageHead):
     pairs: Annotated[list[ComparePair], Field(min_length=1, max_length=24)]
     columns: Annotated[int, Field(ge=1, le=6)] = 3
 

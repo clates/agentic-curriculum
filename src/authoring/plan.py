@@ -5,9 +5,10 @@ from __future__ import annotations
 from typing import Callable
 
 from pydantic import BaseModel, Field, model_validator
-from weekdoc import HOSTED_KINDS
+from weekdoc import HOSTED_KINDS, is_page
 
-from .gate import DAYS, MIN_WORKSHEETS_PER_DAY
+from .catalog import MENU_HIDDEN
+from .gate import DAYS, MAX_PAGES_PER_DAY, MIN_PAGES_PER_DAY
 
 
 class PlanWorksheet(BaseModel):
@@ -17,7 +18,7 @@ class PlanWorksheet(BaseModel):
 
     @model_validator(mode="after")
     def _kind_exists(self) -> "PlanWorksheet":
-        if self.kind not in HOSTED_KINDS:
+        if self.kind not in HOSTED_KINDS or self.kind in MENU_HIDDEN:
             raise ValueError(f"kind {self.kind!r} is not in the kind menu")
         return self
 
@@ -40,8 +41,13 @@ class WeekPlan(BaseModel):
             raise ValueError(
                 "plan must cover Monday, Tuesday, Wednesday, Thursday, Friday in order"
             )
-        if any(len(d.worksheets) < MIN_WORKSHEETS_PER_DAY for d in self.days):
-            raise ValueError("each day needs at least 2 worksheets")
+        for d in self.days:
+            pages = sum(1 for w in d.worksheets if is_page(w.kind))
+            if not MIN_PAGES_PER_DAY <= pages <= MAX_PAGES_PER_DAY:
+                raise ValueError(
+                    f"{d.day} has {pages} printed page(s); plan {MIN_PAGES_PER_DAY} to "
+                    f"{MAX_PAGES_PER_DAY} (a doingCard is not a page: it prints at the foot of one)"
+                )
         ids = [w.id for d in self.days for w in d.worksheets]
         if len(set(ids)) != len(ids):
             raise ValueError("worksheet ids must be unique across the week")

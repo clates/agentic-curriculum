@@ -4,8 +4,8 @@ Changes made to `week.json` after the author model (`z-ai/glm-5.3`) wrote it, so
 be described truthfully. The unedited week is the version of `week.json` in this folder's git
 history just before this file last changed.
 
-Six edits. Edits 1 to 4 fix facts the gate cannot check; edit 5 fixes the guide; edit 6 removes
-standard codes.
+Seven edits. Edits 1 to 4 fix facts the gate cannot check; edit 5 fixes the guide; edit 6 removes
+standard codes; edit 7 adds a page title.
 
 1. **Gills take in oxygen, not air.** Tuesday's reading said gills "take air out of the water. A
    tadpole can stay under water all day", and question 3 said "A tadpole never comes up for air."
@@ -37,3 +37,6 @@ standard codes.
    spoon".
 6. **No standard codes in the guide header.** The teacher guide's header printed "Standards:
    VA.SCIENCE.2.2.4.a, VA.MATH.2.2.8, …". That row was removed, as in the grade 7 sample.
+7. **A title and an instruction line for the measuring page.** Wednesday's task page had neither, so it
+   printed with no day bar, title or name line. Now "Measure the Tadpole and the Frog" and "Guess first,
+   then measure. Write each number on its line." These are what the packet now prints at the top of every page (day bar, title, name line, instructions). The author prompt asks for both from 2026-12-23, and the gate refuses a new week without them; this week was written before that, so the lines were added by hand. They change no fact or answer.

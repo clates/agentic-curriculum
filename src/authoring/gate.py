@@ -11,14 +11,16 @@ from __future__ import annotations
 import re
 from typing import Any, Callable
 
-from weekdoc import WeekDoc, item_refs
+from weekdoc import HEADLESS_PAGE_KINDS, WeekDoc, is_page, item_refs
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 GUIDE_CALLOUTS = ("answer", "misconception", "extension", "discuss")
 # Pages the child does with things off the desk: the day should say what to gather.
 HANDS_ON_KINDS = {"doingCard", "cutCards"}
 MIN_PREP_CHECKS = 8
-MIN_WORKSHEETS_PER_DAY = 2
+# Printed sheets per day. A doingCard or note is not a sheet: it prints at the foot of one.
+MIN_PAGES_PER_DAY = 2
+MAX_PAGES_PER_DAY = 3
 # Open-response pages: the child writes or draws something personal, so there is no key to give.
 OPEN_RESPONSE_KINDS = {
     "writingScaffoldWorksheet",
@@ -162,8 +164,20 @@ def completeness_problems(
             "days must be exactly Monday, Tuesday, Wednesday, Thursday, Friday in order"
         )
     for d in week.days:
-        if len(d.worksheets) < MIN_WORKSHEETS_PER_DAY:
-            problems.append(f"{d.day} has {len(d.worksheets)} worksheet(s); need at least 2")
+        pages = [ws for ws in d.worksheets if is_page(ws.kind)]
+        if len(pages) < MIN_PAGES_PER_DAY:
+            problems.append(
+                f"{d.day} has {len(pages)} printed page(s); need at least {MIN_PAGES_PER_DAY} "
+                "(a doingCard or note is not a page)"
+            )
+        for n, ws in enumerate(pages, 1):
+            if ws.kind in HEADLESS_PAGE_KINDS:
+                missing = [f for f in ("title", "instructions") if not ws.data.get(f)]
+                if missing:
+                    problems.append(
+                        f"{d.day} page {n} ({ws.kind}) has no {' or '.join(missing)}; every page "
+                        "needs a title and one sentence telling the child what to do"
+                    )
         if not d.standards:
             problems.append(f"{d.day} lists no standards")
         problems += [p for ws in d.worksheets for p in _worksheet_problems(d.day, ws)]

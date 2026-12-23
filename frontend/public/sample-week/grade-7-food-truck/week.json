@@ -250,6 +250,8 @@
      "id": "tue-2",
      "kind": "taskList",
      "data": {
+      "title": "Scale Up Bea's Recipes",
+      "instructions": "Solve each problem. Show your work and write the answer on the line.",
       "start_number": 1,
       "tasks": [
        {
@@ -415,6 +417,8 @@
      "id": "wed-2",
      "kind": "taskList",
      "data": {
+      "title": "Bea's Break-Even Math",
+      "instructions": "Write an equation for each story, then solve it. Write the answer on the line.",
       "start_number": 1,
       "tasks": [
        {
