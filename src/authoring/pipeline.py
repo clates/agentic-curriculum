@@ -29,11 +29,15 @@ from weekdoc import WeekDoc
 
 from .context import ModelStudentContext, Tenant
 from .gate import completeness_warnings, make_week_check
+from .page_check import PageReport, chromium_measurer, check_pages
 from .plan import WeekPlan, make_plan_check
 from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
 
 MAX_REPAIRS = 4  # per step
+# Render-and-measure check (page_check.py): "auto" runs it when Playwright and Chromium are
+# installed and records "unavailable" otherwise; "off" skips it. Env: AUTHOR_PAGE_CHECK.
+PAGE_CHECK_MODES = ("auto", "off")
 DEFAULT_MAX_RUN_USD = 1.5  # a week costs about $0.10-0.30; override with AUTHOR_MAX_RUN_USD
 
 SUCCESS = "success"
@@ -75,6 +79,8 @@ class RunRecord:
     packet_id: str | None = None
     uncovered_standards: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)  # gate warnings; never fail the week
+    page_check: str = ""  # "ran", "unavailable" or "off" (see PAGE_CHECK_MODES)
+    sheets: list[dict] = field(default_factory=list)  # per printed sheet: label and share filled
     final_errors: list[str] = field(default_factory=list)
 
     @property
@@ -157,9 +163,14 @@ def author_week(
     persist_run: bool = True,
     save: bool = True,
     new_student: bool = True,
+    page_check: str | None = None,
+    page_measurer: Any = None,
 ) -> AuthorResult:
     """Author, validate and (given a ``student_id``) save one week. Never raises for model or
-    validation failures; those come back as ``AuthorResult(status=..., errors=[...])``."""
+    validation failures; those come back as ``AuthorResult(status=..., errors=[...])``.
+
+    ``page_check`` ("auto" or "off", default from AUTHOR_PAGE_CHECK) controls the
+    render-and-measure check; ``page_measurer`` replaces Chromium (tests)."""
     started = time.monotonic()
     run = RunRecord(
         run_id="run_" + uuid.uuid4().hex[:12],
@@ -250,18 +261,34 @@ def author_week(
     week_msgs = prompts.week_messages(
         json.dumps(plan.model_dump(mode="json"), ensure_ascii=False), plan.kinds(), student
     )
-    week, fail = run_step(
-        "week",
-        week_msgs,
-        WeekDoc,
-        make_week_check(allowed_standards=allowed),
-    )
+    gate_check = make_week_check(allowed_standards=allowed)
+    measurer = None
+    mode = (page_check or os.environ.get("AUTHOR_PAGE_CHECK") or "auto").strip().lower()
+    if mode not in PAGE_CHECK_MODES:
+        mode = "auto"
+    if mode == "auto":
+        measurer = page_measurer if page_measurer is not None else chromium_measurer()
+    run.page_check = "off" if mode == "off" else ("ran" if measurer else "unavailable")
+    last_report: list[PageReport] = []
+
+    def week_check(candidate: WeekDoc) -> str | None:
+        problems = gate_check(candidate)
+        if problems or measurer is None:
+            return problems  # the page check runs on a week the gate already accepts
+        report = check_pages(candidate, measurer)
+        last_report[:] = [report]
+        return "; ".join(report.problems) or None
+
+    week, fail = run_step("week", week_msgs, WeekDoc, week_check)
     if week is None:
         return finish({"validation": WEEK_FAILED}.get(fail, fail), plan=plan)
 
     used = {s for d in week.days for s in d.standards} | {c.standard_id for c in week.prep_checks}
     run.uncovered_standards = sorted(allowed - used)
     run.warnings = completeness_warnings(week)
+    if last_report:
+        run.warnings += last_report[0].warnings
+        run.sheets = last_report[0].sheets
 
     # ── save ──
     saved = False

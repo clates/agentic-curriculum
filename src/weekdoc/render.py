@@ -134,23 +134,29 @@ def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> 
     return fragment
 
 
-def packet_pages(doc: dict[str, Any]) -> list[tuple[str, str]]:
-    """The printed sheets of a prepared week, as (day, html) pairs in order.
+def packet_sheets(doc: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """The printed sheets of a prepared week, as (day, html, label) in order.
 
     A page kind is one sheet. An attached block (a hands-on card, a note) is not a sheet: it
     prints at the foot of the day's previous page, or of the day's next page when it comes
     first. A day with no page at all prints its blocks together on one sheet with a page head.
+    ``label`` names the sheet for people and for repair feedback: its title in quotes, else its
+    place in the day ("Monday page 2").
     """
-    sheets: list[tuple[str, str]] = []
+    sheets: list[tuple[str, str, str]] = []
     for day in doc["days"]:
         name = day["day"]
         pages: list[list[str]] = []
+        labels: list[str] = []
         waiting: list[str] = []  # blocks that came before the day's first page
         for ws in day["worksheets"]:
             fragment = _render_worksheet(ws["kind"], ws["data"], name, ws["id"])
             if is_page(ws["kind"]):
                 pages.append([fragment] + [_r.attached_html(b) for b in waiting])
                 waiting = []
+                title = ws["data"].get("title")
+                title = title.strip() if isinstance(title, str) else ""
+                labels.append(f"{name} “{title}”" if title else f"{name} page {len(pages)}")
             elif pages:
                 pages[-1].append(_r.attached_html(fragment))
             else:
@@ -158,8 +164,19 @@ def packet_pages(doc: dict[str, Any]) -> list[tuple[str, str]]:
         if waiting:  # no page that day to hold them
             head = _r.page_head_html(name, day.get("title"), None)
             pages.append([head] + [_r.attached_html(b) for b in waiting])
-        sheets += [(name, "\n".join(parts)) for parts in pages]
+            labels.append(f"{name} page {len(pages)}")
+        sheets += [(name, "\n".join(parts), label) for parts, label in zip(pages, labels, strict=True)]
     return sheets
+
+
+def packet_pages(doc: dict[str, Any]) -> list[tuple[str, str]]:
+    """The printed sheets of a prepared week, as (day, html) pairs in order."""
+    return [(day, html) for day, html, _label in packet_sheets(doc)]
+
+
+def packet_sheet_labels(week: WeekDoc) -> list[str]:
+    """What each printed sheet is called, in print order (see ``packet_sheets``)."""
+    return [label for _day, _html, label in packet_sheets(_prepared(week, None))]
 
 
 def render_packet(week: WeekDoc, student_name: str | None = None) -> str:

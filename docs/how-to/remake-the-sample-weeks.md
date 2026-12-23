@@ -15,8 +15,10 @@ when the author model or prompt changes, or when a sample is wrong.
    venv/bin/python scripts/render_sample_weeks.py
    ```
 
-2. Open the changed pages in a browser. Check print preview at Letter (one sheet per page) and a
-   360px-wide window (no sideways scroll).
+2. Measure every sheet: `venv/bin/python scripts/check_pages.py` prints how full each sheet is and
+   names any that runs past one Letter page or lost its day bar and name line (needs Playwright with
+   Chromium; the script says how to install it). Then open the changed pages in a browser and
+   check a 360px-wide window (no sideways scroll).
 3. Commit the new pages with the renderer change.
 
 ## After an author model or prompt change
