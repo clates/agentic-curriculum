@@ -32,7 +32,7 @@
       "title": "Scarcity on Wheels",
       "passage_title": "Meet Chef Rosa",
       "instructions": "Before reading: Find two snacks in the kitchen. Choose one to eat now. Before you bite, say out loud what the other snack cost you. That is today's big idea.",
-      "passage": "Meet Chef Rosa! Rosa owns a small green food truck called Taco Verde. She parks it in Maplewood, a busy little city, and sells tacos to hungry neighbors every day.\n\nRosa has big plans. She dreams of a bigger truck, a second cook, a breakfast menu, and a spot in every park in town. But she cannot have all of it at once. Her money, her time, and even her counter space are all limited. Economists call that scarcity. Scarcity means there is not enough of something for everyone who wants it.\n\nBecause of scarcity, everyone must choose. Last year Rosa saved $2,000. She wanted a new taco oven for the truck. She also wanted a bright striped awning for the window. The oven cost about all her savings, and so did the awning. She could not buy both. Rosa chose the oven. The awning was the next-best thing she gave up. Economists call that her opportunity cost. Every choice has one.\n\nRosa is a producer. She makes something and sells it. Her customers are consumers. They choose too. A boy with $4 can buy one of Rosa's tacos, or he can save that money for the arcade on Saturday. If he buys the taco, his opportunity cost is the arcade game he skips.\n\nEven cities choose. Maplewood owns one empty lot downtown. Neighbors keep arguing about it. Some want a park there. Others want a plaza just for food trucks. The town can pick only one use, and the other use becomes its opportunity cost.\n\n“Scarcity is why my truck exists,” Rosa likes to say. “People need lunch, I need a living, and we all have to choose.”",
+      "passage": "Meet Chef Rosa! Rosa owns a small green food truck called Taco Verde. She parks it in Maplewood, a busy little city, and sells tacos to hungry neighbors every day. (Rosa, her truck, the towns and every number this week are made up.)\n\nRosa has big plans. She dreams of a bigger truck, a second cook, a breakfast menu, and a spot in every park in town. But she cannot have all of it at once. Her money, her time, and even her counter space are all limited. Economists call that scarcity. Scarcity means there is not enough of something for everyone who wants it.\n\nBecause of scarcity, everyone must choose. Last year Rosa saved $2,000. She wanted a new taco oven for the truck. She also wanted a bright striped awning for the window. The oven cost about all her savings, and so did the awning. She could not buy both. Rosa chose the oven. The awning was the next-best thing she gave up. Economists call that her opportunity cost. Every choice has one.\n\nRosa is a producer. She makes something and sells it. Her customers are consumers. They choose too. A boy with $4 can buy one of Rosa's tacos, or he can save that money for the arcade on Saturday. If he buys the taco, his opportunity cost is the arcade game he skips.\n\nEven cities choose. Maplewood owns one empty lot downtown. Neighbors keep arguing about it. Some want a park there. Others want a plaza just for food trucks. The town can pick only one use, and the other use becomes its opportunity cost.\n\n“Scarcity is why my truck exists,” Rosa likes to say. “People need lunch, I need a living, and we all have to choose.”",
       "vocabulary": [
        {
         "term": "scarcity",
@@ -203,7 +203,7 @@
        },
        {
         "prompt": "Rosa adds 6 plates to her Spring Fest order. Each plate holds two tacos. How many extra tacos is that, and how many extra tortillas?",
-        "response_lines": 3
+        "response_lines": 2
        },
        {
         "prompt": "A family buys 3 tacos and pays with a $20 bill. How much change do they get?",
@@ -1051,7 +1051,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Many kids think doubling a recipe doubles the cooking time. Doubling scales the ingredient amounts, while the cooking time stays close to the same. The juice lab makes this felt, so taste twice.",
+       "Many kids think doubling a recipe doubles everything, cooking time included. Doubling scales the ingredient amounts; the cooking time may change a little or not at all, so a cook checks it rather than doubling it.",
        "Watch for unit-rate answers that divide the wrong way. If the 24-pack is called the worse buy, line up the two rates: $3 ÷ 6 and $9 ÷ 24."
       ]
      },

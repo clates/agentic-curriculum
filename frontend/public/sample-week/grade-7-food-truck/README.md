@@ -3,8 +3,8 @@
 A front-page sample: the week the app writes for a seventh grader who works mostly on his own and
 wants to run a business. It covers scarcity, opportunity cost and types of economies (civics and
 economics), proportional reasoning and two-step equations (math), and persuasive writing
-(English). The narrator is Chef Bea. Bea, her truck and every number are made up, and the first
-reading says so.
+(English). The narrator is Chef Rosa. Rosa, her truck, the towns and every number are made up,
+and the first reading says so.
 
 | File | What it is |
 |---|---|
@@ -16,14 +16,14 @@ reading says so.
 
 ## How it was made
 
-Written on 21 December 2026 by the app's own author step (`python -m authoring`, prompt version
-`2026-12-21.2`, hash `a8dedb86b06108ea`), with no model override. The run record names the model
-as `z-ai/glm-5.3`, the app's live author model. Then it was reviewed against the checklist in
-the front-page hand-off. Every change after generation is listed in [EDITS.md](EDITS.md); the
-unedited week is the first version of `week.json` in this folder's git history. The three pages
-are printed from `week.json` by the live renderer with
-`venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py` fails if
-they drift from a fresh render.
+Written on 23 December 2026 by the app's own author step (`python -m authoring`, prompt version
+`2026-12-23.6`, hash `d663c8b741ee0c37`), with no model override, the page check and the
+second-model review on. The run record names the model as `z-ai/glm-5.3`, the app's live author
+model. Then it was reviewed against the checklist in the front-page hand-off. Every change after
+generation is listed in [EDITS.md](EDITS.md); the unedited week is the version of `week.json`
+committed just before the edits. The three pages are printed from `week.json` by the live
+renderer with `venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py`
+fails if they drift from a fresh render.
 
 ```bash
 cd src
@@ -39,24 +39,25 @@ The child is made up. `child.json` held only the allowlisted fields:
 
 | | |
 |---|---|
-| Runs | Two runs. This is the second. The first ($0.47, three repairs) ran past one page on six sheets against four here |
-| This run | $0.16 on OpenRouter, 15 minutes, no repairs |
-| Gate | `completeness_problems`: none, against `standards_data/va_standards.json` |
-| Printed | 12 child's sheets. Before the hands-on cards moved onto pages (23 December 2026) each page was one Letter sheet in Chromium's print preview (after edit 4); not checked again since; the teacher guide and prep sheet run over several pages |
+| Runs | One run with prompt `2026-12-23.6`. Earlier versions of this sample came from prompt `2026-12-21.2` |
+| This run | $0.33 on OpenRouter ($0.30 writing, $0.04 review), 12 minutes, 2 repairs: a plan missing its fields, and Wednesday's and Thursday's readings running past one Letter page, caught by the page check |
+| Gate | `completeness_problems`: none |
+| Page check | Ran. 12 sheets, each within one Letter page by its measure (32% to 100% full). Warning: Thursday's "The Town Grid" fills 32% of its sheet. Tuesday's reading measured 100% yet printed a second sheet in Chromium's print to PDF (edit 2) |
+| Review | Ran, no errors, no findings |
+| Printed | 12 child's sheets, each one Letter sheet in Chromium's print preview (after edit 2); the teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
 
 ## Fact check
 
-Checked on 21 December 2026.
+Checked on 23 December 2026.
 
 | Claim | Status | Source |
 |---|---|---|
-| Scarcity; opportunity cost is the single best thing given up; producers and consumers | Correct | VA standard CE.11 wording and the VDOE Civics and Economics curriculum framework |
-| What to make, how to make it, for whom: the basic economic questions | Correct | VDOE framework, CE.11 |
-| Competition, innovation and productivity | Correct | VDOE framework, CE.11 and CE.12 |
-| Free-market, command and mixed economies; most real countries, including the United States, are mixed | Correct | VDOE framework, CE.11 |
-| Food trucks need permits and pass health inspections | Correct | Standard city and county rules |
-| All prices, costs, quantities and the loan | Made up, and the page says so | Story numbers |
-| Ratio, rate and equation answers | Correct | Checked by hand: 10 lb, 80 tortillas; $0.25 and $0.20; 10 tbsp; 45 ÷ 6 = 7.5; 80, 10, 15, $2.50, $3, 15 mpg, $0.02, 3; x = 40; 40 ÷ 3 = 13.33, so 14; a $10 loss at 10 tacos; 10, 20, 18, 15, 12, 13, 6; 60, 3 times, 15 more, 6 trays |
-| Lemonade earns $0.50 a cup on Wednesday and $2 a cup on Thursday | **Was inconsistent, fixed** (edit 2) | Now $0.50 on both days; the Thursday answer is $10 |
-| The pitch: 60 tacos at $3 profit is $180 a day; twelve busy days cover $2,000 | Correct | 12 x $180 = $2,160 |
+| Scarcity means not enough for everyone who wants it; every choice has an opportunity cost, the next-best thing given up | Correct | VA standard CE.11 wording; standard economics definitions |
+| Producers make and sell; consumers buy and use | Correct | Standard definitions |
+| A free market leaves most choices to buyers and sellers, a command economy to a government plan; the United States is a mixed economy | Correct | VA standard CE.11; standard definitions |
+| Innovation is a new idea that makes something better; productivity is more output for the same effort | Correct | Standard definitions |
+| A fixed cost stays the same however much you sell; a variable cost grows with each unit; break-even is no profit and no loss | Correct | Standard definitions |
+| A claim, reasons, evidence and answering the listener's concern make a persuasive pitch | Correct for grade 7 | VA standard 7.W.1.c |
+| Doubling a recipe and cooking time (guide) | **Was loose, fixed** (edit 1) | Cooking time can change with batch size; the guide said it stays the same |
+| Ratio, unit-rate, equation and graph answers | Correct | Checked by hand: 10 batches, 80 tacos, $320; 3 batches; 12 tacos and tortillas; $8; 20 and 30 cups, $50, 24-pack at $0.375 against $0.50, 5 tacos, 5 hours; 18 and 30 tacos to break even, 15 bowls, $7.50 short; n = 18, 4, 4, 8, 36; courts, 42, 66, $150; 10 cups, $2.50, 18, 60 |
