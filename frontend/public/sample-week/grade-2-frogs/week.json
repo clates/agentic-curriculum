@@ -6,7 +6,7 @@
  "subject": "Science",
  "grade_band": "2",
  "narrator": "Pip, a grown green frog who lives in Cattail Pond and tells the true story of his own life, from jelly egg to frog.",
- "arc": "Pip, a green frog from Cattail Pond, tells his own life story so the week builds one causal chain: in spring his mother laid hundreds and hundreds of eggs in soft jelly right on the pond water; the eggs hatched into tadpoles that breathed underwater with gills and swam on long tails while eating soft pond plants; back legs grew first, then front legs, while the tail was slowly taken back into the body and used as food; new lungs let the little froglet climb out onto a big lily pad and breathe air; and the grown frog now snaps up bugs until next spring, when new eggs start the cycle all over again. Each day the child reads one more step, then draws, sorts, measures, compares or orders that step by hand, and on Friday retells the whole life cycle in order with time words as a capstone.",
+ "arc": "Pip, a green frog from Cattail Pond, tells his own life story so the week builds one causal chain: in spring his mother laid thousands of eggs in soft jelly right on the pond water; the eggs hatched into tadpoles that breathed underwater with gills and swam on long tails while eating algae; back legs grew first, then front legs, while the tail was slowly taken back into the body and used as food; new lungs let the little froglet climb out onto a big lily pad and breathe air; and the grown frog now snaps up bugs until next spring, when new eggs start the cycle all over again. Each day the child reads one more step, then draws, sorts, measures, compares or orders that step by hand, and on Friday retells the whole life cycle in order with time words as a capstone.",
  "materials": [
   "a ruler with inches",
   "a roll of masking tape",
@@ -39,7 +39,7 @@
       "title": "Meet Pip",
       "passage_title": "Meet Pip",
       "instructions": "Before reading: Put a spoonful of jelly, pudding or yogurt in your hand. Squish it slowly between your fingers. Tell your grown-up how it feels. Soft? Wobbly? That is what the coat around a frog's egg feels like.",
-      "passage": "Meet Pip! That is me. I am a grown green frog. I live at Cattail Pond.\n\nBut I was not always a frog. My story starts last spring. That is when my mother came to the pond. She laid hundreds and hundreds of eggs.\n\nFrog eggs do not look like bird eggs. A bird egg has a hard shell. It sits in a nest up on land. My mother did not build a nest. She laid her eggs right in the pond water.\n\nEach egg is a tiny black dot. Soft jelly wraps around each dot. All the eggs stuck together in one big raft. The raft floated near the cattail plants.\n\nThe soft jelly kept each egg safe. It helped the eggs stay wet all day and all night. The pond water helped too.\n\nThe sun warmed the pond. Inside the jelly, each tiny dot began to change. In about a week, the eggs hatched. Pop! Pop! Out came hundreds of tiny tadpoles. One of them was me!",
+      "passage": "Meet Pip! That is me. I am a grown green frog. I live at Cattail Pond.\n\nBut I was not always a frog. My story starts a few springs ago. That is when my mother came to the pond. She laid thousands of eggs.\n\nFrog eggs do not look like bird eggs. A bird egg has a hard shell. It sits in a nest up on land. My mother did not build a nest. She laid her eggs right in the pond water.\n\nEach egg is a tiny black dot. Soft jelly wraps around each dot. All the eggs stuck together in one big raft. The raft floated near the cattail plants.\n\nThe soft jelly kept each egg safe. It helped the eggs stay wet all day and all night. The pond water helped too.\n\nThe sun warmed the pond. Inside the jelly, each tiny dot began to change. In about a week, the eggs hatched. Pop! Pop! Out came hundreds of tiny tadpoles. One of them was me!",
       "vocabulary": [
        {
         "term": "egg",
@@ -174,7 +174,7 @@
       "title": "A Tadpole in the Water",
       "passage_title": "I Was a Tadpole",
       "instructions": "Before reading: Fill your clear cup with water. Stir in a spoonful of sugar until you cannot see it anymore. The sugar is still in there, hiding! Some things mix into water even when our eyes cannot see them. Now read to find out what hidden thing a tadpole needs from the water.",
-      "passage": "Pip here again! Last time, you met me as an egg in jelly. Today I will tell you about my tadpole days.\n\nWhen I hatched, I was not a frog at all. I was a tiny tadpole. I looked more like a little fish than a frog.\n\nI had a round head and a long tail. I swished my tail back and forth. Swish, swish! That is how I swam around the pond.\n\nI could not breathe air the way you do. I did not have lungs yet. I had gills on the sides of my head. The water had air mixed all through it. My gills took that air in. So I stayed under the water all day long.\n\nI was hungry all the time! I chewed the soft green plants that grow in the pond. Yum!\n\nDay after day, I ate and swam. Then something new began to grow on my body. I was starting to change!",
+      "passage": "Pip here again! Last time, you met me as an egg in jelly. Today I will tell you about my tadpole days.\n\nWhen I hatched, I was not a frog at all. I was a tiny tadpole. I looked more like a little fish than a frog.\n\nI had a round head and a long tail. I swished my tail back and forth. Swish, swish! That is how I swam around the pond.\n\nI could not breathe the way you do. My lungs had not grown yet. I had gills on the sides of my head. The water had oxygen mixed all through it. Oxygen is the part of air that animals need. My gills took that oxygen in. So I could stay under the water.\n\nI was hungry all the time! I scraped up algae, tiny green living things that grow on rocks and plants in the pond. Yum!\n\nDay after day, I ate and swam. Then something new began to grow on my body. I was starting to change!",
       "vocabulary": [
        {
         "term": "tadpole",
@@ -182,7 +182,7 @@
        },
        {
         "term": "gills",
-        "definition": "body parts that take in the air that is mixed into water"
+        "definition": "body parts that take in the oxygen that is mixed into water"
        },
        {
         "term": "lungs",
@@ -199,11 +199,11 @@
         "response_lines": 1
        },
        {
-        "prompt": "Pip stayed under the water all day. He never popped up for air. Tell how he got the air he needed.",
+        "prompt": "Pip could stay under the water. Tell how he got the oxygen he needed.",
         "response_lines": 2
        },
        {
-        "prompt": "Tadpole Pip ate soft green pond plants. What do you think grown-up Pip will eat instead? Why do you think so?",
+        "prompt": "Tadpole Pip ate algae. What do you think grown-up Pip will eat instead? Why do you think so?",
         "response_lines": 2
        },
        {
@@ -219,7 +219,7 @@
       },
       {
        "item_ref": "questions.1",
-       "answer": "His gills took in the air that was mixed all through the water, so he never had to pop up to breathe."
+       "answer": "His gills took in the oxygen that was mixed all through the water, so he could stay under the water."
       },
       {
        "item_ref": "questions.2",
@@ -227,7 +227,7 @@
       },
       {
        "item_ref": "questions.3",
-       "answer": "A tadpole cannot breathe on a wet towel, because its gills need water with air mixed all through it. The friend must fill the jar with pond water, and put the tadpole back in the pond."
+       "answer": "A tadpole cannot breathe on a wet towel, because its gills need water with oxygen mixed all through it. The friend must fill the jar with pond water, and put the tadpole back in the pond."
       }
      ]
     },
@@ -249,7 +249,7 @@
        {
         "items": [
          "swims in the pond",
-         "eats soft green plants",
+         "eats algae",
          "hops on land"
         ],
         "reasoning_lines": 1
@@ -484,7 +484,7 @@
       "title": "Out of the Water",
       "passage_title": "A Froglet Climbs Up",
       "instructions": "Before reading: Hold a small mirror, or the shiny back of a spoon, just under your nose. Breathe out slowly. See the little cloud on it? That cloud is air coming out of your lungs!",
-      "passage": "Pip here, with the biggest news of all. Deep inside my body, new lungs were growing. Lungs are the parts that take in air from the sky.\n\nAs my lungs grew, my gills began to close up. I did not need my gills anymore.\n\nOne sunny morning, I swam to the top. I popped my nose out of the water. I took my very first breath of air! It felt new and strange and wonderful.\n\nI was a froglet now. A froglet is a young frog with four legs and a short tail stub.\n\nI climbed out of the water onto a big green lily pad. Bellow was sitting there. Bellow is a big bullfrog who lives at Cattail Pond. He is about twice as long as I am! “Welcome to the sunshine, little froglet,” he said.\n\nThat lily pad is my favorite spot now. I sit in the sun. I breathe the sweet air. And I watch the sky, because something tasty might fly by.",
+      "passage": "Pip here, with the biggest news of all. Deep inside my body, new lungs were growing. Lungs are the parts that take in air from the sky.\n\nAs my lungs grew, my gills began to close up. I did not need my gills anymore.\n\nOne sunny morning, I swam to the top. I popped my nose out of the water. I took a big breath of air! It felt new and strange and wonderful.\n\nI was a froglet now. A froglet is a young frog with four legs and a short tail stub.\n\nI climbed out of the water onto a big green lily pad. Bellow was sitting there. Bellow is a big bullfrog who lives at Cattail Pond. He is about twice as long as I am! “Welcome to the sunshine, little froglet,” he said.\n\nThat lily pad is my favorite spot now. I sit in the sun. I breathe the sweet air. And I watch the sky, because something tasty might fly by.",
       "vocabulary": [
        {
         "term": "lungs",
@@ -587,7 +587,7 @@
         "correct_order": 4
        },
        {
-        "text": "In spring, Pip's mother laid hundreds and hundreds of eggs in soft jelly right on the pond water.",
+        "text": "In spring, Pip's mother laid thousands of eggs in soft jelly right on the pond water.",
         "correct_order": 1
        },
        {
@@ -649,7 +649,7 @@
       "title": "Pip Is a Grown Frog",
       "passage_title": "Now I Am a Frog",
       "instructions": "Before reading: Put 5 raisins or cereal O's on a small plate. They are your pretend bugs. Flick them off the plate one at a time with just your pointer finger, quick, like a frog's tongue flick. Count how many you catch. Then gobble up your bugs!",
-      "passage": "I am Pip, the grown green frog of Cattail Pond. I am about 3 inches long. My friend Bellow the bullfrog is about 6 inches long!\n\nMy days are easy now. I sit on my big lily pad. I keep my eyes open wide. I am watching for bugs.\n\nBuzz, buzz. A fly comes near. Quick as a flash, my tongue flicks out. My tongue is sticky, and the bug sticks to it. Zmp! One gulp and the fly is gone. Beetles and grasshoppers are on my menu too. When I was a tadpole, I ate soft pond plants. Now that I am grown, I eat bugs.\n\nI keep my skin wet. If it gets too dry, I hop into the pond for a good soak.\n\nSoon spring will come back to Cattail Pond. Mother frogs will come to the water. They will lay hundreds and hundreds of new jelly eggs. Some of those eggs will hatch into new tadpoles, just like I did.\n\nA frog's story goes around and around, like the seasons. Scientists call this circle a life cycle. And every spring, the circle starts over.",
+      "passage": "I am Pip, the grown green frog of Cattail Pond. I am about 3 inches long. My friend Bellow the bullfrog is about 6 inches long!\n\nMy days are easy now. I sit on my big lily pad. I keep my eyes open wide. I am watching for bugs.\n\nBuzz, buzz. A fly comes near. Quick as a flash, my tongue flicks out. My tongue is sticky, and the bug sticks to it. Zmp! One gulp and the fly is gone. Beetles and grasshoppers are on my menu too. When I was a tadpole, I ate algae. Now that I am grown, I eat bugs.\n\nI keep my skin wet. If it gets too dry, I hop into the pond for a good soak.\n\nSoon spring will come back to Cattail Pond. Mother frogs will come to the water. They will lay thousands of new jelly eggs. Some of those eggs will hatch into new tadpoles, just like I did.\n\nA frog's story goes around and around, like the seasons. Scientists call this circle a life cycle. And every spring, the circle starts over.",
       "vocabulary": [
        {
         "term": "sticky",
@@ -827,8 +827,8 @@
    "day": "Tuesday",
    "standard_id": "VA.SCIENCE.2.2.4.a",
    "kind": "oral",
-   "prompt": "Ask: 'What did tadpole Pip breathe with, and where was the air hiding?'",
-   "pass_criteria": "Says gills, and that the air was mixed all through the water where eyes cannot see it."
+   "prompt": "Ask: 'What did tadpole Pip breathe with, and where was the oxygen hiding?'",
+   "pass_criteria": "Says gills, and that the oxygen was mixed all through the water where eyes cannot see it."
   },
   {
    "id": "chk-4",
@@ -852,7 +852,7 @@
    "standard_id": "VA.MATH.2.2.8",
    "kind": "observation",
    "prompt": "After the Three Frog Hops card, watch how your child measures the best jump.",
-   "pass_criteria": "Lines up the end of the ruler with the tape line and names a whole number of inches for the jump."
+   "pass_criteria": "Lines up the ruler's 0 mark with the tape line and names a whole number of inches for the jump."
   },
   {
    "id": "chk-7",
@@ -868,7 +868,7 @@
    "standard_id": "VA.ENGLISH.2.2.ri.1.a",
    "kind": "oral",
    "prompt": "Ask: 'When Pip's lungs grew, why didn't he need his gills anymore?'",
-   "pass_criteria": "Says his new lungs could breathe air from the sky, so he no longer needed to take air from the water."
+   "pass_criteria": "Says his new lungs could breathe air from the sky, so he no longer needed to take oxygen from the water."
   },
   {
    "id": "chk-9",
@@ -958,7 +958,7 @@
       "style": "misconception",
       "paragraphs": [
        "Children often picture all eggs as hard-shelled and nest-bound, like bird eggs, because those are the eggs they know. Point back to the story: frog eggs float in pond water wrapped in soft jelly, because they must stay wet to live.",
-       "Some children also find hundreds and hundreds of eggs hard to believe. It is real; laying a great many eggs is how the pond gets a next generation even when fish and birds eat eggs."
+       "Some children also find thousands of eggs hard to believe. It is real; laying a great many eggs is how the pond gets a next generation even when fish and birds eat eggs."
       ]
      },
      {
@@ -1029,7 +1029,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading page, I Was a Tadpole: 1. A tiny tadpole that looked more like a little fish than a frog. 2. His gills took in the air that was mixed all through the water, so he never had to pop up to breathe. 3. Bugs is the best guess, with a reason like “grown frogs catch bugs with their tongues.” Accept any sensible guess with a reason. 4. Talk question: a tadpole cannot breathe on a wet towel, because its gills need water. The jar needs pond water, and the tadpole should go back to the pond.",
+       "Reading page, I Was a Tadpole: 1. A tiny tadpole that looked more like a little fish than a frog. 2. His gills took in the oxygen that was mixed all through the water, so he could stay under the water. 3. Bugs is the best guess, with a reason like “grown frogs catch bugs with their tongues.” Accept any sensible guess with a reason. 4. Talk question: a tadpole cannot breathe on a wet towel, because its gills need water. The jar needs pond water, and the tadpole should go back to the pond.",
        "Tadpole or Not?: row 1, lungs (a tadpole has gills and a long tail, but no lungs). Row 2, hops on land (a tadpole lives in the water and cannot hop yet). Row 3, the tail falls off (the tail is taken back inside the body and used as food; it does not drop off). Row 4, hard shell (frog eggs are wrapped in soft jelly; bird eggs have hard shells)."
       ]
      },
@@ -1042,8 +1042,8 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Two gill slips: some children think a tadpole must pop to the surface for air, and others think gills grab bubbles. Go back to the sugar warm-up: the air a tadpole needs is mixed right into the water, and gills take it in underwater.",
-       "If your child circles “eats soft green plants” as the odd one out, hear the case first. Tadpoles really do eat pond plants, so the circle belongs on “hops on land,” but close reading deserves credit."
+       "A common gill slip: thinking gills grab bubbles of air. Go back to the sugar warm-up: the oxygen a tadpole needs is mixed right into the water, and gills take it in underwater. Older tadpoles, once their lungs grow, also gulp air at the top.",
+       "If your child circles “eats algae” as the odd one out, hear the case first. Tadpoles really do eat algae, so the circle belongs on “hops on land,” but close reading deserves credit."
       ]
      },
      {
@@ -1067,7 +1067,7 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The dry jar: gills need water with air mixed all through it, so a wet towel is not enough. The fix is a jar full of pond water, or better, a trip back to the pond.",
+       "The dry jar: gills need water with oxygen mixed all through it, so a wet towel is not enough. The fix is a jar full of pond water, or better, a trip back to the pond.",
        "In the movement game, ask why we freeze for heron, and let your child explain that a heron is a big bird that eats frogs and tadpoles."
       ]
      }
@@ -1129,7 +1129,7 @@
       "style": "misconception",
       "paragraphs": [
        "Two old favorites show up today: that the tail falls off, and that the front legs come first. The story says back legs come first, and the body takes the tail back inside and uses it as food.",
-       "Watch the ruler work too. Children often start measuring from the 1 mark instead of the ruler's end, or from the middle of the object. Show how to line up the end of the ruler with the end of the thing."
+       "Watch the ruler work too. Children often start measuring from the 1 mark or from the ruler's very end. Show where the 0 mark is (on many rulers it sits a little in from the end) and line it up with the end of the thing."
       ]
      },
      {
@@ -1300,7 +1300,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Children may think the life cycle stops when the frog is grown. Show them the end of the story: grown frogs lay hundreds and hundreds of new eggs every spring, so the circle keeps turning.",
+       "Children may think the life cycle stops when the frog is grown. Show them the end of the story: grown frogs lay thousands of new eggs every spring, so the circle keeps turning.",
        "Keep the wet-skin idea in front of them too: some children think a frog could live anywhere, like a toad on dry rocks. Pip must stay near water to keep his skin wet."
       ]
      },
@@ -1326,7 +1326,7 @@
       "style": "discuss",
       "paragraphs": [
        "Dry summer: Pip's skin would dry out and hurt, because a frog must stay wet. He would stay in the last wet mud or shade, or hop to a wetter spot until the rain comes.",
-       "Then ask your child to name the four stages of the life cycle cycle on their fingers, and point out another circle: a seed that grows into a plant that makes new seeds."
+       "Then ask your child to name the four stages of the life cycle on their fingers, and point out another circle: a seed that grows into a plant that makes new seeds."
       ]
      }
     ]

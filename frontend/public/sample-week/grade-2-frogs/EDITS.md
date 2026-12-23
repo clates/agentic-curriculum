@@ -1,42 +1,34 @@
 # Edits to the Frogs sample
 
 Changes made to `week.json` after the author model (`z-ai/glm-5.3`) wrote it, so the samples can
-be described truthfully. The unedited week is the version of `week.json` in this folder's git
-history just before this file last changed.
+be described truthfully. The unedited week is the version of `week.json` committed just before
+the edits (`chore(samples): grade 2 frogs week as glm-5.3 wrote it (prompt 2026-12-23.6)`).
 
-Seven edits. Edits 1 to 4 fix facts the gate cannot check; edit 5 fixes the guide; edit 6 removes
-standard codes; edit 7 adds a page title.
+Five edits. Edits 1 to 4 fix facts that neither the gate nor the second-model review caught; edit
+5 fixes two slips in the guide. The 21 and 22 December versions of this week made the same first
+three mistakes.
 
-1. **Gills take in oxygen, not air.** Tuesday's reading said gills "take air out of the water. A
-   tadpole can stay under water all day", and question 3 said "A tadpole never comes up for air."
-   Gills take in oxygen dissolved in water, and many tadpoles, green frog tadpoles among them, do
-   gulp air at the surface. Now: "They take in oxygen, a gas that is mixed into the water. So a
-   tadpole can stay under the water." Question 3 became "A tadpole can stay under the water. What
-   do its gills do?", and the discussion question lost "all day". The same idea was fixed in the
-   "gills" definition, the diagram hint, the matching item, three answers and the guide's Tuesday
-   answers and "Watch for". Thursday's reading said Lily "took her very first breath" at the top
-   of the pond; now "took a big breath".
-   The guide's Tuesday bubble warm-up ("Getting air out of water is hard work… Air from the sky
-   is easy to get") and its "Talk about it" line now say people need air and a tadpole's gills take
-   in oxygen from the water.
-2. **Algae are not plants.** "Algae, tiny green plants" (Tuesday's reading and definition) became
-   "tiny green living things", with "Algae are a bit like plants." Elsewhere "tiny green plants"
-   became "algae": the diagram hint, the matching item and its answer, the "Tadpole or Frog?" word
-   bank and answer, Friday's reading, and the guide's Tuesday and Thursday answers and Thursday
-   "Watch for". The week's summary arc (not printed) said the tadpole "eats pond plants"; now
-   "eats algae".
-3. **Green frog eggs hatch in days.** Tuesday's reading began "A few weeks pass." Green frog eggs
-   hatch in 3 to 6 days. Now "A few days pass."
-4. **A green frog lays thousands of eggs.** Monday's reading ("one of hundreds of eggs"), Friday's
-   order card and the guide's Monday extension said hundreds. A green frog's clutch is 1,000 to
-   7,000 eggs. Now "thousands".
-5. **Measure from the 0 mark.** Wednesday's "Watch for" said to line up the strip with "the
-   ruler's very end", and a Wednesday prep check passed a child who "lines up the ruler at the
-   end". On many rulers the 0 mark sits in from the end. Now the guide says to line up the 0 and
-   show where it is, and the check passes a child who "lines up the 0 mark with the end of the
-   spoon".
-6. **No standard codes in the guide header.** The teacher guide's header printed "Standards:
-   VA.SCIENCE.2.2.4.a, VA.MATH.2.2.8, …". That row was removed, as in the grade 7 sample.
-7. **A title and an instruction line for the measuring page.** Wednesday's task page had neither, so it
-   printed with no day bar, title or name line. Now "Measure the Tadpole and the Frog" and "Guess first,
-   then measure. Write each number on its line." These are what the packet now prints at the top of every page (day bar, title, name line, instructions). The author prompt asks for both from 2026-12-23, and the gate refuses a new week without them; this week was written before that, so the lines were added by hand. They change no fact or answer.
+1. **Gills take in oxygen, not air.** Tuesday's reading said "The water had air mixed all
+   through it. My gills took that air in. So I stayed under the water all day long", and question
+   2 said "He never popped up for air." Gills take in oxygen dissolved in water, and green frog
+   tadpoles gulp air at the surface once their lungs grow. Now: "The water had oxygen mixed all
+   through it. Oxygen is the part of air that animals need. My gills took that oxygen in. So I
+   could stay under the water." Question 2 became "Pip could stay under the water. Tell how he got
+   the oxygen he needed." The same idea was fixed in the "gills" definition, two answers, the
+   guide's Tuesday answers, "Watch for" and "Talk about it", and two prep checks. Thursday's
+   reading said Pip "took my very first breath of air"; now "took a big breath of air".
+2. **Algae are not plants.** Tadpole Pip "chewed the soft green plants that grow in the pond".
+   Green frog tadpoles scrape up algae, which are plant-like but not plants. Now "I scraped up
+   algae, tiny green living things that grow on rocks and plants in the pond." Elsewhere "soft
+   (green) pond plants" became "algae": Tuesday's question 3, Friday's reading, the "Tadpole or
+   Not?" row and the guide's Tuesday "Watch for". The week's summary arc (not printed) too.
+3. **A green frog lays thousands of eggs.** Monday's and Friday's readings, Thursday's order
+   page, the guide's Monday and Friday "Watch for" and the summary arc said "hundreds and
+   hundreds". A green frog's clutch is 1,000 to 7,000 eggs. Now "thousands".
+4. **A grown frog is more than a year old.** Monday's reading had grown-up Pip say "My story
+   starts last spring." Green frog tadpoles often spend a winter in the pond, and the frogs take
+   another year or more to grow up. Now "My story starts a few springs ago."
+5. **Two slips in the guide.** Wednesday's "Watch for" said to line up "the end of the ruler"
+   with the end of the thing, and a prep check passed a child who "lines up the end of the ruler
+   with the tape line". On many rulers the 0 mark sits in from the end; both now say to line up
+   the 0 mark. Friday's "Talk about it" said "the life cycle cycle"; now "the life cycle".
