@@ -103,3 +103,41 @@ def test_a_comparison_grid_with_no_instructions_says_what_to_write():
     )
     html = render_packet(WeekDoc.model_validate(w), "Zoe")
     assert '<div class="ws-instructions">Write &lt;, &gt; or = in each box.</div>' in html
+
+
+def test_a_long_clue_on_a_drawing_page_still_leaves_room_to_write():
+    """A clue that fills its column must not squeeze the answer line to nothing."""
+    pytest.importorskip("playwright")
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import sync_playwright
+
+    from worksheet_html_renderer import build_print_packet_html, render_worksheet_html
+
+    long_clue = "a tall plant with thick branches where birds can hide and sleep at night"
+    fragment = render_worksheet_html(
+        "labeledDiagramWorksheet",
+        {
+            "title": "Draw a Backyard for Birds",
+            "instructions": "Draw it, then write each part's name on its line.",
+            "labels": [
+                {"number": 1, "answer": "tree", "hint": long_clue},
+                {"number": 2, "answer": "water dish", "hint": "where birds drink"},
+            ],
+        },
+        "Friday",
+    )
+    html = build_print_packet_html([("Friday", fragment)]).replace("window.print()", "void 0")
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(viewport={"width": 720, "height": 1000})
+            page.emulate_media(media="print")
+            page.set_content(html, wait_until="load")
+            widths = page.eval_on_selector_all(
+                ".ld-label-blank", "els => els.map(e => e.getBoundingClientRect().width)"
+            )
+            browser.close()
+    except PlaywrightError:
+        pytest.skip("Chromium is not installed")
+    assert len(widths) == 2
+    assert min(widths) >= 1.3 * 96
