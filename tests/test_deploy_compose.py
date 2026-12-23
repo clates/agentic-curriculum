@@ -55,7 +55,7 @@ def test_caddyfile_is_inline_and_proxies_to_the_app():
     content = doc["configs"][caddy["configs"][0]["source"]]["content"]
     # `$$` in the YAML source renders as one `$`; PyYAML shows the raw text, so check both.
     assert "{$$SITE_DOMAIN:localhost}" in content
-    assert "reverse_proxy app:3000" in content
+    assert "reverse_proxy curriculum-app:3000" in content
     assert "header_up X-Forwarded-For {remote_host}" in content
     assert "header_up X-Forwarded-Proto {scheme}" in content
     assert "max_size 10MB" in content
@@ -63,6 +63,21 @@ def test_caddyfile_is_inline_and_proxies_to_the_app():
     for header in ("X-Frame-Options DENY", "frame-ancestors", "Permissions-Policy"):
         assert header in content
     assert "read_header 10s" in content
+
+
+def test_other_sites_plug_into_caddy_without_reaching_the_app():
+    doc = _compose()
+    services = doc["services"]
+    assert doc["networks"]["edge"]["name"] == "edge"  # fixed name: other compose projects join it
+    assert set(services["caddy"]["networks"]) == {"default", "edge"}
+    assert set(services["app"]["networks"]) == {"default"}
+    assert "networks" not in services["worker"]
+    # `app` could also resolve to another site's container on `edge`, so Caddy uses a unique name.
+    assert services["app"]["networks"]["default"]["aliases"] == ["curriculum-app"]
+    assert "/srv/caddy/sites:/etc/caddy/sites:ro" in services["caddy"]["volumes"]
+    content = doc["configs"]["caddyfile"]["content"]
+    # At the top level (outside the site block), so each file is a site of its own.
+    assert "import /etc/caddy/sites/*.caddy" in content.splitlines()
 
 
 def test_access_log_is_json_rotated_in_the_persistent_volume_and_never_holds_credentials():
