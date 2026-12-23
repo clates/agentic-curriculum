@@ -29,7 +29,8 @@ from weekdoc import WeekDoc
 
 from .context import ModelStudentContext, Tenant
 from .gate import completeness_warnings, make_week_check
-from .page_check import PageReport, chromium_measurer, check_pages
+from .page_check import PageReport, check_pages, chromium_measurer, chromium_screenshotter
+from .review import review_mode, review_week
 from .plan import WeekPlan, make_plan_check
 from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
@@ -80,6 +81,8 @@ class RunRecord:
     uncovered_standards: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)  # gate warnings; never fail the week
     page_check: str = ""  # "ran", "unavailable" or "off" (see PAGE_CHECK_MODES)
+    review: str = ""  # second-model review: "ran", "partial", "failed" or "off" (review.py)
+    review_errors: list[str] = field(default_factory=list)
     sheets: list[dict] = field(default_factory=list)  # per printed sheet: label and share filled
     final_errors: list[str] = field(default_factory=list)
 
@@ -165,12 +168,16 @@ def author_week(
     new_student: bool = True,
     page_check: str | None = None,
     page_measurer: Any = None,
+    review: str | None = None,
+    review_screenshotter: Any = None,
 ) -> AuthorResult:
     """Author, validate and (given a ``student_id``) save one week. Never raises for model or
     validation failures; those come back as ``AuthorResult(status=..., errors=[...])``.
 
     ``page_check`` ("auto" or "off", default from AUTHOR_PAGE_CHECK) controls the
-    render-and-measure check; ``page_measurer`` replaces Chromium (tests)."""
+    render-and-measure check; ``page_measurer`` replaces Chromium (tests). ``review`` ("flag",
+    "facts" or "off", default from AUTHOR_REVIEW) controls the second-model review, whose
+    findings are warnings only; ``review_screenshotter`` replaces Chromium's page pictures."""
     started = time.monotonic()
     run = RunRecord(
         run_id="run_" + uuid.uuid4().hex[:12],
@@ -289,6 +296,33 @@ def author_week(
     if last_report:
         run.warnings += last_report[0].warnings
         run.sheets = last_report[0].sheets
+
+    # ── second-model review: flags on the run record, never a failure ──
+    rmode = review_mode(review or os.environ.get("AUTHOR_REVIEW"))
+    if rmode == "off":
+        run.review = "off"
+    else:
+        shooter = review_screenshotter
+        if shooter is None and rmode == "flag":
+            shooter = chromium_screenshotter()
+        start, t0 = len(budget.calls), time.monotonic()
+        outcome = review_week(
+            week,
+            plan,
+            grade=student.grade_label,
+            client=client,
+            usage=usage,
+            mode=rmode,
+            screenshotter=shooter,
+        )
+        run.review, run.review_errors = outcome.status, outcome.errors
+        run.warnings += outcome.flags
+        step = _step_from_budget("review", budget, start, time.monotonic() - t0)
+        step.ok = outcome.status == "ran"
+        step.repairs = 0  # one call per review by design (facts, then each day), not repairs
+        step.errors = list(outcome.errors)
+        if step.calls:
+            run.steps.append(step)
 
     # ── save ──
     saved = False

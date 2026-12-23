@@ -35,6 +35,12 @@
       "max_tokens_ceiling": 131072,
       "timeout_s": 1500
     },
+    "review": {
+      "model": "anthropic/claude-haiku-4.5",
+      "fallback_model": "google/gemini-3.5-flash-lite",
+      "temperature": 0.0,
+      "max_tokens": 6000
+    },
     "judge": {
       "model": "anthropic/claude-haiku-4.5",
       "fallback_model": "google/gemini-3.5-flash-lite",

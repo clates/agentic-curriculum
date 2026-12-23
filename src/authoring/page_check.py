@@ -92,6 +92,29 @@ def chromium_measurer() -> Measurer | None:
     return measure
 
 
+def chromium_screenshotter() -> Callable[[str], list[bytes]] | None:
+    """Pictures of each printed sheet (PNG, print styles, 7.5 in wide), for the page review
+    (``review.py``). None when Playwright or Chromium is missing."""
+    if chromium_measurer() is None:
+        return None
+    from playwright.sync_api import sync_playwright
+
+    def shoot(html: str) -> list[bytes]:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            try:
+                page = browser.new_page(viewport={"width": PRINT_WIDTH_PX, "height": 1000})
+                page.emulate_media(media="print")
+                page.set_content(html.replace("window.print()", "void 0"), wait_until="load")
+                return [
+                    sheet.screenshot(type="png") for sheet in page.query_selector_all("div.page")
+                ]
+            finally:
+                browser.close()
+
+    return shoot
+
+
 @dataclass
 class PageReport:
     """Problems send the week back for a rewrite; warnings go on the run record."""

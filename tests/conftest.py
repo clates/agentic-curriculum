@@ -53,6 +53,10 @@ def _hermetic_network(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "pytest-not-a-real-key")
     monkeypatch.setenv("OPENAI_BASE_URL", f"{UNROUTABLE_LOCAL_URL}/v1")
     monkeypatch.setenv("OPENAI_MODEL", "pytest-stub")
+    # Authoring's browser check and second-model review are opt-in per test, so a scripted
+    # provider only answers the calls a test expects and no test launches a browser by accident.
+    monkeypatch.setenv("AUTHOR_PAGE_CHECK", "off")
+    monkeypatch.setenv("AUTHOR_REVIEW", "off")
     for name in list(os.environ):
         if name.startswith(("LLM_MODEL_", "LLM_CAP_", "LLM_FALLBACK_")):
             monkeypatch.delenv(name)

@@ -68,7 +68,7 @@ def test_the_pipeline_repairs_an_overflowing_sheet_and_records_the_check(env):  
         return [over if len(calls) == 1 and i == 0 else FULL for i in range(len(LABELS))]
 
     provider = ScriptedProvider(text(good_plan()), text(good_week()), text(good_week()))
-    res = go(provider, env, page_measurer=measurer)
+    res = go(provider, env, page_check="auto", page_measurer=measurer)
     assert res.ok and res.run.page_check == "ran" and len(calls) == 2
     assert "past one Letter page" in provider.requests[2].messages[-1]["content"]
     assert len(res.run.sheets) == len(LABELS)
@@ -78,7 +78,7 @@ def test_the_check_can_be_turned_off_or_be_unavailable(env, monkeypatch):  # noq
     res = go(ScriptedProvider(text(good_plan()), text(good_week())), env, page_check="off")
     assert res.ok and res.run.page_check == "off" and res.run.sheets == []
     monkeypatch.setattr("authoring.pipeline.chromium_measurer", lambda: None)
-    res = go(ScriptedProvider(text(good_plan()), text(good_week())), env)
+    res = go(ScriptedProvider(text(good_plan()), text(good_week())), env, page_check="auto")
     assert res.ok and res.run.page_check == "unavailable"
 
 
