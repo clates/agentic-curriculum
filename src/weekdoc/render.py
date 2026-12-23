@@ -112,6 +112,11 @@ def _prepared(week: WeekDoc, name: str | None) -> dict[str, Any]:
 # ── Student packet ──────────────────────────────────────────────────────────
 
 
+# What a headless page says to do when the week gives no instructions (weeks stored before the
+# gate asked for them). A comparison grid with no instruction never says to write <, > or =.
+_DEFAULT_INSTRUCTIONS = {"comparePairs": "Write <, > or = in each box."}
+
+
 def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> str:
     state = random.getstate()
     random.seed(zlib.crc32(ws_id.encode()))
@@ -123,7 +128,8 @@ def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> 
             body = {k: v for k, v in data.items() if k not in ("title", "instructions")}
             fragment = _r.render_worksheet_html(kind, body, day)
             if fragment and fragment.strip():
-                head = _r.page_head_html(day, data.get("title"), data.get("instructions"))
+                instructions = data.get("instructions") or _DEFAULT_INSTRUCTIONS.get(kind)
+                head = _r.page_head_html(day, data.get("title"), instructions)
                 fragment = f"{head}\n{fragment}"
         else:
             fragment = _r.render_worksheet_html(kind, data, day)
@@ -165,7 +171,9 @@ def packet_sheets(doc: dict[str, Any]) -> list[tuple[str, str, str]]:
             head = _r.page_head_html(name, day.get("title"), None)
             pages.append([head] + [_r.attached_html(b) for b in waiting])
             labels.append(f"{name} page {len(pages)}")
-        sheets += [(name, "\n".join(parts), label) for parts, label in zip(pages, labels, strict=True)]
+        sheets += [
+            (name, "\n".join(parts), label) for parts, label in zip(pages, labels, strict=True)
+        ]
     return sheets
 
 

@@ -4,6 +4,7 @@
  "data": {
   "title": "Make Ten to Add",
   "instructions": "Move counters from the second frame to fill the first frame to ten. Write the two make-ten steps on the lines.",
+  "mode": "make_ten",
   "problems": [
    {
     "addend_a": 8,

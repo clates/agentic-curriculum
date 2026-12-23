@@ -976,6 +976,7 @@ _BLOCK_CSS = """\
   .fx-strips { margin-bottom: 10px; }
   .fx-strip-row { display: flex; align-items: center; gap: 8px; margin-bottom: 0.09in; }
   .fx-strip-label { font-size: 8.5pt; color: #555; flex: 0 0 0.85in; text-align: right; }
+  .fx-strip-blank { flex: 0 0 0.55in; height: 0.3in; border-bottom: 1.5px solid #111; }
   .fx-strip { display: flex; border: 1.5px solid #111; break-inside: avoid; }
   .fx-strip > span {
     flex: 1 1 0; border-right: 1px dashed #444;
@@ -1657,6 +1658,21 @@ def _render_bar_graph(data: dict, primary: str, light: str) -> str:
 """
 
 
+def _singular(noun: str) -> str:
+    """'birds' -> 'bird', 'puppies' -> 'puppy', 'boxes' -> 'box'. A guess for the common
+    regular plurals; a pictograph can name its own with ``unit_singular``."""
+    words = noun.split(" ")
+    w = words[-1]
+    low = w.lower()
+    if low.endswith("ies") and len(w) > 3:
+        w = w[:-3] + "y"
+    elif low.endswith(("ches", "shes", "xes", "sses", "zes")):
+        w = w[:-2]
+    elif low.endswith("s") and not low.endswith(("ss", "us", "is")):
+        w = w[:-1]
+    return " ".join(words[:-1] + [w])
+
+
 def _render_pictograph(data: dict, primary: str, light: str) -> str:
     """Render a pictograph (picture graph).
 
@@ -1678,9 +1694,14 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
     questions = data.get("questions", [])
 
     per_disp = int(per_symbol) if float(per_symbol).is_integer() else per_symbol
-    key_text = f"Key:  each {symbol} = {per_disp}"
+    row_symbols = {r.get("symbol") for r in rows if isinstance(r, dict) and r.get("symbol")}
+    shown = "picture" if row_symbols else symbol  # rows that draw their own symbol
+    key_text = f"Key:  each {shown} = {per_disp}"
     if unit_label:
-        key_text += f" {unit_label}"
+        unit = unit_label
+        if per_disp == 1:
+            unit = data.get("unit_singular") or _singular(unit_label)
+        key_text += f" {unit}"
     key_html = (
         f'<div class="pg-key" style="background:{light};color:{primary};">{_h(key_text)}</div>'
     )
@@ -1693,7 +1714,8 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
             cells = "".join('<span class="pg-cell"></span>' for _ in range(max_symbols))
             symbols_html = cells
         else:
-            symbols_html = "".join(_h(symbol) for _ in range(int(count)))
+            mark = (row.get("symbol") if isinstance(row, dict) else None) or symbol
+            symbols_html = "".join(_h(mark) for _ in range(int(count)))
         rows_html += (
             f'<div class="pg-row">'
             f'<div class="pg-label">{_h(label)}</div>'
@@ -1853,6 +1875,16 @@ def _render_fraction_strips(data: dict, primary: str, light: str) -> str:
     height_in = float(data.get("height_in", 0.44))
     show_labels = data.get("show_labels", True)
 
+    def asks(strip: dict) -> bool:
+        """A strip that asks the child to name its shaded part: a shaded strip that isn't a
+        cut-out piece (fill_all). The ``answer`` field never changes what prints."""
+        return bool(strip.get("shade") and not strip.get("fill_all"))
+
+    if any(asks(st) for st in strips):
+        # Leave room on the line for the write-in blank; every strip keeps the same length so
+        # the pieces still compare.
+        width_in = min(width_in, 5.8)
+
     rows = []
     for strip in strips:
         denom = int(strip.get("denominator", 1))
@@ -1861,7 +1893,9 @@ def _render_fraction_strips(data: dict, primary: str, light: str) -> str:
         color = strip.get("color", "")
         piece_label = strip.get("piece_label")
         if piece_label is None:
-            piece_label = f"1/{denom}" if show_labels and denom <= 8 else ""
+            # A strip that asks for its fraction prints no piece labels: "1/3 1/3 1/3" over a
+            # shaded strip leaves the child only counting.
+            piece_label = f"1/{denom}" if show_labels and denom <= 8 and not asks(strip) else ""
 
         cells = []
         for idx in range(denom):
@@ -1873,10 +1907,11 @@ def _render_fraction_strips(data: dict, primary: str, light: str) -> str:
             cells.append(f'<span style="{bg}">{_h(piece_label)}</span>')
 
         label_html = f'<div class="fx-strip-label">{_h(label)}</div>' if label else ""
+        blank = '<span class="fx-strip-blank"></span>' if asks(strip) else ""
         rows.append(
             f'<div class="fx-strip-row">{label_html}'
             f'<div class="fx-strip" style="width:{width_in}in;height:{height_in}in;">'
-            f'{"".join(cells)}</div></div>'
+            f'{"".join(cells)}</div>{blank}</div>'
         )
     return f'<div class="fx-strips">{"".join(rows)}</div>'
 
@@ -2385,8 +2420,18 @@ def _render_read_clock(data: dict, primary: str, light: str) -> str:
 
 
 def _render_ten_frame(data: dict, primary: str, light: str) -> str:
-    title = data.get("title", "Make Ten!")
+    mode = data.get("mode")
     problems = data.get("problems", [])
+
+    def makes_ten(prob: dict) -> bool:
+        """Only a sum past ten has a make-ten step (8 + 5 = 8 + 2 + 3). A week stored before
+        ``mode`` existed gets the step only on such sums."""
+        if mode == "add":
+            return False
+        return int(prob.get("addend_a", 0)) + int(prob.get("addend_b", 0)) > 10
+
+    any_ten = any(makes_ten(p) for p in problems)
+    title = data.get("title", "Make Ten!" if any_ten else "Add with Ten Frames")
     show_answers = data.get("show_answers", False)
     equation_lines = int(data.get("equation_lines", 2))
 
@@ -2404,7 +2449,9 @@ def _render_ten_frame(data: dict, primary: str, light: str) -> str:
             + _svg_ten_frame(b, prob.get("fill_b", "black"))
             + "</div>"
         )
-        if show_answers:
+        if not makes_ten(prob):
+            proof = ""  # nothing to make ten from: the sum is the whole task
+        elif show_answers:
             # Single source of truth: the model's make-ten proof logic.
             prob_model = TenFrameProblem.from_mapping(prob)
             key_lines = "".join(
@@ -2422,8 +2469,14 @@ def _render_ten_frame(data: dict, primary: str, light: str) -> str:
     instructions = _h(
         data.get(
             "instructions",
-            "Move counters to fill the first ten-frame to ten. "
-            "Write the make-ten proof on the lines.",
+            (
+                (
+                    "Move counters to fill the first ten-frame to ten. "
+                    "Write the make-ten proof on the lines."
+                )
+                if any_ten
+                else "Count the counters in both frames. Write how many in all."
+            ),
         )
     )
 

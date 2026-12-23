@@ -383,8 +383,8 @@
      "kind": "pictographWorksheet",
      "data": {
       "title": "Who Came to Pip's Feeder?",
-      "instructions": "Each bird picture stands for one real bird. Count the pictures in each row. Then answer the questions.",
-      "symbol": "🐦",
+      "instructions": "Each dot stands for one real bird. Count the dots in each row. Then answer the questions.",
+      "symbol": "●",
       "per_symbol": 1,
       "unit_label": "birds",
       "rows": [
