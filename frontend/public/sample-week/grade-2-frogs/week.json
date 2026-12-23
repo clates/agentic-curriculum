@@ -1,77 +1,78 @@
 {
  "schema_version": 1,
- "title": "Lily's Pond: Frogs from Egg to Tadpole to Frog",
- "packet_title": "{{student_name}}'s Frog Week: From Egg to Tadpole to Frog",
+ "title": "From Egg to Tadpole to Frog",
+ "packet_title": "{{student_name}}'s Week with Pip: From Egg to Frog",
  "theme": "Frogs: from egg to tadpole to frog",
- "subject": "Science with reading, writing and math",
+ "subject": "Science",
  "grade_band": "2",
- "narrator": "Lily, a green frog who lives in a small pond and tells the story of her own life, starting Monday with a meet-Lily sentence before the lesson.",
- "arc": "Each day adds the next stage of Lily's life cycle, so the week is one growing story: Monday, tiny eggs float in a jelly raft on the pond and we learn what a life cycle is; Tuesday, a tadpole wiggles out of an egg, breathes with gills and eats algae; Wednesday, back legs grow first and then front legs, and we measure lengths in inches and weights in pounds like frog scientists; Thursday, the tail shrinks, lungs breathe air and a sticky tongue catches bugs; Friday, the whole egg-to-frog cycle is put in order and retold in writing with time-order words.",
+ "narrator": "Pip, a grown green frog who lives in Cattail Pond and tells the true story of his own life, from jelly egg to frog.",
+ "arc": "Pip, a green frog from Cattail Pond, tells his own life story so the week builds one causal chain: in spring his mother laid hundreds and hundreds of eggs in soft jelly right on the pond water; the eggs hatched into tadpoles that breathed underwater with gills and swam on long tails while eating soft pond plants; back legs grew first, then front legs, while the tail was slowly taken back into the body and used as food; new lungs let the little froglet climb out onto a big lily pad and breathe air; and the grown frog now snaps up bugs until next spring, when new eggs start the cycle all over again. Each day the child reads one more step, then draws, sorts, measures, compares or orders that step by hand, and on Friday retells the whole life cycle in order with time words as a capstone.",
  "materials": [
-  "a shallow dish or pie pan",
-  "a plastic cup",
-  "a drinking straw",
-  "scrap paper",
-  "scissors",
-  "a ruler with inch marks",
-  "a yardstick or a measuring tape with inch marks",
-  "crayons or colored pencils",
-  "masking tape"
+  "a ruler with inches",
+  "a roll of masking tape",
+  "crayons",
+  "a spoonful of jelly, pudding or yogurt",
+  "a clear cup of water",
+  "a spoonful of sugar",
+  "a spoon",
+  "boots or old shoes for a short walk to water",
+  "a can of food from the pantry, about one pound",
+  "a small paper scrap"
  ],
  "days": [
   {
    "day": "Monday",
-   "title": "Eggs in the Pond",
+   "title": "Jelly Eggs in the Pond",
    "standards": [
     "VA.SCIENCE.2.2.4.a",
     "VA.ENGLISH.2.2.ri.1.a"
    ],
    "materials": [
-    "a little water to pour into the shallow dish",
-    "10 small paper circles cut from scrap paper"
+    "a place with real water to visit, such as a pond, a creek, a puddle or a birdbath",
+    "a damp cloth for jelly hands"
    ],
    "worksheets": [
     {
      "id": "mon-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Eggs in the Pond",
-      "passage_title": "Meet Lily",
-      "instructions": "Before reading: Fill a shallow dish with a little water. Float 10 small paper circles on the top. Tap the side of the dish and watch the circles drift together. Tell your grown-up what the little raft makes you think of.",
-      "passage": "Meet Lily! Lily is a green frog. She lives in a small pond with ducks, fish and tall grass. She sits on a lily pad and tells her own story.\n\nHer story starts before she looked like a frog. A mother frog lays her eggs in the pond water. Each egg is tiny, round and dark. Each one sits in a blob of jelly. The jelly holds the eggs together in one big raft. The raft floats near the top of the water, where the sun warms it.\n\nLily was one of thousands of eggs in that raft!\n\nAnimals grow and change in steps. Those steps are called a life cycle. A frog's life cycle starts with an egg. Then comes a tadpole. Then comes a froglet. At last comes a grown frog, like Lily.\n\n\"My story started as a tiny egg,\" says Lily. \"Just like every frog's story.\"",
+      "title": "Meet Pip",
+      "passage_title": "Meet Pip",
+      "instructions": "Before reading: Put a spoonful of jelly, pudding or yogurt in your hand. Squish it slowly between your fingers. Tell your grown-up how it feels. Soft? Wobbly? That is what the coat around a frog's egg feels like.",
+      "passage": "Meet Pip! That is me. I am a grown green frog. I live at Cattail Pond.\n\nBut I was not always a frog. My story starts last spring. That is when my mother came to the pond. She laid hundreds and hundreds of eggs.\n\nFrog eggs do not look like bird eggs. A bird egg has a hard shell. It sits in a nest up on land. My mother did not build a nest. She laid her eggs right in the pond water.\n\nEach egg is a tiny black dot. Soft jelly wraps around each dot. All the eggs stuck together in one big raft. The raft floated near the cattail plants.\n\nThe soft jelly kept each egg safe. It helped the eggs stay wet all day and all night. The pond water helped too.\n\nThe sun warmed the pond. Inside the jelly, each tiny dot began to change. In about a week, the eggs hatched. Pop! Pop! Out came hundreds of tiny tadpoles. One of them was me!",
       "vocabulary": [
        {
-        "term": "life cycle",
-        "definition": "the steps an animal goes through as it grows"
-       },
-       {
         "term": "egg",
-        "definition": "a tiny round ball where a baby animal starts to grow"
+        "definition": "a tiny dot that can grow into a new animal"
        },
        {
         "term": "jelly",
-        "definition": "the squishy coat around each frog egg"
+        "definition": "the soft, see-through coat around a frog's egg"
        },
        {
-        "term": "pond",
-        "definition": "a small pool of water, smaller than a lake"
+        "term": "raft",
+        "definition": "a bunch of eggs stuck together, floating on the water"
+       },
+       {
+        "term": "hatch",
+        "definition": "to come out of an egg"
        }
       ],
       "questions": [
        {
-        "prompt": "Where does a mother frog lay her eggs?",
+        "prompt": "Where does Pip live?",
         "response_lines": 1
        },
        {
-        "prompt": "What is a life cycle?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "How does the jelly help the eggs?",
+        "prompt": "How are Pip's jelly eggs different from a bird's eggs? Write one way.",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: A duck lays her eggs in a nest on the grass. Lily's mother laid her eggs in the pond water. Why do frog eggs need the water, but duck eggs do not?",
+        "prompt": "Pip says his eggs had to stay wet. What two things kept them wet?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: A kid finds some jelly eggs in a tiny puddle far from any pond. The sun is hot, and the puddle gets a little smaller every day. What do you think will happen to those eggs, and why?",
         "response_lines": 0
        }
       ]
@@ -79,74 +80,68 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "In the pond water."
+       "answer": "At Cattail Pond."
       },
       {
        "item_ref": "questions.1",
-       "answer": "The steps an animal goes through as it grows."
+       "answer": "Any one true difference: frog eggs are wrapped in soft jelly instead of a hard shell, and they float in the pond instead of sitting in a nest on land."
       },
       {
        "item_ref": "questions.2",
-       "answer": "The jelly holds the eggs together in one big raft and helps them float near the top, where the sun warms the water."
+       "answer": "The soft jelly around each egg, and the pond water."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Frog eggs hatch into tadpoles, and tadpoles can only live in water. Duck eggs hatch into ducklings, which can walk and find food on land."
+       "answer": "The hot sun will dry the puddle up, and the eggs will dry out, because frog eggs must stay wet to live. Any answer that uses the idea of drying out is great."
       }
      ]
     },
     {
      "id": "mon-2",
-     "kind": "wordSortWorksheet",
+     "kind": "labeledDiagramWorksheet",
      "data": {
-      "title": "Alive or Not Alive",
-      "instructions": "Say each word out loud. Ask yourself: does it grow, eat or move by itself? Then write each word in the column where it belongs: Alive or Not alive.",
-      "categories": [
+      "title": "Draw and Label the Jelly Eggs",
+      "instructions": "In the box, draw Cattail Pond: the water, cattail plants, the sun in the sky, and the big raft of jelly eggs floating on top. Then read each clue, write the part's name on its line, and write its number on your drawing.",
+      "word_bank": true,
+      "labels": [
        {
-        "label": "Alive"
+        "number": 1,
+        "answer": "jelly",
+        "hint": "the soft, see-through coat wrapped around each little egg"
        },
        {
-        "label": "Not alive"
+        "number": 2,
+        "answer": "egg",
+        "hint": "the tiny black dot inside that will grow into a tadpole"
+       },
+       {
+        "number": 3,
+        "answer": "water",
+        "hint": "the pond all around the raft; it keeps the eggs wet"
+       },
+       {
+        "number": 4,
+        "answer": "sun",
+        "hint": "the warm light in the sky that helps the eggs grow"
        }
-      ],
-      "tiles": [
-       "duck",
-       "rock",
-       "lily pad",
-       "pond water",
-       "egg",
-       "stick",
-       "frog"
       ]
      },
      "answers": [
       {
-       "item_ref": "tiles.0",
-       "answer": "Alive"
+       "item_ref": "labels.0",
+       "answer": "jelly"
       },
       {
-       "item_ref": "tiles.1",
-       "answer": "Not alive"
+       "item_ref": "labels.1",
+       "answer": "egg"
       },
       {
-       "item_ref": "tiles.2",
-       "answer": "Alive"
+       "item_ref": "labels.2",
+       "answer": "water"
       },
       {
-       "item_ref": "tiles.3",
-       "answer": "Not alive"
-      },
-      {
-       "item_ref": "tiles.4",
-       "answer": "Alive"
-      },
-      {
-       "item_ref": "tiles.5",
-       "answer": "Not alive"
-      },
-      {
-       "item_ref": "tiles.6",
-       "answer": "Alive"
+       "item_ref": "labels.3",
+       "answer": "sun"
       }
      ]
     },
@@ -155,7 +150,7 @@
      "kind": "doingCard",
      "data": {
       "label": "Go and do",
-      "text": "Make an egg raft! Fill a shallow dish with a little water. Float 10 small paper circles on the top, like frog eggs. Tap the side of the dish and watch the eggs drift together into one raft. Count the eggs out loud. Tap again and see them split and come back together. Then ask your grown-up how many eggs a real mother frog lays in the pond."
+      "text": "Pond Watch. Walk with your grown-up to some real water: a pond, a creek, a puddle or a birdbath. Stand very still for two whole minutes. Use quiet eyes and quiet ears. Count every living thing you see or hear in or near the water: a bug, a bird, a worm, anything at all. Tell your grown-up your count, and which one you liked best. On the walk home, tell one way your water spot is like Cattail Pond."
      },
      "answers": []
     }
@@ -163,56 +158,56 @@
   },
   {
    "day": "Tuesday",
-   "title": "The Tadpole Hatches",
+   "title": "A Tadpole in the Water",
    "standards": [
     "VA.SCIENCE.2.2.4.a",
     "VA.ENGLISH.2.2.ri.1.a"
    ],
    "materials": [
-    "a cup of water"
+    "a soft rug or towel to wiggle on"
    ],
    "worksheets": [
     {
      "id": "tue-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "The Tadpole Hatches",
-      "passage_title": "Out Pops a Tadpole",
-      "instructions": "Before reading: Put a straw in a cup of water and blow softly to make bubbles. Then take the straw out and blow air on your hand. Tell your grown-up which one was easier, and guess why.",
-      "passage": "A few days pass. The eggs sit in their raft. Then each egg wiggles and hatches. Something was inside!\n\nOut pops a tadpole. A tadpole is a baby frog. It does not look like a frog at all. It looks like a tiny fish.\n\n\"I was as long as a grain of rice,\" says Lily. \"I had a long, wiggly tail. No legs at all!\"\n\nThe tadpole breathes with gills. Gills are small flaps on the side of the head. They take in oxygen, a gas that is mixed into the water. So a tadpole can stay under the water.\n\nThe tadpole swims by wiggling its tail back and forth. It eats algae, tiny green living things that grow in the pond. Algae are a bit like plants. It munches and swims all day long.\n\nLily was a tadpole for many weeks. But big changes were coming.",
+      "title": "A Tadpole in the Water",
+      "passage_title": "I Was a Tadpole",
+      "instructions": "Before reading: Fill your clear cup with water. Stir in a spoonful of sugar until you cannot see it anymore. The sugar is still in there, hiding! Some things mix into water even when our eyes cannot see them. Now read to find out what hidden thing a tadpole needs from the water.",
+      "passage": "Pip here again! Last time, you met me as an egg in jelly. Today I will tell you about my tadpole days.\n\nWhen I hatched, I was not a frog at all. I was a tiny tadpole. I looked more like a little fish than a frog.\n\nI had a round head and a long tail. I swished my tail back and forth. Swish, swish! That is how I swam around the pond.\n\nI could not breathe air the way you do. I did not have lungs yet. I had gills on the sides of my head. The water had air mixed all through it. My gills took that air in. So I stayed under the water all day long.\n\nI was hungry all the time! I chewed the soft green plants that grow in the pond. Yum!\n\nDay after day, I ate and swam. Then something new began to grow on my body. I was starting to change!",
       "vocabulary": [
        {
         "term": "tadpole",
-        "definition": "a baby frog that looks like a tiny fish"
-       },
-       {
-        "term": "hatch",
-        "definition": "to break out of an egg"
+        "definition": "a baby frog that looks like a little fish and swims with a tail"
        },
        {
         "term": "gills",
-        "definition": "small flaps on the head that take in oxygen from the water"
+        "definition": "body parts that take in the air that is mixed into water"
        },
        {
-        "term": "algae",
-        "definition": "tiny green living things, a bit like plants, that grow in water"
+        "term": "lungs",
+        "definition": "body parts that take in air from the sky"
+       },
+       {
+        "term": "tail",
+        "definition": "the long part at the back of a tadpole, used for swimming"
        }
       ],
       "questions": [
        {
-        "prompt": "What did Lily look like when she hatched?",
+        "prompt": "What did Pip look like when he hatched?",
         "response_lines": 1
        },
        {
-        "prompt": "What did Lily use to breathe under the water?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "A tadpole can stay under the water. What do its gills do?",
+        "prompt": "Pip stayed under the water all day. He never popped up for air. Tell how he got the air he needed.",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Fish have gills too, just like a tadpole. Why can fish and tadpoles stay under the water while you have to come up for air?",
+        "prompt": "Tadpole Pip ate soft green pond plants. What do you think grown-up Pip will eat instead? Why do you think so?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: Your friend scoops tadpole Pip out of the pond and drops him into a dry jar with only a wet paper towel inside. What will go wrong for Pip, and what should your friend do to fix it?",
         "response_lines": 0
        }
       ]
@@ -220,159 +215,146 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "She looked like a tiny fish, with a long wiggly tail and no legs."
+       "answer": "A tiny tadpole that looked more like a little fish than a frog."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Her gills."
+       "answer": "His gills took in the air that was mixed all through the water, so he never had to pop up to breathe."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Gills take in oxygen from the water, so a tadpole can stay under the water."
+       "answer": "Most children will say bugs, because grown frogs are famous for catching bugs with their tongues. Accept any sensible guess with a reason."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Fish and tadpoles have gills that take in oxygen from the water. We do not have gills. Our lungs take air from the sky, so we must come up to breathe."
+       "answer": "A tadpole cannot breathe on a wet towel, because its gills need water with air mixed all through it. The friend must fill the jar with pond water, and put the tadpole back in the pond."
       }
      ]
     },
     {
      "id": "tue-2",
-     "kind": "labeledDiagramWorksheet",
+     "kind": "oddOneOutWorksheet",
      "data": {
-      "title": "Draw and Label a Tadpole",
-      "instructions": "Draw a big tadpole in the box. It looks like a tiny fish with a long tail. Then write each word from the word bank next to its number. The hints tell you what each part does.",
-      "word_bank": true,
-      "labels": [
+      "title": "Tadpole or Not?",
+      "instructions": "Circle the one word in each row that does not fit Pip's story. Then write why on the line.",
+      "rows": [
        {
-        "number": 1,
-        "answer": "tail",
-        "hint": "wiggles to swim"
+        "items": [
+         "gills",
+         "a long tail",
+         "lungs"
+        ],
+        "reasoning_lines": 1
        },
        {
-        "number": 2,
-        "answer": "gills",
-        "hint": "take in oxygen from the water"
+        "items": [
+         "swims in the pond",
+         "eats soft green plants",
+         "hops on land"
+        ],
+        "reasoning_lines": 1
        },
        {
-        "number": 3,
-        "answer": "mouth",
-        "hint": "munches algae"
+        "items": [
+         "back legs come first",
+         "front legs come later",
+         "the tail falls off"
+        ],
+        "reasoning_lines": 1
+       },
+       {
+        "items": [
+         "soft jelly",
+         "hard shell",
+         "tiny black egg"
+        ],
+        "reasoning_lines": 1
        }
       ]
      },
      "answers": [
       {
-       "item_ref": "labels.0",
-       "answer": "tail"
+       "item_ref": "rows.0",
+       "answer": "lungs — a tadpole has gills and a long tail, but no lungs yet."
       },
       {
-       "item_ref": "labels.1",
-       "answer": "gills"
+       "item_ref": "rows.1",
+       "answer": "hops on land — a tadpole lives in the water and cannot hop yet."
       },
       {
-       "item_ref": "labels.2",
-       "answer": "mouth"
+       "item_ref": "rows.2",
+       "answer": "the tail falls off — the tail does not drop off; the body takes it back inside and uses it as food."
+      },
+      {
+       "item_ref": "rows.3",
+       "answer": "hard shell — frog eggs are wrapped in soft jelly; bird eggs have hard shells."
       }
      ]
     },
     {
      "id": "tue-3",
-     "kind": "matchingWorksheet",
+     "kind": "doingCard",
      "data": {
-      "title": "Match the Part to Its Job",
-      "instructions": "Draw a line from each pond word on the left to the job it does on the right. Use each job once.",
-      "left_items": [
-       "Tail",
-       "Gills",
-       "Mouth",
-       "Egg",
-       "Jelly"
-      ],
-      "right_items": [
-       "keeps the eggs safe and together",
-       "wiggles to swim",
-       "the first stage of a frog's life",
-       "eats algae",
-       "takes in oxygen from the water"
-      ]
+      "label": "Go and do",
+      "text": "Egg, Tadpole, Frog. Stand up and get ready to move. When your grown-up calls Egg, curl up small like a dot in jelly. When they call Tadpole, wiggle on your tummy and paddle your arms like you have a tail. When they call Frog, squat low and hop, hop, hop. When they call Heron, freeze like a statue, because a heron is a big bird that eats frogs! Keep playing until everyone is out of breath. Then tell your grown-up which one was hardest to be."
      },
-     "answers": [
-      {
-       "item_ref": "left_items.0",
-       "answer": "Wiggles to swim"
-      },
-      {
-       "item_ref": "left_items.1",
-       "answer": "Takes in oxygen from the water"
-      },
-      {
-       "item_ref": "left_items.2",
-       "answer": "Eats algae"
-      },
-      {
-       "item_ref": "left_items.3",
-       "answer": "The first stage of a frog's life"
-      },
-      {
-       "item_ref": "left_items.4",
-       "answer": "Keeps the eggs safe and together"
-      }
-     ]
+     "answers": []
     }
    ]
   },
   {
    "day": "Wednesday",
-   "title": "Legs Grow First",
+   "title": "Back Legs First",
    "standards": [
     "VA.SCIENCE.2.2.4.a",
     "VA.MATH.2.2.8",
     "VA.ENGLISH.2.2.ri.1.a"
    ],
    "materials": [
-    "2 paper strips cut from scrap paper: one 3 inches long (the tadpole) and one 6 inches long (the frog)",
-    "a bathroom scale",
-    "a 5 pound bag of flour or sugar"
+    "4 small things to measure, such as a book, a shoe, a small toy and one more thing your child picks"
    ],
    "worksheets": [
     {
      "id": "wed-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Legs Grow First",
-      "passage_title": "Legs First",
-      "instructions": "Before reading: Squat down like a frog and hop across the room five times. Count your hops out loud. Tell your grown-up what a frog needs for such big hops.",
-      "passage": "Lily swam in the pond for weeks. Then one day, something new happened.\n\n\"My back legs grew first!\" says Lily. Two strong back legs grew near her tail. Then two little front legs grew too. Now she could kick like a tiny frog.\n\nHer tail was still there. But it was getting in the way. Soon it would shrink.\n\nScientists who study frogs use rulers to measure them. They measure in inches. A young tadpole can be shorter than your finger. A grown frog is often only a few inches long. Scientists write down the numbers so they can see how much each frog grows.\n\nLily kicked her new legs in the water. \"Next comes the big change,\" she says. \"Dry land!\"",
+      "title": "Back Legs First",
+      "passage_title": "Growing Legs",
+      "instructions": "Before reading: Grab a crayon and your ruler. First guess how many inches long the crayon is. Then measure it to the nearest inch. Were you close? You will do a lot more measuring today.",
+      "passage": "It is Pip again! My tadpole days went by. I ate and swam and grew. Then my body began to change.\n\nThe change did not happen all at once. It took weeks and weeks.\n\nThe first new thing was two little bumps near my tail. The bumps grew and grew. They became legs! My back legs came first. Now I could kick through the water so fast!\n\nMuch later, two front legs popped out near my head. At last I had four legs.\n\nAnd my long tail? It did not fall off. It shrank a little bit every day. My body took the tail back inside and used it as food while I grew.\n\nMy mouth grew wide. My eyes grew big. My tail was almost gone. I was becoming a young frog! But one more change was still coming. That is tomorrow's story.",
       "vocabulary": [
        {
+        "term": "change",
+        "definition": "to become different little by little"
+       },
+       {
+        "term": "back legs",
+        "definition": "the two legs that grow first, near the tail"
+       },
+       {
+        "term": "front legs",
+        "definition": "the two legs that grow later, near the head"
+       },
+       {
         "term": "shrink",
-        "definition": "to get smaller"
-       },
-       {
-        "term": "measure",
-        "definition": "to find out how long or how heavy something is"
-       },
-       {
-        "term": "inch",
-        "definition": "a unit we use to measure length, about as long as the top of your thumb"
+        "definition": "to get smaller and smaller"
        }
       ],
       "questions": [
        {
-        "prompt": "Which legs grew first?",
+        "prompt": "Which legs grew first, Pip's back legs or his front legs?",
         "response_lines": 1
        },
        {
-        "prompt": "What do scientists use to measure frogs, and what unit do they count in?",
+        "prompt": "Did Pip's big change take a few days or many weeks?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Pip's tail did not fall off. Tell what really happened to it.",
         "response_lines": 2
        },
        {
-        "prompt": "Lily is still a tadpole. Name two new things she has grown, and one thing that is still left from tadpole days.",
-        "response_lines": 2
-       },
-       {
-        "prompt": "LET'S DISCUSS: A puppy is born with four legs and never swims with its tail. Why did Lily need a tail when she was a tadpole, but the puppy never did?",
+        "prompt": "LET'S DISCUSS: Your friend says, 'My tadpole will be a grown frog by Saturday, just five more days!' What would you tell him?",
         "response_lines": 0
        }
       ]
@@ -380,19 +362,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Her back legs."
+       "answer": "His back legs."
       },
       {
        "item_ref": "questions.1",
-       "answer": "A ruler, and they measure in inches."
+       "answer": "Many weeks — the change took weeks and weeks, not a few days."
       },
       {
        "item_ref": "questions.2",
-       "answer": "She grew back legs and front legs. Her tail is still there."
+       "answer": "It shrank a little bit every day. His body took the tail back inside and used it as food while he grew."
       },
       {
        "item_ref": "questions.3",
-       "answer": "A tadpole hatches with no legs, so the tail is the only way it can swim. A puppy is born with legs, so it walks and runs and never needs a swimming tail."
+       "answer": "Most tadpoles take weeks and weeks to change, and some take a whole summer. Tell your friend to watch for back legs first and a tail that shrinks a little more each day."
       }
      ]
     },
@@ -400,42 +382,85 @@
      "id": "wed-2",
      "kind": "taskList",
      "data": {
-      "title": "Measure the Tadpole and the Frog",
-      "instructions": "Guess first, then measure. Write each number on its line.",
+      "title": "Measure at the Pond",
+      "instructions": "Pip and his friends come in different sizes. For each thing, write your guess first, then measure it with your ruler to the nearest inch.",
       "start_number": 1,
       "tasks": [
        {
-        "prompt": "Hold the tadpole strip and the frog strip. Guess how many inches long each one is. Say your guesses out loud.",
-        "detail": "A guess before you measure is called an estimate. Frog scientists estimate first, too.",
+        "prompt": "Find a book. Guess how many inches long it is. Then measure it to the nearest inch.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Find a shoe. Guess how many inches long it is. Then measure it to the nearest inch.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Find a small toy. Guess how many inches long it is. Then measure it to the nearest inch.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Find one more thing you choose. Guess how many inches long it is. Then measure it to the nearest inch.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Pip is a grown green frog. He is about 3 inches long. Use your ruler to draw a line exactly 3 inches long right on this page. Write Pip next to it.",
         "response_lines": 0
        },
        {
-        "prompt": "Measure the tadpole strip with your ruler to the nearest inch. Write the number of inches.",
+        "prompt": "Bellow is a big bullfrog from Cattail Pond. He is about 6 inches long. Draw a line exactly 6 inches long right under your Pip line. Write Bellow next to it.",
+        "response_lines": 0
+       },
+       {
+        "prompt": "Look at your two lines. How much longer is Bellow than Pip? Write the number.",
         "response_lines": 1
        },
        {
-        "prompt": "Measure the frog strip with your ruler to the nearest inch. Write the number of inches.",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Put the bag of flour or sugar on the bathroom scale. Write how many pounds it weighs.",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Step on the bathroom scale. Write your weight to the nearest pound.",
-        "detail": "Stand very still and read the big number.",
+        "prompt": "Hold the can of food in one hand. It weighs about 1 pound. Hold the small toy in your other hand. Which one weighs about 1 pound? Write can or toy.",
         "response_lines": 1
        }
       ]
      },
-     "answers": []
+     "answers": [
+      {
+       "item_ref": "tasks.0",
+       "answer": "Any sensible guess is fine for the guess line. The second line should show the book's true length to the nearest inch."
+      },
+      {
+       "item_ref": "tasks.1",
+       "answer": "Any sensible guess is fine for the guess line. The second line should show the shoe's true length to the nearest inch."
+      },
+      {
+       "item_ref": "tasks.2",
+       "answer": "Any sensible guess is fine for the guess line. The second line should show the toy's true length to the nearest inch."
+      },
+      {
+       "item_ref": "tasks.3",
+       "answer": "Any sensible guess is fine for the guess line. The second line should show the chosen thing's true length to the nearest inch."
+      },
+      {
+       "item_ref": "tasks.4",
+       "answer": "A 3-inch line, labeled Pip."
+      },
+      {
+       "item_ref": "tasks.5",
+       "answer": "A 6-inch line, labeled Bellow."
+      },
+      {
+       "item_ref": "tasks.6",
+       "answer": "3"
+      },
+      {
+       "item_ref": "tasks.7",
+       "answer": "can"
+      }
+     ]
     },
     {
      "id": "wed-3",
      "kind": "doingCard",
      "data": {
       "label": "Go and do",
-      "text": "Frog jump! Put a piece of masking tape on the floor for a starting line. Squat down like a frog and jump as far as you can with both feet. Ask your grown-up to mark where your heels land. Measure from the line to your heels with the yardstick, to the nearest inch. Do three jumps. Which jump went the farthest? Tell your grown-up what frog body part helps a frog jump so far."
+      "text": "Three Frog Hops. Put a masking tape line on the floor. Stand with your toes on the line and squat down low like a frog. Make three big hops in a row — this is your best try. Mark where your heels stop with the small paper scrap. Measure from the tape line to the scrap to the nearest inch, and tell your grown-up your best jump. Then try to beat it! A grown green frog is only about 3 inches long, but a frog can leap many times longer than its own body. Can you?"
      },
      "answers": []
     }
@@ -443,57 +468,56 @@
   },
   {
    "day": "Thursday",
-   "title": "Almost a Frog",
+   "title": "Out of the Water",
    "standards": [
     "VA.SCIENCE.2.2.4.a",
     "VA.ENGLISH.2.2.ri.1.a"
    ],
    "materials": [
-    "a tiny paper scrap for the warm-up",
-    "a small piece of tape for the warm-up"
+    "a small mirror (a shiny spoon works too)"
    ],
    "worksheets": [
     {
      "id": "thu-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Almost a Frog",
-      "passage_title": "The Last Big Change",
-      "instructions": "Before reading: Put a tiny paper scrap on the table. Try to pick it up with one finger, without sliding it. Hard? Now press a small piece of tape on your fingertip and tap the scrap. Tell your grown-up what happened.",
-      "passage": "The big changes came fast. Lily is now a froglet. A froglet is a young frog with just a little tail left.\n\nHer tail got shorter and shorter. One day it was gone! Her body had soaked it up for food while her legs grew.\n\nSomething new grew inside her: lungs. Lungs take in air from the sky. Lily swam up and took a big breath at the top of the pond.\n\nHer eyes moved to the top of her head. Her mouth grew wide. Her tongue grew long and sticky.\n\nA fly landed on a leaf. Zap! Out shot Lily's tongue. The fly stuck to it. Yum.\n\nLily hopped out onto the shore. \"The pond was my whole world,\" she says. \"Now the shore is mine too!\"",
+      "title": "Out of the Water",
+      "passage_title": "A Froglet Climbs Up",
+      "instructions": "Before reading: Hold a small mirror, or the shiny back of a spoon, just under your nose. Breathe out slowly. See the little cloud on it? That cloud is air coming out of your lungs!",
+      "passage": "Pip here, with the biggest news of all. Deep inside my body, new lungs were growing. Lungs are the parts that take in air from the sky.\n\nAs my lungs grew, my gills began to close up. I did not need my gills anymore.\n\nOne sunny morning, I swam to the top. I popped my nose out of the water. I took my very first breath of air! It felt new and strange and wonderful.\n\nI was a froglet now. A froglet is a young frog with four legs and a short tail stub.\n\nI climbed out of the water onto a big green lily pad. Bellow was sitting there. Bellow is a big bullfrog who lives at Cattail Pond. He is about twice as long as I am! “Welcome to the sunshine, little froglet,” he said.\n\nThat lily pad is my favorite spot now. I sit in the sun. I breathe the sweet air. And I watch the sky, because something tasty might fly by.",
       "vocabulary": [
        {
-        "term": "froglet",
-        "definition": "a young frog with just a little tail left"
-       },
-       {
         "term": "lungs",
-        "definition": "the body part that takes in air from the sky"
+        "definition": "body parts that take in air from the sky"
        },
        {
-        "term": "shore",
-        "definition": "the land along the edge of the water"
+        "term": "froglet",
+        "definition": "a young frog with four legs and a short tail stub"
        },
        {
-        "term": "tongue",
-        "definition": "the long, sticky part in a frog's mouth"
+        "term": "lily pad",
+        "definition": "the big, flat leaf of a pond plant that floats like a little boat"
+       },
+       {
+        "term": "bullfrog",
+        "definition": "a very big kind of frog"
        }
       ],
       "questions": [
        {
-        "prompt": "What happened to Lily's tail?",
+        "prompt": "What is a froglet?",
         "response_lines": 1
        },
        {
-        "prompt": "What do lungs do?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "How does Lily catch a fly?",
+        "prompt": "What happened to Pip's gills when his lungs grew?",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: A grown frog falls into a deep bucket of water and cannot climb out. Why is this dangerous for her, when it was easy for her as a tadpole?",
+        "prompt": "Pip still had a short tail stub. What had his body been doing with his tail all those weeks?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: A fish in the pond calls up, 'I wish I could climb onto that sunny lily pad with you!' Why can the fish not come up and stay with Pip?",
         "response_lines": 0
        }
       ]
@@ -501,213 +525,89 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "It got shorter and shorter until it was gone."
+       "answer": "A young frog with four legs and a short tail stub."
       },
       {
        "item_ref": "questions.1",
-       "answer": "They take in air from the sky."
+       "answer": "They began to close up, because he did not need them anymore."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Her tongue zaps out and the fly sticks to it."
+       "answer": "Bit by bit, his body took the tail back inside and used it as food while he grew."
       },
       {
        "item_ref": "questions.3",
-       "answer": "A grown frog breathes with lungs. If she is trapped under water and cannot reach the top to breathe, she could drown. As a tadpole she had gills and could stay under water."
+       "answer": "Fish breathe with gills, so they need water; up in the air a fish cannot breathe and would dry out. Pip can stay up because his lungs take in air from the sky."
       }
      ]
     },
     {
      "id": "thu-2",
-     "kind": "causeEffectWorksheet",
-     "data": {
-      "title": "Why Did That Happen?",
-      "instructions": "Read each cause. Write the effect, what happened because of it. Use words from today's reading.",
-      "pairs": [
-       {
-        "cause": "Lily grew big, strong back legs.",
-        "effect": "",
-        "effect_lines": 2
-       },
-       {
-        "cause": "Lily grew lungs inside her body.",
-        "effect": "",
-        "effect_lines": 2
-       },
-       {
-        "cause": "Lily's tail got shorter and shorter.",
-        "effect": "",
-        "effect_lines": 2
-       },
-       {
-        "cause": "Lily's tongue is long and sticky.",
-        "effect": "",
-        "effect_lines": 2
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "pairs.0.effect",
-       "answer": "She could kick and swim fast through the pond."
-      },
-      {
-       "item_ref": "pairs.1.effect",
-       "answer": "She could swim up and take air at the top of the pond."
-      },
-      {
-       "item_ref": "pairs.2.effect",
-       "answer": "One day her tail was gone, and she was almost a frog."
-      },
-      {
-       "item_ref": "pairs.3.effect",
-       "answer": "Bugs stick to her tongue, and she eats them."
-      }
-     ]
-    },
-    {
-     "id": "thu-3",
      "kind": "tChartWorksheet",
      "data": {
-      "title": "Tadpole or Frog?",
-      "instructions": "Sort each word from the word bank. Write it in the column where it fits. Every word belongs in just one column.",
+      "title": "Two Pips: Tadpole and Froglet",
+      "instructions": "Read the words in the box. Write each word on a blank line in the column it tells about. Use each word once. Four words tell about Tadpole Pip, and four tell about Froglet Pip.",
       "columns": [
-       "Tadpole",
-       "Grown-up frog"
+       "Tadpole Pip",
+       "Froglet Pip"
       ],
       "row_count": 4,
       "word_bank": [
-       "hops with four legs",
-       "breathes with gills",
-       "eats bugs",
-       "has a long wiggly tail",
+       "hops with legs",
+       "long wiggly tail",
        "breathes with lungs",
-       "eats algae",
-       "climbs onto lily pads",
-       "lives only in the water"
+       "breathes with gills",
+       "looks like a small frog",
+       "tail is a stub",
+       "swims with a tail",
+       "looks like a little fish"
       ]
      },
      "answers": [
       {
        "item_ref": "columns.0",
-       "answer": "Breathes with gills; has a long wiggly tail; eats algae; lives only in the water."
+       "answer": "Tadpole Pip: breathes with gills, swims with a tail, long wiggly tail, looks like a little fish."
       },
       {
        "item_ref": "columns.1",
-       "answer": "Hops with four legs; eats bugs; breathes with lungs; climbs onto lily pads."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "day": "Friday",
-   "title": "Lily's Whole Story",
-   "standards": [
-    "VA.SCIENCE.2.2.4.a",
-    "VA.ENGLISH.2.2.w.1.a",
-    "VA.ENGLISH.2.2.ri.1.a"
-   ],
-   "materials": [],
-   "worksheets": [
-    {
-     "id": "fri-1",
-     "kind": "readingWorksheet",
-     "data": {
-      "title": "Lily's Whole Story",
-      "passage_title": "The Whole Story",
-      "instructions": "Before reading: Act out Lily's story with your body! Curl up small like an egg. Wiggle like a tadpole. Squat and kick like a tadpole with new legs. Then stand up and hop like a grown frog. Tell your grown-up the four things you just acted out.",
-      "passage": "Lily sits on her lily pad and tells her story to the little frogs of the pond.\n\n\"I began as a tiny egg in a jelly raft,\" she says. \"Then I hatched into a tadpole. I breathed with gills. I swam with my tail. I munched algae all day.\"\n\n\"Then my back legs grew, and my front legs too. My lungs grew. My tail went away. I climbed out of the water. At last I was a grown frog!\"\n\n\"One day I will lay my own eggs in this pond. Those eggs will be the start of a brand-new life cycle.\"\n\nA life cycle goes round and round. Each step is called a stage. The last stage is an adult, a full-grown animal.\n\nFrogs are not the only ones with a life cycle. A caterpillar grows into a butterfly. A puppy grows into a dog. Every animal grows and changes in its own way.\n\n\"And that,\" says Lily, \"is my whole story. For now!\"",
-      "vocabulary": [
-       {
-        "term": "life cycle",
-        "definition": "the steps an animal goes through as it grows"
-       },
-       {
-        "term": "stage",
-        "definition": "one step in a life cycle, like the egg stage or the tadpole stage"
-       },
-       {
-        "term": "adult",
-        "definition": "a full-grown animal"
-       }
-      ],
-      "questions": [
-       {
-        "prompt": "Name the stages of Lily's life in order.",
-        "response_lines": 2
-       },
-       {
-        "prompt": "What will Lily do one day to start the life cycle over again?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Name another animal in the story that changes as it grows.",
-        "response_lines": 1
-       },
-       {
-        "prompt": "LET'S DISCUSS: A puppy grows bigger every year, but it never grows gills or loses its tail. Why does a puppy's life cycle look so different from Lily's?",
-        "response_lines": 0
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "questions.0",
-       "answer": "Egg, tadpole, froglet, grown frog."
-      },
-      {
-       "item_ref": "questions.1",
-       "answer": "She will lay her own eggs in the pond."
-      },
-      {
-       "item_ref": "questions.2",
-       "answer": "A butterfly (a caterpillar grows into one) or a dog (a puppy grows into one)."
-      },
-      {
-       "item_ref": "questions.3",
-       "answer": "A puppy is born already shaped like a dog, so it just grows bigger. A tadpole must change its whole body: it grows legs, grows lungs and loses its tail."
+       "answer": "Froglet Pip: breathes with lungs, hops with legs, tail is a stub, looks like a small frog."
       }
      ]
     },
     {
-     "id": "fri-2",
+     "id": "thu-3",
      "kind": "sequencingWorksheet",
      "data": {
-      "title": "Put Lily's Life in Order",
-      "instructions": "Read all six steps. Then write the numbers 1 to 6 to tell Lily's life story in order, from egg to grown frog.",
-      "activity_name": "Lily's life cycle",
+      "title": "Order Pip's Life",
+      "instructions": "Read all five sentences. Write 1 in the box of the thing that happened first. Then write 2, 3, 4 and 5 in order.",
+      "activity_name": "Pip's life story",
       "steps": [
        {
-        "text": "The tail is gone. A little froglet climbs out of the water.",
-        "correct_order": 5
-       },
-       {
-        "text": "Thousands of eggs float in a jelly raft on the pond.",
-        "correct_order": 1
-       },
-       {
-        "text": "Lungs grow inside the tadpole. The tail gets shorter and shorter.",
+        "text": "Pip grew back legs first, then front legs, and his tail shrank.",
         "correct_order": 4
        },
        {
-        "text": "A grown frog hops on land and catches bugs with her sticky tongue.",
-        "correct_order": 6
+        "text": "In spring, Pip's mother laid hundreds and hundreds of eggs in soft jelly right on the pond water.",
+        "correct_order": 1
        },
        {
-        "text": "Back legs grow first. Then front legs grow.",
-        "correct_order": 3
+        "text": "Pip grew lungs and climbed out of the water onto a big green lily pad.",
+        "correct_order": 5
        },
        {
-        "text": "A tadpole hatches. It breathes with gills and swims with its tail.",
+        "text": "The sun warmed the jelly, and the eggs hatched.",
         "correct_order": 2
+       },
+       {
+        "text": "Tiny tadpole Pip swam with his long tail and breathed with gills.",
+        "correct_order": 3
        }
       ]
      },
      "answers": [
       {
        "item_ref": "steps.0",
-       "answer": "5"
+       "answer": "4"
       },
       {
        "item_ref": "steps.1",
@@ -715,19 +615,132 @@
       },
       {
        "item_ref": "steps.2",
-       "answer": "4"
+       "answer": "5"
       },
       {
        "item_ref": "steps.3",
-       "answer": "6"
+       "answer": "2"
       },
       {
        "item_ref": "steps.4",
        "answer": "3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "Pip Is a Grown Frog",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.ENGLISH.2.2.w.1.a",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "materials": [
+    "5 raisins or cereal O's as pretend bugs",
+    "a small plate"
+   ],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Pip Is a Grown Frog",
+      "passage_title": "Now I Am a Frog",
+      "instructions": "Before reading: Put 5 raisins or cereal O's on a small plate. They are your pretend bugs. Flick them off the plate one at a time with just your pointer finger, quick, like a frog's tongue flick. Count how many you catch. Then gobble up your bugs!",
+      "passage": "I am Pip, the grown green frog of Cattail Pond. I am about 3 inches long. My friend Bellow the bullfrog is about 6 inches long!\n\nMy days are easy now. I sit on my big lily pad. I keep my eyes open wide. I am watching for bugs.\n\nBuzz, buzz. A fly comes near. Quick as a flash, my tongue flicks out. My tongue is sticky, and the bug sticks to it. Zmp! One gulp and the fly is gone. Beetles and grasshoppers are on my menu too. When I was a tadpole, I ate soft pond plants. Now that I am grown, I eat bugs.\n\nI keep my skin wet. If it gets too dry, I hop into the pond for a good soak.\n\nSoon spring will come back to Cattail Pond. Mother frogs will come to the water. They will lay hundreds and hundreds of new jelly eggs. Some of those eggs will hatch into new tadpoles, just like I did.\n\nA frog's story goes around and around, like the seasons. Scientists call this circle a life cycle. And every spring, the circle starts over.",
+      "vocabulary": [
+       {
+        "term": "sticky",
+        "definition": "it grabs on and holds, like tape"
+       },
+       {
+        "term": "flick",
+        "definition": "to move with one quick, light snap"
+       },
+       {
+        "term": "soak",
+        "definition": "to sit in water and get very wet"
+       },
+       {
+        "term": "life cycle",
+        "definition": "the circle of changes an animal goes through as it grows up and has young"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Name two kinds of bugs grown-up Pip eats.",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Why does Pip hop into the pond for a soak?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Think back over Pip's whole week. Write the four stages of a frog's life cycle in order, from egg to grown frog.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: It is a very dry summer, and Cattail Pond is shrinking smaller and smaller. What trouble will Pip have, and what do you think he will do?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Any two of these: flies, beetles, grasshoppers."
       },
       {
-       "item_ref": "steps.5",
-       "answer": "2"
+       "item_ref": "questions.1",
+       "answer": "To keep his skin wet, because a frog's skin must not dry out."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Egg, tadpole, froglet, grown frog — and then new eggs in the spring."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "His skin would dry out and hurt him, because a frog must stay wet. He would stay in the last wet spot or mud, hide in the shade, or hop to a wetter place until the rain comes. Any answer that uses the idea that frogs need wet skin and water is great."
+      }
+     ]
+    },
+    {
+     "id": "fri-2",
+     "kind": "matchingWorksheet",
+     "data": {
+      "title": "Match Each Stage to What It Can Do",
+      "instructions": "Draw a line from each stage of a frog's life to the one thing that stage can do. Each stage gets one match.",
+      "left_items": [
+       "egg",
+       "tadpole",
+       "froglet",
+       "grown frog"
+      ],
+      "right_items": [
+       "swims with a long tail and breathes with gills",
+       "waits inside its soft jelly coat",
+       "hops on land and catches bugs with a sticky tongue",
+       "has four legs and a short tail stub"
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "left_items.0",
+       "answer": "waits inside its soft jelly coat"
+      },
+      {
+       "item_ref": "left_items.1",
+       "answer": "swims with a long tail and breathes with gills"
+      },
+      {
+       "item_ref": "left_items.2",
+       "answer": "has four legs and a short tail stub"
+      },
+      {
+       "item_ref": "left_items.3",
+       "answer": "hops on land and catches bugs with a sticky tongue"
       }
      ]
     },
@@ -735,48 +748,57 @@
      "id": "fri-3",
      "kind": "writingScaffoldWorksheet",
      "data": {
-      "title": "Lily's Story, In Order",
-      "instructions": "Finish each sentence to tell Lily's life story. Use the starter word that is already written for you. Then draw your favorite stage of Lily's life on the back of this page.",
-      "topic": "Lily's life, from egg to grown frog",
+      "title": "The Story of Pip's Life",
+      "instructions": "Tell Pip's whole life in order. Finish each sentence starter with your own words. Then turn the page over and draw your favorite part of Pip's story.",
+      "topic": "How a frog grows from egg to frog",
       "sections": [
        {
         "label": "First",
-        "starter": "First, Lily was ",
-        "lines": 2
+        "starter": "First, Pip was",
+        "lines": 1
        },
        {
         "label": "Then",
-        "starter": "Then, she hatched into a tadpole and ",
-        "lines": 2
+        "starter": "Then, the jelly eggs hatched and",
+        "lines": 1
        },
        {
         "label": "Next",
-        "starter": "Next, her legs grew and ",
-        "lines": 2
+        "starter": "Next, Pip grew",
+        "lines": 1
+       },
+       {
+        "label": "After that",
+        "starter": "After that, Pip climbed",
+        "lines": 1
        },
        {
         "label": "Now",
-        "starter": "Now, Lily is a grown frog and ",
-        "lines": 2
+        "starter": "Now, Pip is",
+        "lines": 1
        }
       ]
      },
      "answers": [
       {
        "item_ref": "sections.0",
-       "answer": "First, Lily was a tiny egg in a jelly raft on the pond."
+       "answer": "First, Pip was a tiny egg wrapped in soft jelly, floating on the pond water at Cattail Pond."
       },
       {
        "item_ref": "sections.1",
-       "answer": "Then, she hatched into a tadpole and swam with her tail and breathed with gills."
+       "answer": "Then, the jelly eggs hatched and tiny tadpole Pip swam with his long tail and breathed with gills."
       },
       {
        "item_ref": "sections.2",
-       "answer": "Next, her legs grew and her tail got shorter until it was gone."
+       "answer": "Next, Pip grew back legs first, then front legs, while his body slowly took his tail back inside as food."
       },
       {
        "item_ref": "sections.3",
-       "answer": "Now, Lily is a grown frog and she hops on land and catches bugs with her sticky tongue."
+       "answer": "After that, Pip climbed out of the water onto a big lily pad and breathed air with his new lungs."
+      },
+      {
+       "item_ref": "sections.4",
+       "answer": "Now, Pip is a grown green frog who catches bugs with his sticky tongue from his favorite lily pad."
       }
      ]
     }
@@ -788,97 +810,101 @@
    "id": "chk-1",
    "day": "Monday",
    "standard_id": "VA.SCIENCE.2.2.4.a",
-   "kind": "oral",
-   "prompt": "Ask: \"What is a life cycle, and what was Lily's very first stage?\"",
-   "pass_criteria": "Says a life cycle is the steps an animal grows through, and that Lily started as an egg."
+   "kind": "quiz",
+   "prompt": "Ask: 'Tell me two ways Pip's jelly eggs are different from a bird's eggs.'",
+   "pass_criteria": "Names one or two true differences: frog eggs are in soft jelly, not a hard shell, and they float in pond water, not in a nest on land."
   },
   {
    "id": "chk-2",
    "day": "Monday",
    "standard_id": "VA.ENGLISH.2.2.ri.1.a",
-   "kind": "review",
-   "prompt": "Have your child show you the egg raft in the dish. Ask: \"Why do the frog eggs float near the top of the pond?\"",
-   "pass_criteria": "Says the jelly around each egg holds them together and helps them float where the sun warms the water."
+   "kind": "oral",
+   "prompt": "Ask: 'Where does Pip live?' Then ask: 'Why do you think his mother laid her eggs in the water instead of on the grass?'",
+   "pass_criteria": "Says Cattail Pond, and gives a because-answer about the eggs needing to stay wet."
   },
   {
    "id": "chk-3",
    "day": "Tuesday",
    "standard_id": "VA.SCIENCE.2.2.4.a",
    "kind": "oral",
-   "prompt": "Ask: \"How did Lily breathe as a tadpole, and how did she swim?\"",
-   "pass_criteria": "Says she breathed with gills and swam by wiggling her tail."
+   "prompt": "Ask: 'What did tadpole Pip breathe with, and where was the air hiding?'",
+   "pass_criteria": "Says gills, and that the air was mixed all through the water where eyes cannot see it."
   },
   {
    "id": "chk-4",
    "day": "Tuesday",
    "standard_id": "VA.ENGLISH.2.2.ri.1.a",
-   "kind": "observation",
-   "prompt": "Look at the Draw and Label a Tadpole page together. Ask: \"Show me each part and tell me its job.\"",
-   "pass_criteria": "Points to the tail, gills and mouth and says what each one does."
+   "kind": "review",
+   "prompt": "Ask your child to tell Monday's egg page back to you in three sentences, then ask: 'What do you think those eggs turned into?'",
+   "pass_criteria": "Retells the egg part in order and makes a sensible guess about tadpoles hatching."
   },
   {
    "id": "chk-5",
    "day": "Wednesday",
    "standard_id": "VA.MATH.2.2.8",
    "kind": "activity",
-   "prompt": "Hand your child the ruler and one new object, like a spoon. Ask for a guess first, then have them measure it to the nearest inch.",
-   "pass_criteria": "Gives a sensible guess, then lines up the 0 mark with the end of the spoon and reads whole inches."
+   "prompt": "Hand over the ruler and any small object. Say: 'Guess how many inches, then measure to the nearest inch.'",
+   "pass_criteria": "Gives a guess first, then lines up the ruler and reads a whole number of inches close to the true length."
   },
   {
    "id": "chk-6",
    "day": "Wednesday",
    "standard_id": "VA.MATH.2.2.8",
-   "kind": "activity",
-   "prompt": "Have your child set the bag of flour or sugar on the bathroom scale and read the weight to the nearest pound.",
-   "pass_criteria": "Reads the number of pounds on the scale, about 5 for a 5 pound bag."
+   "kind": "observation",
+   "prompt": "After the Three Frog Hops card, watch how your child measures the best jump.",
+   "pass_criteria": "Lines up the end of the ruler with the tape line and names a whole number of inches for the jump."
   },
   {
    "id": "chk-7",
    "day": "Thursday",
    "standard_id": "VA.SCIENCE.2.2.4.a",
-   "kind": "oral",
-   "prompt": "Ask: \"What happened to Lily's tail, and what grew inside her so she could breathe air?\"",
-   "pass_criteria": "Says her tail got shorter until it was gone, and that lungs grew to take in air from the sky."
+   "kind": "quiz",
+   "prompt": "Ask: 'Which legs does a tadpole grow first, and what really happens to its tail?'",
+   "pass_criteria": "Says back legs first, and that the tail is slowly taken back inside the body and used as food, not dropped off."
   },
   {
    "id": "chk-8",
    "day": "Thursday",
    "standard_id": "VA.ENGLISH.2.2.ri.1.a",
-   "kind": "quiz",
-   "prompt": "Ask: \"In today's reading, what happened because Lily's tongue is sticky? And what happened because she grew lungs?\"",
-   "pass_criteria": "Says bugs stick to her tongue and she eats them, and that lungs let her breathe air at the top of the pond."
+   "kind": "oral",
+   "prompt": "Ask: 'When Pip's lungs grew, why didn't he need his gills anymore?'",
+   "pass_criteria": "Says his new lungs could breathe air from the sky, so he no longer needed to take air from the water."
   },
   {
    "id": "chk-9",
    "day": "Friday",
-   "standard_id": "VA.SCIENCE.2.2.4.a",
-   "kind": "oral",
-   "prompt": "Ask: \"Tell me Lily's whole story from the very start. Hold up one finger for each stage.\"",
-   "pass_criteria": "Retells egg, tadpole, then legs growing, then grown frog, in that order."
+   "standard_id": "VA.ENGLISH.2.2.w.1.a",
+   "kind": "review",
+   "prompt": "Ask your child to tell Pip's whole life out loud using First, Then, Next, After that and Now.",
+   "pass_criteria": "Tells five parts in order with the time words, from jelly egg to grown frog."
   },
   {
    "id": "chk-10",
    "day": "Friday",
-   "standard_id": "VA.ENGLISH.2.2.w.1.a",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
    "kind": "quiz",
-   "prompt": "Have your child read the finished Lily's Story, In Order page aloud to you.",
-   "pass_criteria": "Four sentences in order, each starting with its time word (First, Then, Next, Now), telling the egg, tadpole, leg-growing and frog stages."
+   "prompt": "Ask: 'Tell me the four stages of a frog's life cycle in order. What starts the circle again every spring?'",
+   "pass_criteria": "Says egg, tadpole, froglet, grown frog, and that mother frogs lay new jelly eggs in the water each spring."
   }
  ],
  "teacher_guide": {
-  "title": "Teacher Guide: Lily's Life in the Pond",
+  "title": "Teacher Guide: From Egg to Tadpole to Frog",
   "html_title": null,
   "meta": [
    [
-    "Time",
-    "About 45 to 50 minutes a day, five days"
+    "Narrator",
+    "Pip, a grown green frog from Cattail Pond"
+   ],
+   [
+    "For",
+    "{{student_name}}"
    ]
   ],
-  "arc": "Lily the pond frog tells her own life story in five parts: eggs in the jelly raft on Monday, a hatching tadpole on Tuesday, growing legs and measuring in inches and pounds on Wednesday, the tail shrinking, new lungs and a sticky tongue on Thursday, and the whole cycle retold in writing on Friday.",
+  "arc": "Pip tells his own life story in five steps across the week: jelly eggs on the spring water, a gilled tadpole with a long tail, back legs first with the tail taken back inside as food, a lunge for land with new lungs, and a grown bug-catching frog waiting for next spring's new eggs.",
   "days": [
    {
     "day": "Monday",
-    "title": "Eggs in the Pond",
+    "title": "Jelly Eggs in the Pond",
     "page_break_before": false,
     "blocks": [
      {
@@ -890,14 +916,14 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “This week we follow a life story told by a frog named Lily. She lives in a small pond, and she is going to tell us how she grew. First, let's make her pond.”",
-       "At the dish of water: “These little circles are our frog eggs. Tap the side of the dish. Do they drift together into one big raft?”",
-       "Before the reading: “As you read, look for what a life cycle is. And look for what was wrapped around each egg.”",
-       "Before the sort: “Say each word out loud. Ask yourself: does it grow, eat or move by itself? Then put it in Alive or Not alive.”"
+       "Start: “This week we are following a real frog named Pip. He lives at Cattail Pond, and he is going to tell us the story of his whole life. Today we start before he was even a frog.”",
+       "After the jelly squish: “Hold that soft, wobbly feeling in your mind. Something just as squishy wraps up every frog egg.”",
+       "Before the questions: “Look back in the story for your answers. The last one is a talk question. There is no one right answer, so tell me what you think and why.”",
+       "Before the drawing page: “Draw your pond scene first. Then read each clue, write the part's name on its line, and put its number on your drawing.”"
       ]
      },
      {
-      "heading": "Today (about 50 minutes)",
+      "heading": "Today (about 45 minutes)",
       "style": null,
       "paragraphs": []
      },
@@ -905,7 +931,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Egg raft warm-up (5 minutes), the Eggs in the Pond reading page (15), the Alive or Not Alive sort (10), the egg raft card (10). Cut the 10 paper circles before the lesson so the dish is ready."
+       "Jelly squish warm-up (5 minutes), the reading page (15), the Draw and Label the Jelly Eggs page (15), and the Pond Watch card (10, or save the walk for after lunch)."
       ]
      },
      {
@@ -917,8 +943,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Eggs in the Pond reading: 1. In the pond water. 2. The steps an animal goes through as it grows. 3. The jelly holds the eggs together in one raft and helps them float near the top, where the sun warms the water. Discuss: frog eggs hatch into tadpoles, which can only live in water; duck eggs hatch into ducklings, which walk and eat on land.",
-       "Alive or Not Alive sort. Alive: duck, lily pad, egg, frog. Not alive: rock, pond water, stick."
+       "Reading page, Meet Pip: 1. At Cattail Pond. 2. Any one true difference counts: frog eggs are wrapped in soft jelly instead of a hard shell, and they float in the pond instead of sitting in a nest on land. 3. The soft jelly and the pond water. 4. Talk question: the hot sun will dry the puddle up and the eggs will dry out, because frog eggs must stay wet to live.",
+       "Draw and Label the Jelly Eggs: 1 jelly, 2 egg, 3 water, 4 sun. Each clue names the part the number sticks to on the drawing.",
+       "Pond Watch card: no right answers. A count of living things and one good comparison is a win."
       ]
      },
      {
@@ -930,8 +957,8 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Many children say eggs are not alive because eggs do not move. Eggs come from living parents, they grow, and they turn into tadpoles, so they are alive.",
-       "Pond water is not a living thing, even though living things live in it. The water itself does not grow or eat. If your child argues the water is alive because it holds the tadpoles, praise the thinking, then sort it as Not alive."
+       "Children often picture all eggs as hard-shelled and nest-bound, like bird eggs, because those are the eggs they know. Point back to the story: frog eggs float in pond water wrapped in soft jelly, because they must stay wet to live.",
+       "Some children also find hundreds and hundreds of eggs hard to believe. It is real; laying a great many eggs is how the pond gets a next generation even when fish and birds eat eggs."
       ]
      },
      {
@@ -943,7 +970,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Add paper circles to the raft one at a time and count together. Then ask: “A mother frog lays thousands of eggs. Why so many?” (Some eggs get eaten by fish and birds, so laying many gives some a chance to grow up.)"
+       "On the pond walk, keep a finger count of each living thing, then make a quick tally on scrap paper at home. Ask which pond neighbors might eat frog eggs. Many do, and that is one reason a mother frog lays so many."
       ]
      },
      {
@@ -955,16 +982,16 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The duck question: duck eggs sit dry in a nest because ducklings can walk and swim soon after hatching. Frog eggs must stay wet because tadpoles hatch and live under water.",
-       "At the dish: real frog eggs sit in jelly that keeps them from washing away. Ask how the paper raft is like a real raft of eggs, and how it is different."
+       "Puddle eggs: the sun will dry the puddle up and the eggs will dry out, because frog eggs must stay wet. Ask why the big pond was a safer place to lay eggs than a tiny puddle.",
+       "Pond Watch: ask which living thing your child liked best, and which ones might lay their own eggs in the water, just like Pip's mother did."
       ]
      }
     ]
    },
    {
     "day": "Tuesday",
-    "title": "The Tadpole Hatches",
-    "page_break_before": false,
+    "title": "A Tadpole in the Water",
+    "page_break_before": true,
     "blocks": [
      {
       "heading": "What to say",
@@ -975,10 +1002,10 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Yesterday Lily was an egg floating in the raft. Today the egg wiggles. Something hatches, and it does not look like a frog yet.”",
-       "At the cup and straw: “Blow softly and make bubbles. Pushing air through water is hard work. Now blow on your hand. Easy! You need air, so you can't breathe under water. A tadpole's gills take in oxygen from the water instead.”",
-       "Before the drawing: “A tadpole looks like a tiny fish. Draw it big, and leave room for all three labels.”",
-       "Before the match: “Draw a line from each word to the job it does. Your labeled drawing can help you.”"
+       "Start: “Yesterday Pip was just an egg in jelly. Today his story moves. Let's find out what a brand-new tadpole can do.”",
+       "After the sugar stir: “You cannot see the sugar anymore, but you tasted it. Some things hide in water. Pip needed one of those hidden things.”",
+       "Before the Tadpole or Not? page: “One word in each row breaks Pip's story. Circle it, then tell me why it could never happen.”",
+       "Before the movement card: “On your feet! Move the second you hear the word, and freeze the second you hear heron.”"
       ]
      },
      {
@@ -990,7 +1017,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Bubble warm-up (5 minutes), the The Tadpole Hatches reading page (15), Draw and Label a Tadpole (10), the Match the Part to Its Job page (10)."
+       "Sugar-in-water warm-up (5), the reading page (15), the Tadpole or Not? page (10), and the Egg, Tadpole, Frog movement game (10)."
       ]
      },
      {
@@ -1002,9 +1029,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "The Tadpole Hatches reading: 1. She looked like a tiny fish, with a long wiggly tail and no legs. 2. Her gills. 3. Gills take in oxygen from the water, so a tadpole can stay under the water. Discuss: fish and tadpoles have gills that take in oxygen from the water; we have lungs that take air from the sky.",
-       "Draw and Label a Tadpole: 1 tail, 2 gills, 3 mouth.",
-       "Match the Part to Its Job: Tail — wiggles to swim; Gills — takes in oxygen from the water; Mouth — eats algae; Egg — the first stage of a frog's life; Jelly — keeps the eggs safe and together."
+       "Reading page, I Was a Tadpole: 1. A tiny tadpole that looked more like a little fish than a frog. 2. His gills took in the air that was mixed all through the water, so he never had to pop up to breathe. 3. Bugs is the best guess, with a reason like “grown frogs catch bugs with their tongues.” Accept any sensible guess with a reason. 4. Talk question: a tadpole cannot breathe on a wet towel, because its gills need water. The jar needs pond water, and the tadpole should go back to the pond.",
+       "Tadpole or Not?: row 1, lungs (a tadpole has gills and a long tail, but no lungs). Row 2, hops on land (a tadpole lives in the water and cannot hop yet). Row 3, the tail falls off (the tail is taken back inside the body and used as food; it does not drop off). Row 4, hard shell (frog eggs are wrapped in soft jelly; bird eggs have hard shells)."
       ]
      },
      {
@@ -1016,8 +1042,8 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Children often want to draw legs on the tadpole. Tadpoles have no legs at all. Legs are tomorrow's news.",
-       "Some children think gills blow bubbles, or that tadpoles drink the water to breathe. Say it simply: gills are small flaps that take in oxygen, a gas mixed into the water."
+       "Two gill slips: some children think a tadpole must pop to the surface for air, and others think gills grab bubbles. Go back to the sugar warm-up: the air a tadpole needs is mixed right into the water, and gills take it in underwater.",
+       "If your child circles “eats soft green plants” as the odd one out, hear the case first. Tadpoles really do eat pond plants, so the circle belongs on “hops on land,” but close reading deserves credit."
       ]
      },
      {
@@ -1029,7 +1055,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "If you have a fish tank or a book with fish pictures, look for the gill flaps on a fish's head. Ask: “How is a fish like a tadpole? How is it different?”"
+       "Wiggle across the floor like a tadpole, arms only, no legs. Then squat and hop back like a frog. Which was faster for your child, and which one wins for a frog?"
       ]
      },
      {
@@ -1041,16 +1067,16 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The bubble warm-up: people need air, and tadpoles get oxygen from the water with gills. This sets up Thursday, when Lily's gills are replaced by lungs. Ask your child which one felt easier.",
-       "The tadpole drawing: ask which part Lily would miss most if she lost it, the tail for swimming, the gills for breathing or the mouth for eating. Any answer is fine if the reason is good."
+       "The dry jar: gills need water with air mixed all through it, so a wet towel is not enough. The fix is a jar full of pond water, or better, a trip back to the pond.",
+       "In the movement game, ask why we freeze for heron, and let your child explain that a heron is a big bird that eats frogs and tadpoles."
       ]
      }
     ]
    },
    {
     "day": "Wednesday",
-    "title": "Legs Grow First",
-    "page_break_before": false,
+    "title": "Back Legs First",
+    "page_break_before": true,
     "blocks": [
      {
       "heading": "What to say",
@@ -1061,96 +1087,10 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Lily has been swimming for weeks. Today her legs start to grow, and we will measure like frog scientists.”",
-       "Before the warm-up: “Squat down like a frog and hop across the room. Count your hops out loud.”",
-       "Before the task page: “A scientist always guesses first. That guess is called an estimate. Hold each strip, then tell me your estimate before the ruler touches it.”",
-       "Before the frog jump: “Start behind the tape. Land on two feet. We will measure from the line to your heels with the yardstick.”"
-      ]
-     },
-     {
-      "heading": "Today (about 50 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Frog-hop warm-up (5 minutes), the Legs Grow First reading page (15), the measuring task page (15), the frog jump card (15). Cut the two paper strips before the lesson: one 3 inches long, one 6 inches long."
-      ]
-     },
-     {
-      "heading": "Answers",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Legs Grow First reading: 1. Her back legs. 2. A ruler, and they measure in inches. 3. She grew back legs and front legs, but her tail is still there. Discuss: a tadpole hatches with no legs, so the tail is the only way it can swim; a puppy is born with legs and walks.",
-       "Measuring task page: the tadpole strip measures 3 inches and the frog strip 6 inches, if you cut them to those lengths. The bag of flour or sugar should read about 5 pounds. Your child's own weight is whatever the scale shows; help read the nearest whole pound. Estimates are only guesses, so close counts as great.",
-       "Frog jump card: jump lengths vary. What matters is measuring each jump to the nearest inch and naming the longest one."
-      ]
-     },
-     {
-      "heading": "Watch for",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "misconception",
-      "paragraphs": [
-       "The most common ruler error is lining up the strip with the 1 instead of the 0. On many rulers the 0 mark sits a little in from the end, so show where the 0 is.",
-       "Watch for mixing up inches and pounds. A ruler finds inches, how long. A scale finds pounds, how heavy."
-      ]
-     },
-     {
-      "heading": "If there's time",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "extension",
-      "paragraphs": [
-       "Measure one more thing to the nearest inch, like a shoe or a favorite book, and weigh one more thing to the nearest pound, like a stack of books. Ask which number was a surprise."
-      ]
-     },
-     {
-      "heading": "Talk about it",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "discuss",
-      "paragraphs": [
-       "The frog jump: strong back legs are why frogs jump so far. Ask how the three jumps were different and which one went the farthest.",
-       "The puppy question: a puppy never changes its body shape, it just gets bigger. A tadpole changes almost everything about its body. That is the difference between just growing and changing stages."
-      ]
-     }
-    ]
-   },
-   {
-    "day": "Thursday",
-    "title": "Almost a Frog",
-    "page_break_before": false,
-    "blocks": [
-     {
-      "heading": "What to say",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "say",
-      "paragraphs": [
-       "Start: “Lily is almost a frog. Today her tail disappears, her lungs turn on, and she gets her best tool: a sticky tongue.”",
-       "At the paper scrap: “Try to pick it up with one finger. Now press the tape on your finger and tap the scrap. That tape is what a bug feels like on Lily's tongue.”",
-       "Before the cause page: “Each cause is the first half of the story. Your job is to write what happened because of it. You already know all four from the reading.”",
-       "Before the chart: “Sort each word bank word into the tadpole column or the grown frog column. Look back at the reading if you are not sure.”"
+       "Start: “Frogs grow their legs in a funny order. Today we find out which pair comes first, and what really happens to a tail.”",
+       "After the crayon measure: “You just did what scientists do: guess first, then check with a tool. Keep your ruler close, because today is our measuring day.”",
+       "Before the Measure at the Pond page: “Guess every time before you measure. A good guess is close, not perfect.”",
+       "Before the frog-hop card: “Squat low like a real frog and push with your whole legs. Then we will measure your best jump to the nearest inch.”"
       ]
      },
      {
@@ -1162,7 +1102,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Sticky-tape warm-up (5 minutes), the Almost a Frog reading page (15), Why Did That Happen? (10), Tadpole or Frog? (10)."
+       "Crayon warm-up (5), the reading page (15), the Measure at the Pond page (20), and the Three Frog Hops card (10)."
       ]
      },
      {
@@ -1174,9 +1114,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Almost a Frog reading: 1. It got shorter and shorter until it was gone. 2. They take in air from the sky. 3. Her tongue zaps out and the fly sticks to it. Discuss: a grown frog breathes with lungs, so if she is trapped under water and cannot reach the top, she could drown.",
-       "Why Did That Happen? 1. She could kick and swim fast. 2. She could swim up and take air at the top of the pond. 3. One day her tail was gone and she was almost a frog. 4. Bugs stick to her tongue, and she eats them. Accept any effect that makes sense with the reading.",
-       "Tadpole or Frog? Tadpole: breathes with gills; has a long wiggly tail; eats algae; lives only in the water. Grown-up frog: hops with four legs; eats bugs; breathes with lungs; climbs onto lily pads."
+       "Reading page, Growing Legs: 1. His back legs. 2. Many weeks, not a few days. 3. It shrank a little bit every day; his body took the tail back inside and used it as food while he grew. 4. Talk question: no, most tadpoles need weeks and weeks, and some need a whole summer. Back legs come first, and the tail shrinks a little more each day.",
+       "Measure at the Pond: tasks 1 to 4, any close guess counts, and the measured number should match the real thing to the nearest inch. Task 5, a 3-inch line labeled Pip. Task 6, a 6-inch line labeled Bellow. Task 7, 3, because 6 inches take away 3 inches leaves 3 inches. Task 8, the can is the one that weighs about 1 pound.",
+       "Three Frog Hops card: your child's own best jump, in whole inches."
       ]
      },
      {
@@ -1188,8 +1128,8 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Children often say the tail falls off. It does not. The body absorbs the tail and uses it for food while the legs finish growing.",
-       "Some children keep the tadpole's menu for the frog. Frogs eat bugs and other small creatures, not the algae tadpoles munch."
+       "Two old favorites show up today: that the tail falls off, and that the front legs come first. The story says back legs come first, and the body takes the tail back inside and uses it as food.",
+       "Watch the ruler work too. Children often start measuring from the 1 mark instead of the ruler's end, or from the middle of the object. Show how to line up the end of the ruler with the end of the thing."
       ]
      },
      {
@@ -1201,7 +1141,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Try the tape on other tiny scraps around the table. Then ask: “What would happen to Lily if her tongue were not sticky?”"
+       "Lay the 3-inch Pip line and the 6-inch Bellow line end to end. Ask: how many Pip-lengths make one Bellow? Then try drawing a 1-inch line with no ruler at all, and measure to see how close you got."
       ]
      },
      {
@@ -1213,16 +1153,16 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The bucket question: a trapped frog is in real trouble because lungs need air. Compare with tadpole Lily, who would have been happy in that same bucket.",
-       "The chart: ask your child to find the two biggest changes between the columns, how she breathes and how she moves. Those two changes are what make a frog a frog."
+       "Five-day tadpole: no. The change takes weeks and weeks, and some tadpoles take a whole summer. Tell your friend to watch for back legs first and a tail that shrinks a little each day.",
+       "Three Frog Hops: ask why squatting low made the jumps longer, and compare your child's best jump with Pip, who is only about 3 inches long."
       ]
      }
     ]
    },
    {
-    "day": "Friday",
-    "title": "Lily's Whole Story",
-    "page_break_before": false,
+    "day": "Thursday",
+    "title": "Out of the Water",
+    "page_break_before": true,
     "blocks": [
      {
       "heading": "What to say",
@@ -1233,14 +1173,14 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Today Lily finishes her story, and starts it all over again. You have read every part this week. Now you get to tell it yourself.”",
-       "Before the warm-up: “Be the egg. Now wiggle as a tadpole. Now grow your legs. Now hop, big grown frog! Tell me the four things you just acted out.”",
-       "Before the order page: “Read all six steps before you write anything. Then write the numbers to tell the story from egg to grown frog.”",
-       "Before the writing: “Finish each starter to tell Lily's story. One sentence in each box. Then draw your favorite stage on the back.”"
+       "Start: “Big news today. Pip has one more change to grow, and then he can leave the water for good.”",
+       "After the mirror breath: “That little cloud was air from your lungs. Lungs are the part that lets us live in the air. Guess what Pip grows next.”",
+       "Before the Two Pips page: “Read each word in the box and ask: could tadpole Pip do this, or only froglet Pip? Fill one column at a time if you like.”",
+       "Before the Order Pip's Life page: “Read all five sentences first. Then hunt for the very first thing that happened and give it number 1.”"
       ]
      },
      {
-      "heading": "Today (about 50 minutes)",
+      "heading": "Today (about 45 minutes)",
       "style": null,
       "paragraphs": []
      },
@@ -1248,7 +1188,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Act-it-out warm-up (5 minutes), the Lily's Whole Story reading page (10), Put Lily's Life in Order (10), the Lily's Story, In Order writing page and the drawing (25)."
+       "Mirror-breath warm-up (5), the reading page (15), the Two Pips chart (10), and the Order Pip's Life page (10)."
       ]
      },
      {
@@ -1260,9 +1200,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Lily's Whole Story reading: 1. Egg, tadpole, froglet, grown frog. 2. She will lay her own eggs in the pond. 3. A butterfly (a caterpillar grows into one) or a dog (a puppy grows into one). Discuss: a puppy is born shaped like a dog and just grows bigger; a tadpole changes its whole body, growing legs and lungs and losing its tail.",
-       "Put Lily's Life in Order: 1. Eggs float in the jelly raft. 2. The tadpole hatches. 3. Back legs grow, then front legs. 4. Lungs grow and the tail shrinks. 5. The froglet climbs out of the water. 6. The grown frog hops on land and catches bugs. On the printed page, the shuffled steps take the numbers 5, 1, 4, 6, 3, 2.",
-       "Lily's Story, In Order: a good page has four sentences in order, each finishing its starter, naming its stage and adding one real detail such as gills, the shrinking tail, lungs or the sticky tongue."
+       "Reading page, A Froglet Climbs Up: 1. A young frog with four legs and a short tail stub. 2. They began to close up, because he did not need them anymore. 3. Bit by bit, his body took the tail back inside and used it as food while he grew. 4. Talk question: fish breathe with gills and need water, so a fish on the lily pad cannot breathe and would dry out; Pip has lungs now, so air is just what he needs.",
+       "Two Pips chart: Tadpole Pip — breathes with gills, swims with a tail, long wiggly tail, looks like a little fish. Froglet Pip — breathes with lungs, hops with legs, tail is a stub, looks like a small frog.",
+       "Order Pip's Life: the boxes get 4, 1, 5, 2, 3. Read in order: eggs laid in jelly; the sun warms them and they hatch; tadpole Pip swims with tail and gills; back legs then front legs grow and the tail shrinks; Pip grows lungs and climbs out."
       ]
      },
      {
@@ -1274,8 +1214,8 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Watch for order slips on the sequencing page, such as front legs before back legs, or hopping onto land before the lungs grow. Have your child act the six steps out with their body to feel the order.",
-       "If the writing is a struggle, let your child dictate the four sentences and copy just the last one. The goal is a story told in order, not a page of handwriting."
+       "Some children think a froglet is a different animal from the tadpole. Hold up the Order Pip's Life page: it is one animal moving through its stages.",
+       "Others think a fish could follow Pip onto the lily pad. Fish breathe with gills and need water, while grown frogs have lungs for air. A visit to an aquarium or a fish bowl makes this stick."
       ]
      },
      {
@@ -1287,7 +1227,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Fold a piece of scrap paper into four boxes and have your child draw one stage per box, in order, for a pond comic strip. Then have them read it aloud like a storyteller."
+       "Move one small toy across the floor through all of Pip's stages: curl it up as an egg, swim it as a tadpole, kick out its four legs, then hop it onto a paper lily pad. Let your child be the sports announcer and call the race."
       ]
      },
      {
@@ -1299,8 +1239,94 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask which stage your child would rather be, tadpole or grown frog, and why. Any answer counts if it uses a real fact from the week.",
-       "Close the week with Lily's big idea: every animal has a life cycle, and the frog's changes are some of the biggest of all."
+       "The fish cannot climb up and stay, because fish breathe with gills and need water; up in the air a fish cannot breathe and would dry out. Pip can stay up because his lungs take in air from the sky.",
+       "On the Order Pip's Life page, ask which step took the longest. Growing legs took weeks and weeks, while the climb out happened in one sunny morning."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "Pip Is a Grown Frog",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Today we finish Pip's story, and then we find out that his story never really ends.”",
+       "After the tongue flick: “That fast flick is just how a frog hunts. Now let's read about Pip's hunting day.”",
+       "Before the matching page: “Each stage of a frog's life can do one special thing. Match each stage to its one thing.”",
+       "Before the writing page: “Now you are the author. Finish each starter so your page tells Pip's whole life in order. When the words are done, turn the page over and draw your favorite part.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Tongue-flick warm-up (5), the reading page (15), the Match Each Stage page (10), and the The Story of Pip's Life page (15)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Reading page, Now I Am a Frog: 1. Any two of flies, beetles, grasshoppers. 2. To keep his skin wet, because a frog's skin must not dry out. 3. Egg, tadpole, froglet, grown frog. 4. Talk question: his skin would dry out and hurt, so he would stay in the last wet mud or shade, or hop to a wetter place until the rain comes.",
+       "Match Each Stage: egg waits inside its soft jelly coat; tadpole swims with a long tail and breathes with gills; froglet has four legs and a short tail stub; grown frog hops on land and catches bugs with its sticky tongue.",
+       "The Story of Pip's Life: no single right answer. A strong page gives the four stages in order, one sentence for each time word, and a back-of-the-page drawing of one moment from the story."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Children may think the life cycle stops when the frog is grown. Show them the end of the story: grown frogs lay hundreds and hundreds of new eggs every spring, so the circle keeps turning.",
+       "Keep the wet-skin idea in front of them too: some children think a frog could live anywhere, like a toad on dry rocks. Pip must stay near water to keep his skin wet."
+      ]
+     },
+     {
+      "heading": "If there's time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Start a pond journal this weekend if you can visit real water, and draw what you see on each visit. Or ask which other animals grow up in water; toads, fish and young dragonflies all do."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Dry summer: Pip's skin would dry out and hurt, because a frog must stay wet. He would stay in the last wet mud or shade, or hop to a wetter spot until the rain comes.",
+       "Then ask your child to name the four stages of the life cycle cycle on their fingers, and point out another circle: a seed that grows into a plant that makes new seeds."
       ]
      }
     ]
@@ -1310,12 +1336,12 @@
    "heading": "By Friday, your child can",
    "intro": "Use the prep sheet checks to see where things stand. Most children have these down by the end of the week:",
    "items": [
-    "Say that a life cycle is the steps an animal goes through as it grows, and name the frog's stages in order: egg, tadpole, froglet, grown frog.",
-    "Tell how a tadpole breathes and swims, with gills and a tail, and how a frog breathes and moves, with lungs and legs.",
-    "Explain the big changes from tadpole to frog: back legs first, lungs for air, the tail shrinking away, and a sticky tongue for bugs.",
-    "Estimate and measure length to the nearest inch with a ruler, and read weight to the nearest pound on a scale.",
-    "Answer who, what, where, when, how and why questions about a short text.",
-    "Retell a short sequence with time-order words like first, then, next and now."
+    "Tell the four stages of a frog's life cycle in order: egg, tadpole, froglet, grown frog.",
+    "Say what a tadpole uses to breathe and move (gills and a tail) and what a grown frog uses (lungs and legs).",
+    "Explain that frog eggs are laid in water in soft jelly, because they must stay wet.",
+    "Say that back legs grow first, and that the tail is slowly taken back into the body and used as food.",
+    "Guess and then measure a length to the nearest inch, and feel out a weight of about one pound.",
+    "Recount Pip's whole story with time words such as first, then, next, after that and now."
    ],
    "closing": "Mark anything shaky in your check-in, and next week will come back to it."
   }
