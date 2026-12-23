@@ -2,19 +2,32 @@
 
 from __future__ import annotations
 
-from typing import Callable
+from typing import Annotated, Callable, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 from weekdoc import HOSTED_KINDS, is_page
 
 from .catalog import MENU_HIDDEN
 from .gate import DAYS, MAX_PAGES_PER_DAY, MIN_PAGES_PER_DAY
+
+Line = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=300)]
+RespondsBy = Literal[
+    "writes words",
+    "writes numbers",
+    "circles or marks",
+    "draws",
+    "cuts and sorts",
+    "says aloud",
+    "does off the page",
+]
 
 
 class PlanWorksheet(BaseModel):
     id: str
     kind: str
     focus: str = Field(min_length=3)
+    responds_by: RespondsBy  # how the child answers on this page
+    fills: Line  # what fills most of the page, with counts ("6 word problems, 2 lines each")
 
     @model_validator(mode="after")
     def _kind_exists(self) -> "PlanWorksheet":
@@ -30,10 +43,27 @@ class PlanDay(BaseModel):
     worksheets: list[PlanWorksheet]
 
 
+class StoryFact(BaseModel):
+    """A name, number, price, size, time or place the story uses on more than one page."""
+
+    fact: Line
+    value: Line
+
+
+class WatchFact(BaseModel):
+    """Something children's sources often get wrong about the topic, and the right version."""
+
+    wrong: Line
+    right: Line
+
+
 class WeekPlan(BaseModel):
     narrator: str = Field(min_length=1)
     arc: str = Field(min_length=1)
     days: list[PlanDay]
+    # Pinned before any page is written, so later pages agree and repeated mistakes are named.
+    story_facts: list[StoryFact] = Field(max_length=30)
+    watch_facts: list[WatchFact] = Field(min_length=3, max_length=5)
 
     @model_validator(mode="after")
     def _shape(self) -> "WeekPlan":
@@ -51,6 +81,9 @@ class WeekPlan(BaseModel):
         ids = [w.id for d in self.days for w in d.worksheets]
         if len(set(ids)) != len(ids):
             raise ValueError("worksheet ids must be unique across the week")
+        facts = [f.fact.casefold() for f in self.story_facts]
+        if len(set(facts)) != len(facts):
+            raise ValueError("each story fact appears once in story_facts, with one value")
         return self
 
     def kinds(self) -> list[str]:

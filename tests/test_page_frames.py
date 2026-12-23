@@ -96,11 +96,24 @@ def test_the_plan_keeps_two_or_three_pages_a_day_and_no_hidden_kinds():
     WeekPlan.model_validate(good_plan())
     plan = good_plan()
     plan["days"][0]["worksheets"] += [
-        {"id": "mon-3", "kind": "doingCard", "focus": "hop and measure"},
+        {
+            "id": "mon-3",
+            "kind": "doingCard",
+            "focus": "hop and measure",
+            "responds_by": "does off the page",
+            "fills": "one hopping activity",
+        },
     ]
     WeekPlan.model_validate(plan)  # a card is not a page
     plan["days"][0]["worksheets"] += [
-        {"id": f"mon-{i}", "kind": "taskList", "focus": "measure"} for i in (4, 5)
+        {
+            "id": f"mon-{i}",
+            "kind": "taskList",
+            "focus": "measure",
+            "responds_by": "writes numbers",
+            "fills": "5 measuring tasks",
+        }
+        for i in (4, 5)
     ]
     with pytest.raises(ValidationError, match="Monday has 4 printed page"):
         WeekPlan.model_validate(plan)
