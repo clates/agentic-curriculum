@@ -591,7 +591,7 @@
      "data": {
       "title": "Pip's Picture Graph",
       "instructions": "Each little bird picture stands for one real bird. Count the pictures in each row. Then answer the questions.",
-      "symbol": "🐦",
+      "symbol": "●",
       "per_symbol": 1,
       "unit_label": "birds",
       "unit_singular": "bird",
@@ -884,7 +884,8 @@
         }
        ],
        "closing_options": [
-        "Your friend,"
+        "Your friend,",
+        "Love,"
        ],
        "signature_line": true
       },

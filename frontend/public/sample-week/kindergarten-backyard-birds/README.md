@@ -7,21 +7,21 @@ graphs (math), and first sounds (reading). The narrator is Pip, a chickadee.
 | File | What it is |
 |---|---|
 | `week.json` | The week as data, as the author model wrote it, with the edits in `EDITS.md` |
-| `pages.html` | The child's pages (13 sheets; each hands-on card prints at the foot of a page) |
+| `pages.html` | The child's pages (14 sheets; each hands-on card prints at the foot of a page) |
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
 | `EDITS.md` | Every change made after the model wrote the week |
 
 ## How it was made
 
-Written on 21 December 2026 by the app's own author step (`python -m authoring`, prompt version
-`2026-12-21.2`, hash `a8dedb86b06108ea`), with no model override. The run record names the model
-as `z-ai/glm-5.3`, the app's live author model. Then it was reviewed against the checklist in
-the front-page hand-off. Every change after generation is listed in [EDITS.md](EDITS.md); the
-unedited week is the first version of `week.json` in this folder's git history. The three pages
-are printed from `week.json` by the live renderer with
-`venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py` fails if
-they drift from a fresh render.
+Written on 23 December 2026 by the app's own author step (`python -m authoring`, prompt version
+`2026-12-23.6`, hash `d663c8b741ee0c37`), with no model override, the page check and the
+second-model review on. The run record names the model as `z-ai/glm-5.3`, the app's live author
+model. Then it was reviewed against the checklist in the front-page hand-off. Every change after
+generation is listed in [EDITS.md](EDITS.md); the unedited week is the version of `week.json`
+committed just before the edits. The three pages are printed from `week.json` by the live
+renderer with `venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py`
+fails if they drift from a fresh render.
 
 ```bash
 cd src
@@ -37,24 +37,27 @@ The child is made up. `child.json` held only the allowlisted fields:
 
 | | |
 |---|---|
-| Runs | Two runs. This is the second. The first ($0.15) gave the narrator a muddled home (sleeping "in the leaves" but nesting in a hole his parents found) and asked children to put out yarn for nesting, which can tangle birds |
-| This run | $0.14 on OpenRouter, 18 minutes, no repairs |
-| Gate | `completeness_problems`: none, against `standards_data/va_standards.json` |
-| Printed | 13 child's sheets. Before the hands-on cards moved onto pages (23 December 2026) each page was one Letter sheet in Chromium's print preview (after edit 1); not checked again since; the teacher guide and prep sheet run over several pages |
+| Runs | One run with prompt `2026-12-23.6`. Earlier versions of this sample came from prompt `2026-12-21.2` |
+| This run | $0.23 on OpenRouter ($0.19 writing, $0.03 review), 18 minutes, 3 repairs: one empty note block, and twice Friday's letter page running past one Letter sheet, both caught by the page check |
+| Gate | `completeness_problems`: none |
+| Page check | Ran. 14 sheets, each on one Letter page (27% to 80% full). Warning: Wednesday's "The Hiding Numbers" fills 27% of its sheet |
+| Review | Ran, no errors. Five page-review notes, all "worth a look": no cut lines on the word tiles, no glue spaces, no answer lines on Tuesday's discussion question (by design), a "sunflower" tile it then judged readable, and the letter's single closing (edit 2). No fact findings |
+| Printed | 14 child's sheets, each one Letter sheet in Chromium's print preview; the teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
 
 ## Fact check
 
-Checked on 21 December 2026.
+Checked on 23 December 2026.
 
 | Claim | Status | Source |
 |---|---|---|
 | Living things need food, water, shelter, air and space | Correct | VA standard K.7.a wording |
-| A chickadee is a small bird with a black cap; its call is "chick-a-dee-dee-dee" | Correct | Audubon Guide to North American Birds, Black-capped Chickadee |
-| Chickadees eat seeds and bugs, and drink from puddles | Correct | Audubon guide; All About Birds (Cornell Lab), Black-capped Chickadee |
-| A chickadee holds a seed with its foot | Correct | All About Birds: chickadees hold seeds with their feet and hammer them open |
-| Pip sleeps in a bush or a tree; nests are mostly for eggs and babies (guide) | Correct | All About Birds: chickadees roost in cavities or dense vegetation; nests are built for breeding |
-| Cardinals, blue jays, sparrows and chickadees visit seed feeders; sparrows often come several at a time | Correct | Audubon guide entries for each species (seed eaters; house sparrows feed in flocks) |
-| A shallow water dish (an inch or two) is safer for small birds; a heated birdbath or fresh water helps in a freeze | Correct | Common bird-bath guidance (Audubon, winter bird care) |
-| "Chickadee" starts with /ch/ (c and h); "cardinal" starts with /k/ (the letter c); robin /r/, sparrow /s/, blue jay /b/ | Correct | VA standard K.ffr.3.b; standard letter-sound correspondences |
-| Counting, ten-frame and graph answers | Correct | Checked by hand: 5 seeds; 11 after ten; 20; 3 + 2 = 5 scoops; 5, 6, 10; 1 + 2 = 3 birds; graph 6 sparrows, most sparrows, fewest blue jays, 4 + 3 = 7 |
+| A black-capped chickadee has a black cap, a black bib and white cheeks | Correct | All About Birds (Cornell Lab), Black-capped Chickadee |
+| Chickadees eat seeds, berries, insects and spiders, and stay all winter | Correct | All About Birds: insects, spiders, seeds and berries; a year-round resident |
+| A chickadee holds a seed with its feet and hammers it open with its bill, often after flying off to a branch | Correct | All About Birds: chickadees take one seed to a perch and hammer it open |
+| Grown-up birds don't sleep in nests; nests are for eggs and babies; Pip puffs up her feathers at night | Correct | All About Birds: chickadees roost in dense vegetation or cavities and fluff their feathers against the cold; nests are built for breeding |
+| Sparrows, cardinals, chickadees and doves come to a backyard feeder | Correct | Audubon guide entries (seed eaters; mourning doves feed on the ground under feeders) |
+| Bread fills birds up but isn't good food for them; a shallow dish suits small birds; refill a frozen dish | Correct | Common backyard-bird guidance (Audubon, RSPB) |
+| Most backyard birds have a weak sense of smell and keep caring for a chick a person touched (guide) | Correct | All About Birds and Audubon on the "touched baby bird" myth |
+| First sounds: bird /b/, sunflower /s/, water /w/, nest /n/, tree /t/, feathers /f/ | Correct | VA standard K.ffr.3.b; standard letter-sound correspondences |
+| Counting, ten-frame and graph answers | Correct | Checked by hand: 5, 7, 9, 8 seeds; hidden numbers 2, 3, 7, 8, 11, 14, 16, 19; graph 6 sparrows, 4 cardinals, most sparrows, fewest doves, 6 + 4 + 3 + 2 = 15 |
