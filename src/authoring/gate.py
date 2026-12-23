@@ -107,6 +107,13 @@ def _worksheet_problems(day: str, ws: Any) -> list[str]:
             )
     if ws.kind == "readClockWorksheet":
         out += _clock_problems(where, ws.data, answers)
+    if ws.kind == "labeledDiagramWorksheet":
+        bare = [str(lb.get("number")) for lb in ws.data.get("labels", []) if not lb.get("hint")]
+        if bare:
+            out.append(
+                f"{where}: labels {', '.join(bare)} have no hint. The child draws the picture, so "
+                'each numbered line needs a clue saying which part it names ("wiggles to swim")'
+            )
     for ref, ans in answers.items():
         m = re.fullmatch(r"problems\.(\d+)", ref)
         if m:

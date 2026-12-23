@@ -40,7 +40,7 @@
  "letterWorksheet": "A letter to read and/or a reply frame, with optional envelope.",
  "sequencingWorksheet": "Put written steps in the correct order.",
  "fillInBlankWorksheet": "Sentences with blanks and a word bank.",
- "labeledDiagramWorksheet": "Numbered framed diagram box to label; child draws or glues the picture.",
+ "labeledDiagramWorksheet": "An empty box the child draws a picture in, then numbered lines, each with a clue (the label's hint) for one part. The child writes the part's name on the line and the number on the drawing. It prints no picture. Every label needs a hint.",
  "vennDiagramWorksheet": "Two-circle Venn diagram to compare and contrast.",
  "storyMapWorksheet": "Story-map graphic organizer with fields to fill.",
  "shapeIdWorksheet": "Shape identification in five modes: gallery, attributes, pattern, sort, mirror_match.",

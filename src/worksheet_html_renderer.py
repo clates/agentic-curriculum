@@ -2757,6 +2757,9 @@ _LD_CSS = """\
   .ld-label-number { font-weight: bold; flex: 0 0 18px; text-align: right; }
   .ld-label-blank { flex: 1; border-bottom: 1.5px solid #777; height: 22px; }
   .ld-label-answer { color: #c81e1e; font-weight: bold; }
+  .ld-diagram.ld-draw { min-height: 4in; }
+  .ld-draw-how { font-size: 10.5pt; margin: 0 0 4px; }
+  .ld-label-clue { flex: 0 1 auto; color: #555; font-size: 10pt; }
 </style>"""
 
 # Constants
@@ -3569,9 +3572,15 @@ def _diagram_html(labels: list[dict], image_path: str | None, primary: str) -> s
     return f'<div class="ld-diagram">{inner}{"".join(dots)}' f"</div>"
 
 
-def _word_bank_html(labels: list[dict], primary: str, light: str) -> str:
-    """Shuffled tile bank of the label answers (plus optional hints)."""
-    tiles = [{"answer": lbl.get("answer", ""), "hint": lbl.get("hint")} for lbl in labels]
+def _word_bank_html(labels: list[dict], primary: str, light: str, hints: bool = True) -> str:
+    """Shuffled tile bank of the label answers (plus optional hints).
+
+    ``hints=False`` prints the words alone: on a drawing page the clues sit on the numbered
+    lines, so a tile that carried its own clue would give the answer away."""
+    tiles = [
+        {"answer": lbl.get("answer", ""), "hint": lbl.get("hint") if hints else None}
+        for lbl in labels
+    ]
     random.shuffle(tiles)
 
     tile_html = "".join(
@@ -3590,17 +3599,22 @@ def _word_bank_html(labels: list[dict], primary: str, light: str) -> str:
     )
 
 
-def _label_slot(label: dict, show_answers: bool) -> str:
-    """One numbered slot: '3. ______________' or the answer in answer mode."""
+def _label_slot(label: dict, show_answers: bool, clue: bool = False) -> str:
+    """One numbered slot: '3. ______________' or the answer in answer mode.
+
+    ``clue=True`` prints the label's hint before the blank ('1. wiggles to swim: ______'), so the
+    number means one part whatever way the child drew the picture."""
     number = _h(label.get("number", ""))
     if show_answers:
         body = f'<span class="ld-label-answer">{_h(label.get("answer", ""))}</span>'
     else:
         body = '<span class="ld-label-blank"></span>'
+    hint = label.get("hint")
+    clue_html = f'<span class="ld-label-clue">{_h(hint)}:</span>' if clue and hint else ""
     return (
         f'<div class="ld-label-slot">'
         f'<span class="ld-label-number">{number}.</span>'
-        f"{body}</div>"
+        f"{clue_html}{body}</div>"
     )
 
 
@@ -3614,9 +3628,20 @@ def _render_labeled_diagram(data: dict, primary: str, light: str) -> str:
 
     dh = _opt_day_header(data, title, primary)
 
-    diagram = _diagram_html(labels, image_path, primary)
-    bank = _word_bank_html(labels, primary, light) if word_bank else ""
-    slots = "".join(_label_slot(lbl, show_answers) for lbl in labels)
+    if image_path:
+        diagram = _diagram_html(labels, image_path, primary)
+        how = ""
+    else:
+        # No picture: the child draws it. Numbers printed at fixed spots in an empty box would
+        # point at nothing (and at the wrong part when the drawing faces the other way), so the
+        # box stays empty and each number is defined by its clue on the line below.
+        diagram = '<div class="ld-diagram ld-draw"></div>'
+        how = (
+            '<div class="ld-draw-how">Write each number on your drawing, next to the part '
+            "its clue tells about.</div>"
+        )
+    bank = _word_bank_html(labels, primary, light, hints=bool(image_path)) if word_bank else ""
+    slots = "".join(_label_slot(lbl, show_answers, clue=not image_path) for lbl in labels)
     labels_html = f'<div class="ld-labels">{slots}</div>' if slots else ""
 
     instructions = _h(data.get("instructions", "Label each part of the diagram."))
@@ -3629,6 +3654,7 @@ def _render_labeled_diagram(data: dict, primary: str, light: str) -> str:
   <span>Date:&nbsp;&nbsp;_______________</span>
 </div>
 <div class="ld-instructions">{instructions}</div>
+{how}
 {diagram}
 {bank}
 {labels_html}

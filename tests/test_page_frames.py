@@ -108,3 +108,26 @@ def test_the_plan_keeps_two_or_three_pages_a_day_and_no_hidden_kinds():
     plan["days"][0]["worksheets"][1]["kind"] = "heartBar"
     with pytest.raises(ValidationError, match="not in the kind menu"):
         WeekPlan.model_validate(plan)
+
+
+def test_the_gate_wants_a_clue_on_every_line_of_a_drawing_page():
+    w = good_week()
+    w["days"][0]["worksheets"].append(
+        {
+            "id": "mon-9",
+            "kind": "labeledDiagramWorksheet",
+            "data": {
+                "title": "Draw a Tadpole",
+                "labels": [
+                    {"number": 1, "answer": "tail", "hint": "wiggles to swim"},
+                    {"number": 2, "answer": "gills"},
+                ],
+            },
+            "answers": [
+                {"item_ref": "labels.0", "answer": "tail"},
+                {"item_ref": "labels.1", "answer": "gills"},
+            ],
+        }
+    )
+    problems = completeness_problems(WeekDoc.model_validate(w), allowed_standards=set(STANDARDS))
+    assert any("labels 2 have no hint" in p for p in problems)
