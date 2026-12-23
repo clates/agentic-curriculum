@@ -8,22 +8,22 @@ standards data has no Virginia grade 4 English standards yet.
 
 | File | What it is |
 |---|---|
-| `week.json` | The week as data, as the author model wrote it, with the edit in `EDITS.md` |
-| `pages.html` | The child's pages (13 sheets; each hands-on card prints at the foot of a page) |
+| `week.json` | The week as data, as the author model wrote it, with the edits in `EDITS.md` |
+| `pages.html` | The child's pages (15 sheets; each hands-on card prints at the foot of a page) |
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
 | `EDITS.md` | Every change made after the model wrote the week |
 
 ## How it was made
 
-Written on 21 December 2026 by the app's own author step (`python -m authoring`, prompt version
-`2026-12-21.2`, hash `a8dedb86b06108ea`), with no model override. The run record names the model
-as `z-ai/glm-5.3`, the app's live author model. Then it was reviewed against the checklist in
-the front-page hand-off. Every change after generation is listed in [EDITS.md](EDITS.md); the
-unedited week is the first version of `week.json` in this folder's git history. The three pages
-are printed from `week.json` by the live renderer with
-`venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py` fails if
-they drift from a fresh render.
+Written on 23 December 2026 by the app's own author step (`python -m authoring`, prompt version
+`2026-12-23.6`, hash `d663c8b741ee0c37`), with no model override, the page check and the
+second-model review on. The run record names the model as `z-ai/glm-5.3`, the app's live author
+model. Then it was reviewed against the checklist in the front-page hand-off. Every change after
+generation is listed in [EDITS.md](EDITS.md); the unedited week is the version of `week.json`
+committed just before the edits. The three pages are printed from `week.json` by the live
+renderer with `venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py`
+fails if they drift from a fresh render.
 
 ```bash
 cd src
@@ -39,28 +39,30 @@ The child is made up. `child.json` held only the allowlisted fields:
 
 | | |
 |---|---|
-| Runs | Two runs. This is the first. Both were sound; this one needed only one edit (who watches the Moon), and the second ran out of output tokens on its first try and cost $0.98 |
-| This run | $0.16 on OpenRouter, 10 minutes, no repairs |
-| Gate | `completeness_problems`: none, against `standards_data/va_standards.json` |
-| Printed | 13 child's sheets. Before the hands-on cards moved onto pages (23 December 2026) each page was one Letter sheet in Chromium's print preview; not checked again since; the teacher guide and prep sheet run over several pages |
+| Runs | One run with prompt `2026-12-23.6`. Earlier versions of this sample came from prompt `2026-12-21.2` |
+| This run | $0.23 on OpenRouter ($0.19 writing, $0.04 review), 17 minutes, 2 repairs: a table figure the renderer doesn't have, and Wednesday's reading over the 360-word limit |
+| Gate | `completeness_problems`: none |
+| Page check | Ran. 15 sheets, each on one Letter page (29% to 98% full). Warnings: Monday's "Tick What Is True" (30%), Tuesday's "How Much of the Moon Is Lit?" (29%) and Thursday's "Compare the Supply Loads" (34%) are mostly empty |
+| Review | Ran, no errors, no fact findings. One page-review note, "blocks the child": the fraction circles have no line to write each fraction on. That is how the renderer draws fraction circles; the child writes under each caption |
+| Printed | 15 child's sheets, each one Letter sheet in Chromium's print preview; the teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
 
 ## Fact check
 
-Checked on 21 December 2026.
+Checked on 23 December 2026.
 
 | Claim | Status | Source |
 |---|---|---|
-| The Sun is a star, a huge ball of very hot gas that makes its own light and heat; about a million Earths could fit inside it | Correct | NASA Science, "Sun Facts" (about 1.3 million Earths by volume) |
-| The Sun, Earth and Moon all formed about 4.5 billion years ago | Correct | NASA Science: Sun about 4.6 billion years, Moon about 4.5 billion |
-| The Moon is about one-fourth as wide as Earth, made of rock and dust, with craters, no air and no liquid water | Correct | NASA Science, "Moon Facts" (radius 1,740 km against 6,371 km; a thin exosphere) |
-| There is ice in craters near the Moon's poles that never see sunlight | Correct | NASA "Moon Facts": "high concentrations of ice water in the permanently shadowed regions of the lunar poles" |
-| The Moon orbits Earth about once a month; Earth orbits the Sun once a year | Correct | NASA Science |
-| The Moon reflects sunlight; half is always lit; four major phases about a week apart; first quarter lit on the right, third on the left (seen from Virginia) | Correct | NASA Science, "Moon Phases" |
-| The Moon's phases are watched from a window at the base on the Moon | **Was wrong, fixed** (edit 1) | Phases are seen from Earth; the watcher is now at Mission Control on Earth |
-| A day on the Moon lasts about one Earth month: about two weeks of light, two of dark | Correct | NASA Science (a lunar day is about 29.5 Earth days) |
-| In sunlight the ground gets hot enough to boil water; in the dark it is colder than anywhere on Earth | Correct | NASA: about 250 °F in daylight and about -208 °F at night, colder in shadowed polar craters |
-| The Moon's gravity raises two tidal bulges; most shores get two highs and two lows a day | Correct | NOAA Ocean Service, "What causes tides?" and "the lunar day" |
-| Spring tides (extra high) at new and full moon; smaller tides at the quarters | Correct | NOAA Ocean Service, "What is a spring tide?" and neap tides |
-| The Moon has about one-sixth of Earth's gravity (guide) | Correct | NASA |
-| Time, fraction and division answers | Correct | Checked by hand: 7:40 to 9:00 is 1 h 20 min; 9:55 a.m.; 35 min; 3:05 p.m.; 9:30 a.m.; 45 min; 9:20 p.m.; 12:15 p.m.; all twelve comparisons; 1/2, 2/3, 3/4 shaded; 1/2 = 2/4; 3 ÷ 4 = 3/4 |
+| The Sun is a star, a ball of hot gas that makes its own light; more than 100 Earths fit across it | Correct | NASA Sun facts: the Sun is about 109 Earths wide |
+| Earth is a rocky planet with air and liquid water | Correct | NASA Earth facts |
+| The Moon is rock with a dusty, cratered surface, about one fourth as wide as Earth, and makes no light of its own | Correct | NASA Moon facts: 2,159 miles across, 27% of Earth's width; moonlight is reflected sunlight |
+| The Moon is about 239,000 miles away; a rocket crosses in about three days | Correct | NASA: average distance 238,855 miles; Apollo crews took about three days |
+| The Sun, Earth and Moon are each about four and a half billion years old | Correct | NASA: Sun about 4.6 billion years, Earth 4.54, Moon about 4.5 |
+| Phases: the Sun always lights half the Moon; we see more or less of that half; new, first quarter, full, third quarter; Earth's shadow makes eclipses, not phases | Correct | NASA Moon phases |
+| The phases repeat about every 29 and a half days | **Was wrong, fixed** (edit 1) | The synodic month is 29.5 days; one orbit (sidereal month) is 27.3 days (NASA). The week called 29.5 days "one full trip" around Earth |
+| The Moon's pull on Earth is weak, and makes two tidal bulges, one on each side of Earth | Correct for grade 4 | NOAA Tides and Currents tutorial |
+| The Moon's pull is "one sixth as strong as Earth's" | **Was wrong, fixed** (edit 2) | One sixth is the Moon's surface gravity compared with Earth's (NASA), not its pull on Earth's oceans |
+| Most shores get two high and two low tides a day; spring tides come at new and full moon, about twice a month in every season; neap tides at the quarters | Correct | NOAA: semidiurnal tides; spring and neap tides |
+| No air, black sky by day, ice in permanently shadowed polar craters | Correct | NASA Lunar Reconnaissance Orbiter findings on polar ice |
+| About two weeks of daylight and two weeks of night; hotter than boiling water by day, colder than any Earth winter at night | Correct | NASA: lunar day about 29.5 Earth days; surface about 250°F by day and -208°F at night |
+| Fractions, comparisons and elapsed-time answers | Correct | Checked by hand: 0/4, 2/4, 4/4, 2/4, 1/2; the ten comparisons; 2/4 = 4/8; 7:20, 6 h 5 min, 3:35, 1 h 45 min, 12:10, 6:55; 10:15, 1:00, 5:00, 45 min, 3, 6, 12 |
