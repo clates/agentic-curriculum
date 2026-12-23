@@ -528,7 +528,7 @@
       "title": "Pip's Bird Count",
       "passage_title": "The Picture Graph",
       "instructions": "Before reading: take your 20 small counting things. Split them into two piles. Count each pile out loud. Say which pile has more.",
-      "passage": "Pip has a big idea. She will make a picture graph!\n\nA picture graph shows how many with little pictures. One small bird picture stands for one real bird. Each row shows one kind of bird. The pictures sit side by side in a line.\n\nHow do you read a picture graph? Count the pictures in a row. That tells how many of that bird there are. The longest row shows the most birds. The shortest row shows the fewest birds.\n\nYesterday morning, Pip sat in the old maple tree. She watched the feeder outside the kitchen window. She saw sparrows, cardinals, chickadees and doves. She drew one little bird picture for every bird she saw. That was a lot of drawing!\n\nPip's picture graph is on the next page. Can you read it? Count each row. Find the most. Find the fewest. Pip cannot wait to hear what you find!",
+      "passage": "Pip has a big idea. She will make a picture graph!\n\nA picture graph shows how many with little pictures. One small dot stands for one real bird. Each row shows one kind of bird. The pictures sit side by side in a line.\n\nHow do you read a picture graph? Count the pictures in a row. That tells how many of that bird there are. The longest row shows the most birds. The shortest row shows the fewest birds.\n\nYesterday morning, Pip sat in the old maple tree. She watched the feeder outside the kitchen window. She saw sparrows, cardinals, chickadees and doves. She drew one dot for every bird she saw. That was a lot of drawing!\n\nPip's picture graph is on the next page. Can you read it? Count each row. Find the most. Find the fewest. Pip cannot wait to hear what you find!",
       "vocabulary": [
        {
         "term": "picture graph",
@@ -549,7 +549,7 @@
       ],
       "questions": [
        {
-        "prompt": "In a picture graph, what does one little bird picture stand for?",
+        "prompt": "In Pip's picture graph, what does one dot stand for?",
         "response_lines": 1
        },
        {
@@ -573,7 +573,7 @@
       },
       {
        "item_ref": "questions.1",
-       "answer": "Count the bird pictures in the cardinal row."
+       "answer": "Count the dots in the cardinal row."
       },
       {
        "item_ref": "questions.2",
@@ -590,7 +590,7 @@
      "kind": "pictographWorksheet",
      "data": {
       "title": "Pip's Picture Graph",
-      "instructions": "Each little bird picture stands for one real bird. Count the pictures in each row. Then answer the questions.",
+      "instructions": "Each dot stands for one real bird. Count the dots in each row. Then answer the questions.",
       "symbol": "●",
       "per_symbol": 1,
       "unit_label": "birds",
@@ -1280,9 +1280,9 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Today Pip shows us her newest trick: a picture graph. Little pictures can show how many. One little bird picture stands for one real bird.”",
+       "Start: “Today Pip shows us her newest trick: a picture graph. Little pictures can show how many. One dot stands for one real bird.”",
        "Before the warm-up: “Split our counting things into two piles. Count each pile out loud. Which pile has more? How do you know? You just read data, like a scientist.”",
-       "Before the picture graph: “Count the bird pictures in each row. That is how many of that bird Pip saw. Then answer the questions below the graph.”",
+       "Before the picture graph: “Count the dots in each row. That is how many of that bird Pip saw. Then answer the questions below the graph.”",
        "Before the feeder watch: “Time for a real bird count at the kitchen window. When a bird comes, make one mark on your paper. Quiet as a mouse. We will count the marks when time is up.”"
       ]
      },
@@ -1307,7 +1307,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading page: 1. One real bird. 2. Count the bird pictures in the cardinal row. 3. The most is the longest row; the fewest is the shortest row. 4. Maya is not right — count the pictures: 7 cats is more than 5 dogs. The longest row wins, no matter which pet she likes best.",
+       "Reading page: 1. One real bird. 2. Count the dots in the cardinal row. 3. The most is the longest row; the fewest is the shortest row. 4. Maya is not right — count the pictures: 7 cats is more than 5 dogs. The longest row wins, no matter which pet she likes best.",
        "Pip's Picture Graph: sparrows 6, cardinals 4, most sparrows, fewest doves, 15 birds in all.",
        "Circle What a Bird Does NOT Need: a video game, a balloon, a toy robot, a book. Each row keeps two real needs (food, water, shelter, air or space) and one toy."
       ]
