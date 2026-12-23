@@ -91,6 +91,16 @@ def kind_schema(kind: str) -> dict[str, Any]:
     return walk(schema)
 
 
+EXAMPLES_DIR = PROMPTS_DIR / "kind_examples"
+
+
+@lru_cache(maxsize=None)
+def example(kind: str) -> dict[str, Any] | None:
+    """A checked good page of this kind (``prompts/kind_examples/<kind>.json``), or None."""
+    path = EXAMPLES_DIR / f"{kind}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
 def kind_block(kind: str) -> str:
     patterns = _ref_patterns().get(kind, [])
     if patterns:
@@ -100,7 +110,14 @@ def kind_block(kind: str) -> str:
     else:
         ref_line = "Answer item_refs: dotted path into the data lists, zero-based index"
     schema = json.dumps(kind_schema(kind), separators=(",", ":"))
-    return f"### {kind}\nPurpose: {purpose(kind)}\n{ref_line}\nData schema:\n{schema}"
+    block = f"### {kind}\nPurpose: {purpose(kind)}\n{ref_line}\nData schema:\n{schema}"
+    good = example(kind)
+    if good is not None:
+        block += (
+            "\nExample page (copy its shape and care, never its topic, words or numbers):\n"
+            + json.dumps(good, ensure_ascii=False, separators=(",", ":"))
+        )
+    return block
 
 
 def kind_blocks(kinds: list[str]) -> str:

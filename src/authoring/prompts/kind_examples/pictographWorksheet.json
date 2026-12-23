@@ -1,0 +1,54 @@
+{
+ "id": "wed-2",
+ "kind": "pictographWorksheet",
+ "data": {
+  "title": "Our Class Pets",
+  "instructions": "Each star stands for 2 pets. Count by twos to read each row, then answer the questions.",
+  "symbol": "★",
+  "per_symbol": 2,
+  "unit_label": "pets",
+  "rows": [
+   {
+    "label": "Dogs",
+    "symbols": 3
+   },
+   {
+    "label": "Cats",
+    "symbols": 2
+   },
+   {
+    "label": "Fish",
+    "symbols": 1
+   },
+   {
+    "label": "Birds",
+    "symbols": 4
+   }
+  ],
+  "questions": [
+   {
+    "prompt": "How many dogs are there?"
+   },
+   {
+    "prompt": "Which pet do the most children have?"
+   },
+   {
+    "prompt": "How many more birds than cats are there?"
+   }
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "questions.0",
+   "answer": "6"
+  },
+  {
+   "item_ref": "questions.1",
+   "answer": "Birds"
+  },
+  {
+   "item_ref": "questions.2",
+   "answer": "4"
+  }
+ ]
+}

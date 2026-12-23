@@ -1,0 +1,49 @@
+{
+ "id": "tue-2",
+ "kind": "labeledDiagramWorksheet",
+ "data": {
+  "title": "Draw and Label a Flower",
+  "instructions": "Draw a flower in the box, with its stem, a leaf and its roots under the ground. Read each clue and write the part's name on its line.",
+  "word_bank": true,
+  "labels": [
+   {
+    "number": 1,
+    "answer": "petal",
+    "hint": "the bright part that bees visit"
+   },
+   {
+    "number": 2,
+    "answer": "stem",
+    "hint": "holds the flower up"
+   },
+   {
+    "number": 3,
+    "answer": "leaf",
+    "hint": "makes food from sunlight"
+   },
+   {
+    "number": 4,
+    "answer": "root",
+    "hint": "takes in water from the soil"
+   }
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "labels.0",
+   "answer": "petal"
+  },
+  {
+   "item_ref": "labels.1",
+   "answer": "stem"
+  },
+  {
+   "item_ref": "labels.2",
+   "answer": "leaf"
+  },
+  {
+   "item_ref": "labels.3",
+   "answer": "root"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "id": "wed-3",
+ "kind": "taskList",
+ "data": {
+  "title": "Garden Word Problems",
+  "instructions": "Read each problem. Write a number sentence and the answer on the lines.",
+  "start_number": 1,
+  "tasks": [
+   {
+    "prompt": "Ana plants 14 bean seeds. 9 of them sprout. How many seeds have not sprouted?",
+    "response_lines": 2
+   },
+   {
+    "prompt": "There are 3 rows of carrots with 5 carrots in each row. How many carrots are there?",
+    "detail": "Draw the rows if it helps.",
+    "response_lines": 2
+   },
+   {
+    "prompt": "Ana picks 7 tomatoes on Monday and 8 on Tuesday. How many tomatoes does she pick in all?",
+    "response_lines": 2
+   }
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "tasks.0",
+   "answer": "14 - 9 = 5 seeds"
+  },
+  {
+   "item_ref": "tasks.1",
+   "answer": "5 + 5 + 5 = 15 carrots"
+  },
+  {
+   "item_ref": "tasks.2",
+   "answer": "7 + 8 = 15 tomatoes"
+  }
+ ]
+}

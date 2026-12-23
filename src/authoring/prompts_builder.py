@@ -15,6 +15,7 @@ from . import catalog
 from .catalog import PROMPTS_DIR
 from .context import ModelStudentContext
 from .standards import Standard
+from weekdoc import is_page
 
 ASSET_FILES = (
     "system.md",
@@ -41,6 +42,9 @@ def prompt_hash() -> str:
     for name in ASSET_FILES:
         digest.update(name.encode())
         digest.update((PROMPTS_DIR / name).read_bytes())
+    for path in sorted((PROMPTS_DIR / "kind_examples").glob("*.json")):
+        digest.update(f"kind_examples/{path.name}".encode())
+        digest.update(path.read_bytes())
     return digest.hexdigest()[:16]
 
 
@@ -60,9 +64,14 @@ def reference_block() -> str:
     The file is a whole WeekDoc so it can be read, validated and rendered like any other week.
     """
     ref = json.loads(_read("reference_example.json"))
+
+    def shown(w: dict) -> str:
+        page = w["id"] + "=" + w["kind"]
+        return page if is_page(w["kind"]) else f"{page} (card at the foot of a page)"
+
     lines = [
         f"  {d['day']}: {d['title']}  "
-        f"[{', '.join(w['id'] + '=' + w['kind'] for w in d['worksheets'])}]"
+        f"[{', '.join(shown(w) for w in d['worksheets'])}]"
         f"  standards={d['standards']}"
         for d in ref["days"]
     ]
@@ -71,9 +80,11 @@ def reference_block() -> str:
         _read("reference_intro.md")
         + "\n"
         + "\n".join(lines)
-        + "\nEach day: one readingWorksheet (the daily lesson) plus one or two activity pages; "
-        "Friday is a capstone. A Parent Prep Sheet of about 10 quick checks; a teacher guide "
-        "with answer keys.\n\nExample readingWorksheet (grade 2 level, for shape and quality only):\n"
+        + "\nEach day prints 2 or 3 pages: one readingWorksheet (the daily lesson) and one or two "
+        "activity pages chosen for what that day teaches; a doingCard is not a page. Friday is a "
+        "capstone. A Parent Prep Sheet of about 10 quick checks; a teacher guide with answer keys. "
+        "Pick each day's kinds for its skill, not this outline: the SCHEMAS step shows an example "
+        "page for many kinds.\n\nExample readingWorksheet (grade 2 level, for shape and quality only):\n"
         + json.dumps(ref["days"][0]["worksheets"][0], ensure_ascii=False)
         + "\n\nExample week materials (what to gather for the whole week):\n"
         + json.dumps(ref["materials"], ensure_ascii=False)

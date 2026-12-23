@@ -1,0 +1,26 @@
+{
+ "id": "fri-3",
+ "kind": "writingScaffoldWorksheet",
+ "data": {
+  "title": "How My Bean Plant Grew",
+  "instructions": "Tell the story of a bean plant from seed to flower. Finish each sentence starter, then add one more sentence of your own.",
+  "topic": "A bean plant grows",
+  "sections": [
+   {
+    "label": "First",
+    "starter": "First, the bean seed",
+    "lines": 3
+   },
+   {
+    "label": "Next",
+    "starter": "Next, a tiny root and a stem",
+    "lines": 3
+   },
+   {
+    "label": "Last",
+    "starter": "Last, the plant",
+    "lines": 3
+   }
+  ]
+ }
+}
