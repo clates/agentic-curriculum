@@ -144,3 +144,29 @@ def test_the_gate_wants_a_clue_on_every_line_of_a_drawing_page():
     )
     problems = completeness_problems(WeekDoc.model_validate(w), allowed_standards=set(STANDARDS))
     assert any("labels 2 have no hint" in p for p in problems)
+
+
+def test_the_gate_sends_back_pages_too_big_for_one_sheet():
+    w = good_week()
+    reading = w["days"][0]["worksheets"][0]["data"]
+    reading["passage"] = " ".join(["frog"] * 370)
+    reading["questions"] = [
+        {"prompt": "Who looks?", "response_lines": 5},
+        {"prompt": "LET'S DISCUSS: why?", "response_lines": 4},
+    ]
+    w["days"][1]["worksheets"].append(
+        {
+            "id": "tue-9",
+            "kind": "tenFrameWorksheet",
+            "data": {
+                "title": "Ten Frames",
+                "mode": "add",
+                "problems": [{"addend_a": 2, "addend_b": 3}] * 5,
+            },
+            "answers": [{"item_ref": f"problems.{i}", "answer": "5"} for i in range(5)],
+        }
+    )
+    problems = completeness_problems(WeekDoc.model_validate(w), allowed_standards=set(STANDARDS))
+    assert any("passage and warm-up are 37" in p and "about 360" in p for p in problems)
+    assert any("the questions have 9 answer lines" in p for p in problems)
+    assert any("5 ten-frame problems run past one page" in p for p in problems)

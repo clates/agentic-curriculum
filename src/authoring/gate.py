@@ -33,6 +33,16 @@ OPEN_RESPONSE_KINDS = {
 SHORT_MATCHING_ROWS = 3
 MAX_REPORTED = 12
 
+# What fits on one Letter page, from the four sample weeks (December 2026): reading pages of up
+# to 300 passage words plus a 60-word warm-up fitted; the food truck week's pages ran over at
+# about that size with bigger answer boxes, and five ten-frame problems ran a third of a page
+# over. These are a cheap first check that works without a browser; the page check
+# (page_check.py) measures the real page, so recalibrate these from its run records.
+READING_MAX_WORDS = 360  # passage + instructions
+READING_MAX_ANSWER_LINES = 8
+TEN_FRAME_MAX_PROBLEMS = 4
+_WORD = re.compile(r"\w+")
+
 _PLACEHOLDER = re.compile(
     r"\bTBD\b|\blorem\b|\bipsum\b|\[\s*insert|\binsert (?:text|name|question|answer)\b"
     r"|\bplaceholder\b|\bTODO\b|\bX{3,}\b|\bfill in later\b",
@@ -91,6 +101,32 @@ def _norm(s: str) -> str:
     return " ".join(s.casefold().split())
 
 
+def _size_problems(where: str, kind: str, data: dict[str, Any]) -> list[str]:
+    """Pages that will not fit on one Letter sheet, by counts alone (see READING_MAX_WORDS)."""
+    out = []
+    if kind == "readingWorksheet":
+        words = len(_WORD.findall(str(data.get("passage", "")))) + len(
+            _WORD.findall(str(data.get("instructions") or ""))
+        )
+        if words > READING_MAX_WORDS:
+            out.append(
+                f"{where}: passage and warm-up are {words} words; one page holds about "
+                f"{READING_MAX_WORDS}, so shorten them"
+            )
+        lines = sum(int(q.get("response_lines", 2)) for q in data.get("questions", []))
+        if lines > READING_MAX_ANSWER_LINES:
+            out.append(
+                f"{where}: the questions have {lines} answer lines; keep it to "
+                f"{READING_MAX_ANSWER_LINES} so the page fits"
+            )
+    if kind == "tenFrameWorksheet" and len(data.get("problems", [])) > TEN_FRAME_MAX_PROBLEMS:
+        out.append(
+            f"{where}: {len(data['problems'])} ten-frame problems run past one page; use at most "
+            f"{TEN_FRAME_MAX_PROBLEMS}"
+        )
+    return out
+
+
 def _worksheet_problems(day: str, ws: Any) -> list[str]:
     out: list[str] = []
     where = f"{day} worksheet {ws.id} ({ws.kind})"
@@ -107,6 +143,7 @@ def _worksheet_problems(day: str, ws: Any) -> list[str]:
             )
     if ws.kind == "readClockWorksheet":
         out += _clock_problems(where, ws.data, answers)
+    out += _size_problems(where, ws.kind, ws.data)
     if ws.kind == "labeledDiagramWorksheet":
         bare = [str(lb.get("number")) for lb in ws.data.get("labels", []) if not lb.get("hint")]
         if bare:
