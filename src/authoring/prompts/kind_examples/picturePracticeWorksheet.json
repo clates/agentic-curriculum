@@ -1,0 +1,76 @@
+{
+ "id": "mon-2",
+ "kind": "picturePracticeWorksheet",
+ "picture": "dog",
+ "data": {
+  "title": "Take Care of a Dog",
+  "instructions": "Do each part. Then color the pictures.",
+  "parts": [
+   {
+    "do": "count",
+    "say": "Count each group. Write the number in the box.",
+    "groups": [
+     {
+      "picture": "dog",
+      "name": "dogs",
+      "count": 2
+     },
+     {
+      "picture": "bone",
+      "name": "bones",
+      "count": 5
+     }
+    ]
+   },
+   {
+    "do": "link",
+    "say": "Draw a line from the dog to what it needs.",
+    "middle": {
+     "picture": "dog",
+     "name": "dog"
+    },
+    "around": [
+     {
+      "picture": "raindrop",
+      "name": "water",
+      "belongs": true
+     },
+     {
+      "picture": "bowl-and-spoon",
+      "name": "food",
+      "belongs": true
+     },
+     {
+      "picture": "house",
+      "name": "a home",
+      "belongs": true
+     },
+     {
+      "picture": "rocket",
+      "name": "rocket",
+      "belongs": false
+     }
+    ]
+   },
+   {
+    "do": "trace",
+    "say": "Say the word. Trace it.",
+    "words": [
+     {
+      "picture": "dog",
+      "word": "dog"
+     },
+     {
+      "picture": "bed",
+      "word": "bed"
+     },
+     {
+      "picture": "sun",
+      "word": "sun"
+     }
+    ]
+   }
+  ]
+ },
+ "answers": []
+}

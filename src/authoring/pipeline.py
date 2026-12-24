@@ -32,10 +32,10 @@ from .audit import RESERVE_SHARE, AuditStage, audit_mode
 from .context import ModelStudentContext, Tenant
 from .day_repair import repair_week, write_week
 from .ladder import CannotProceed, FactRepair, Ladder, day_workers, pipeline_mode
-from .gate import Problem, completeness_warnings, located_problems, make_week_check
+from .gate import Problem, completeness_warnings, describe, hard, located_problems
 from .page_check import PageReport, check_pages, chromium_measurer, chromium_screenshotter
 from .review import review_mode, review_week
-from .plan import WeekPlan, make_ladder_plan_check, make_plan_check
+from .plan import WeekPlan, make_ladder_plan_check, make_plan_check, picture_fault
 from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
 
@@ -390,14 +390,28 @@ def author_week(
         plan_check = lambda p: weak_check(p) or strong(p)  # noqa: E731
     else:
         plan_check = weak_check
+    # A plan that lacks only picture pages goes back once. It is kept, and used if nothing better
+    # comes back: a plain week beats no week.
+    plain: list[WeekPlan] = []
+
+    def check_plan(p: WeekPlan) -> str | None:
+        why = plan_check(p)
+        if why or plain:
+            return why
+        if fault := picture_fault(p, student.grade):
+            plain.append(p)
+        return fault
+
     plan, fail = run_step(
         "plan",
         prompts.plan_messages(by_day=by_day),
         WeekPlan,
-        plan_check,
+        check_plan,
         task="plan",
         rungs=("plan", "plan-repair"),
     )
+    if plan is None and plain:
+        plan, run.final_errors = plain[0], []
     if plan is None and by_day and fail == "validation" and failed_raw:
         # The plan never met the day writer's needs, but may still do for the whole week.
         fallback_plan, _why = parse_structured(failed_raw[0], WeekPlan, weak_check)
@@ -411,7 +425,6 @@ def author_week(
     if plan is None:
         return finish({"validation": PLAN_FAILED}.get(fail, fail))
 
-    gate_check = make_week_check(allowed_standards=allowed)
     measurer = None
     mode = (page_check or os.environ.get("AUTHOR_PAGE_CHECK") or "auto").strip().lower()
     if mode not in PAGE_CHECK_MODES:
@@ -420,23 +433,25 @@ def author_week(
         measurer = page_measurer if page_measurer is not None else chromium_measurer()
     run.page_check = "off" if mode == "off" else ("ran" if measurer else "unavailable")
     last_report: list[PageReport] = []
+    only_soft: list[WeekDoc] = []  # the last whole-week draft with nothing but soft problems
 
     def week_check(candidate: WeekDoc) -> str | None:
-        problems = gate_check(candidate)
-        if problems or measurer is None:
-            return problems  # the page check runs on a week the gate already accepts
-        report = check_pages(candidate, measurer)
-        last_report[:] = [report]
-        return "; ".join(report.problems) or None
+        problems = week_problems(candidate)
+        if problems and not hard(problems):
+            only_soft[:] = [candidate]
+        return describe(problems) if problems else None
 
     def week_problems(candidate: WeekDoc) -> list[Problem]:
         """The same checks as ``week_check``, each problem with the day it is on."""
         problems = located_problems(candidate, allowed_standards=allowed)
-        if problems or measurer is None:
-            return problems
+        if hard(problems) or measurer is None:
+            return problems  # the page check runs on a week the gate already accepts
         report = check_pages(candidate, measurer)
         last_report[:] = [report]
-        return report.located
+        return problems + report.located
+
+    def hard_problems(candidate: WeekDoc) -> list[Problem]:
+        return hard(week_problems(candidate))
 
     week: WeekDoc | None = None
     run.repair_scope = repair_scope_mode(repair_scope)
@@ -488,6 +503,9 @@ def author_week(
         week, fail = run_step(
             "week", week_msgs, WeekDoc, week_check, write=write, rungs=("draft", "repair-week")
         )
+    if week is None and only_soft:  # repairs ran out over something a warning will do for
+        week, run.final_errors, run.steps[-1].ok = only_soft[0], [], True
+        week_problems(week)  # the page figures below are this week's
     if week is None:
         return finish({"validation": WEEK_FAILED}.get(fail, fail), plan=plan)
 
@@ -504,7 +522,7 @@ def author_week(
                 day_prefix=brief,
                 week_msgs=brief,
                 plan=plan,
-                find_problems=week_problems,
+                find_problems=hard_problems,
                 client=client,
                 usage=usage,
                 max_repairs=MAX_AUDIT_STRUCTURE_REPAIRS,
@@ -518,7 +536,7 @@ def author_week(
         grade="kindergarten" if student.grade == 0 else f"grade {student.grade_label}",
         client=client,
         usage=usage,
-        find_problems=week_problems,
+        find_problems=hard_problems,
         repair_structure=repair_structure,
         first_name=student.first_name,
     )

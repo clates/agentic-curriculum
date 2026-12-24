@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
 from weekdoc import WeekDoc
-from weekdoc.render import packet_sheet_days, render_packet
+from weekdoc.render import draw_worksheet, packet_sheet_days, render_packet
 
 from .gate import Problem
 
@@ -129,11 +129,36 @@ class PageReport:
     located: list[Problem] = field(default_factory=list)
 
 
+def _undrawable(week: WeekDoc) -> list[Problem]:
+    """The worksheets whose pages can't be drawn, as problems for the author to fix."""
+    out = []
+    for i, d in enumerate(week.days):
+        for ws in d.worksheets:
+            try:
+                draw_worksheet(ws.kind, ws.data, d.day, ws.id)
+            except Exception as exc:
+                text = (
+                    f"{d.day} worksheet {ws.id} ({ws.kind}) can't be drawn "
+                    f"({type(exc).__name__}: {str(exc)[:120]}); change its data"
+                )
+                out.append(Problem(text, i))
+    return out
+
+
 def check_pages(week: WeekDoc, measurer: Measurer) -> PageReport:
-    printed = packet_sheet_days(week)
+    """Print and measure every sheet. A page that can't be drawn at all is a problem like any
+    other: it goes back to the author and never ends the run."""
+    try:
+        printed = packet_sheet_days(week)
+        html = render_packet(week, None)
+    except Exception as exc:
+        located = _undrawable(week) or [
+            Problem(f"the packet can't be drawn ({type(exc).__name__}: {str(exc)[:120]})")
+        ]
+        return PageReport([p.text for p in located], [], [], located)
     labels = [label for _day, _html, label in printed]
     day_index = {d.day: i for i, d in enumerate(week.days)}
-    measures = measurer(render_packet(week, None))
+    measures = measurer(html)
     if len(measures) != len(labels):
         raise RuntimeError(f"measured {len(measures)} sheets but the packet has {len(labels)}")
     problems: list[str] = []

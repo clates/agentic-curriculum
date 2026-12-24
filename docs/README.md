@@ -52,6 +52,7 @@ Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [Worker and scheduler: commands, settings, job states, windows](reference/worker-and-scheduler.md)
 - [Friday form API](reference/friday-form.md)
 - [Hosted images](reference/hosted-images.md)
+- [Pictures: the library and the picture pages](reference/pictures.md)
 - [Worksheet types](reference/worksheet-types.md)
 - [Worksheet request schema](reference/worksheet-request-schema.md)
 - [Worksheet utilities](reference/worksheet-utilities.md)

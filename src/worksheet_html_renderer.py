@@ -27,7 +27,7 @@ import random
 import re
 from collections import Counter
 import math
-from typing import Any
+from typing import Any, Callable
 
 try:  # src/ on sys.path (scripts, the app)
     from print_fonts import Audience, font_face_css, font_stack
@@ -38,10 +38,15 @@ try:  # package context (tests, app): src.worksheet_html_renderer
     from .worksheets.ten_frame import TenFrameProblem
     from .worksheets.error_audit import decimal_stack_rows
     from .worksheet_layouts import get_layout
+    from . import picture_pages, reading_layout
+    from .weekdoc import art
 except ImportError:  # top-level context (scripts run with src on sys.path)
     from worksheets.ten_frame import TenFrameProblem
     from worksheets.error_audit import decimal_stack_rows
     from worksheet_layouts import get_layout  # type: ignore
+    import picture_pages  # type: ignore
+    import reading_layout  # type: ignore
+    from weekdoc import art  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -104,14 +109,30 @@ _CSS = """\
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* Day header bar */
+  /* Page head: the day, the title and, where the week names one, a picture. Without a picture it
+     is no taller than the bar and title that older weeks were fitted to. */
   .day-header {
-    padding: 5px 10px 5px 12px;
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 6px;
-    color: white;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 12px; padding: 6px 16px 7px 14px; margin-bottom: 8px;
+    break-inside: avoid;
   }
-  .day-header-label { font-size: 11pt; font-weight: bold; }
+  .day-header-text { min-width: 0; }
+  .day-header-label {
+    display: inline-block; border-radius: 12px; padding: 0 11px;
+    font-size: 10pt; font-weight: bold; line-height: 1.45; color: white;
+  }
+  .day-header .ws-title {
+    font-size: 17pt; line-height: 1.15; border: 0; padding: 0; margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .day-header .ws-title.long { font-size: 14.5pt; }
+  .day-header-pic { flex: 0 0 auto; display: block; margin: -2px 0 -3px; }
+  .day-header.roomy { padding: 11px 20px 12px 20px; border-radius: 16px; min-height: 104px; }
+  .day-header.roomy .day-header-label { font-size: 12pt; padding: 1px 13px; }
+  .day-header.roomy .ws-title { font-size: 25pt; margin-top: 4px; }
+  .day-header.roomy .ws-title.long { font-size: 19pt; }
+  .day-header.roomy ~ .name-date-row { font-size: 11.5pt; }
+  .day-header.roomy ~ .ws-instructions { font-size: 14pt; line-height: 1.35; color: #111; }
 
   /* Title / instructions / name-date */
   .ws-title {
@@ -123,9 +144,9 @@ _CSS = """\
     line-height: 1.2;
   }
   .ws-instructions {
-    font-size: 9.5pt;
-    color: #555;
-    font-style: italic;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.45;
     margin-bottom: 8px;
   }
   .name-date-row {
@@ -151,6 +172,7 @@ _CSS = """\
     margin-bottom: 9px;
   }
   .passage p { margin-bottom: 6px; }
+  .passage-pic { float: right; margin: 0 0 4px 12px; }
   .passage p:last-child { margin-bottom: 0; }
   .questions-section h3 {
     font-size: 10pt; font-weight: bold;
@@ -235,6 +257,14 @@ _CSS = """\
   }
   .matching-line { flex: 0 0 60px; border-bottom: 1px solid #888; height: 1px; position: relative; }
   .matching-number { font-size: 9pt; font-weight: bold; color: #666; flex: 0 0 18px; text-align: right; }
+  .matching-row.drawn { align-items: stretch; }
+  .matching-row.drawn > * { align-self: center; font-size: 12pt; line-height: 1.3; }
+  .matching-row.drawn > .matching-left, .matching-row.drawn > .matching-right {
+    align-self: stretch; display: flex; align-items: center; border-radius: 8px; background: #fff;
+  }
+  .matching-row.drawn > .matching-number { font-size: 10pt; flex-basis: 20px; }
+  .with-pic { display: flex; align-items: center; gap: 10px; }
+  .with-pic svg { flex: 0 0 auto; }
   /* Geography-style matching (lettered right column) */
   .matching-columns { display: flex; gap: 0; }
   .matching-left-col, .matching-right-col { flex: 1; }
@@ -281,6 +311,17 @@ _CSS = """\
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile.stacked {
+    display: inline-block; border: 1.5px dashed #555; border-radius: 6px; padding: 6px 4px;
+    text-align: center; font-size: 18px; line-height: 1.35;
+  }
+  .stacked .with-pic { display: block; }
+  .stacked .with-pic svg { display: block; margin: 0 auto 2px; }
+  .ws-tile-large { font-size: 12pt; padding: 3px 11px; }
+  .ws-tile-drawn {
+    display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
+    font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
+  }
   /* Writing scaffold */
   .scaffold-section { margin-bottom: 12px; }
   .scaffold-part-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
@@ -323,6 +364,10 @@ _CSS = """\
     padding: 4px 10px; border-radius: 4px; margin: 4px 0 10px;
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
+  .pg-drawn .pg-label { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions h3 { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .answer-line { height: 28px; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
@@ -374,6 +419,10 @@ _CSS = """\
   }
   .pseq-emoji { font-size: 26pt; line-height: 1; margin-bottom: 4px; }
   .pseq-text { font-size: 9pt; line-height: 1.25; }
+  .pseq-drawn { flex: 1 1 2.1in; padding: 12px 10px 14px; background: #fff; border-radius: 12px; }
+  .pseq-drawn .pseq-number-box { width: 40px; height: 40px; }
+  .pseq-drawn .pseq-text { font-size: 13pt; }
+  .pseq-pic { display: block; margin: 0 auto 6px; }
 
   /* Mirror message */
   .mm-intro-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 6px; margin-bottom: 10px; }
@@ -578,18 +627,6 @@ _CSS = """\
     .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  .sm-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .sm-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .sm-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   .sm-story-title {
     display: flex; align-items: flex-end; gap: 6px;
     margin: 4px 0 12px; font-size: 12pt;
@@ -629,18 +666,6 @@ _CSS = """\
   .nl-svg .nl-blank { fill: none; stroke: #6b7280; stroke-width: 1.2; }
   .nl-svg .nl-mark { fill: #dc3232; }
 
-  .ld-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .ld-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .ld-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   /* Diagram box: image or placeholder with numbered callout dots */
   .ld-diagram {
     position: relative;
@@ -932,6 +957,18 @@ _BLOCK_CSS = """\
   .fx-task-body { flex: 1; min-width: 0; }
   .fx-task-prompt { font-size: 10pt; font-weight: bold; margin-bottom: 4px; line-height: 1.35; }
   .fx-task-detail { font-size: 9.5pt; color: #444; margin-bottom: 4px; }
+  /* Larger type for children up to grade 5, as far as the sheet has room (_task_scale) */
+  .fx-tasks.big .fx-task { margin-bottom: calc(11px * var(--s)); }
+  .fx-tasks.big .fx-task-prompt { font-size: calc(10pt * var(--s)); }
+  .fx-tasks.big .fx-task-detail { font-size: calc(9.5pt * var(--s)); line-height: 1.4; }
+  .fx-tasks.big .answer-line { height: calc(22px * var(--s)); }
+  .grown .cause-effect-pair, .grown .scaffold-section { margin-bottom: calc(12px * var(--s)); }
+  .grown > div[style^='font-size:11pt'] { font-size: calc(11pt * var(--s)) !important; } /* topic */
+  .grown .ce-label { font-size: calc(9pt * var(--s)); }
+  .grown .ce-text { font-size: calc(9.5pt * var(--s)); }
+  .grown .scaffold-part-label, .grown .scaffold-starter { font-size: calc(10pt * var(--s)); }
+  .grown .answer-line { height: calc(22px * var(--s)); }
+  .ws-instructions:has(~ .fx-tasks.big), .ws-instructions:has(~ .grown) { font-size: 11.5pt; }
 
   /* Warm-up / speed math */
   .fx-drill { margin-bottom: 11px; break-inside: avoid; }
@@ -1101,10 +1138,7 @@ def _h(text: Any) -> str:
 
 def _name_date() -> str:
     return (
-        '<div class="name-date-row">'
-        "<span>Name:&nbsp;&nbsp;_______________________________________</span>"
-        '<span class="short">Date:&nbsp;&nbsp;_______________</span>'
-        "</div>"
+        '<div class="name-date-row">' '<span>Name:</span><span class="short">Date:</span>' "</div>"
     )
 
 
@@ -1140,16 +1174,53 @@ def _paragraphs(text: str) -> str:
     return "".join(f"<p>{_h(p.strip())}</p>" for p in text.split("\n\n") if p.strip())
 
 
-def _passage_html(text: str) -> str:
-    return f'<div class="passage">{_paragraphs(text)}</div>'
+def _passage_html(text: str, picture: str = "", size: float = 104) -> str:
+    """The passage, with a picture to color in its corner where the page names one. The words
+    run round it."""
+    found = art.find(picture) if picture else None
+    pic = art.image(found, size, cls="passage-pic") if found else ""
+    return f'<div class="passage">{pic}{_paragraphs(text)}</div>'
 
 
-def _day_header(day_label: str, primary: str) -> str:
-    """The day-coloured bar. It names the day only; the title block below prints the title."""
+# The head's ground, lighter than the day's light colour so that a picture stands out on it.
+_HEAD_TINT = {
+    "#dbeafe": "#e8effd",
+    "#dcfce7": "#e6f4ea",
+    "#ffe4e6": "#fbe9ee",
+    "#ffedd5": "#fdeee4",
+    "#ccfbf1": "#e2f3f1",
+    "#fef3c7": "#fdf5e3",
+}
+_LONG_TITLE = 46  # letters; longer ones print smaller, so most still take one line
+
+
+def _tint(light: str) -> str:
+    return _HEAD_TINT.get(light, light)
+
+
+def _day_header(
+    day_label: str, primary: str, title: str = "", picture: str = "", roomy: bool = False
+) -> str:
+    """The tinted page head: the day, the title once and, when the week names one the library
+    has, a color picture. ``roomy`` is the taller head of the picture pages."""
+    found = art.find(picture) if picture else None
+    # The picture repeats what the title says, so a screen reader skips it.
+    pic = (
+        art.image(found, 84 if roomy else 60, color=True, label=None, cls="day-header-pic")
+        if found
+        else ""
+    )
+    long = len(title) > (_LONG_TITLE if not roomy else 34) - (8 if found else 0)
+    title_html = (
+        f'<div class="ws-title{" long" if long else ""}" style="color:{primary};">{_h(title)}</div>'
+        if title
+        else ""
+    )
     return (
-        f'<div class="day-header" style="background:{primary};">'
-        f'<div class="day-header-label">{_h(day_label)}</div>'
-        f"</div>"
+        f'<div class="day-header{" roomy" if roomy else ""}" '
+        f'style="background:{_tint(get_day_palette(day_label)[1])};"><div class="day-header-text">'
+        f'<div class="day-header-label" style="background:{primary};">{_h(day_label)}</div>'
+        f"{title_html}</div>{pic}</div>"
     )
 
 
@@ -1160,14 +1231,14 @@ def _title_block(title: str, primary: str) -> str:
     )
 
 
-def page_head_html(day_label: str, title: str | None, instructions: str | None) -> str:
-    """The standard page head for a page whose renderer prints none of its own: the day bar,
+def page_head_html(
+    day_label: str, title: str | None, instructions: str | None, picture: str = ""
+) -> str:
+    """The standard page head for a page whose renderer prints none of its own: the day,
     the title, the name and date line and the instructions (title and instructions optional)."""
     primary, _light = get_day_palette(day_label)
-    parts = [_day_header(day_label, primary)] if day_label else []
-    if title:
-        parts.append(_title_block(title, primary))
-    parts.append(_name_date())
+    head = _head(day_label, title or "", primary, picture)
+    parts = ([head] if head else []) + [_name_date()]
     if instructions:
         parts.append(f'<div class="ws-instructions">{_h(instructions)}</div>')
     return "\n".join(parts)
@@ -1178,10 +1249,11 @@ def attached_html(fragment: str) -> str:
     return f'<div class="fx-attached">{fragment}</div>'
 
 
-def _opt_day_header(data: dict, title: str, primary: str) -> str:
-    """Day bar, or nothing without a day. *title* is not printed here; callers print it once."""
-    day_label = data.get("day_label", "")
-    return _day_header(day_label, primary) if day_label else ""
+def _head(day_label: str, title: str, primary: str, picture: str = "", roomy: bool = False) -> str:
+    """Day, title and picture; without a day (an offline script's loose page) just the title."""
+    if day_label:
+        return _day_header(day_label, primary, title, picture, roomy)
+    return _title_block(title, primary) if title else ""
 
 
 def _without_day_prefix(title: str, day_label: str) -> str:
@@ -1190,13 +1262,13 @@ def _without_day_prefix(title: str, day_label: str) -> str:
     return re.sub(prefix, "", title, flags=re.I)
 
 
-def _sheet_head(data: dict, title: str, primary: str, instructions: str) -> str:
-    """Standard worksheet top: optional day bar, title, name/date row, instructions."""
-    dh = _opt_day_header(data, title, primary)
-    return (
-        f"{dh}\n{_title_block(title, primary)}\n{_name_date()}\n"
-        f'<div class="ws-instructions">{instructions}</div>'
-    )
+def _sheet_head(
+    data: dict, title: str, primary: str, instructions: str, roomy: bool = False
+) -> str:
+    """Standard worksheet top: the head, the name/date row, the instructions (already escaped)."""
+    head = _head(data.get("day_label", ""), title, primary, data.get("head_picture") or "", roomy)
+    how = f'\n<div class="ws-instructions">{instructions}</div>' if instructions else ""
+    return f"{head}\n{_name_date()}{how}"
 
 
 # ── Worksheet render functions ─────────────────────────────────────────────
@@ -1233,13 +1305,30 @@ def _render_reading(data: dict, primary: str, light: str) -> str:
     instructions = _h(data.get("instructions", "Read the passage, then answer the questions."))
     passage_title = _h(data.get("passage_title", ""))
 
-    return f"""
+    sizes = reading_layout.fit(data, data.get("grade"), data.get("foot_px") or 0)
+    if sizes is not None:  # larger type: the numbers head the questions, the words run on
+        qs_html = _questions(questions, 2)
+        words = "".join(
+            (
+                f'<span><b>{_h(v.get("term", ""))}:</b> {_h(v.get("definition", ""))}</span> '
+                if isinstance(v, dict)
+                else f"<span><b>{_h(v)}</b></span> "
+            )
+            for v in vocab
+        )
+        head = f'<b style="color:{primary}">Words to Know</b>'
+        v_html = f'<div class="words">{head}{words}</div>' if vocab else ""
+    page = f"""
 {_sheet_head(data, title, primary, instructions)}
 <div class="passage-title">{passage_title}</div>
-{_passage_html(data.get("passage", ""))}
+{_passage_html(data.get("passage", ""), data.get("picture") or "", (sizes or {}).get("art") or 104)}
 {qs_html}
 {v_html}
 """
+    if sizes is None:
+        return page
+    look = ";".join(f"--{k}:{v:g}px" for k, v in sizes.items() if k != "art")
+    return f'{reading_layout.CSS}\n<div class="rd" style="{look}">{page}</div>\n'
 
 
 def _render_feature_matrix(data: dict, primary: str, light: str) -> str:
@@ -1358,21 +1447,66 @@ def _render_odd_one_out(data: dict, primary: str, light: str) -> str:
 """
 
 
+_SHEET_PX, _SPARE_PX = 969, 16
+
+
+def _room_px(data: dict, roomy: bool = True) -> float | None:
+    """The height below a page's head and instructions, when the packet says what else prints on
+    the sheet (``foot_px``); None for a loose page, which keeps its plain sizes."""
+    if data.get("foot_px") is None:
+        return None
+    title, how = str(data.get("title") or ""), str(data.get("instructions") or "x")
+    if roomy:
+        head = 158 + 26 * math.ceil(len(how) / 78) + (30 if len(title) > 52 else 0)
+    else:
+        head = 122 + 20 * math.ceil(len(how) / 104) + (24 if len(title) > 60 else 0)
+    return _SHEET_PX - _SPARE_PX - data["foot_px"] - head
+
+
+def _picture_list(names: Any, count: int) -> list:
+    """The library's picture for each of ``count`` items (None where it has none), or [] when
+    the page asks for none."""
+    names = list(names or [])[:count]
+    found = [art.find(n) if n else None for n in names]
+    return found + [None] * (count - len(found)) if any(found) else []
+
+
+def _pictured(pictures: list, i: int, size: float, text: str) -> str:
+    """An item's words with its picture before them. The words name it, so a screen reader is
+    told what the drawing shows only when that is something else."""
+    if not pictures or pictures[i] is None:
+        return text
+    return f'<span class="with-pic">{art.image(pictures[i], size)}<span>{text}</span></span>'
+
+
 def _render_matching(data: dict, primary: str, light: str) -> str:
     title = data.get("title", "Matching")
     left_items = data.get("left_items", [])
     right_items = data.get("right_items", [])
 
     rows_html = ""
+    left_art = _picture_list(data.get("left_pictures"), len(left_items))
+    right_art = _picture_list(data.get("right_pictures"), len(right_items))
+    size = min(92, 590 // max(1, len(left_items)) - 26)
+    drawn = bool(left_art or right_art)
+    large, row_px = drawn, 0.0
+    if (room := _room_px(data, drawn)) is not None and left_items:
+        each = room / len(left_items) - 10
+        size = min(size, each - 14)
+        longest = max(len(str(x)) for x in [*left_items, *right_items])
+        # Without pictures: taller rows and larger words, where every row gets the height.
+        if not drawn and each >= 24 + 22 * math.ceil(longest / 34):
+            large, row_px = True, min(74.0, each)
+    row_style = f' style="min-height:{row_px:.0f}px"' if row_px else ""
     for i, (left, right) in enumerate(zip(left_items, right_items, strict=False), 1):
         ltext = left if isinstance(left, str) else left.get("text", "")
         rtext = right if isinstance(right, str) else right.get("text", "")
         rows_html += (
-            f'<div class="matching-row">'
+            f'<div class="matching-row{" drawn" if large else ""}"{row_style}>'
             f'<div class="matching-number">{i}.</div>'
-            f'<div class="matching-left">{_h(ltext)}</div>'
+            f'<div class="matching-left">{_pictured(left_art, i - 1, size, _h(ltext))}</div>'
             f'<div class="matching-line"></div>'
-            f'<div class="matching-right">{_h(rtext)}</div>'
+            f'<div class="matching-right">{_pictured(right_art, i - 1, size, _h(rtext))}</div>'
             f"</div>"
         )
 
@@ -1383,7 +1517,7 @@ def _render_matching(data: dict, primary: str, light: str) -> str:
     )
 
     return f"""
-{_sheet_head(data, title, primary, instructions)}
+{_sheet_head(data, title, primary, instructions, drawn)}
 {rows_html}
 """
 
@@ -1418,9 +1552,25 @@ def _render_cause_effect(data: dict, primary: str, light: str) -> str:
 
     instructions = _h(data.get("instructions", "Read each cause. Write or identify the effect."))
 
+    def height(s: float) -> float:
+        def said(text: str) -> float:  # half the sheet, less the arrow and the padding
+            return _text_rows(text, 12.67 * s * 1.08, 318) * 12.67 * s * 1.3 + 3
+
+        return sum(
+            max(
+                68,
+                12 * s * 1.5 + 18 + max(
+                    said(p.get("cause", "")),
+                    said(p["effect"]) if p.get("effect")
+                    else int(p.get("effect_lines", 2)) * (22 * s + 3) + 6,
+                ),
+            ) + 12 * s
+            for p in pairs
+        )  # fmt: skip
+
     return f"""
 {_sheet_head(data, title, primary, instructions)}
-{pairs_html}
+{_grown(pairs_html, _type_scale(data, height))}
 """
 
 
@@ -1489,9 +1639,12 @@ def _asks_to_cut(instructions: Any) -> bool:
 
 # Cut-out tiles: big enough for a small child's scissors; phrases print smaller than words.
 _TILE_W_IN, _TILE_H_IN, _TILE_GAP_IN = 1.5, 0.6, 0.12
+_TILE_PIC_PX = 52  # a picture on a tile, which makes the tile about as tall as the picture
 
 
-def _cut_sort_sizes(texts: list[str], n_boxes: int, columns: int) -> tuple[float, float, int]:
+def _cut_sort_sizes(
+    texts: list[str], n_boxes: int, columns: int, pictured: bool = False
+) -> tuple[float, float, int]:
     """For a sort the child cuts out: how tall each box is, how wide a tile may be, and the
     tiles' font size in points. A tile is never wider than its box, and a box has room for its
     share of the tiles and one more, while boxes, uncut tiles and page head stay on one sheet."""
@@ -1499,9 +1652,10 @@ def _cut_sort_sizes(texts: list[str], n_boxes: int, columns: int) -> tuple[float
     font = 14 if max((len(t) for t in texts), default=0) <= 16 else 11
     box_w = 7.5 / columns - 0.4
     widest = round(max(_TILE_W_IN, min(3.2, box_w)), 2)
-    widths = [min(widest, max(_TILE_W_IN, len(t) * font * 0.0075 + 0.25)) for t in texts]
+    pic = _TILE_PIC_PX / 96 + 0.1 if pictured else 0
+    widths = [min(widest, max(_TILE_W_IN, len(t) * font * 0.0075 + 0.25 + pic)) for t in texts]
 
-    row_h = _TILE_H_IN + _TILE_GAP_IN
+    row_h = max(_TILE_H_IN, pic) + _TILE_GAP_IN
     per_row = max(1, int((box_w + _TILE_GAP_IN) / (max(widths, default=1) + _TILE_GAP_IN)))
     box_rows = math.ceil((math.ceil(len(texts) / n_boxes) + 1) / per_row)
     bank_rows, used = 1, 0.0
@@ -1509,8 +1663,39 @@ def _cut_sort_sizes(texts: list[str], n_boxes: int, columns: int) -> tuple[float
         if used and used + w > 7.2:
             bank_rows, used = bank_rows + 1, 0.0
         used += w + _TILE_GAP_IN
-    room = (8.2 - 0.5 - bank_rows * row_h) / math.ceil(n_boxes / columns) - 0.1
+    room = ((7.5 if pictured else 8.2) - 0.5 - bank_rows * row_h) / math.ceil(
+        n_boxes / columns
+    ) - 0.1
     return round(max(0.75, min(0.45 + box_rows * row_h, room)), 2), widest, font
+
+
+_TILE_GAP_PX = 12
+
+
+def _picture_tiles(
+    texts: list[str], n_boxes: int, columns: int, room: float
+) -> tuple[int, int, int, int] | None:
+    """Tiles to cut with the picture over its word: the picture's size, the boxes' height, the
+    tiles' width and the space beside each, in px, as large as the sheet takes. A box holds its
+    share of the tiles and one more. None when even small ones don't fit."""
+    columns, n_boxes = max(columns, 1), max(n_boxes, 1)
+    word = max((picture_pages.text_width(t, 18) for t in texts), default=0) + 22
+    for pic in range(104, 47, -4):
+        wide = math.ceil(max(pic + 26, word))
+        tall = pic + 44 + _TILE_GAP_PX
+        across = int((716 / columns - 24 + _TILE_GAP_PX) / (wide + _TILE_GAP_PX))
+        if across < 1:
+            continue
+        bank_rows = math.ceil(len(texts) / int(690 / (wide + _TILE_GAP_PX)))
+        bank = bank_rows * tall
+        box = math.ceil((math.ceil(len(texts) / n_boxes) + 1) / across) * tall + 44
+        rows = math.ceil(n_boxes / columns)
+        if bank + rows * (box + 10) + 62 <= room:
+            in_row = math.ceil(len(texts) / bank_rows)  # rows of the same length: 4 and 4
+            beside = int(min(60, 690 / in_row - wide - 5))  # the row's own 5 px gaps
+            spare = (room - bank - 62) / rows - 10
+            return pic, int(min(spare, box * 1.2)), wide, max(_TILE_GAP_PX, beside)
+    return None
 
 
 def _render_word_sort(data: dict, primary: str, light: str) -> str:
@@ -1518,14 +1703,20 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
     categories = data.get("categories", [])
     tiles = data.get("tiles", [])
     col_count = data.get("columns", len(categories) or 1)
+    col_count = min(col_count, len(categories) or 1)  # a spare column would stand empty
 
     cut = _asks_to_cut(data.get("instructions"))
     box_cls, box_style = "ws-category", f"border-color:{primary};"
     tile_cls, tile_style = "ws-tile", ""
     caption = "Word Bank — write each word in the correct box above:"
+    pic_px = 0
     if cut:
         texts = [str(x if isinstance(x, str) else x.get("word", "")) for x in tiles]
-        box_h, tile_max, tile_pt = _cut_sort_sizes(texts, len(categories), col_count)
+        pictured = any(_picture_list(data.get("tile_pictures"), len(tiles)))
+        box_h, tile_max, tile_pt = _cut_sort_sizes(texts, len(categories), col_count, pictured)
+        stacked = None
+        if pictured and (room := _room_px(data)) is not None:
+            stacked = _picture_tiles(texts, len(categories), col_count, room)
         box_cls += " ws-category-cut"
         box_style += f"min-height:{box_h}in;"
         tile_cls += " ws-tile-cut"
@@ -1535,6 +1726,14 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
             "display:inline-flex;align-items:center;justify-content:center;text-align:center;"
             f'white-space:normal;font-size:{tile_pt}pt;"'
         )
+        if stacked:
+            pic_px, box_px, wide_px, beside = stacked
+            box_style = f"border-color:{primary};min-height:{box_px / 96:.2f}in;"
+            tile_cls += " stacked"
+            tile_style = (
+                f' style="width:{wide_px}px;margin-right:{beside}px;'
+                f'margin-bottom:{_TILE_GAP_PX}px;"'
+            )
         caption = "Cut out each piece and put it in its box above:"
 
     cats_html = ""
@@ -1546,17 +1745,47 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
             f"</div>"
         )
 
+    tile_art = _picture_list(data.get("tile_pictures"), len(tiles))
+    pic_px = pic_px or (_TILE_PIC_PX if cut else 56)
+    if tile_art and not cut:  # drawings make the page the child's: room to write each word large
+        tile_cls += " ws-tile-drawn"
+        lines = math.ceil(len(tiles) / max(1, len(categories))) + 1
+        rows_of_boxes = math.ceil(len(categories) / max(1, col_count))
+        tall = min(0.45 + 0.5 * lines, 4.4 / rows_of_boxes)
+        if (room := _room_px(data)) is not None:
+            for pic_px in (84, 72, 56):
+                wide = sum(picture_pages.text_width(str(t), 18) + pic_px + 44 for t in tiles)
+                bank = 54 + (pic_px + 18) * math.ceil(wide / 600)
+                spare = (room - bank) / rows_of_boxes - 10
+                if spare >= tall * 96:
+                    break
+            tall = max(0.75, min(spare / 96, tall * 1.35))
+        cats_html = cats_html.replace(
+            f'style="{box_style}', f'style="{box_style}min-height:{tall:.2f}in;'
+        )
+    elif not cut and (room := _room_px(data, roomy=False)) is not None and tiles:
+        # No drawings: boxes with a line's room for each word, as far as the sheet allows.
+        rows_of_boxes = math.ceil(len(categories) / max(1, col_count))
+        bank = 60 + 34 * math.ceil(sum(len(str(t)) * 8 + 32 for t in tiles) / 640)
+        lines = math.ceil(len(tiles) / max(1, len(categories))) + 2
+        tall = min(44 + 42 * lines, (room - bank) / rows_of_boxes - 10)
+        if tall > 72:
+            cats_html = cats_html.replace(
+                f'style="{box_style}', f'style="{box_style}min-height:{tall:.0f}px;'
+            )
+            tile_cls += " ws-tile-large"
     tiles_html = "".join(
         f'<span class="{tile_cls}"{tile_style}>'
-        f'{_h(t if isinstance(t, str) else t.get("word", ""))}</span>'
-        for t in tiles
+        f'{_pictured(tile_art, i, pic_px, _h(t if isinstance(t, str) else t.get("word", "")))}'
+        "</span>"
+        for i, t in enumerate(tiles)
     )
 
     instructions = _h(data.get("instructions", "Cut or write each word into the correct category."))
     col_style = f"grid-template-columns:repeat({col_count},1fr);"
 
     return f"""
-{_sheet_head(data, title, primary, instructions)}
+{_sheet_head(data, title, primary, instructions, bool(tile_art))}
 <div class="word-sort-categories" style="{col_style}">
 {cats_html}
 </div>
@@ -1596,10 +1825,21 @@ def _render_writing_scaffold(data: dict, primary: str, light: str) -> str:
 
     instructions = _h(data.get("instructions", "Use the sections below to organize your writing."))
 
+    def height(s: float) -> float:
+        def section(sec: Any) -> float:
+            sec = sec if isinstance(sec, dict) else {}
+            starter = _text_rows(sec.get("starter", ""), 13.34 * s, 700) * 20 * s
+            return (
+                20 * s + 2 + (starter + 12 if starter else 0) + sec.get("lines", 3) * (22 * s + 3)
+            )
+
+        named = _text_rows(f"Topic: {topic}", 14.67 * s * 1.08, 720) * 22 * s + 8 if topic else 0
+        return named + sum(section(sec) + 6 + 12 * s for sec in sections)
+
+    body = f"{topic_html}\n{secs_html}"
     return f"""
 {_sheet_head(data, title, primary, instructions)}
-{topic_html}
-{secs_html}
+{_grown(body, _type_scale(data, height))}
 """
 
 
@@ -1757,8 +1997,33 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
     questions = data.get("questions", [])
 
     per_disp = int(per_symbol) if float(per_symbol).is_integer() else per_symbol
+    week_picture = art.find(data["picture"]) if data.get("picture") else None
+    row_pictures = [
+        (art.find(r["picture"]) if isinstance(r, dict) and r.get("picture") else None)
+        or week_picture
+        for r in rows
+    ]
+    # A drawing of several things would read as more than one symbol.
+    row_pictures = [p if p and not p.several else None for p in row_pictures]
+    most = max([int(r.get("symbols") or 0) for r in rows if isinstance(r, dict)] or [0])
+    drawn = min(58, 400 // max(1, len(rows)) - 12, 540 // max(1, most) - 4)
+    fitted: tuple[float, float] | None = None
+    if any(row_pictures) and (room := _room_px(data)) is not None:
+        asked = sum(
+            24 * math.ceil(len(q.get("prompt", "")) / 72) + 31 * int(q.get("response_lines", 1)) + 9
+            for q in questions
+        )
+        each = (room - 44 - 50 - asked) / max(1, len(rows)) - 14
+        # Without their squares' margins, and as wide as the longest row allows. Every mark in the
+        # graph takes the same width, so a longer row always means more.
+        found = [art.ink(p) for p in row_pictures if p]
+        mark_high = max(28.0, min(80.0, each))
+        widest = max(w / h for _x, _y, w, h in found) * mark_high
+        mark_wide = min(550 / max(1, most) - 5, 120.0, widest)
+        mark_high = min(mark_high, max(mark_wide * h / w for _x, _y, w, h in found))
+        fitted = (mark_wide, mark_high)
     row_symbols = {r.get("symbol") for r in rows if isinstance(r, dict) and r.get("symbol")}
-    shown = "picture" if row_symbols else symbol  # rows that draw their own symbol
+    shown = "picture" if row_symbols or any(row_pictures) else symbol  # rows' own symbols
     key_text = f"Key:  each {shown} = {per_disp}"
     if unit_label:
         unit = unit_label
@@ -1770,7 +2035,7 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
     )
 
     rows_html = ""
-    for row in rows:
+    for row, row_picture in zip(rows, row_pictures, strict=True):
         label = row.get("label", "") if isinstance(row, dict) else str(row)
         count = row.get("symbols") if isinstance(row, dict) else None
         if blank or count is None:
@@ -1778,7 +2043,11 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
             symbols_html = cells
         else:
             mark = (row.get("symbol") if isinstance(row, dict) else None) or symbol
-            symbols_html = "".join(_h(mark) for _ in range(int(count)))
+            if row_picture and fitted:
+                one = art.trimmed(row_picture, *fitted, cls="pg-pic")
+            else:
+                one = art.image(row_picture, drawn) if row_picture else _h(mark)
+            symbols_html = one * int(count)
         rows_html += (
             f'<div class="pg-row">'
             f'<div class="pg-label">{_h(label)}</div>'
@@ -1794,9 +2063,9 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
     instructions = _h(data.get("instructions", default_instr))
 
     return f"""
-{_sheet_head(data, title, primary, instructions)}
+{_sheet_head(data, title, primary, instructions, any(row_pictures))}
 {key_html}
-<div class="pg-table">{rows_html}</div>
+<div class="pg-table{" pg-drawn" if any(row_pictures) else ""}">{rows_html}</div>
 {_graph_questions(questions)}
 """
 
@@ -1849,6 +2118,43 @@ def _render_cut_line(data: dict, primary: str, light: str) -> str:
     return '<div class="fx-cutline"></div>'
 
 
+def _type_scale(data: dict, height: Callable[[float], float]) -> float:
+    """How much larger than its plain size a page's type prints for a child up to grade 5: the
+    most at which ``height`` (of the page below its instructions) keeps it on the sheet."""
+    grade, room = data.get("grade"), _room_px(data, roomy=False)
+    if grade is None or grade > 5 or room is None:
+        return 1.0
+    sizes = [1.5, 1.4, 1.3, 1.2, 1.1] if grade <= 2 else [1.3, 1.2, 1.1]
+    return next((s for s in sizes if height(s) + 18 <= room), 1.0)  # 18: larger instructions
+
+
+def _text_rows(text: str, size: float, wide: float) -> int:
+    return math.ceil(picture_pages.text_width(text, size) * 1.06 / wide) if text else 0
+
+
+def _grown(body: str, scale: float) -> str:
+    return f'<div class="grown" style="--s:{scale:g}">{body}</div>' if scale > 1 else body
+
+
+def _task_scale(data: dict, tasks: list) -> float:
+    """``_type_scale`` of a page of tasks. 1 when one holds a figure, whose height isn't known."""
+    if any(t.get("figure") for t in tasks):
+        return 1.0
+    wide = 720 - 34
+
+    def height(s: float) -> float:
+        prompt, detail = 13.34 * s, 12.67 * s
+        return 12 + sum(
+            max(25, _text_rows(t.get("prompt", ""), prompt * 1.08, wide) * prompt * 1.35 + 4)
+            + (_text_rows(t["detail"], detail, wide) * detail * 1.4 + 4 if t.get("detail") else 0)
+            + (float(t["drawing_height_in"]) * 96 + 10 if t.get("drawing_height_in") else 0)
+            + int(t.get("response_lines") or 0) * (22 * s + 3) + 6 + 11 * s
+            for t in tasks
+        )  # fmt: skip
+
+    return _type_scale(data, height)
+
+
 def _render_task_list(data: dict, primary: str, light: str) -> str:
     """Numbered tasks. Each task may embed a figure block via ``figure`` and, with
     ``drawing_height_in``, a blank box to draw in above its answer lines."""
@@ -1882,6 +2188,9 @@ def _render_task_list(data: dict, primary: str, light: str) -> str:
             f"{detail_html}{fig_html}{answer}"
             f"</div></div>"
         )
+    scale = _task_scale(data, tasks)
+    if scale > 1:
+        return f'<div class="fx-tasks big" style="--s:{scale:g}">{"".join(out)}</div>'
     return "".join(out)
 
 
@@ -2683,7 +2992,6 @@ def _render_error_audit(data: dict, primary: str, light: str) -> str:
     fix_lines = int(data.get("fix_lines", 2))
     columns = int(data.get("columns", 1))
 
-    dh = _opt_day_header(data, title, primary)
     legend_label = "Choose a mistake to make:" if adversarial else "What went wrong?"
 
     def art_html(art: dict | None) -> str:
@@ -2804,11 +3112,8 @@ def _render_error_audit(data: dict, primary: str, light: str) -> str:
         cards_html = f'<div class="ea-cards-2">{cards_html}</div>'
 
     return f"""
-{dh}
-{_title_block(title, primary)}
+{_sheet_head(data, title, primary, instructions)}
 <div class="ea-badge" style="border-color:{primary};color:{primary};">{_h(theme)}</div>
-{_name_date()}
-<div class="ws-instructions">{instructions}</div>
 {cards_html}
 """
 
@@ -2842,9 +3147,6 @@ _NL_CSS = """\
 
 _SM_CSS = """\
 <style>
-  .sm-title { font-size: 15pt; font-weight: bold; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 2.5px solid currentColor; line-height: 1.2; }
-  .sm-name-date-row { display: flex; justify-content: space-between; font-size: 10pt; margin: 6px 0 4px; }
-  .sm-instructions { font-style: italic; font-size: 10.5pt; margin-bottom: 10px; }
   .sm-story-title { display: flex; align-items: flex-end; gap: 6px; margin: 4px 0 12px; font-size: 12pt; }
   .sm-story-title-line { flex: 1; border-bottom: 2px solid #444; height: 1.15em; }
   .sm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -2865,15 +3167,13 @@ _SEQ_CSS = """\
   .seq-num { flex: 0 0 auto; width: 34px; height: 34px; border: 2px solid #3c3c3c; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 13pt; font-weight: bold; }
   .seq-num-answer { color: #c81e1e; }
   .seq-image { flex: 0 0 auto; width: 0.7in; height: 0.7in; object-fit: contain; }
+  .seq-picture { flex: 0 0 auto; }
   .seq-text { font-size: 12pt; font-weight: bold; line-height: 1.35; }
   @media print { .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>"""
 
 _LD_CSS = """\
 <style>
-  .ld-title { font-size: 15pt; font-weight: bold; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 2.5px solid; line-height: 1.2; }
-  .ld-name-date-row { display: flex; justify-content: space-between; font-size: 10pt; margin: 6px 0 4px; }
-  .ld-instructions { font-style: italic; font-size: 10.5pt; margin-bottom: 10px; }
   .ld-diagram { position: relative; border: 2px solid #555; border-radius: 6px; min-height: 2.5in; margin: 8px 0 12px; overflow: hidden; }
   .ld-diagram img { width: 100%; display: block; }
   .ld-diagram-placeholder { color: #aaa; font-size: 16pt; text-align: center; padding: 1.2in 0; }
@@ -3026,13 +3326,8 @@ def _render_venn_diagram(data: dict, primary: str, light: str) -> str:
         else ""
     )
 
-    header = _opt_day_header(data, title, primary)
-
     return f"""\
-{header}
-<h2 class="ws-title" style="color:{primary};">{_h(title)}</h2>
-<div class="ws-name-date">Name: __________________&nbsp;&nbsp;&nbsp;Date: __________________</div>
-<div class="ws-instructions">{_h(instructions)}</div>
+{_sheet_head(data, title, primary, _h(instructions))}
 {_VENN_CSS}
 <div class="venn-diagram">{diagram}</div>
 {wordbank}
@@ -3086,13 +3381,7 @@ def _render_handwriting(data: dict, primary: str, light: str) -> str:
     cells = "".join(_hw_cell(item, primary) for item in items[: rows * cols])
     grid_style = f"grid-template-columns:repeat({cols},1fr);"
 
-    return f"""{_opt_day_header(data, title, primary)}
-{_title_block(title, primary)}
-<div class="name-date-row">
-  <span>Name:&nbsp;&nbsp;_______________________________________</span>
-  <span class="short">Date:&nbsp;&nbsp;_______________</span>
-</div>
-<div class="ws-instructions">{_h(instructions_text)}</div>
+    return f"""{_sheet_head(data, title, primary, _h(instructions_text))}
 <div class="hw-grid" style="{grid_style}">
 {cells}
 </div>
@@ -3302,8 +3591,6 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
     steps = data.get("steps", []) or []
     show_answers = bool(data.get("show_answers", False))
 
-    dh = _opt_day_header(data, title, primary)
-
     instructions = _h(
         data.get(
             "instructions",
@@ -3321,6 +3608,12 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
     )
     card_cls, card_line = ("seq-card", "") if cut else ("seq-card seq-card-number", "solid")
     card_style = f"border-color:{primary}44;" + (f"border-style:{card_line};" if card_line else "")
+
+    drawn = any(isinstance(s, dict) and s.get("picture") and art.find(s["picture"]) for s in steps)
+    pic_px = 118 if len(steps) <= 6 else 96 if len(steps) <= 8 else 70
+    if drawn and (room := _room_px(data)) is not None:
+        rows = math.ceil(len(steps) / 2)
+        pic_px = max(56, min(164, int((room - 40 - (28 if cut else 0)) / rows) - 44))
 
     cards_html = ""
     for step in steps:
@@ -3342,6 +3635,8 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
         img_html = ""
         if image_path:
             img_html = f'<img class="seq-image" src="{_h(image_path)}" alt="">'
+        elif step.get("picture") and (found := art.find(step["picture"])):
+            img_html = art.image(found, pic_px, cls="seq-picture")
 
         cards_html += (
             f'<div class="{card_cls}" style="{card_style}">'
@@ -3354,10 +3649,7 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
 
     return f"""\
 {_SEQ_CSS}
-{dh}
-<div class="ws-title" style="color:{primary};">{_h(title)}</div>
-<div class="ws-name-date">Name: ______________________ &nbsp;&nbsp; Date: ____________</div>
-<div class="ws-instructions">{instructions}</div>
+{_sheet_head(data, title, primary, instructions, drawn)}
 <div class="seq-activity" style="color:{primary};">Activity: {_h(activity_name)}</div>
 {scissors if cut else ""}
 {cards}
@@ -3481,8 +3773,6 @@ def _render_story_map(data: dict, primary: str, light: str) -> str:
     show_answers = bool(data.get("show_answers", False))
     fields = data.get("fields", [])
 
-    dh = _opt_day_header(data, title, primary)
-
     story_title_html = _story_title_row() if data.get("story_title_field", True) else ""
 
     boxes = "".join(
@@ -3494,13 +3784,7 @@ def _render_story_map(data: dict, primary: str, light: str) -> str:
     instructions = _h(data.get("instructions", "Fill in each box about the story you read."))
 
     return f"""{_SM_CSS}
-{dh}
-<div class="sm-title" style="color:{primary};border-bottom-color:{primary};">{_h(title)}</div>
-<div class="sm-name-date-row">
-  <span>Name:&nbsp;&nbsp;_______________________________________</span>
-  <span>Date:&nbsp;&nbsp;_______________</span>
-</div>
-<div class="sm-instructions">{instructions}</div>
+{_sheet_head(data, title, primary, instructions)}
 {story_title_html}
 {grid_html}
 """
@@ -3767,8 +4051,6 @@ def _render_labeled_diagram(data: dict, primary: str, light: str) -> str:
     image_path = data.get("image_path")
     labels = _label_dicts(data.get("labels", []))
 
-    dh = _opt_day_header(data, title, primary)
-
     if image_path:
         diagram = _diagram_html(labels, image_path, primary)
         how = ""
@@ -3788,13 +4070,7 @@ def _render_labeled_diagram(data: dict, primary: str, light: str) -> str:
     instructions = _h(data.get("instructions", "Label each part of the diagram."))
 
     return f"""{_LD_CSS}
-{dh}
-<div class="ld-title" style="color:{_h(primary)};border-bottom-color:{_h(primary)};">{_h(title)}</div>
-<div class="ld-name-date-row">
-  <span>Name:&nbsp;&nbsp;_______________________________________</span>
-  <span>Date:&nbsp;&nbsp;_______________</span>
-</div>
-<div class="ld-instructions">{instructions}</div>
+{_sheet_head(data, title, primary, instructions)}
 {how}
 {diagram}
 {bank}
@@ -4185,17 +4461,24 @@ def _render_picture_sequence(data: dict, primary: str, light: str) -> str:
     )
 
     cards = ""
-    for st in steps:
+    pictures = [art.find(st["picture"]) if st.get("picture") else None for st in steps]
+    cls = "pseq-card pseq-drawn" if any(pictures) else "pseq-card"
+    for st, found in zip(steps, pictures, strict=True):
+        mark = (
+            art.image(found, 190 if len(steps) == 3 else 150, cls="pseq-pic")
+            if found
+            else f'<div class="pseq-emoji">{_h(st.get("emoji") or "")}</div>'
+        )
         cards += (
-            f'<div class="pseq-card" style="border-color:{primary};">'
+            f'<div class="{cls}" style="border-color:{primary};">'
             '<div class="pseq-number-box"></div>'
-            f'<div class="pseq-emoji">{_h(st.get("emoji", ""))}</div>'
+            f"{mark}"
             f'<div class="pseq-text">{_h(st.get("text", ""))}</div>'
             "</div>"
         )
 
     return f"""
-{_sheet_head(data, title, primary, instructions)}
+{_sheet_head(data, title, primary, instructions, any(pictures))}
 <div class="pseq-row">{cards}</div>
 """
 
@@ -4240,7 +4523,28 @@ def _render_mirror_message(data: dict, primary: str, light: str) -> str:
 """
 
 
+def _picture_page(kind: str):
+    """A picture page: the taller head, then what ``picture_pages`` lays out."""
+
+    def render(data: dict, primary: str, light: str) -> str:
+        instructions = data.get("instructions") or picture_pages.DEFAULT_INSTRUCTIONS[kind]
+        page = {k: v for k, v in data.items() if k not in _INJECTED}
+        room = data.get("room_px") or picture_pages.DEFAULT_ROOM
+        return (
+            f"{picture_pages.CSS}\n"
+            f"{_sheet_head(data, data.get('title', ''), primary, _h(instructions), roomy=True)}\n"
+            f"{picture_pages.PAGES[kind](page, primary, _tint(light), room)}"
+        )
+
+    return render
+
+
+# What the packet adds to a page's data for the renderer; never part of the stored week.
+_INJECTED = ("day_label", "head_picture", "room_px")
+
+
 _RENDERERS = {
+    **{kind: _picture_page(kind) for kind in picture_pages.PAGES},
     "readingWorksheet": _render_reading,
     "featureMatrixWorksheet": _render_feature_matrix,
     "treeMapWorksheet": _render_tree_map,
@@ -4366,6 +4670,9 @@ def build_print_packet_html(
         page_divs.append(f'<div class="{cls}">{fragment}</div>')
 
     body = "\n".join(page_divs)
+    pictures = art.definitions(body)  # each drawing once, before the pages that refer to it
+    if pictures:
+        body = f"{pictures}\n{body}"
     # Auto-trigger print dialog; close tab after printing if opened as popup
     body += '\n<script>window.addEventListener("load", () => window.print());</script>'
 

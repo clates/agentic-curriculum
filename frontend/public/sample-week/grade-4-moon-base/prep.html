@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/sample-week/sample-page.css">
   <script src="/sample-week/sample-page.js" defer></script>
-  <title>Prep Sheet: Moon Base: Open the Earth Window</title>
+  <title>Prep Sheet: Moon Base</title>
   <style>
   @page { size: letter; margin: 0.45in 0.5in; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,14 +43,30 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* Day header bar */
+  /* Page head: the day, the title and, where the week names one, a picture. Without a picture it
+     is no taller than the bar and title that older weeks were fitted to. */
   .day-header {
-    padding: 5px 10px 5px 12px;
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 6px;
-    color: white;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 12px; padding: 6px 16px 7px 14px; margin-bottom: 8px;
+    break-inside: avoid;
   }
-  .day-header-label { font-size: 11pt; font-weight: bold; }
+  .day-header-text { min-width: 0; }
+  .day-header-label {
+    display: inline-block; border-radius: 12px; padding: 0 11px;
+    font-size: 10pt; font-weight: bold; line-height: 1.45; color: white;
+  }
+  .day-header .ws-title {
+    font-size: 17pt; line-height: 1.15; border: 0; padding: 0; margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .day-header .ws-title.long { font-size: 14.5pt; }
+  .day-header-pic { flex: 0 0 auto; display: block; margin: -2px 0 -3px; }
+  .day-header.roomy { padding: 11px 20px 12px 20px; border-radius: 16px; min-height: 104px; }
+  .day-header.roomy .day-header-label { font-size: 12pt; padding: 1px 13px; }
+  .day-header.roomy .ws-title { font-size: 25pt; margin-top: 4px; }
+  .day-header.roomy .ws-title.long { font-size: 19pt; }
+  .day-header.roomy ~ .name-date-row { font-size: 11.5pt; }
+  .day-header.roomy ~ .ws-instructions { font-size: 14pt; line-height: 1.35; color: #111; }
 
   /* Title / instructions / name-date */
   .ws-title {
@@ -62,9 +78,9 @@
     line-height: 1.2;
   }
   .ws-instructions {
-    font-size: 9.5pt;
-    color: #555;
-    font-style: italic;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.45;
     margin-bottom: 8px;
   }
   .name-date-row {
@@ -90,6 +106,7 @@
     margin-bottom: 9px;
   }
   .passage p { margin-bottom: 6px; }
+  .passage-pic { float: right; margin: 0 0 4px 12px; }
   .passage p:last-child { margin-bottom: 0; }
   .questions-section h3 {
     font-size: 10pt; font-weight: bold;
@@ -174,6 +191,14 @@
   }
   .matching-line { flex: 0 0 60px; border-bottom: 1px solid #888; height: 1px; position: relative; }
   .matching-number { font-size: 9pt; font-weight: bold; color: #666; flex: 0 0 18px; text-align: right; }
+  .matching-row.drawn { align-items: stretch; }
+  .matching-row.drawn > * { align-self: center; font-size: 12pt; line-height: 1.3; }
+  .matching-row.drawn > .matching-left, .matching-row.drawn > .matching-right {
+    align-self: stretch; display: flex; align-items: center; border-radius: 8px; background: #fff;
+  }
+  .matching-row.drawn > .matching-number { font-size: 10pt; flex-basis: 20px; }
+  .with-pic { display: flex; align-items: center; gap: 10px; }
+  .with-pic svg { flex: 0 0 auto; }
   /* Geography-style matching (lettered right column) */
   .matching-columns { display: flex; gap: 0; }
   .matching-left-col, .matching-right-col { flex: 1; }
@@ -220,6 +245,17 @@
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile.stacked {
+    display: inline-block; border: 1.5px dashed #555; border-radius: 6px; padding: 6px 4px;
+    text-align: center; font-size: 18px; line-height: 1.35;
+  }
+  .stacked .with-pic { display: block; }
+  .stacked .with-pic svg { display: block; margin: 0 auto 2px; }
+  .ws-tile-large { font-size: 12pt; padding: 3px 11px; }
+  .ws-tile-drawn {
+    display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
+    font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
+  }
   /* Writing scaffold */
   .scaffold-section { margin-bottom: 12px; }
   .scaffold-part-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
@@ -262,6 +298,10 @@
     padding: 4px 10px; border-radius: 4px; margin: 4px 0 10px;
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
+  .pg-drawn .pg-label { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions h3 { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .answer-line { height: 28px; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
@@ -313,6 +353,10 @@
   }
   .pseq-emoji { font-size: 26pt; line-height: 1; margin-bottom: 4px; }
   .pseq-text { font-size: 9pt; line-height: 1.25; }
+  .pseq-drawn { flex: 1 1 2.1in; padding: 12px 10px 14px; background: #fff; border-radius: 12px; }
+  .pseq-drawn .pseq-number-box { width: 40px; height: 40px; }
+  .pseq-drawn .pseq-text { font-size: 13pt; }
+  .pseq-pic { display: block; margin: 0 auto 6px; }
 
   /* Mirror message */
   .mm-intro-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 6px; margin-bottom: 10px; }
@@ -517,18 +561,6 @@
     .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  .sm-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .sm-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .sm-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   .sm-story-title {
     display: flex; align-items: flex-end; gap: 6px;
     margin: 4px 0 12px; font-size: 12pt;
@@ -568,18 +600,6 @@
   .nl-svg .nl-blank { fill: none; stroke: #6b7280; stroke-width: 1.2; }
   .nl-svg .nl-mark { fill: #dc3232; }
 
-  .ld-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .ld-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .ld-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   /* Diagram box: image or placeholder with numbered callout dots */
   .ld-diagram {
     position: relative;
@@ -863,6 +883,18 @@
   .fx-task-body { flex: 1; min-width: 0; }
   .fx-task-prompt { font-size: 10pt; font-weight: bold; margin-bottom: 4px; line-height: 1.35; }
   .fx-task-detail { font-size: 9.5pt; color: #444; margin-bottom: 4px; }
+  /* Larger type for children up to grade 5, as far as the sheet has room (_task_scale) */
+  .fx-tasks.big .fx-task { margin-bottom: calc(11px * var(--s)); }
+  .fx-tasks.big .fx-task-prompt { font-size: calc(10pt * var(--s)); }
+  .fx-tasks.big .fx-task-detail { font-size: calc(9.5pt * var(--s)); line-height: 1.4; }
+  .fx-tasks.big .answer-line { height: calc(22px * var(--s)); }
+  .grown .cause-effect-pair, .grown .scaffold-section { margin-bottom: calc(12px * var(--s)); }
+  .grown > div[style^='font-size:11pt'] { font-size: calc(11pt * var(--s)) !important; } /* topic */
+  .grown .ce-label { font-size: calc(9pt * var(--s)); }
+  .grown .ce-text { font-size: calc(9.5pt * var(--s)); }
+  .grown .scaffold-part-label, .grown .scaffold-starter { font-size: calc(10pt * var(--s)); }
+  .grown .answer-line { height: calc(22px * var(--s)); }
+  .ws-instructions:has(~ .fx-tasks.big), .ws-instructions:has(~ .grown) { font-size: 11.5pt; }
 
   /* Warm-up / speed math */
   .fx-drill { margin-bottom: 11px; break-inside: avoid; }
@@ -1018,12 +1050,12 @@
   .pc-ticks { display: flex; gap: 22px; font-size: 10.5pt; }
   .pc-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #333; margin-right: 6px; vertical-align: -2px; }
 </style>
-<div class="ws-title" style="color:#374151;border-bottom-color:#374151;">Parent Prep Sheet: Moon Base: Open the Earth Window</div>
+<div class="ws-title" style="color:#374151;border-bottom-color:#374151;">Parent Prep Sheet: Moon Base</div>
 <style>
   .pc-gather { margin: 4px 0 14px; page-break-inside: avoid; break-inside: avoid; }
   .pc-gather-h { font-size: 12pt; font-weight: bold; margin-bottom: 4px; }
   .pc-gather-item { font-size: 10.5pt; margin-bottom: 3px; }
   .pc-gather-days { color: #555; }
-</style><div class="pc-gather"><div class="pc-gather-h">Gather before Monday</div><div class="pc-gather-item"><span class="pc-box"></span>12 same-size building blocks <span class="pc-gather-days">(all week)</span></div><div class="pc-gather-item"><span class="pc-box"></span>a pair of child-safe scissors <span class="pc-gather-days">(Monday)</span></div><div class="pc-gather-item"><span class="pc-box"></span>a flashlight <span class="pc-gather-days">(Tuesday)</span></div><div class="pc-gather-item"><span class="pc-box"></span>a light-colored ball <span class="pc-gather-days">(Tuesday)</span></div></div><div class="pc-intro">Run each check, then tick Got it, Shaky or Missed.</div><div class="pc-card" style="border-color:#1d4ed8;"><div class="pc-top" style="color:#1d4ed8;">Monday</div><div class="pc-prompt">Name the Sun, Earth, and Moon from largest to smallest. Now tell me what Earth orbits and what the Moon orbits.</div><div class="pc-good"><b>A good answer sounds like:</b> Says Sun, Earth, Moon; Earth orbits the Sun, and the Moon orbits Earth.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#1d4ed8;"><div class="pc-top" style="color:#1d4ed8;">Monday</div><div class="pc-prompt">Which of the three formed first? Are Earth and the Moon close in age? Tell one way the Sun’s material differs from theirs.</div><div class="pc-good"><b>A good answer sounds like:</b> Names the Sun as oldest, says Earth and the Moon are close in age, and contrasts the Sun’s mostly hydrogen and helium material with the rocky Earth and Moon.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#15803d;"><div class="pc-top" style="color:#15803d;">Tuesday</div><div class="pc-prompt">Point to your four Moon drawings in order. Tell me why the bright part we see changes.</div><div class="pc-good"><b>A good answer sounds like:</b> Goes from new to first quarter to full to third quarter and back to new. Explains that the orbit changes how much of the sunlit half we see.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#15803d;"><div class="pc-top" style="color:#15803d;">Tuesday</div><div class="pc-prompt">Which phases tend to bring a larger gap between high and low tides? Which tend to bring a smaller gap? Tell me how the Sun and Moon are lined up in one case.</div><div class="pc-good"><b>A good answer sounds like:</b> Names new and full for larger range and first and third quarter for smaller range. Describes either the near-line arrangement or the near-right-angle arrangement as seen from Earth.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#9f1239;"><div class="pc-top" style="color:#9f1239;">Wednesday</div><div class="pc-prompt">Use Read Six Floor Plans to show two fractions that are equal. Then, without the page, put 1 3/4, 2 1/4, and 1 1/4 in order from least to greatest.</div><div class="pc-good"><b>A good answer sounds like:</b> Shows 1/2 = 2/4 or 3/8 = 6/16 and orders the mixed numbers 1 1/4, 1 3/4, 2 1/4.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#9f1239;"><div class="pc-top" style="color:#9f1239;">Wednesday</div><div class="pc-prompt">On Compare Floor Space and Share Tape, point to one helper’s share in your drawing. Say the division and name the fraction.</div><div class="pc-good"><b>A good answer sounds like:</b> Points to three fourths in the drawing and says that 3 rolls shared by 4 helpers is 3 ÷ 4, or 3/4 of a roll per helper.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#c2410c;"><div class="pc-top" style="color:#c2410c;">Thursday</div><div class="pc-prompt">A battery check starts at 11:42 a.m. and ends at 12:07 p.m. How long does it take? Show or say your jumps.</div><div class="pc-good"><b>A good answer sounds like:</b> Gets 25 minutes, for example by adding 18 minutes to noon and 7 minutes after noon.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#c2410c;"><div class="pc-top" style="color:#c2410c;">Thursday</div><div class="pc-prompt">A power test ends at 12:15 p.m. and takes 1 hour and 10 minutes. When does it start?</div><div class="pc-good"><b>A good answer sounds like:</b> Gives 11:05 a.m. and can explain a backward or forward check.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#0f766e;"><div class="pc-top" style="color:#0f766e;">Friday</div><div class="pc-prompt">The Moon looks half lit and more of its bright half has been coming into view. Name the phase and tell whether its tidal range is usually larger or smaller than at full moon.</div><div class="pc-good"><b>A good answer sounds like:</b> Names first quarter and predicts a smaller difference between high and low tides than at full moon.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#0f766e;"><div class="pc-top" style="color:#0f766e;">Friday</div><div class="pc-prompt">Without drawing, tell me which is greater, 1 3/8 or 1 5/8. Then show how to rename 3/8 with 16 equal parts.</div><div class="pc-good"><b>A good answer sounds like:</b> Says 1 5/8 is greater because the whole numbers match and five eighths exceeds three eighths. Renames 3/8 as 6/16 by splitting each eighth in two.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div></div>
+</style><div class="pc-gather"><div class="pc-gather-h">Gather before Monday</div><div class="pc-gather-item"><span class="pc-box"></span>24 small building blocks of the same size <span class="pc-gather-days">(all week)</span></div><div class="pc-gather-item"><span class="pc-box"></span>a large ball <span class="pc-gather-days">(Monday)</span></div><div class="pc-gather-item"><span class="pc-box"></span>a smaller ball <span class="pc-gather-days">(Monday)</span></div><div class="pc-gather-item"><span class="pc-box"></span>a marble <span class="pc-gather-days">(Monday)</span></div><div class="pc-gather-item"><span class="pc-box"></span>a flashlight <span class="pc-gather-days">(Tuesday)</span></div><div class="pc-gather-item"><span class="pc-box"></span>a light-colored ball <span class="pc-gather-days">(Tuesday)</span></div></div><div class="pc-intro">Run each check, then tick Got it, Shaky or Missed.</div><div class="pc-card" style="border-color:#1d4ed8;"><div class="pc-top" style="color:#1d4ed8;">Monday</div><div class="pc-prompt">Have your child point to the Sun, Earth, and Moon in the ball setup and show what goes around what.</div><div class="pc-good"><b>A good answer sounds like:</b> Uses the largest ball for the Sun, the middle one for Earth, and the smallest for the Moon. Shows Earth going around the Sun and the Moon going around Earth.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#1d4ed8;"><div class="pc-top" style="color:#1d4ed8;">Monday</div><div class="pc-prompt">Ask: “Which formed first, the Sun or Earth? Which is closest in age to Earth? How does the Sun’s makeup differ from the Moon’s?”</div><div class="pc-good"><b>A good answer sounds like:</b> Says the Sun formed first, the Moon is closest to Earth in age, the Sun is very hot gas, and the Moon is mostly rock.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#15803d;"><div class="pc-top" style="color:#15803d;">Tuesday</div><div class="pc-prompt">Point to the four orbit spots on Shade Four Views of the Moon. Ask your child to name each phase and explain why the lit part looks different from Earth.</div><div class="pc-good"><b>A good answer sounds like:</b> Names new Moon, first quarter, full Moon, and third quarter in order. Explains that we see different amounts of the Moon’s sunlit half as it orbits Earth.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#15803d;"><div class="pc-top" style="color:#15803d;">Tuesday</div><div class="pc-prompt">Ask: “When is the tidal range usually larger: near full Moon or near third quarter? Why? Can that tell the exact time of high tide?”</div><div class="pc-good"><b>A good answer sounds like:</b> Chooses full Moon because the three bodies nearly line up and their tide effects work together. Says an exact time needs local tide information.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#9f1239;"><div class="pc-top" style="color:#9f1239;">Wednesday</div><div class="pc-prompt">Give your child 12 blocks. Ask for two ways to name 8 of them as a fraction of the whole and ask whether it is more or less than half.</div><div class="pc-good"><b>A good answer sounds like:</b> Shows 8/12 and 2/3 by regrouping into thirds, and says it is more than half because half would be 6 blocks.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#9f1239;"><div class="pc-top" style="color:#9f1239;">Wednesday</div><div class="pc-prompt">Ask: “If 3 bars are shared equally among 4 people, what division statement gives each share? Which is larger, 3/4 or 1 1/4?”</div><div class="pc-good"><b>A good answer sounds like:</b> Says 3 ÷ 4 = 3/4 and picks 1 1/4 because it is more than a whole.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#c2410c;"><div class="pc-top" style="color:#c2410c;">Thursday</div><div class="pc-prompt">Ask: “A job runs from 10:50 a.m. to 11:25 a.m. How long did it take? Show me your jumps.”</div><div class="pc-good"><b>A good answer sounds like:</b> Gives 35 minutes and explains a valid calculation, such as 10 minutes to 11:00 plus 25 more.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#c2410c;"><div class="pc-top" style="color:#c2410c;">Thursday</div><div class="pc-prompt">Ask: “The job must end by 1:10 p.m. and takes 45 minutes. What is the latest you can start?”</div><div class="pc-good"><b>A good answer sounds like:</b> Gives 12:25 p.m. and checks by counting forward or backward.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#0f766e;"><div class="pc-top" style="color:#0f766e;">Friday</div><div class="pc-prompt">Ask your child to recommend Tray C or Tray D for the live run and show how both ready fractions compare with 2/3.</div><div class="pc-good"><b>A good answer sounds like:</b> Chooses Tray D because 8/12 equals 2/3. Explains that Tray C’s 6/12 is smaller.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div><div class="pc-card" style="border-color:#0f766e;"><div class="pc-top" style="color:#0f766e;">Friday</div><div class="pc-prompt">Ask your child to recommend 10:55 a.m. or 11:10 a.m. and show why only one start works for the noon deadline.</div><div class="pc-good"><b>A good answer sounds like:</b> Combines 35 and 25 minutes for a one-hour run. Chooses 10:55 a.m., which finishes at 11:55 a.m.; the other start finishes at 12:10 p.m.</div><div class="pc-ticks"><span><span class="pc-box"></span>Got it</span><span><span class="pc-box"></span>Shaky</span><span><span class="pc-box"></span>Missed</span></div></div></div>
 </body>
 </html>

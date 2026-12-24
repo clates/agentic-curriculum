@@ -51,7 +51,7 @@ from weekdoc.models import GuideSummary
 
 from .context import ModelStudentContext
 from .day_repair import MAX_DAY_ATTEMPTS, DayUnit, repair_week
-from .gate import DAYS, Problem
+from .gate import DAYS, Problem, hard
 from .plan import PlanDay, WeekPlan, plan_faults
 from .prompts_builder import Prompts, day_ask, week_parts_ask
 
@@ -87,6 +87,7 @@ class WeekParts(BaseModel):
     theme: str
     subject: str
     guide_title: str
+    picture: str | None = None  # the week's topic, from PICTURES
     summary: GuideSummary
 
 
@@ -175,6 +176,7 @@ def assemble(
         "grade_band": grade_label,
         "narrator": plan.narrator,
         "arc": plan.arc,
+        "picture": (parts.picture or "").strip()[:60] or None,
         "materials": [first[k] for k in shared],
         "days": days,
         "prep_checks": checks,
@@ -456,7 +458,7 @@ class Ladder:
             fixed = self.fact_repair(
                 week, self.plan, client=self.client, usage=labelled(self.usage, "fact-repair")
             )
-            if self.find_problems(fixed):
+            if hard(self.find_problems(fixed)):
                 self.fact_repair_status = "rejected"  # it broke the structure: keep the week
             else:
                 week, self.fact_repair_status = fixed, "ran"

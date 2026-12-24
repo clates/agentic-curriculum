@@ -19,18 +19,35 @@ def good_plan() -> dict:
                 "title": f"{d} lesson",
                 "standards": [STANDARDS[i % 2]],
                 "worksheets": [
-                    {"id": f"{d[:3].lower()}-1", "kind": "readingWorksheet", "focus": "read a passage",
-                     "responds_by": "writes words", "fills": "a short passage and 3 questions"},
-                    {"id": f"{d[:3].lower()}-2", "kind": "twoOperandWorksheet", "focus": "count rain",
-                     "responds_by": "writes numbers", "fills": "8 sums with answer boxes"},
+                    {
+                        "id": f"{d[:3].lower()}-1",
+                        "kind": "readingWorksheet",
+                        "focus": "read a passage",
+                        "responds_by": "writes words",
+                        "fills": "a short passage and 3 questions",
+                    },
+                    {
+                        "id": f"{d[:3].lower()}-2",
+                        "kind": "wordSortWorksheet",
+                        "focus": "count rain",
+                        "pictures": ["sun", "cloud"],
+                        "responds_by": "writes numbers",
+                        "fills": "8 sums with answer boxes",
+                    },
                 ],
             }
             for i, d in enumerate(DAYS)
         ],
         "story_facts": [{"fact": "the narrator", "value": "Nova the Night Owl"}],
         "watch_facts": [
-            {"wrong": "Clouds are made of smoke.", "right": "Clouds are made of tiny drops of water."},
-            {"wrong": "Rain comes from the sky's holes.", "right": "Rain falls when drops get heavy."},
+            {
+                "wrong": "Clouds are made of smoke.",
+                "right": "Clouds are made of tiny drops of water.",
+            },
+            {
+                "wrong": "Rain comes from the sky's holes.",
+                "right": "Rain falls when drops get heavy.",
+            },
             {"wrong": "Wind is the air breathing.", "right": "Wind is moving air."},
         ],
     }
@@ -48,7 +65,10 @@ def good_week() -> dict:
                     "title": f"{d} reading",
                     "passage": "Nova looks at the sky.\n\nThe sun is out.",
                     "vocabulary": [{"term": "sun", "definition": "a star"}],
-                    "questions": [{"prompt": "Who looks?"}, {"prompt": "LET'S DISCUSS: why?", "response_lines": 0}],
+                    "questions": [
+                        {"prompt": "Who looks?"},
+                        {"prompt": "LET'S DISCUSS: why?", "response_lines": 0},
+                    ],
                 },
                 "answers": [
                     {"item_ref": "questions.0", "answer": "Nova"},
@@ -89,7 +109,12 @@ def good_week() -> dict:
                 }
             )
         days.append(
-            {"day": d, "title": f"{d} lesson", "standards": [STANDARDS[i % 2]], "worksheets": sheets}
+            {
+                "day": d,
+                "title": f"{d} lesson",
+                "standards": [STANDARDS[i % 2]],
+                "worksheets": sheets,
+            }
         )
         for n in (1, 2):
             checks.append(

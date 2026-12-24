@@ -1,0 +1,14 @@
+{
+  "hero": [
+    { "slug": "grade-4-moon-base", "title": "Shade Four Views of the Moon" },
+    { "slug": "kindergarten-backyard-birds", "title": "Count and Graph the Pictured Yard" },
+    { "slug": "grade-2-frogs", "title": "Name the Stages of a Pond Frog" }
+  ],
+  "row": [
+    { "slug": "kindergarten-backyard-birds", "title": "Count Groups of Birds" },
+    { "slug": "grade-2-frogs", "title": "Sort Insects and Other Pond Finds" },
+    { "slug": "grade-4-moon-base", "title": "Put the Live Run in Order" },
+    { "slug": "grade-7-food-truck", "title": "Compare Orders Packed in 30 Minutes" }
+  ],
+  "guide": { "slug": "grade-2-frogs", "title": "Teach the Frog Life Cycle", "file": "guide.html" }
+}

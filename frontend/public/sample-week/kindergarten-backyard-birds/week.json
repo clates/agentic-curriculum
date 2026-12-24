@@ -1,20 +1,21 @@
 {
  "schema_version": 1,
  "title": "Backyard Birds",
- "packet_title": "{{student_name}}’s Backyard Bird Week",
- "theme": "Watching birds from the kitchen window",
- "subject": "Science, Math, and Early Literacy",
+ "packet_title": "{{student_name}}’s Backyard Birds Packet",
+ "theme": "Watch, Count, and Draw Backyard Birds",
+ "subject": "Science, Math, and Early Reading",
  "grade_band": "K",
- "narrator": "Kit, a backyard bird watcher who loves to sketch and whispers “Well, hello!” when a bird lands.",
- "arc": "Kit sees a bird leave the feeder for a shrub and starts a guide to what birds need. Mixed-up sketches lead to first-sound clues. A bird that may have come back leads Kit to count landings instead of different birds. Kit makes a picture graph from five short watches. A chirp at the empty feeder helps Kit explain what zero landings can and cannot tell us.",
+ "narrator": "Meg, a backyard bird watcher who loves a surprise and whispers “Zip!” when a bird darts past the kitchen window.",
+ "arc": "A gust sends a songbird from Meg’s feeder into an evergreen tree. Meg looks for what birds need besides food, makes quick labels with first sounds, and learns to count birds in one quick look. She graphs five looks, then uses a pictured backyard to plan a place where birds can drink.",
+ "picture": "bird",
  "materials": [
-  "Crayons",
-  "20 large blocks to use as counters"
+  "crayons",
+  "20 small blocks"
  ],
  "days": [
   {
    "day": "Monday",
-   "title": "What Birds Need",
+   "title": "What Does a Bird Need?",
    "standards": [
     "VA.SCIENCE.K.k.7.a"
    ],
@@ -24,92 +25,191 @@
      "id": "mon-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "What Birds Need",
-      "passage_title": "From the Feeder to the Shrub",
-      "instructions": "Before we read, reach for pretend food, tuck your wings close, and stretch them wide again.",
-      "passage": "Meet Kit! That’s me. I watch birds from my kitchen window. I keep a pad close by. When a bird comes, I like to draw it fast.\n\nTap! A bird lands on the backyard feeder. “Well, hello!” I whisper. It cracks a seed. Then off it goes! It zips into a shrub, a low, bushy plant. Now I see just a tail. Now I see nothing.\n\n“Look again,” I tell myself. The thick leaves give the bird shelter, a place to hide or stay out of the wind. In the yard next door, a bird sips from a shallow dish of water.\n\nI add leaves and a dish to my sketch. I leave space, or room, for a bird to fly. What about air? Birds breathe air, just like I do. I can’t see it, but it’s all around my bird.",
+      "title": "What Does a Bird Need?",
+      "passage_title": "Zip Into the Tree",
+      "instructions": "Before the story, flap your arms twice like a bird, then tuck them in as if you just landed deep in a tree.",
+      "passage": "Meet Meg, a bird watcher who loves a surprise.\n\nI watch from my kitchen window. A little songbird pecks at a seed in the feeder. Tick, tick! Then a gust, a quick push of wind, shakes the feeder.\n\n“Zip!” I whisper. The bird darts into our evergreen tree. Even in winter, this tree has green needles. I can just see the bird between the branches. The tree gives it shelter, a place to get out of the wind.\n\nI look past the feeder. Birds need enough food, but they need water to drink, too. They breathe air, just like I do. They need enough space to find what they need and move around. The wind slows. The bird hops to the end of a branch. I hold still. Where will it go next?",
+      "picture": "evergreen-tree",
       "vocabulary": [
+       {
+        "term": "gust",
+        "definition": "a quick push of wind"
+       },
        {
         "term": "feeder",
         "definition": "a place people put food for birds"
        },
        {
-        "term": "shrub",
-        "definition": "a low, bushy plant"
+        "term": "evergreen",
+        "definition": "a tree that stays green all year"
        },
        {
         "term": "shelter",
-        "definition": "a place that gives cover or keeps a bird out of the wind"
-       },
-       {
-        "term": "space",
-        "definition": "room to move"
+        "definition": "a place that helps keep an animal safe from wind or danger"
        }
       ],
       "questions": [
        {
-        "prompt": "A gust of wind comes. Where might the feeder bird tuck itself?",
+        "prompt": "Where does the bird go when the feeder shakes?",
         "response_lines": 1
        },
        {
-        "prompt": "A bird has found food, but it is thirsty. What should it look for?",
+        "prompt": "A bird finds a seed and a puddle. Which one can it drink from?",
         "response_lines": 1
        },
        {
-        "prompt": "A bird flies out from the leaves. What does it still need to breathe?",
+        "prompt": "Think of a bird with lots of food but very little room. What might be hard for it to do?",
         "response_lines": 1
        },
        {
-        "prompt": "LET'S DISCUSS: A yard has a full feeder but no cover and nothing to drink. Why might a bird leave?",
+        "prompt": "LET'S DISCUSS: A yard has a full feeder but no bush or tree you can see. Where might a bird go when the wind picks up?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "bird",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "In the shrub or another sheltered spot."
+       "answer": "It goes into the evergreen tree."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Water."
+       "answer": "The puddle."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Air."
+       "answer": "It might have trouble flying, moving around, or getting to water or shelter."
       },
       {
        "item_ref": "questions.3",
-       "answer": "The bird may leave to find water to drink or shelter for cover. A feeder gives food, not everything a bird needs."
+       "answer": "It might fly to a bush, a tree, or another sheltered spot outside the yard. The feeder provides food, not necessarily shelter."
       }
      ]
     },
     {
      "id": "mon-2",
-     "kind": "taskList",
+     "kind": "picturePracticeWorksheet",
      "data": {
-      "title": "Draw What a Bird Needs",
-      "instructions": "Make a small sketch in each box and tell your grown-up how it helps a bird.",
-      "tasks": [
+      "title": "Link the Bird to What It Needs",
+      "instructions": "In each part, draw one line from the bird to the picture that fits.",
+      "parts": [
        {
-        "prompt": "Draw something a bird could eat.",
-        "drawing_height_in": 1.5
+        "do": "link",
+        "say": "What could some birds eat?",
+        "middle": {
+         "picture": "bird",
+         "name": "bird"
+        },
+        "around": [
+         {
+          "picture": "shoe",
+          "name": "shoe",
+          "belongs": false
+         },
+         {
+          "picture": "worm",
+          "name": "worm",
+          "belongs": true
+         },
+         {
+          "picture": "bell",
+          "name": "bell",
+          "belongs": false
+         },
+         {
+          "picture": "rock",
+          "name": "rock",
+          "belongs": false
+         }
+        ]
        },
        {
-        "prompt": "Draw a place where a bird could get a drink.",
-        "drawing_height_in": 1.5
+        "do": "link",
+        "say": "Which picture shows water a bird needs to drink?",
+        "middle": {
+         "picture": "bird",
+         "name": "bird"
+        },
+        "around": [
+         {
+          "picture": "pencil",
+          "name": "pencil",
+          "belongs": false
+         },
+         {
+          "picture": "ball",
+          "name": "ball",
+          "belongs": false
+         },
+         {
+          "picture": "kite",
+          "name": "kite",
+          "belongs": false
+         },
+         {
+          "picture": "raindrop",
+          "name": "drop of water",
+          "belongs": true
+         }
+        ]
        },
        {
-        "prompt": "Draw a place a bird could tuck into when the wind blows.",
-        "drawing_height_in": 1.5
-       },
-       {
-        "prompt": "Draw a bird with room to fly.",
-        "detail": "Point to the open space and tell what the bird breathes there.",
-        "drawing_height_in": 1.5
+        "do": "link",
+        "say": "What could help a bird get out of the wind?",
+        "middle": {
+         "picture": "bird",
+         "name": "bird"
+        },
+        "around": [
+         {
+          "picture": "evergreen-tree",
+          "name": "evergreen tree",
+          "belongs": true
+         },
+         {
+          "picture": "spoon",
+          "name": "spoon",
+          "belongs": false
+         },
+         {
+          "picture": "key",
+          "name": "key",
+          "belongs": false
+         },
+         {
+          "picture": "drum",
+          "name": "drum",
+          "belongs": false
+         }
+        ]
        }
       ]
      },
+     "picture": "bird",
+     "answers": [
+      {
+       "item_ref": "parts.0.around",
+       "answer": "worm"
+      },
+      {
+       "item_ref": "parts.1.around",
+       "answer": "drop of water"
+      },
+      {
+       "item_ref": "parts.2.around",
+       "answer": "evergreen tree"
+      }
+     ]
+    },
+    {
+     "id": "mon-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Look for Bird Needs From the Window",
+      "text": "Look out the kitchen window and point to spots where a bird might find food or shelter. Trace a path in the air with one finger to show where a bird has room to fly. Talk about where water might be out of sight and what birds breathe even though you cannot see it."
+     },
+     "picture": "window",
      "answers": []
     }
    ]
@@ -121,7 +221,7 @@
     "VA.ENGLISH.K.k.ffr.3.b"
    ],
    "materials": [
-    "Child-safe scissors"
+    "child-safe scissors"
    ],
    "worksheets": [
     {
@@ -129,46 +229,44 @@
      "kind": "readingWorksheet",
      "data": {
       "title": "Hear the First Sound",
-      "passage_title": "Kit’s Mixed-Up Sketches",
-      "instructions": "Before we read, say “beak” and “seed” with your grown-up and tap your knee as each word starts.",
-      "passage": "Tap! A bird lands on the feeder. “Well, hello!” I whisper from the kitchen window. I find two sketches I made. A sketch is a quick drawing. One shows the bird’s beak, the hard part it uses to pick up food. One shows a seed. Then the papers slip. My two sketches are all mixed up. Which little shape is which?\n\nI look back at the bird. It picks up a seed. Now I can tell which shape is the seed, and which shape is the beak that holds it.\n\nI say “beak.” I hear a quick /b/ at the start. I put the letter B by that sketch. I say “seed.” I hear a long, soft /s/ at the start. I put S by that sketch. Now if the papers slip, my letters can give me a clue.",
+      "passage_title": "A Chirp and Two Quick Marks",
+      "instructions": "Stand up and tap your knee as your grown-up starts to say bird, then try it again with seed.",
+      "passage": "I sit by the kitchen window with my bird notes. Chirp! I look up. A bird lands at the feeder. It grabs a seed. “Zip!” I whisper. It is gone before I can make a long note.\n\nI want a quick label, a mark that tells what I mean. I say bird slowly. I listen for the first sound, the sound I hear right as the word starts. My lips pop open for /b/. I write B for bird.\n\nThen I say seed slowly. The first sound is /s/. It can stretch like a hiss. I write S for seed. Two quick marks! I put my notes down and look up again. A seed flicks from the feeder. This time I catch the flutter of wings, too.",
+      "picture": "seed",
       "vocabulary": [
        {
-        "term": "sketch",
-        "definition": "a quick drawing"
+        "term": "label",
+        "definition": "a word or mark that tells what something is"
        },
        {
-        "term": "beak",
-        "definition": "the hard part of a bird’s mouth"
+        "term": "first",
+        "definition": "before all the others"
        },
        {
-        "term": "seed",
-        "definition": "a small part of a plant that can grow into a new plant"
-       },
-       {
-        "term": "clue",
-        "definition": "a hint that helps you work something out"
+        "term": "flutter",
+        "definition": "a quick flapping sound or movement"
        }
       ],
       "questions": [
        {
-        "prompt": "Say “bag.” What letter can show its first sound?",
+        "prompt": "Say ball slowly. Which letter fits its first sound: B or S?",
         "response_lines": 1
        },
        {
-        "prompt": "Say “sock.” What letter can show its first sound?",
+        "prompt": "Say sun slowly. Which letter fits its first sound: B or S?",
         "response_lines": 1
        },
        {
-        "prompt": "Which word starts like “beak”: “bell” or “leaf”?",
+        "prompt": "Which starts like bird: bell or spoon?",
         "response_lines": 1
        },
        {
-        "prompt": "LET'S DISCUSS: You draw a sack. Would B or S help you label it? What do you hear at the start?",
+        "prompt": "LET'S DISCUSS: I point to the very same bird but call it a songbird. Would you start a label for songbird with B or S? Why?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "bird",
      "answers": [
       {
        "item_ref": "questions.0",
@@ -184,7 +282,7 @@
       },
       {
        "item_ref": "questions.3",
-       "answer": "S, because sack starts with the /s/ sound."
+       "answer": "S. Songbird starts with /s/ even though bird starts with /b/ and both words can name the same animal."
       }
      ]
     },
@@ -192,24 +290,39 @@
      "id": "tue-2",
      "kind": "wordSortWorksheet",
      "data": {
-      "title": "Sort Words by First Sound",
-      "instructions": "Cut out the tiles with your grown-up, then listen to each word and put it under B or S for the sound you hear first.",
+      "title": "Sort Pictures by First Sound",
+      "instructions": "Cut out the tiles with your grown-up, say each picture’s name, and put it under B or S.",
       "categories": [
-       "B",
-       "S"
+       {
+        "label": "B"
+       },
+       {
+        "label": "S"
+       }
       ],
       "tiles": [
-       "sip",
-       "bush",
+       "snail",
+       "ball",
+       "spoon",
+       "bell",
        "sun",
-       "bath",
-       "bird",
-       "sit",
+       "book",
        "seed",
-       "beak"
+       "bird"
+      ],
+      "tile_pictures": [
+       "snail",
+       "ball",
+       "spoon",
+       "bell",
+       "sun",
+       "book",
+       "seed",
+       "bird"
       ],
       "columns": 2
      },
+     "picture": "bell",
      "answers": [
       {
        "item_ref": "tiles.0",
@@ -229,11 +342,11 @@
       },
       {
        "item_ref": "tiles.4",
-       "answer": "B"
+       "answer": "S"
       },
       {
        "item_ref": "tiles.5",
-       "answer": "S"
+       "answer": "B"
       },
       {
        "item_ref": "tiles.6",
@@ -249,7 +362,7 @@
   },
   {
    "day": "Wednesday",
-   "title": "Count Each Landing",
+   "title": "Count the Birds in One Look",
    "standards": [
     "VA.MATH.K.k.1"
    ],
@@ -259,120 +372,134 @@
      "id": "wed-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Count Each Landing",
-      "passage_title": "Back So Soon?",
-      "instructions": "Before we read, make one hand your bird and touch it to your other hand to land, then lift it to fly away.",
-      "passage": "I sit at the kitchen window with my sketch pad. There’s my letter B by the beak. Today I want a number in my notes, too.\n\nTap! A bird lands on the feeder. “Well, hello!” Up it goes. Then a bird lands. “Back so soon?” I whisper. But wait. Is that the same bird? Its back looks just as brown. That does not tell me for sure.\n\nI can count what I see. A landing is each time a bird comes down onto the feeder. I make one dot each time that happens. A bird hops along the edge. Its feet spring up and down, but it stays at the feeder. I keep my pencil still. Off it flies!\n\nI touch each dot as I count. My total tells how many landings I saw, not how many different birds came.",
+      "title": "Count the Birds in One Look",
+      "passage_title": "A Feeder Full of Flutters",
+      "instructions": "Set out five blocks and tap each block once as you say one number for each tap.",
+      "passage": "I bring my B note to the kitchen window. B tells me what I see. Now I want a number to tell me how many I see.\n\nA bird lands just as another takes off. “Zip!” I whisper. My finger almost follows the one that flies away. I stop. I want to count the birds I can see together. One quick look!\n\nI point through the glass, once for each bird I see. One, two, three, four. I write 4 next to my B. Four birds are there together in that look.\n\nI look down at my note. When I look up, I cannot see any birds. I write 0 on a new line. Zero means none. I still keep my first count. It tells what I see in a different look.",
+      "picture": "bird",
       "vocabulary": [
        {
-        "term": "landing",
-        "definition": "a bird coming down onto a place"
-       },
-       {
         "term": "count",
-        "definition": "say one number for each thing"
+        "definition": "find out how many there are"
        },
        {
-        "term": "dot",
-        "definition": "a small round mark"
+        "term": "together",
+        "definition": "there at the same time"
        },
        {
-        "term": "total",
-        "definition": "how many there are in all"
+        "term": "zero",
+        "definition": "none"
        }
       ],
       "questions": [
        {
-        "prompt": "A bird lands, flies off, and comes back to land. How many dots do you make?",
+        "prompt": "Which number does Meg put next to B for the birds she sees together?",
         "response_lines": 1
        },
        {
-        "prompt": "You have 3 dots. A bird already on the feeder hops to a seed. How many dots do you have now?",
+        "prompt": "You see one bird on the feeder and one in the tree in the same look. How many birds do you see?",
         "response_lines": 1
        },
        {
-        "prompt": "You have 2 dots. Another bird flies in and lands. How many dots do you have now?",
+        "prompt": "You see no birds on a branch. What number shows how many you see there?",
         "response_lines": 1
        },
        {
-        "prompt": "LET'S DISCUSS: Your notes show 4 landings. Could just one bird have made all 4? How?",
+        "prompt": "LET'S DISCUSS: You count the birds in one quick look. A bird lands right after you finish. Do you change the first count or take a new look? Why?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "bird",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "2"
+       "answer": "4"
       },
       {
        "item_ref": "questions.1",
-       "answer": "3"
+       "answer": "2"
       },
       {
        "item_ref": "questions.2",
-       "answer": "3"
+       "answer": "0"
       },
       {
        "item_ref": "questions.3",
-       "answer": "Yes. One bird could fly away and come back to land again until it had landed 4 times."
+       "answer": "Take a new look. The bird that landed afterward was not there in the first look."
       }
      ]
     },
     {
      "id": "wed-2",
-     "kind": "taskList",
+     "kind": "picturePracticeWorksheet",
      "data": {
-      "title": "Make Dots for Landings",
-      "instructions": "Say each number, make one dot for each landing, count your dots aloud, and write how many on the line.",
-      "tasks": [
+      "title": "Count Groups of Birds",
+      "instructions": "Touch each bird once as you count, then write how many are in each group.",
+      "parts": [
        {
-        "prompt": "0 landings",
-        "detail": "Leave the box empty and write the number on the line.",
-        "drawing_height_in": 1.25,
-        "response_lines": 1
-       },
-       {
-        "prompt": "6 landings",
-        "drawing_height_in": 1.25,
-        "response_lines": 1
-       },
-       {
-        "prompt": "13 landings",
-        "drawing_height_in": 1.25,
-        "response_lines": 1
-       },
-       {
-        "prompt": "20 landings",
-        "drawing_height_in": 1.25,
-        "response_lines": 1
+        "do": "count",
+        "say": "Start at 1 for each new group.",
+        "groups": [
+         {
+          "picture": "bird",
+          "name": "birds",
+          "count": 12
+         },
+         {
+          "picture": "bird",
+          "name": "birds",
+          "count": 4
+         },
+         {
+          "picture": "chick",
+          "name": "chicks",
+          "count": 7
+         },
+         {
+          "picture": "owl",
+          "name": "owls",
+          "count": 9
+         }
+        ]
        }
       ]
      },
+     "picture": "bird",
      "answers": [
       {
-       "item_ref": "tasks.0",
-       "answer": "0"
+       "item_ref": "parts.0.groups.0",
+       "answer": "12"
       },
       {
-       "item_ref": "tasks.1",
-       "answer": "6"
+       "item_ref": "parts.0.groups.1",
+       "answer": "4"
       },
       {
-       "item_ref": "tasks.2",
-       "answer": "13"
+       "item_ref": "parts.0.groups.2",
+       "answer": "7"
       },
       {
-       "item_ref": "tasks.3",
-       "answer": "20"
+       "item_ref": "parts.0.groups.3",
+       "answer": "9"
       }
      ]
+    },
+    {
+     "id": "wed-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Build Groups of 0 and 20",
+      "text": "Clear a space between your hands to show 0 blocks. Write 0 on the back of the page. Move 20 blocks into the space one at a time as you count, then write 20. Spread the same blocks out and count again. Did the number change?"
+     },
+     "picture": "bird",
+     "answers": []
     }
    ]
   },
   {
    "day": "Thursday",
-   "title": "Show the Landing Counts",
+   "title": "Make and Read a Bird Graph",
    "standards": [
     "VA.MATH.K.k.11"
    ],
@@ -382,248 +509,53 @@
      "id": "thu-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Show the Landing Counts",
-      "passage_title": "Five Slips of Paper",
-      "instructions": "Before we read, tap once each time your grown-up says “land,” and keep your hands still when you hear “fly by.”",
-      "passage": "I sit at the kitchen window for five short feeder watches. Each watch lasts one minute. I count one landing each time a bird comes down onto the feeder. I put each watch number and its total on a slip of paper.\n\nWhoosh! My elbow sweeps the slips into a heap. Watch 5 is on top. Watch 1 is under my pad. I want to find each total without digging through the heap.\n\nI make a table with two columns, or strips that go down the page. Each row goes across. A watch number and its total go on the same row. I start with Watch 1.\n\nI can turn those totals into rows of dots, too. One dot stands for one landing. My picture graph lets me see the busy watches without looking through the slips again.",
+      "title": "Make and Read a Bird Graph",
+      "passage_title": "One Row for Each Look",
+      "instructions": "Take two quick looks out the kitchen window with a short wait between them, and make a row of one block per bird for each look.",
+      "passage": "I spread my notes by the kitchen window. One quick look goes on each line. Look 2 is my count from Wednesday, with four birds. Now I want to see how my five looks match up.\n\nI make a picture graph. A graph helps me see my counts side by side. Each look gets its own row, a line with room for pictures. I start each row at the same edge. I put one bird picture in the row for each bird I see in that look.\n\nWhat if I see no birds? I keep that look on my graph. I leave its row bare. Just then wings flash past the glass. “Zip!” I whisper. I keep my five rows the way they are. This is a new look.",
+      "picture": "window",
       "vocabulary": [
        {
-        "term": "watch",
-        "definition": "a set time to look and keep track"
-       },
-       {
-        "term": "table",
-        "definition": "a way to put notes in rows and columns"
+        "term": "graph",
+        "definition": "a way to show counts so we can compare them"
        },
        {
         "term": "row",
-        "definition": "a line that goes across"
+        "definition": "a line of things next to each other"
        },
        {
-        "term": "graph",
-        "definition": "a picture or chart that helps show and compare counts"
+        "term": "bare",
+        "definition": "empty or not covered"
        }
       ],
       "questions": [
        {
-        "prompt": "You have slips for Watch 5 and Watch 2. Which goes earlier in the table?",
+        "prompt": "How many bird pictures go in Look 2?",
         "response_lines": 1
        },
        {
-        "prompt": "A practice slip says “Watch 2: 3 landings.” What two numbers go side by side in the row?",
+        "prompt": "A row has two bird pictures. How many birds were seen in that look?",
         "response_lines": 1
        },
        {
-        "prompt": "A practice watch has 6 landings. How many dots go in its graph row?",
+        "prompt": "You see no birds in a new look. How many pictures go in its row?",
         "response_lines": 1
        },
        {
-        "prompt": "LET'S DISCUSS: You watch for the whole minute. A bird flies past but never lands. What total goes in the table, and why?",
+        "prompt": "LET'S DISCUSS: A bird stays on the feeder while you take two quick looks. Could that same bird count in both rows? Why?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "bird",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Watch 2."
+       "answer": "4"
       },
       {
        "item_ref": "questions.1",
-       "answer": "2 and 3, with 2 for the watch number and 3 for the landing total."
-      },
-      {
-       "item_ref": "questions.2",
-       "answer": "6"
-      },
-      {
-       "item_ref": "questions.3",
-       "answer": "0. The watch is complete, but the bird flew past without landing on the feeder."
-      }
-     ]
-    },
-    {
-     "id": "thu-2",
-     "kind": "tChartWorksheet",
-     "data": {
-      "title": "Put the Watch Notes in Order",
-      "instructions": "Listen to Kit’s notes and fill the table from Watch 1 to Watch 5, keeping each watch with its landing count.",
-      "columns": [
-       "Watch number",
-       "Landings"
-      ],
-      "row_count": 5,
-      "word_bank": [
-       "Watch 4: 5 landings",
-       "Watch 1: 4 landings",
-       "Watch 5: 3 landings",
-       "Watch 3: 0 landings",
-       "Watch 2: 2 landings"
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "columns.0",
-       "answer": "1, 2, 3, 4, 5"
-      },
-      {
-       "item_ref": "columns.1",
-       "answer": "4, 2, 0, 5, 3"
-      }
-     ]
-    },
-    {
-     "id": "thu-3",
-     "kind": "doingCard",
-     "data": {
-      "label": "Make Rows with Blocks",
-      "text": "Make five rows, one for each watch, all starting at the same edge. Use one block for each landing and leave a space for the empty row. Check the rows against your table, then point to the longest row and the empty row."
-     },
-     "answers": []
-    },
-    {
-     "id": "thu-4",
-     "kind": "pictographWorksheet",
-     "data": {
-      "title": "Read the Landing Graph",
-      "instructions": "Use the key and count the dots in the rows to answer with your grown-up.",
-      "symbol": "●",
-      "per_symbol": 1,
-      "unit_label": "landings",
-      "unit_singular": "landing",
-      "max_symbols": 5,
-      "rows": [
-       {
-        "label": "Watch 1",
-        "symbols": 4
-       },
-       {
-        "label": "Watch 2",
-        "symbols": 2
-       },
-       {
-        "label": "Watch 3",
-        "symbols": 0
-       },
-       {
-        "label": "Watch 4",
-        "symbols": 5
-       },
-       {
-        "label": "Watch 5",
-        "symbols": 3
-       }
-      ],
-      "questions": [
-       {
-        "prompt": "How many landings did Kit see in Watch 5?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Which watch had zero landings?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Which watch had the most landings?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Which had fewer landings: Watch 1 or Watch 2?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "How many more landings did Watch 4 have than Watch 5?",
-        "response_lines": 1
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "questions.0",
-       "answer": "3"
-      },
-      {
-       "item_ref": "questions.1",
-       "answer": "Watch 3"
-      },
-      {
-       "item_ref": "questions.2",
-       "answer": "Watch 4"
-      },
-      {
-       "item_ref": "questions.3",
-       "answer": "Watch 2"
-      },
-      {
-       "item_ref": "questions.4",
        "answer": "2"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "day": "Friday",
-   "title": "Make a Backyard Bird Guide",
-   "standards": [
-    "VA.SCIENCE.K.k.7.a",
-    "VA.MATH.K.k.11"
-   ],
-   "materials": [],
-   "worksheets": [
-    {
-     "id": "fri-1",
-     "kind": "readingWorksheet",
-     "data": {
-      "title": "Make a Backyard Bird Guide",
-      "passage_title": "A Chirp with No Landing",
-      "instructions": "Before we read, stay inside and look out a window, then hold still and listen for a few breaths.",
-      "passage": "My bird guide is almost done. A guide helps someone know what to look for. I sit at the kitchen window and turn to my graph. I run my finger across Watch 3. Not one dot.\n\nChirp! I look at the backyard feeder. It’s empty. The sound seems to come from the shrub. A leaf twitches. A head peeks out. “Well, hello!” I whisper. The bird slips back between the thick leaves without coming to the feeder.\n\n“Look again,” I tell myself. I set my notes by my sketch of the yard. The graph shows landings at one spot. My sketch can show more places for a bird to go. I add the shrub beside the feeder. I leave room for a bird to fly between them. Now my guide has more than just a feeder in it.",
-      "vocabulary": [
-       {
-        "term": "guide",
-        "definition": "something that helps you know what to look for"
-       },
-       {
-        "term": "chirp",
-        "definition": "a short sound a bird makes"
-       },
-       {
-        "term": "empty",
-        "definition": "with nothing in it or, here, no birds on it"
-       },
-       {
-        "term": "graph",
-        "definition": "a picture or chart that helps show and compare counts"
-       }
-      ],
-      "questions": [
-       {
-        "prompt": "A bird has open room to fly, but a cold wind blows. What could you add to the guide to show where it could go?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Look at Read the Landing Graph. How many landings were there in Watch 4?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "A bird stays in the shrub for a whole feeder watch. How many landings does that bird add to the feeder count?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "LET'S DISCUSS: If every row of a feeder graph showed zero, what would you know? Could birds still be nearby?",
-        "response_lines": 0
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "questions.0",
-       "answer": "A thick shrub, a dense tree, or another place that offers shelter from the wind."
-      },
-      {
-       "item_ref": "questions.1",
-       "answer": "5"
       },
       {
        "item_ref": "questions.2",
@@ -631,55 +563,248 @@
       },
       {
        "item_ref": "questions.3",
-       "answer": "No landings were seen at the feeder during those watches. Birds could still be nearby, such as in a shrub or tree."
+       "answer": "Yes. Each row shows what you see in that look. Count the bird once in each look if you see it both times."
+      }
+     ]
+    },
+    {
+     "id": "thu-2",
+     "kind": "pictographWorksheet",
+     "data": {
+      "title": "Read Meg’s Five Looks",
+      "instructions": "Count one bird for each picture in a row and answer each question by pointing or saying the answer.",
+      "picture": "bird",
+      "per_symbol": 1,
+      "unit_label": "birds",
+      "unit_singular": "bird",
+      "max_symbols": 5,
+      "rows": [
+       {
+        "label": "Look 1",
+        "symbols": 2
+       },
+       {
+        "label": "Look 2",
+        "symbols": 4
+       },
+       {
+        "label": "Look 3",
+        "symbols": 0
+       },
+       {
+        "label": "Look 4",
+        "symbols": 3
+       },
+       {
+        "label": "Look 5",
+        "symbols": 1
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How many birds are in Look 1?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which look has the most birds?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which look has no birds?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which look has exactly 3 birds?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "Which look has more birds: Look 1 or Look 5?",
+        "response_lines": 1
+       }
+      ]
+     },
+     "picture": "bird",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "2"
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Look 2"
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "Look 3"
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Look 4"
+      },
+      {
+       "item_ref": "questions.4",
+       "answer": "Look 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "Draw a Yard Birds Can Use",
+   "standards": [
+    "VA.SCIENCE.K.k.7.a",
+    "VA.MATH.K.k.1",
+    "VA.MATH.K.k.11",
+    "VA.ENGLISH.K.k.ffr.3.b"
+   ],
+   "materials": [],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Draw a Yard Birds Can Use",
+      "passage_title": "What Could I Add?",
+      "instructions": "Act out a bird’s five needs: peck for food, sip water, tuck into shelter, breathe air, and flap in open space.",
+      "passage": "“Zip!” I whisper at the kitchen window. A bird slips into our evergreen tree. I think of how its branches give shelter on a windy day. Then I look at a picture of a different yard.\n\nI see evergreen trees and space to fly. Outside air is there even if I cannot see it. I spot worms. Some birds eat worms. Other birds may look for seeds or fruit. I look for a spot where a bird could drink. I cannot find one in the picture.\n\nI think of my empty graph row. A picture, like one quick look, cannot show me everything. There might be water somewhere I cannot see. I can still make a plan. I pick up a crayon. What could I add so a bird can stop for a sip?",
+      "picture": "raindrop",
+      "vocabulary": [
+       {
+        "term": "space",
+        "definition": "room to move around"
+       },
+       {
+        "term": "shelter",
+        "definition": "a place that helps keep an animal safe from wind or danger"
+       },
+       {
+        "term": "sip",
+        "definition": "a small drink"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How could the evergreen trees help a bird when a gust comes?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "If a bird has food and a place to drink, what does it still need to breathe?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "What could you draw in the yard so a bird could stop for a drink?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: You see no birds in the yard in one quick look. Does that prove the yard has nothing birds can use? How could you check?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "picture": "bird",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "A bird could tuck among the branches to get out of the wind."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Air."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "A place with water, such as a shallow birdbath with clean water."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "No. Birds may be hiding or may visit later. Look again at another time, or check the yard for things birds can use, such as trees for shelter."
       }
      ]
     },
     {
      "id": "fri-2",
-     "kind": "taskList",
+     "kind": "sceneCountWorksheet",
      "data": {
-      "title": "Draw and Share a Bird Guide",
-      "instructions": "Use the four boxes to make a bird guide, then show it to your grown-up.",
-      "tasks": [
+      "title": "Count and Graph the Pictured Yard",
+      "instructions": "Find and count each kind of thing, then color one box in its row for each one you count.",
+      "place": "garden",
+      "things": [
        {
-        "prompt": "Draw food and a place to drink.",
-        "detail": "Point to each and tell how it helps a bird.",
-        "drawing_height_in": 1.5
+        "picture": "bird",
+        "name": "songbirds",
+        "count": 3
        },
        {
-        "prompt": "Draw a place to hide or get out of the wind.",
-        "detail": "Tell how it gives a bird shelter.",
-        "drawing_height_in": 1.5
+        "picture": "evergreen-tree",
+        "name": "evergreen trees",
+        "count": 2
        },
        {
-        "prompt": "Draw a bird with space to fly.",
-        "detail": "Show the space with your finger and tell what the bird breathes.",
-        "drawing_height_in": 1.5
+        "picture": "worm",
+        "name": "worms",
+        "count": 4
+       }
+      ],
+      "questions": [
+       {
+        "ask": "most"
        },
        {
-        "prompt": "Use Read the Landing Graph: write the landing counts for Watch 3, then Watch 4, in the box.",
-        "detail": "Tell what the zero means and where a bird could be instead.",
-        "drawing_height_in": 1.5
+        "ask": "fewest"
        }
       ]
      },
+     "picture": "worm",
      "answers": [
       {
-       "item_ref": "tasks.0",
-       "answer": "A bird food, such as seeds or insects, and a source of drinking water, such as a shallow dish. The bird eats the food and drinks the water."
+       "item_ref": "things.0",
+       "answer": "3"
       },
       {
-       "item_ref": "tasks.1",
-       "answer": "A thick shrub, dense tree, or other cover where a bird can hide or get out of the wind."
+       "item_ref": "things.1",
+       "answer": "2"
       },
+      {
+       "item_ref": "things.2",
+       "answer": "4"
+      },
+      {
+       "item_ref": "questions.0",
+       "answer": "worms"
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "evergreen trees"
+      }
+     ]
+    },
+    {
+     "id": "fri-3",
+     "kind": "taskList",
+     "data": {
+      "title": "Draw a Yard With a Place to Drink",
+      "instructions": "Draw your yard in the box and tell your grown-up how a bird could use it.",
+      "tasks": [
+       {
+        "prompt": "Draw a yard with food, cover, and room to fly.",
+        "detail": "Add a place with water for a bird to drink.",
+        "drawing_height_in": 5
+       },
+       {
+        "prompt": "Point to each thing you drew and tell how a bird can use it.",
+        "detail": "Then tell what a bird breathes."
+       },
+       {
+        "prompt": "Say bird slowly. Circle the letter that matches the first sound: B or S."
+       }
+      ]
+     },
+     "picture": "raindrop",
+     "answers": [
       {
        "item_ref": "tasks.2",
-       "answer": "A bird with open room to fly. The bird breathes air."
-      },
-      {
-       "item_ref": "tasks.3",
-       "answer": "Watch 3: 0; Watch 4: 5. Zero means no landings were seen at the feeder in Watch 3. A bird could have been in the shrub or elsewhere."
+       "answer": "B"
       }
      ]
     }
@@ -692,84 +817,84 @@
    "day": "Monday",
    "standard_id": "VA.SCIENCE.K.k.7.a",
    "kind": "oral",
-   "prompt": "Ask: “A bird has food. What else does it need to stay alive? You can point to your sketches.”",
-   "pass_criteria": "Names water, shelter or cover, air to breathe, and space to move. Everyday words are fine."
+   "prompt": "Say: “A bird has food. What else does it need to stay alive?” Allow gestures or words.",
+   "pass_criteria": "Names water, shelter or a safe place to tuck in, air to breathe, and enough room to move and find what it needs."
   },
   {
    "id": "chk-2",
    "day": "Monday",
    "standard_id": "VA.SCIENCE.K.k.7.a",
-   "kind": "oral",
-   "prompt": "Ask: “A bird wants to get out of the wind. Would a thick shrub or bare ground help more? Why?”",
-   "pass_criteria": "Chooses the thick shrub and says that it gives cover or helps block the wind."
+   "kind": "observation",
+   "prompt": "At the window or on the picture page, ask: “Where could a bird go when the wind gets strong? How would that spot help?”",
+   "pass_criteria": "Points to or names a tree or another spot that offers cover and says it can help the bird get out of the wind."
   },
   {
    "id": "chk-3",
    "day": "Tuesday",
    "standard_id": "VA.ENGLISH.K.k.ffr.3.b",
    "kind": "oral",
-   "prompt": "Point to B and then S on Sort Words by First Sound. Ask: “What sound can this letter make?”",
-   "pass_criteria": "Gives the first sound in beak for B and the first sound in seed for S, not just the letter names."
+   "prompt": "Point to B, then S, on the sort page and ask: “What sound does each letter make?”",
+   "pass_criteria": "Makes the /b/ sound for B and the /s/ sound for S, not just the letter names."
   },
   {
    "id": "chk-4",
    "day": "Tuesday",
    "standard_id": "VA.ENGLISH.K.k.ffr.3.b",
    "kind": "activity",
-   "prompt": "Say “soap” and “book,” one at a time. Ask: “Where would this word go, under B or S?”",
-   "pass_criteria": "Points to S for soap and B for book without needing to see either word."
+   "prompt": "Say “sock” and then “bed,” one at a time. Ask your child to point to the letter that matches each first sound.",
+   "pass_criteria": "Points to S for sock and B for bed."
   },
   {
    "id": "chk-5",
    "day": "Wednesday",
    "standard_id": "VA.MATH.K.k.1",
-   "kind": "observation",
-   "prompt": "Set out 13 blocks. Ask: “How many are here? Touch or move a block for each number you say.”",
-   "pass_criteria": "Counts each block once in number order and says there are 13."
+   "kind": "activity",
+   "prompt": "Spread out 20 blocks. Ask: “How many are here? Count them out loud, then write the number.”",
+   "pass_criteria": "Counts each block once, says there are 20, and writes 20."
   },
   {
    "id": "chk-6",
    "day": "Wednesday",
    "standard_id": "VA.MATH.K.k.1",
    "kind": "activity",
-   "prompt": "Point to 20 on Make Dots for Landings and ask what it says. Then clear the blocks and ask your child to write how many are left.",
-   "pass_criteria": "Reads 20 as twenty and writes a recognizable 0 for the empty set."
+   "prompt": "Show the written 0 and 12 from today’s work, one at a time. Ask: “What number is this? Show me that many blocks.”",
+   "pass_criteria": "Reads 0 and shows an empty space, then reads 12 and sets out 12 blocks."
   },
   {
    "id": "chk-7",
    "day": "Thursday",
    "standard_id": "VA.MATH.K.k.11",
-   "kind": "activity",
-   "prompt": "Ask: “Find Watch 2 in your table and make its row with blocks. What does each block stand for?”",
-   "pass_criteria": "Finds Watch 2, puts 2 blocks in its row, and says each block stands for one feeder landing."
+   "kind": "observation",
+   "prompt": "Ask: “Take one quick look from the window. Count the birds you see together. Show the count in a row of blocks.”",
+   "pass_criteria": "Makes one row for the look with one block per bird counted, or leaves the row empty and says zero if no birds are seen."
   },
   {
    "id": "chk-8",
    "day": "Thursday",
    "standard_id": "VA.MATH.K.k.11",
    "kind": "oral",
-   "prompt": "On Read the Landing Graph, ask: “Which had more landings, Watch 4 or Watch 5? Show me how you know.”",
-   "pass_criteria": "Chooses Watch 4 and points to its longer row or explains that it has 5 dots and Watch 5 has 3."
+   "prompt": "Show Meg’s graph. Ask: “Which look has no birds? Which look has more birds, Look 4 or Look 5? How can you tell?”",
+   "pass_criteria": "Identifies Look 3 as empty and Look 4 as having more than Look 5, using the pictures or their counts."
   },
   {
    "id": "chk-9",
    "day": "Friday",
    "standard_id": "VA.SCIENCE.K.k.7.a",
    "kind": "review",
-   "prompt": "Ask: “Use your guide to show me what a bird needs to stay alive. Which need is hard to draw?”",
-   "pass_criteria": "Shows food, water, shelter, and room to move, and names air as something a bird needs to breathe even though it is hard to see."
+   "prompt": "Look at the yard drawing together. Ask: “Show me where a bird could eat, drink, get out of the wind, and move. What does it breathe?”",
+   "pass_criteria": "Shows reasonable places for food, water, shelter, and space, and says a bird breathes air."
   },
   {
    "id": "chk-10",
    "day": "Friday",
    "standard_id": "VA.MATH.K.k.11",
-   "kind": "oral",
-   "prompt": "Point to Watch 3 in the graph and ask: “What does this row tell us? Does it tell us there were no birds in the yard?”",
-   "pass_criteria": "Says no birds were seen landing at the feeder during Watch 3 and explains that birds could still have been elsewhere in the yard."
+   "kind": "review",
+   "prompt": "On Count and Graph the Pictured Yard, ask: “How did you show the worms on the graph? Which group has the fewest?”",
+   "pass_criteria": "Shows or explains that 4 worms get 4 boxes and identifies the 2 evergreen trees as the group with the fewest."
   }
  ],
  "teacher_guide": {
-  "title": "Backyard Birds: Parent Guide",
+  "title": "Backyard Birds: Parent Guide and Answer Keys",
   "html_title": null,
   "meta": [
    [
@@ -778,18 +903,18 @@
    ],
    [
     "Schedule",
-    "Five days, about 36–38 minutes per day"
+    "Five days, 35–40 minutes a day"
    ],
    [
     "Reading",
-    "Read all student text aloud; record oral answers as needed."
+    "Read every page aloud; let your child point, act, or dictate"
    ]
   ],
-  "arc": "Follow Kit from a kitchen-window sketch to a finished bird guide. Use sketches to talk about bird needs, letters to mark first sounds, and a table and two graphs to show feeder landings. The finished guide pairs what birds need with what a feeder count can tell a watcher.",
+  "arc": "Watch with Meg from the kitchen window. Begin with what birds need, listen for first sounds, count one look at a time, and use a graph to compare looks. Finish by drawing a yard with a place for birds to drink.",
   "days": [
    {
     "day": "Monday",
-    "title": "What Birds Need",
+    "title": "What Does a Bird Need?",
     "page_break_before": false,
     "blocks": [
      {
@@ -801,21 +926,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Let’s meet Kit. Show me how you would reach, tuck in, and stretch out again.”",
-       "Before the window look: “We’ll stay inside to watch. If we go outside to look later, we’ll go together and give birds room.”",
-       "Before the sketches: “Make quick marks. You can tell me what each one shows.”"
+       "Start: “Flap, land, and tuck. What might make a bird leave its food in a hurry?”",
+       "Before the links: “Look at each choice. What could the bird use?”",
+       "At the window: “Show me a spot a bird could use, even if no bird is there now.”"
       ]
      },
      {
-      "heading": "Today (about 36 minutes)",
+      "heading": "Today (about 35 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "discuss",
+      "style": "answer",
       "paragraphs": [
-       "Do the wing warm-up and look from the window (5 minutes). Read What Birds Need and talk through the questions (9). Sketch two boxes, stand and stretch, then sketch the last two boxes in Draw What a Bird Needs (14). Have your child point out the five needs and do the two checks (8). No bird sighting is needed."
+       "Flap and tuck (4 minutes); read, talk, and color the evergreen (10); make the picture links (7); look from the window and trace a flight path (10); run two quick checks (4)."
       ]
      },
      {
@@ -827,8 +952,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "What Birds Need: 1. The shrub offers cover from the wind. 2. Water. 3. Air. 4. The yard has food, but the bird may need to leave to find water or shelter.",
-       "Draw What a Bird Needs: Look for a food, such as seeds or insects; a water source, such as a shallow dish or puddle; cover, such as a shrub; and open room for flight. For the last box, listen for air as well as space. A few marks plus a clear explanation are enough."
+       "What Does a Bird Need? 1. Into the evergreen tree. 2. The puddle. 3. It may be hard to fly, move, or get to water or shelter. 4. A bird might fly to a bush, tree, or another protected spot elsewhere.",
+       "Link the Bird to What It Needs: Worm for food, drop of water for drinking, evergreen tree for shelter. Some songbirds eat worms; what birds eat depends on the kind of bird.",
+       "Look for Bird Needs From the Window: A feeder or plants may offer food. Branches or a bush may give cover. Open space gives a bird room to fly. Water may be out of sight, and birds breathe air even though we cannot see it. It is fine if some needs cannot be checked from your window."
       ]
      },
      {
@@ -840,7 +966,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "A feeder can supply some food, not all five needs. Different birds eat different foods, including seeds, insects, fruit, or nectar. Most birds use nests mainly for eggs and chicks; a bird can find shelter in a shrub or tree without being in a nest."
+       "A full feeder supplies only one need. Birds must have enough food, water, shelter, air, and space to survive. A nest is mostly for eggs and young, not usually a bird’s year-round bed."
       ]
      },
      {
@@ -852,7 +978,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "From indoors, have your child point to a covered spot and an open spot and tell how a bird might use each one."
+       "Take turns acting out a bird need. Try sipping, tucking into cover, or stopping to take a breath. Let the other person guess."
       ]
      },
      {
@@ -864,7 +990,7 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask what a bird might do after eating but before leaving the yard. It might get a drink or move into cover. A bird can meet different needs in different places."
+       "Ask which needs might be met right in this yard and which a bird might meet somewhere else. A bird does not have to find all five things at the feeder or in the same yard."
       ]
      }
     ]
@@ -883,21 +1009,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Say the two words with me. Tap your knee as each word begins.”",
-       "Before cutting: “We’ll use the scissors together. I can do the cutting if you want to do the sorting.”",
-       "Before the sort: “I’ll read each word. Listen to its first sound before you look at the tile.”"
+       "Start: “Stand up and get your tapping hand ready. Can you catch a sound right as it starts?”",
+       "Before cutting: “We’ll use the scissors together. Then you can move each picture where it belongs.”",
+       "Before the sort: “Say the picture name first. Listen to the very start before you pick a letter.”"
       ]
      },
      {
-      "heading": "Today (about 36 minutes)",
+      "heading": "Today (about 35 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "discuss",
+      "style": "answer",
       "paragraphs": [
-       "Say and tap first sounds (5 minutes). Read Hear the First Sound and discuss the four prompts (9). Cut and sort four tiles, take a standing break, then cut and sort the rest (14). Play a quick move-to-the-letter game using the two sorted groups and do the checks (8)."
+       "Stand and tap (4 minutes); read, talk, and color the seed picture (9); cut out the tiles together (7); move and sort the tiles, then revisit two tricky ones (11); run two quick checks (4)."
       ]
      },
      {
@@ -909,8 +1035,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Hear the First Sound: 1. B. 2. S. 3. Bell. 4. S, because sack begins with /s/.",
-       "Sort Words by First Sound: B goes with bird, beak, bush, and bath. S goes with seed, sun, sip, and sit. Say a word before handing over its tile so the child can sort by listening."
+       "Hear the First Sound: 1. B for ball. 2. S for sun. 3. Bell starts like bird. 4. Songbird starts with S because its first sound is /s/.",
+       "Sort Pictures by First Sound: B goes with ball, bell, book, and bird. S goes with snail, spoon, sun, and seed. If the tiles cover the category headings, place each group just below its heading on the table."
       ]
      },
      {
@@ -922,7 +1048,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "A letter name is not its sound. Make /b/ quick, without adding an “uh.” Let /s/ stretch like a hiss. If your child listens for the last sound, repeat the word and tap as it begins."
+       "The name of a letter is not the sound it represents. Say /b/ as a quick lip pop without adding “uh.” You can stretch /s/. In spoon and snail, listen for /s/ alone, before the next sound. Give the printed picture name aloud if your child calls a picture something else."
       ]
      },
      {
@@ -934,7 +1060,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Say “bed” and “sand” aloud. Let your child step toward the B or S group for each one, then suggest a word for you to sort."
+       "Say “sand” and “bucket.” Have your child touch the B or S group after each word, then take turns making up a new word for the other person to sort."
       ]
      },
      {
@@ -946,14 +1072,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask how a first-letter clue could help with two mixed-up sketches. Then ask whether it would be enough to tell a sketch of a bird from a sketch of a bush. Both start with /b/, so Kit would need another clue."
+       "Say “bird” and “songbird” while pointing to the same picture. Ask what stays the same and what changes. The picture stays the same, but the first sound changes when the word changes."
       ]
      }
     ]
    },
    {
     "day": "Wednesday",
-    "title": "Count Each Landing",
+    "title": "Count the Birds in One Look",
     "page_break_before": true,
     "blocks": [
      {
@@ -965,21 +1091,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Make your hand bird land. Now fly it away. Can you make it come back?”",
-       "Before the story questions: “Show me what the bird does each time. Then tell me when you would make a mark.”",
-       "Before dot making: “Say the number first. Touch each dot as you count it.”"
+       "Start: “Move your finger to a new block each time you say a number. Let’s see how many taps you make.”",
+       "Before the picture count: “Pick a bird to start with. How will you keep track of the ones you’ve counted?”",
+       "Before moving the blocks: “I’ll move the blocks farther apart without taking any away. What do you think will happen to the count?”"
       ]
      },
      {
-      "heading": "Today (about 36 minutes)",
+      "heading": "Today (about 35 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "discuss",
+      "style": "answer",
       "paragraphs": [
-       "Act out landings, fly-bys, and hops with hand birds (6 minutes). Read Count Each Landing and act out the questions (8). Do the first two boxes on Make Dots for Landings, take a movement break, then finish the last two boxes (14). Count blocks and do the two checks (8)."
+       "Tap five blocks (4 minutes); read, talk, and color the bird (10); count and write the picture groups (7); build, move, and recount block groups (10); run two quick checks (4)."
       ]
      },
      {
@@ -991,8 +1117,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Count Each Landing: 1. 2 dots, one for each landing. 2. 3 dots, because a hop on the feeder is not a new arrival. 3. 3 dots, because there is one new landing. 4. Yes. A single bird can leave and return more than once.",
-       "Make Dots for Landings: The boxes hold no dots, 6 dots, 13 dots, and 20 dots. The lines read 0, 6, 13, and 20. Listen for one number per dot and for the last number to be named as the total."
+       "Count the Birds in One Look: 1. 4. 2. 2. 3. 0. 4. Take a new look because the new bird was not there in the first look.",
+       "Count Groups of Birds: The groups have 12 birds, 4 birds, 7 chicks and 9 owls. The last number said tells how many are in that group.",
+       "Build Groups of 0 and 20: The cleared space has 0 blocks. The full group has 20. Spreading out those same blocks leaves the count at 20. Write 0 and 20 for your child to copy if needed, then ask them to read each number back."
       ]
      },
      {
@@ -1004,7 +1131,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Landing counts are not counts of different birds. For an empty set, there is nothing to touch or count, but 0 is still a number to record. If the dots get hard to track, have your child place them in short rows and touch them in order."
+       "A spread-out group may look larger but still have the same number of blocks. If your child skips or counts one twice, move each counted block to a new spot. When watching birds, zero means none seen in that look, not that there are no birds anywhere nearby."
       ]
      },
      {
@@ -1016,7 +1143,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Move one block onto a pretend feeder three separate times. Have your child count the arrivals and then show how many blocks did the traveling."
+       "Show a few new numerals between 0 and 20 on the back of the page. Let your child choose one to read, build with blocks, and write. Take turns choosing numbers."
       ]
      },
      {
@@ -1028,14 +1155,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask what a watcher can know without recognizing any individual bird. The watcher can count the times a bird arrives at the feeder, even when they cannot tell whether a bird is returning."
+       "Use blocks as birds. Set out four, then swap one for a different block. Count before the swap and after it. There are four in each look, even though one bird in the second look is different."
       ]
      }
     ]
    },
    {
     "day": "Thursday",
-    "title": "Show the Landing Counts",
+    "title": "Make and Read a Bird Graph",
     "page_break_before": true,
     "blocks": [
      {
@@ -1047,22 +1174,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Keep your hands ready. Listen for when to tap and when to stay still.”",
-       "Before the table: “I’ll read Kit’s notes. Point to the watch you want to put in the next row.”",
-       "Before the block rows: “Start all your rows at the same edge. How can you show a row if you don’t put anything in it?”",
-       "Before the picture graph: “Touch a row in the graph. Can you find the row for that same watch in your blocks?”"
+       "Start: “Take one quick look. How could you use the blocks to save what you saw?”",
+       "Before the second look: “Leave the first row alone. Let’s take a fresh look and make a new row.”",
+       "Before reading Meg’s graph: “Pick a look and run your finger along just that row.”"
       ]
      },
      {
-      "heading": "Today (about 38 minutes)",
+      "heading": "Today (about 35 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "discuss",
+      "style": "answer",
       "paragraphs": [
-       "Call “land, fly by, land, land,” then try another mix for the tap warm-up (4 minutes). Read Show the Landing Counts and answer its questions (8). Read the slips and fill Put the Watch Notes in Order (7). Build Make Rows with Blocks (8). Read the Landing Graph and do the checks (11)."
+       "Make two block rows from window looks (8 minutes); read, talk, and color the window picture (10); read Meg’s graph and point to answers (9); compare the block rows again (4); run two quick checks (4). Keep each look to one visible area, such as the feeder and the branch nearest it."
       ]
      },
      {
@@ -1074,10 +1200,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Show the Landing Counts: 1. Watch 2 goes before Watch 5. 2. In the practice row, 2 is the watch number and 3 is the count. 3. 6 dots. 4. Record 0 because the minute was watched and no bird landed. The practice numbers are not Kit’s recorded totals.",
-       "Put the Watch Notes in Order: From top to bottom, watch numbers are 1, 2, 3, 4, 5 and the matching landing counts are 4, 2, 0, 5, 3.",
-       "Make Rows with Blocks: The block rows in watch order have 4, 2, 0, 5, and 3 blocks. Watch 4 is longest and Watch 3 is empty. Leave room for the third row rather than sliding the last two rows up.",
-       "Read the Landing Graph: 1. 3. 2. Watch 3. 3. Watch 4. 4. Watch 2. 5. 2 more. For the last question, line up the Watch 4 and Watch 5 block rows and count the extra blocks."
+       "Make and Read a Bird Graph: 1. 4. 2. 2. 3. 0. 4. Yes. If the same bird is visible in both looks, it is counted once in each.",
+       "Read Meg’s Five Looks: 1. 2 birds. 2. Look 2, with 4 birds. 3. Look 3, with 0 birds. 4. Look 4, with 3 birds. 5. Look 1 has more: 2 birds compared with 1 in Look 5. Look 2 is Wednesday’s count of four birds together."
       ]
      },
      {
@@ -1089,7 +1213,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "The watch number tells which watch it was, not how many landings it had. Keep the watch number and the count together as you read across. An empty graph row means a count of zero here, not a watch that someone forgot to do."
+       "An empty row still stands for a look. If neither window look shows birds, place a finger where each block row would start and name both counts as zero. Help your child line up the starts of the block rows so comparing their lengths makes sense."
       ]
      },
      {
@@ -1101,7 +1225,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Mix the blocks from Watches 1 and 2 together, then have your child use the table to rebuild those two rows."
+       "Use blocks to copy two looks from Meg’s graph. Pair each block in one row with a block in the other row. Look for blocks that have no partner."
       ]
      },
      {
@@ -1113,14 +1237,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask why Kit watched for one minute each time. Equal watch lengths make the counts easier to compare. A busier minute does not tell us how many different birds came or what happened after the minute ended."
+       "Ask whether putting all the pictures from the five rows together would tell how many different birds visited. It would not: the same bird could show up in more than one look."
       ]
      }
     ]
    },
    {
     "day": "Friday",
-    "title": "Make a Backyard Bird Guide",
+    "title": "Draw a Yard Birds Can Use",
     "page_break_before": true,
     "blocks": [
      {
@@ -1132,21 +1256,22 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Let’s look and listen from inside.”",
-       "Before the graph: “Find the two rows you need. Tell me what you see in each one.”",
-       "Before sharing the guide: “Point to each box and tell me what you want another bird watcher to know.”"
+       "Start: “Pretend to be a bird for a moment. Can you act out what you need?”",
+       "Before the graph: “Find one kind of thing at a time. How will you keep track as you count?”",
+       "Before drawing: “What would you keep from the pictured yard? What could you add?”",
+       "Before sharing: “Point to one spot at a time and tell me what a bird could do there.”"
       ]
      },
      {
-      "heading": "Today (about 37 minutes)",
+      "heading": "Today (about 40 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "discuss",
+      "style": "answer",
       "paragraphs": [
-       "Look and listen from inside and share what you notice (5 minutes). Read Make a Backyard Bird Guide and revisit the graph (9). Work through Draw and Share a Bird Guide, with a stretch after the second box (16). Have your child present the guide and do the two checks (7). Keep Read the Landing Graph handy."
+       "Act out the five needs (4 minutes); read, talk, and color the drop of water (9); count and graph the pictured yard (9); draw, point, explain, and circle a letter (14); run two quick checks (4)."
       ]
      },
      {
@@ -1158,8 +1283,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Make a Backyard Bird Guide: 1. A shrub, dense tree, or other shelter. 2. 5. 3. 0. 4. An all-zero feeder graph would show no landings were seen at the feeder in those watches. Birds could still be elsewhere.",
-       "Draw and Share a Bird Guide: The first box shows food and water. The second shows cover, such as the shrub. The third shows room to fly, and the child names air as what the bird breathes. In the last box, look for 0 for Watch 3 and 5 for Watch 4. The child explains that the zero is about feeder landings in Watch 3, and a bird could have been somewhere else."
+       "Draw a Yard Birds Can Use: 1. Branches offer shelter from the wind. 2. Air. 3. A place with water, such as a shallow birdbath with clean water. 4. No. Birds could be out of sight or visit later, and you can look again or look for things they could use.",
+       "Count and Graph the Pictured Yard: Color 3 boxes for songbirds, 2 for evergreen trees, and 4 for worms. Worms are the most; evergreen trees are the fewest. This is a different yard from Meg’s five window looks.",
+       "Draw a Yard With a Place to Drink: A good drawing shows a possible food source, water to drink, shelter, and room to move. Accept simple marks if your child can point to them and explain them. Listen for air as the thing birds breathe. For the last task, circle B for the first sound in bird."
       ]
      },
      {
@@ -1171,7 +1297,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "An empty feeder is not an empty yard. A bird can call from cover without ever visiting the feeder. Watch 4’s five landings also do not prove that five different birds visited."
+       "Not seeing water in a picture does not prove there is no water nearby. A place to drink is a useful addition to the drawing, not proof that the pictured yard could not support birds."
       ]
      },
      {
@@ -1183,7 +1309,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Invite your child to be Kit and give a kitchen-window tour using only the guide and what can be seen from indoors. A bird does not have to appear for the tour."
+       "Have your child trace a route over the drawing with a finger, stopping at one place for food, one for a sip, and one to get out of the wind."
       ]
      },
      {
@@ -1195,23 +1321,23 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask what the yard sketches show that the graph cannot. The sketches show places a bird might meet its needs; the graph shows how many landings Kit saw at one spot during each watch."
+       "Ask what might stay the same and what might change if you look at the same yard again later. The trees may still be there, while the number of birds in view may go up or down."
       ]
      }
     ]
    }
   ],
   "summary": {
-   "heading": "By Friday, your child can",
-   "intro": "Use the quick checks and the finished bird guide to notice what your child can show or explain.",
+   "heading": "By Friday, look for these skills",
+   "intro": "Use the two quick checks each day and listen as your child shows or explains the work.",
    "items": [
-    "Name food, water, shelter, air, and space as things a bird needs to survive.",
-    "Connect B with the first sound in beak and S with the first sound in seed.",
-    "Count a set of up to 20 objects one at a time and show a count with dots and a numeral.",
-    "Put landing notes in a table, make rows with blocks, and compare rows in a picture graph.",
-    "Explain that zero feeder landings during a watch does not mean the yard had no birds."
+    "Names food, water, shelter, air, and space as things birds need, and points to ways a yard can provide them.",
+    "Matches the first sounds in familiar words to B and S.",
+    "Counts each object once in sets of up to 20 and uses a numeral to show how many, including 0 for none.",
+    "Records a bird count with one block or picture per bird and reads an empty row as zero.",
+    "Compares rows to tell which group has more, the most, or the fewest."
    ],
-   "closing": "If a skill still needs practice, try it again in a short turn with blocks, sketches, or a look from the kitchen window."
+   "closing": "If a skill is still shaky, revisit it in one short turn: sort two pictures, count one set of blocks, or take one quick look from the window."
   }
  }
 }

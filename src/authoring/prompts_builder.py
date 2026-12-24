@@ -15,7 +15,7 @@ from . import catalog
 from .catalog import PROMPTS_DIR
 from .context import ModelStudentContext
 from .standards import Standard
-from weekdoc import is_page
+from weekdoc import art, is_page
 
 ASSET_FILES = (
     "system.md",
@@ -26,6 +26,7 @@ ASSET_FILES = (
     "day_task.md",
     "week_parts_task.md",
     "reference_intro.md",
+    "pictures_intro.md",
     "reference_example.json",
     "kind_purposes.json",
     "kind_ref_patterns.json",
@@ -48,6 +49,7 @@ def prompt_hash() -> str:
     for path in sorted((PROMPTS_DIR / "kind_examples").glob("*.json")):
         digest.update(f"kind_examples/{path.name}".encode())
         digest.update(path.read_bytes())
+    digest.update(art.menu().encode())
     return digest.hexdigest()[:16]
 
 
@@ -159,7 +161,12 @@ def week_parts_ask(schema_hint: str | None = None) -> dict[str, str]:
 
 def build_prompts(student: ModelStudentContext, topic: str, standards: list[Standard]) -> Prompts:
     common = "\n\n".join(
-        [student_block(student, topic, standards), reference_block(), _read("rules.md")]
+        [
+            student_block(student, topic, standards),
+            reference_block(),
+            _read("rules.md"),
+            f"{_read('pictures_intro.md')}\n{art.menu()}",
+        ]
     )
     return Prompts(
         system=_read("system.md"), common=common, version=prompt_version(), hash=prompt_hash()

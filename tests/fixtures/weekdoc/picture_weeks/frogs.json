@@ -1,0 +1,615 @@
+{
+ "schema_version": 1,
+ "title": "The Wood Frogs of Fern Pool",
+ "packet_title": "The Wood Frogs of Fern Pool for {{student_name}}",
+ "theme": "Frogs",
+ "subject": "Science, math and reading",
+ "grade_band": "2",
+ "narrator": "Mara",
+ "picture": "frog",
+ "materials": [
+  "crayons or colored pencils",
+  "scissors",
+  "a glue stick"
+ ],
+ "days": [
+  {
+   "day": "Monday",
+   "title": "Eggs in the Jelly",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a"
+   ],
+   "worksheets": [
+    {
+     "id": "mon-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Eggs in the Jelly",
+      "instructions": "Before you read, cup your hands and pretend to hold a slippery clump of eggs.",
+      "passage_title": "A Clump at Fern Pool",
+      "picture": "frog-eggs",
+      "passage": "Meet Mara. That's me! I like to draw things that wiggle. Today I have a new field journal and a sharp pencil.\n\nIt's spring. Aunt Jo and I stop beside Fern Pool. Plip! A drop falls from a fern. Just under the water is a soft-looking lump. I almost miss it.\n\n\"Pencil clue!\" I whisper. The lump is a clump, a group of little round shapes stuck together. Each round shape has a dark dot inside. Clear jelly is all around each dot.\n\nAunt Jo finds the page in her frog book. A wood frog starts out just like this, as a dot inside the jelly of an egg.\n\nI draw the whole clump. Then I draw one egg very big, so I can show the dot and the jelly. I leave room on the page for what comes next.",
+      "vocabulary": [
+       {
+        "term": "clump",
+        "definition": "a group of things stuck close together"
+       },
+       {
+        "term": "jelly",
+        "definition": "the clear, soft layer around each egg"
+       },
+       {
+        "term": "journal",
+        "definition": "a book for notes and drawings"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What does Mara see just under the water?"
+       },
+       {
+        "prompt": "What is inside each round shape?"
+       },
+       {
+        "prompt": "Why does Mara draw one egg very big?"
+       },
+       {
+        "prompt": "LET'S DISCUSS: You see a clump in a pond. How could you look closely without moving it?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "picture": "frog-eggs",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "A clump of eggs."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "A dark dot, with clear jelly around it."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "To show the dot and the jelly."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Answers vary: kneel with a grown-up and look from the edge."
+      }
+     ]
+    },
+    {
+     "id": "mon-2",
+     "kind": "sceneCountWorksheet",
+     "data": {
+      "title": "Count at Fern Pool",
+      "instructions": "Find each kind of animal. Color one box for each one you count.",
+      "place": "pond",
+      "things": [
+       {
+        "picture": "frog",
+        "name": "frogs",
+        "count": 5
+       },
+       {
+        "picture": "tadpole",
+        "name": "tadpoles",
+        "count": 7
+       },
+       {
+        "picture": "butterfly",
+        "name": "butterflies",
+        "count": 3
+       },
+       {
+        "picture": "duck",
+        "name": "ducks",
+        "count": 2
+       }
+      ],
+      "also": [
+       "lily-pad",
+       "cattails"
+      ],
+      "questions": [
+       {
+        "ask": "most"
+       },
+       {
+        "ask": "how_many_more",
+        "of": [
+         "ducks",
+         "tadpoles"
+        ]
+       }
+      ]
+     },
+     "picture": "butterfly"
+    }
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "title": "Pond or Land?",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a"
+   ],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "wordSortWorksheet",
+     "data": {
+      "title": "Where Does It Grow Up?",
+      "instructions": "Write each animal's name in the box where its young grow up.",
+      "categories": [
+       "In the water",
+       "On land"
+      ],
+      "tiles": [
+       "frog",
+       "rabbit",
+       "fish",
+       "cow",
+       "crab",
+       "fox"
+      ],
+      "tile_pictures": [
+       "frog",
+       "rabbit",
+       "fish",
+       "cow",
+       "crab",
+       "fox"
+      ],
+      "columns": 2
+     },
+     "picture": "turtle",
+     "answers": [
+      {
+       "item_ref": "tiles.0",
+       "answer": "In the water"
+      },
+      {
+       "item_ref": "tiles.1",
+       "answer": "On land"
+      },
+      {
+       "item_ref": "tiles.2",
+       "answer": "In the water"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "On land"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "In the water"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "On land"
+      }
+     ]
+    },
+    {
+     "id": "tue-2",
+     "kind": "picturePracticeWorksheet",
+     "data": {
+      "title": "Built for the Pond",
+      "instructions": "Look at what each tadpole needs. Then count with Mara.",
+      "parts": [
+       {
+        "do": "link",
+        "say": "Draw a line from the tadpole to what it needs to grow.",
+        "middle": {
+         "picture": "tadpole",
+         "name": "tadpole"
+        },
+        "around": [
+         {
+          "picture": "raindrop",
+          "name": "water",
+          "belongs": true
+         },
+         {
+          "picture": "herb",
+          "name": "plants to eat",
+          "belongs": true
+         },
+         {
+          "picture": "sun",
+          "name": "warmth",
+          "belongs": true
+         },
+         {
+          "picture": "socks",
+          "name": "socks",
+          "belongs": false
+         },
+         {
+          "picture": "chair",
+          "name": "chair",
+          "belongs": false
+         },
+         {
+          "picture": "kite",
+          "name": "kite",
+          "belongs": false
+         }
+        ]
+       },
+       {
+        "do": "count",
+        "say": "Count each group. Write the number in the box.",
+        "groups": [
+         {
+          "picture": "tadpole",
+          "name": "tadpoles",
+          "count": 10
+         },
+         {
+          "picture": "frog",
+          "name": "frogs",
+          "count": 4
+         },
+         {
+          "picture": "fish",
+          "name": "fish",
+          "count": 7
+         },
+         {
+          "picture": "snail",
+          "name": "snails",
+          "count": 9
+         }
+        ]
+       }
+      ]
+     },
+     "picture": "fish"
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "Put Them in Order",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "sequencingWorksheet",
+     "data": {
+      "title": "Which Came First?",
+      "instructions": "Write the numbers 1 to 5 to show how a wood frog grows up.",
+      "activity_name": "From egg to frog",
+      "steps": [
+       {
+        "text": "A froglet with four legs and a short tail",
+        "correct_order": 4,
+        "picture": "froglet"
+       },
+       {
+        "text": "Eggs in clear jelly",
+        "correct_order": 1,
+        "picture": "frog-eggs"
+       },
+       {
+        "text": "A grown frog with no tail",
+        "correct_order": 5,
+        "picture": "frog"
+       },
+       {
+        "text": "A tadpole with back legs",
+        "correct_order": 3,
+        "picture": "tadpole-back-legs"
+       },
+       {
+        "text": "A tadpole with a long tail",
+        "correct_order": 2,
+        "picture": "tadpole"
+       }
+      ]
+     },
+     "picture": "tadpole-back-legs",
+     "answers": [
+      {
+       "item_ref": "steps.0",
+       "answer": "4"
+      },
+      {
+       "item_ref": "steps.1",
+       "answer": "1"
+      },
+      {
+       "item_ref": "steps.2",
+       "answer": "5"
+      },
+      {
+       "item_ref": "steps.3",
+       "answer": "3"
+      },
+      {
+       "item_ref": "steps.4",
+       "answer": "2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Thursday",
+   "title": "Another Life",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a"
+   ],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "pictureStagesWorksheet",
+     "data": {
+      "title": "A Butterfly Changes Too",
+      "instructions": "Name each stage with a word from the box.",
+      "shape": "line",
+      "stages": [
+       {
+        "picture": "butterfly-eggs",
+        "name": "eggs"
+       },
+       {
+        "picture": "caterpillar",
+        "name": "caterpillar"
+       },
+       {
+        "picture": "chrysalis",
+        "name": "chrysalis"
+       },
+       {
+        "picture": "butterfly",
+        "name": "butterfly"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "In which stage does it eat leaves and grow?"
+       },
+       {
+        "prompt": "Name one way a frog's life is like this."
+       }
+      ]
+     },
+     "picture": "butterfly",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Caterpillar."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Answers vary: both start as eggs and change shape as they grow."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "The Whole Circle",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a"
+   ],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "pictureStagesWorksheet",
+     "data": {
+      "title": "The Life of a Wood Frog",
+      "instructions": "Name each stage with a word from the box. Then color the frog as it grows.",
+      "shape": "cycle",
+      "stages": [
+       {
+        "picture": "frog-eggs",
+        "name": "eggs"
+       },
+       {
+        "picture": "tadpole",
+        "name": "tadpole"
+       },
+       {
+        "picture": "tadpole-back-legs",
+        "name": "tadpole with legs"
+       },
+       {
+        "picture": "froglet",
+        "name": "froglet"
+       },
+       {
+        "picture": "frog",
+        "name": "frog"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Which legs does the tadpole grow first, back or front?"
+       },
+       {
+        "prompt": "Why does the arrow go from the frog back to the eggs?"
+       }
+      ]
+     },
+     "picture": "frog",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Back legs."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "A grown frog lays eggs, and the circle starts again."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "prep_checks": [
+  {
+   "id": "mon-chk-1",
+   "day": "Monday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about frogs today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "tue-chk-1",
+   "day": "Tuesday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about frogs today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "wed-chk-1",
+   "day": "Wednesday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about frogs today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "thu-chk-1",
+   "day": "Thursday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about frogs today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "fri-chk-1",
+   "day": "Friday",
+   "standard_id": "VA.SCIENCE.2.2.4.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about frogs today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  }
+ ],
+ "teacher_guide": {
+  "title": "Teacher Guide: The Wood Frogs of Fern Pool",
+  "meta": [
+   [
+    "Grade",
+    "2"
+   ]
+  ],
+  "days": [
+   {
+    "day": "Monday",
+    "title": "Eggs in the Jelly",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "Pond or Land?",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "Put Them in Order",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Another Life",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "The Whole Circle",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

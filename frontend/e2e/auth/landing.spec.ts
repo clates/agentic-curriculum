@@ -17,6 +17,8 @@ import {
 } from '../fixtures/auth';
 import { expectNoViolations, expectNoBannedWords, uniqueId } from '../fixtures/parent';
 import { expectNoHorizontalScroll } from '../fixtures/e2e-hardening';
+import { copy } from '../../lib/copy';
+import sheets from '../../lib/sampleSheets.json';
 
 /** The invite code (10 characters, no 0 O 1 I L U) in the newest mail to this address. */
 async function latestInvite(email: string): Promise<string> {
@@ -63,21 +65,75 @@ test.describe('The front page', () => {
     await expectNoHorizontalScroll(page, 'front page');
   });
 
-  test('on a phone the page pictures scroll sideways in their own band, by keyboard too', async ({
+  for (const width of [360, 768, 1440]) {
+    test(`the pictures of real sheets load and fit at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const pictures = page.getByRole('main').getByRole('img');
+      await expect(pictures).toHaveCount(8);
+      for (const picture of await pictures.all()) {
+        await picture.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+          .toBeGreaterThan(0);
+        const box = (await picture.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+      await expectNoHorizontalScroll(page, `front page with the sheets at ${width}px`);
+      await expectNoViolations(page);
+    });
+  }
+
+  test('nothing scrolls sideways at any width, though two sheets are tilted', async ({ page }) => {
+    await page.goto('/');
+    for (const width of [
+      320, 390, 480, 560, 580, 608, 640, 700, 768, 900, 1024, 1100, 1128, 1200,
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expectNoHorizontalScroll(page, `front page at ${width}px`);
+    }
+  });
+
+  test('only the three sheets beside the headline load early', async ({ page }) => {
+    await page.goto('/');
+    const pictures = page.getByRole('main').getByRole('img');
+    const lazy = await pictures.evaluateAll((imgs) =>
+      imgs.map((img) => img.getAttribute('loading') === 'lazy')
+    );
+    expect(lazy).toEqual([false, false, false, true, true, true, true, true]);
+  });
+
+  test('each sheet under "What you print each week" names its sample and opens it, by keyboard too', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 740 });
+    for (const { slug, title } of sheets.row) {
+      await page.goto('/');
+      const sample = copy.landing.samples.find((s) => s.slug === slug)!.title;
+      const link = page.locator('#print').getByRole('link', { name: title });
+      await expect(link).toContainText(sample);
+      await link.focus();
+      await expect(link).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(new RegExp(`/sample-week/${slug}/pages\\.html$`));
+      await expect(page.getByText(title, { exact: true }).first()).toBeAttached();
+    }
+  });
+
+  test('the sheets beside the headline and the teacher guide open their sample', async ({
+    page,
+  }) => {
     await page.goto('/');
-    const strip = page.getByRole('region', { name: 'Grade 2: Frogs' });
-    await expect(strip.getByRole('img')).toHaveCount(6);
-    const wider = await strip.evaluate((el) => el.scrollWidth > el.clientWidth);
-    expect(wider, 'the strip is wider than a phone, so it scrolls inside its band').toBe(true);
-    await expectNoHorizontalScroll(page, 'front page with the strip');
-    await strip.focus();
-    await expect(strip).toBeFocused();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    await expectNoViolations(page);
+    for (const { slug, title } of sheets.hero) {
+      await expect(page.getByRole('link', { name: `sample week: ${title}` })).toHaveAttribute(
+        'href',
+        `/sample-week/${slug}/pages.html`
+      );
+    }
+    await page.getByRole('link', { name: 'Your teacher guide, from the Grade 2 Frogs' }).click();
+    await expect(page).toHaveURL(/\/sample-week\/grade-2-frogs\/guide\.html$/);
+    await expect(page.getByRole('heading', { level: 1, name: sheets.guide.title })).toBeVisible();
   });
 
   test('on a tablet each sample week’s description stays clear of its links', async ({ page }) => {
@@ -119,6 +175,24 @@ test.describe('The front page', () => {
       expect(res.status(), href).toBe(200);
       expect(await res.text()).not.toContain('window.print()');
     }
+  });
+
+  test('the footer credits the drawings, with links to the project and the license', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toContainText(
+      'Pictures: OpenMoji (openmoji.org) and drawings made to match, some changed. License: CC BY-SA 4.0.'
+    );
+    await expect(footer.getByRole('link', { name: 'openmoji.org' })).toHaveAttribute(
+      'href',
+      'https://openmoji.org'
+    );
+    await expect(footer.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by-sa/4.0/'
+    );
   });
 
   test('a visitor sees what it costs and how much of their day it takes', async ({ page }) => {

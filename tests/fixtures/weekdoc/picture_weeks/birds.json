@@ -1,0 +1,608 @@
+{
+ "schema_version": 1,
+ "title": "Backyard Birds",
+ "packet_title": "Backyard Birds for {{student_name}}",
+ "theme": "Birds",
+ "subject": "Science, math and reading",
+ "grade_band": "K",
+ "narrator": "Pip the Wren",
+ "picture": "bird",
+ "materials": [
+  "crayons or colored pencils",
+  "scissors",
+  "a glue stick"
+ ],
+ "days": [
+  {
+   "day": "Monday",
+   "title": "What Birds Need",
+   "standards": [
+    "VA.SCIENCE.K.K.7.a"
+   ],
+   "worksheets": [
+    {
+     "id": "mon-1",
+     "kind": "picturePracticeWorksheet",
+     "data": {
+      "title": "What Does a Bird Need?",
+      "instructions": "Do each part. Then color the pictures.",
+      "parts": [
+       {
+        "do": "count",
+        "say": "Count each group. Write the number in the box.",
+        "groups": [
+         {
+          "picture": "bird",
+          "name": "birds",
+          "count": 3
+         },
+         {
+          "picture": "worm",
+          "name": "worms",
+          "count": 5
+         },
+         {
+          "picture": "sunflower",
+          "name": "sunflowers",
+          "count": 4
+         },
+         {
+          "picture": "nest-with-eggs",
+          "name": "nests",
+          "count": 2
+         }
+        ]
+       },
+       {
+        "do": "link",
+        "say": "Draw a line from the bird to three things it needs.",
+        "middle": {
+         "picture": "bird",
+         "name": "bird"
+        },
+        "around": [
+         {
+          "picture": "worm",
+          "name": "worm",
+          "belongs": true
+         },
+         {
+          "picture": "raindrop",
+          "name": "water",
+          "belongs": true
+         },
+         {
+          "picture": "tree",
+          "name": "tree",
+          "belongs": true
+         },
+         {
+          "picture": "scissors",
+          "name": "scissors",
+          "belongs": false
+         },
+         {
+          "picture": "rocket",
+          "name": "rocket",
+          "belongs": false
+         },
+         {
+          "picture": "pencil",
+          "name": "pencil",
+          "belongs": false
+         }
+        ]
+       },
+       {
+        "do": "trace",
+        "say": "Say the word. Trace it.",
+        "words": [
+         {
+          "picture": "bird",
+          "word": "bird"
+         },
+         {
+          "picture": "sun",
+          "word": "sun"
+         },
+         {
+          "picture": "nest-with-eggs",
+          "word": "nest"
+         },
+         {
+          "picture": "tree",
+          "word": "tree"
+         }
+        ]
+       }
+      ]
+     },
+     "picture": "bird"
+    }
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "title": "Who Is in the Yard?",
+   "standards": [
+    "VA.SCIENCE.K.K.7.a"
+   ],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "sceneCountWorksheet",
+     "data": {
+      "title": "Look in the Yard",
+      "instructions": "Find each kind of animal. Color one box for each one you count.",
+      "place": "garden",
+      "things": [
+       {
+        "picture": "bird",
+        "name": "birds",
+        "count": 5
+       },
+       {
+        "picture": "squirrel",
+        "name": "squirrels",
+        "count": 2
+       },
+       {
+        "picture": "butterfly",
+        "name": "butterflies",
+        "count": 4
+       },
+       {
+        "picture": "worm",
+        "name": "worms",
+        "count": 3
+       }
+      ],
+      "also": [
+       "tree",
+       "sunflower",
+       "birdhouse"
+      ],
+      "questions": [
+       {
+        "ask": "most"
+       },
+       {
+        "ask": "how_many_more",
+        "of": [
+         "birds",
+         "squirrels"
+        ]
+       }
+      ]
+     },
+     "picture": "squirrel"
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "From Egg to Hen",
+   "standards": [
+    "VA.SCIENCE.K.K.7.a"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "pictureStagesWorksheet",
+     "data": {
+      "title": "From Egg to Hen",
+      "instructions": "Say what you see. Copy the right word under each picture.",
+      "shape": "cycle",
+      "stages": [
+       {
+        "picture": "egg",
+        "name": "egg"
+       },
+       {
+        "picture": "hatching-chick",
+        "name": "hatching"
+       },
+       {
+        "picture": "chick",
+        "name": "chick"
+       },
+       {
+        "picture": "hen",
+        "name": "hen"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What does the hen lay? Say the word. Then write it."
+       }
+      ]
+     },
+     "picture": "hen",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "An egg. The circle starts again."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Thursday",
+   "title": "Homes",
+   "standards": [
+    "VA.SCIENCE.K.K.7.a"
+   ],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "picturePracticeWorksheet",
+     "data": {
+      "title": "Who Lives Here?",
+      "instructions": "Point to each animal. Say its name.",
+      "parts": [
+       {
+        "do": "pairs",
+        "say": "Draw a line from each animal to its home.",
+        "pairs": [
+         {
+          "left": {
+           "picture": "bird",
+           "name": "bird"
+          },
+          "right": {
+           "picture": "nest",
+           "name": "nest"
+          }
+         },
+         {
+          "left": {
+           "picture": "bee",
+           "name": "bee"
+          },
+          "right": {
+           "picture": "beehive",
+           "name": "hive"
+          }
+         },
+         {
+          "left": {
+           "picture": "spider",
+           "name": "spider"
+          },
+          "right": {
+           "picture": "spider-web",
+           "name": "web"
+          }
+         },
+         {
+          "left": {
+           "picture": "cow",
+           "name": "cow"
+          },
+          "right": {
+           "picture": "barn",
+           "name": "barn"
+          }
+         }
+        ]
+       },
+       {
+        "do": "trace",
+        "say": "Say the word. Trace it.",
+        "words": [
+         {
+          "picture": "bee",
+          "word": "bee"
+         },
+         {
+          "picture": "cow",
+          "word": "cow"
+         },
+         {
+          "picture": "spider-web",
+          "word": "web"
+         }
+        ]
+       }
+      ]
+     },
+     "picture": "nest-with-eggs"
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "Our Bird Count",
+   "standards": [
+    "VA.SCIENCE.K.K.7.a"
+   ],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "pictographWorksheet",
+     "data": {
+      "title": "Read Our Bird Graph",
+      "instructions": "Each picture is one bird. Count each row. Then answer.",
+      "picture": "bird",
+      "per_symbol": 1,
+      "unit_label": "birds",
+      "rows": [
+       {
+        "label": "small birds",
+        "symbols": 6
+       },
+       {
+        "label": "ducks",
+        "symbols": 2,
+        "picture": "duck"
+       },
+       {
+        "label": "owls",
+        "symbols": 1,
+        "picture": "owl"
+       },
+       {
+        "label": "chickens",
+        "symbols": 4,
+        "picture": "hen"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How many ducks are there?"
+       },
+       {
+        "prompt": "Which row has the most birds?"
+       },
+       {
+        "prompt": "How many ducks and owls are there in all?"
+       }
+      ]
+     },
+     "picture": "owl",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "2"
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "small birds"
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "3"
+      }
+     ]
+    },
+    {
+     "id": "fri-2",
+     "kind": "wordSortWorksheet",
+     "data": {
+      "title": "Can It Fly?",
+      "instructions": "Cut out the pictures. Put each one under Can fly or Cannot fly. Then glue.",
+      "categories": [
+       "Can fly",
+       "Cannot fly"
+      ],
+      "tiles": [
+       "dog",
+       "bird",
+       "bee",
+       "worm",
+       "owl",
+       "snake",
+       "fish",
+       "butterfly"
+      ],
+      "tile_pictures": [
+       "dog",
+       "bird",
+       "bee",
+       "worm",
+       "owl",
+       "snake",
+       "fish",
+       "butterfly"
+      ],
+      "columns": 2
+     },
+     "picture": "butterfly",
+     "answers": [
+      {
+       "item_ref": "tiles.0",
+       "answer": "Cannot fly"
+      },
+      {
+       "item_ref": "tiles.1",
+       "answer": "Can fly"
+      },
+      {
+       "item_ref": "tiles.2",
+       "answer": "Can fly"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "Cannot fly"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "Can fly"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "Cannot fly"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "Cannot fly"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "Can fly"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "prep_checks": [
+  {
+   "id": "mon-chk-1",
+   "day": "Monday",
+   "standard_id": "VA.SCIENCE.K.K.7.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about birds today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "tue-chk-1",
+   "day": "Tuesday",
+   "standard_id": "VA.SCIENCE.K.K.7.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about birds today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "wed-chk-1",
+   "day": "Wednesday",
+   "standard_id": "VA.SCIENCE.K.K.7.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about birds today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "thu-chk-1",
+   "day": "Thursday",
+   "standard_id": "VA.SCIENCE.K.K.7.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about birds today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "fri-chk-1",
+   "day": "Friday",
+   "standard_id": "VA.SCIENCE.K.K.7.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about birds today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  }
+ ],
+ "teacher_guide": {
+  "title": "Teacher Guide: Backyard Birds",
+  "meta": [
+   [
+    "Grade",
+    "K"
+   ]
+  ],
+  "days": [
+   {
+    "day": "Monday",
+    "title": "What Birds Need",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "Who Is in the Yard?",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "From Egg to Hen",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Homes",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "Our Bird Count",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

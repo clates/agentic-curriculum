@@ -142,6 +142,10 @@ PURPOSE: dict[str, str] = {
     "mirrorMessageWorksheet": "Secret message to trace and read with a mirror.",
     "letterWorksheet": "A letter to read and/or a reply frame, with optional envelope.",
     "sequencingWorksheet": "Put written steps in the correct order.",
+    "sceneCountWorksheet": "A scene to search and count, with a graph to color.",
+    "pictureStagesWorksheet": "Pictured stages of a cycle or sequence to name.",
+    "picturePracticeWorksheet": "Count groups, draw lines between pictures, trace picture words.",
+    "moonPhasesWorksheet": "Shade and name the Moon's phases as seen from Earth.",
     "fillInBlankWorksheet": "Sentences with blanks and a word bank.",
     "labeledDiagramWorksheet": "Numbered framed diagram box to label; child draws or glues the picture.",
     "vennDiagramWorksheet": "Two-circle Venn diagram to compare and contrast.",
@@ -165,12 +169,14 @@ def sample_data() -> dict[str, dict]:
     from tests.test_weekdoc_kinds_handwriting import CASES as HANDWRITING
     from tests.test_weekdoc_kinds_math import CASES as MATH
     from tests.test_weekdoc_kinds_ordered import CASES as ORDERED
+    from tests.test_weekdoc_kinds_pictures import CASES as PICTURES
     from tests.test_weekdoc_kinds_visual import SAMPLES as VISUAL
 
     samples = {
         **COMPREHENSION,
         **CLASSIFICATION,
         **ORDERED,
+        **PICTURES,
         **MATH,
         **BLOCKS,
         **FRACTIONS,

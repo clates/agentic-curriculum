@@ -60,6 +60,7 @@ always runs them).
 - `src/trio_generator.py` — generates 3 plans per student post-feedback
 - `src/worksheet_html_renderer.py` — HTML print-packet engine (preferred for printables)
 - `src/worksheet_html_renderer.py` — HTML engine (all 24 types, browser-printable)
+- `src/weekdoc/art/`, `src/picture_pages.py` — picture library and picture pages (`docs/reference/pictures.md`)
 - `src/worksheets/` — 22 worksheet types; `factory.py` is the unified entry point
 - `tests/` — pytest; fixtures in `conftest.py`, builders in `factories.py` (temp DBs, never `curriculum.db`)
 - `frontend/e2e/` — Playwright specs; seeding helpers in `fixtures/api.ts` (backed by `scripts/e2e_seed.py`)

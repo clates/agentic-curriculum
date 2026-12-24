@@ -13,12 +13,14 @@ from typing import Annotated, Callable, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from weekdoc import HOSTED_KINDS, is_page
+from weekdoc.kinds_pictures import PICTURE_KINDS
 
 from .catalog import MENU_HIDDEN
 from .gate import (
     DAYS,
     MAX_PAGES_PER_DAY,
     MIN_PAGES_PER_DAY,
+    PICTURE_DAYS_3_TO_5,
     READING_MAX_ANSWER_LINES,
     TEN_FRAME_MAX_PROBLEMS,
 )
@@ -40,7 +42,11 @@ class PlanWorksheet(BaseModel):
     kind: str
     focus: str = Field(min_length=3)
     responds_by: RespondsBy  # how the child answers on this page
-    fills: Line  # what fills most of the page, with counts ("6 word problems, 2 lines each")
+    # The library drawings the child works with on this page; not the one beside a title or passage.
+    pictures: list[str] = Field(default_factory=list, max_length=20)
+    # What fills most of the page, with counts ("6 word problems, 2 lines each"). Longer than a
+    # Line: a page of several tasks often needs 300 to 400 characters to say it.
+    fills: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=500)]
 
     @model_validator(mode="after")
     def _kind_exists(self) -> "PlanWorksheet":
@@ -139,6 +145,40 @@ def make_plan_check(allowed_standards: set[str]) -> Callable[[WeekPlan], str | N
         return None
 
     return check
+
+
+# Kinds that work with pictures only when the page is given some.
+_TAKES_PICTURES = frozenset(
+    {
+        "matchingWorksheet",
+        "wordSortWorksheet",
+        "sequencingWorksheet",
+        "pictureSequenceWorksheet",
+        "pictographWorksheet",
+    }
+)
+
+
+def picture_fault(plan: WeekPlan, grade: int) -> str | None:
+    """What a plan lacks when too few of its days have a page that works with pictures: every
+    day up to grade 2, three days in grades 3 to 5 (rule 25)."""
+    without = [
+        d.day
+        for d in plan.days
+        if not any(
+            w.kind in PICTURE_KINDS or (w.kind in _TAKES_PICTURES and w.pictures)
+            for w in d.worksheets
+        )
+    ]
+    days = len(plan.days) - len(without)
+    if grade > 5 or not without or (grade >= 3 and days >= PICTURE_DAYS_3_TO_5):
+        return None
+    need = "every day needs one" if grade <= 2 else f"at least {PICTURE_DAYS_3_TO_5} days need one"
+    return (
+        f"no page works with pictures on {', '.join(without)}, and {need}; replace a page there "
+        f"with {', '.join(sorted(PICTURE_KINDS))}, or one of {', '.join(sorted(_TAKES_PICTURES))} "
+        'with the PICTURES ids it prints in "pictures"'
+    )
 
 
 # The count next to the noun: "3 problems", "6 ten-frame problems", never "6 to 10" or "10-frame".

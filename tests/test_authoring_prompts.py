@@ -34,12 +34,14 @@ def _all_samples():
     from tests.test_weekdoc_kinds_handwriting import CASES as HANDWRITING
     from tests.test_weekdoc_kinds_math import CASES as MATH
     from tests.test_weekdoc_kinds_ordered import CASES as ORDERED
+    from tests.test_weekdoc_kinds_pictures import CASES as PICTURES
     from tests.test_weekdoc_kinds_visual import SAMPLES as VISUAL
 
     samples = {
         **COMPREHENSION,
         **CLASSIFICATION,
         **ORDERED,
+        **PICTURES,
         **MATH,
         **BLOCKS,
         **FRACTIONS,

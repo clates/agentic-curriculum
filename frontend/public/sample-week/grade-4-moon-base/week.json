@@ -1,156 +1,161 @@
 {
  "schema_version": 1,
- "title": "Moon Base: Open the Earth Window",
- "packet_title": "Moon Base Mission Pages for {{student_name}}",
- "theme": "Moon Base",
+ "title": "Moon Base",
+ "packet_title": "{{student_name}}’s Moon Base Packet",
+ "theme": "Send a live telescope view of Earth from Crater Rim Base",
  "subject": "Science and Math",
  "grade_band": "4",
- "narrator": "Rook, a Crater Base astronaut who builds with blocks, speaks in short radio calls, and taps twice when a plan clicks.",
- "arc": "Rook is getting Crater Base’s Earth window station ready for a live call with a class on Earth. After sorting the space labels, Rook builds a phase-and-tide display to answer the class’s question about its coast. The display needs a fair share of floor space, and setup and a radio check must fit before the 12:20 p.m. call. On Friday, Rook checks all four parts of the plan and opens the station.",
+ "narrator": "Commander Kit, a Moon Base astronaut who loves making things click together and gives a quiet drumroll before unfolding anything.",
+ "arc": "Commander Kit checks the telescope target, adds a tide report from Harbor Station, and solves power and timing snags before sending Earth a live view from Crater Rim Base.",
+ "picture": "telescope",
  "materials": [
-  "12 same-size building blocks"
+  "24 small building blocks of the same size"
  ],
  "days": [
   {
    "day": "Monday",
-   "title": "Sort the Earth Window Labels",
+   "title": "Find Earth from Moon Base",
    "standards": [
     "VA.SCIENCE.4.4.6.d"
    ],
    "materials": [
-    "a pair of child-safe scissors"
+    "a large ball",
+    "a smaller ball",
+    "a marble"
    ],
    "worksheets": [
     {
      "id": "mon-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Sort the Earth Window Labels",
-      "passage_title": "A Rattle in the Label Tray",
-      "instructions": "Before you read, hold your arms wide for the Sun, make a small circle with your hands for Earth, and bring two fingertips close for the Moon to show size order, not exact size.",
-      "passage": "Meet Rook, an astronaut at Crater Base who likes to build with blocks. Rook here. I slide a tray out from under my new Earth window station. Rattle! My display labels spill out of their slots. The class on Earth is waiting for a preview. I had better check which label goes where.\n\nFirst I check size. The Sun is by far the largest of the three. Earth is much smaller than the Sun but larger than the Moon. I set out three block towers to show the order. The towers tell which is bigger, not how many times bigger.\n\nNext I check where things go. An orbit is the path one object takes around another. Earth orbits the Sun. The Moon orbits Earth and travels along with it around the Sun. From my window on the Moon, I can see Earth hanging against the dark sky.\n\nThen I check what each is made of. Earth and the Moon are rocky. Earth has oceans of liquid water on its surface. The Sun is made mostly of hydrogen and helium. Most of its material is plasma, a very hot state of matter.\n\nMy last label is about age. The Sun formed before Earth and the Moon. Earth and the Moon are both about 4.5 billion years old. The Moon formed early in Earth’s history.\n\nTap, tap. The labels click into place. I send the preview. This time the tray can rattle all it wants.",
+      "title": "Find Earth from Moon Base",
+      "passage_title": "The Wrong Target",
+      "instructions": "Before reading, use a large ball for the Sun, a smaller ball for Earth, and a marble for the Moon; move Earth around the Sun and the Moon around Earth.",
+      "picture": "earth",
+      "passage": "Meet Commander Kit. That’s me, calling from Crater Rim Base. I snap the telescope cover shut and tap a quiet drumroll before I unfold my target guide. The screen says MOON. That’s where my boots are! I want to send a live telescope view of Earth to the people who live there.\n\nOur base sits on the side of the Moon that generally faces Earth. I can see Earth through the window, but I still need the right setting. I trace the paths in my guide. An orbit is the path one object takes around another. Earth travels around the Sun. The Moon travels around Earth and goes along with it around the Sun.\n\nNext I check size. The Sun is by far the widest of the three. Earth is almost four times as wide as the Moon. The big blue and white world in my window has oceans and clouds. Beneath those oceans, Earth is mostly rock and metal. The Moon is made mostly of rock. The Sun is a star made of very hot gas.\n\nOne corner of the guide shows when each one formed. The Sun formed about 4.6 billion years ago. Earth and the Moon both formed about 4.5 billion years ago, with the Moon forming after Earth began to form.\n\nClick. One piece fits. I switch the target and watch a bright swirl of cloud slide into view.",
       "vocabulary": [
        {
         "term": "orbit",
-        "definition": "the path one object takes around another in space"
+        "definition": "the path one object takes around another"
        },
        {
-        "term": "surface",
-        "definition": "the outside part of an object"
+        "term": "star",
+        "definition": "a huge ball of hot gas that gives off light"
        },
        {
-        "term": "plasma",
-        "definition": "a state of matter found in very hot stars like the Sun"
+        "term": "target",
+        "definition": "the object the telescope is meant to point at"
        },
        {
-        "term": "age",
-        "definition": "how long something has existed"
+        "term": "formed",
+        "definition": "came into being"
        }
       ],
       "questions": [
        {
-        "prompt": "Your display has rings that nest from widest to narrowest. Which name goes on the middle ring? Use size to explain.",
+        "prompt": "In your ball setup, which two objects would travel around the Sun together?",
         "response_lines": 2
        },
        {
-        "prompt": "A bead circles a globe. The globe and bead travel together around a lamp. What does each object stand for?",
+        "prompt": "A guide shows a very wide ball of hot gas and a smaller world covered in oceans and clouds. Name them in that order.",
         "response_lines": 2
        },
        {
-        "prompt": "One tray holds a card for each rocky body. Which card also gets an ocean sticker? Which label stays out of the rocky tray?",
+        "prompt": "Start with the one that began forming first. Put the Sun, Earth, and Moon in order.",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: A builder puts the smallest tower at the very end of a long age chart to show it formed much later. What is wrong with using tower size to place that label?",
+        "prompt": "LET'S DISCUSS: A crew moves its base to the far side of the Moon. A teammate says they will never see sunlight there. What does facing away from Earth tell you, and what doesn’t it tell you?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "telescope",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Earth. It is smaller than the Sun and larger than the Moon."
+       "answer": "Earth and the Moon."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Bead: Moon. Globe: Earth. Lamp: Sun."
+       "answer": "The Sun, then Earth."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Earth gets the ocean sticker. The Sun label stays out; the Sun is not rocky."
+       "answer": "Sun, Earth, Moon."
       },
       {
        "item_ref": "questions.3",
-       "answer": "The tower shows size, not age. The Moon is smallest, but it formed early in Earth’s history. Earth and the Moon are both about 4.5 billion years old."
+       "answer": "That side generally faces away from Earth, not away from the Sun. It gets sunlight during part of the Moon’s cycle of day and night."
       }
      ]
     },
     {
      "id": "mon-2",
-     "kind": "wordSortWorksheet",
+     "kind": "matchingWorksheet",
      "data": {
-      "title": "Sort Nine Space Clues",
-      "instructions": "With a grown-up beside you, cut out the clues and place each under Sun, Earth, or Moon.",
-      "categories": [
-       {
-        "label": "Sun"
-       },
-       {
-        "label": "Earth"
-       },
-       {
-        "label": "Moon"
-       }
+      "title": "Match the Telescope Guide Notes",
+      "instructions": "Draw a line from each heading in Kit’s guide to the fact that belongs under it.",
+      "left_items": [
+       "Sun: width",
+       "Earth: width",
+       "Moon: width",
+       "Earth: orbit",
+       "Moon: orbit",
+       "Sun: age",
+       "Earth and Moon: ages",
+       "Sun: makeup",
+       "Moon: makeup"
       ],
-      "tiles": [
-       "Formed early in Earth’s history",
-       "Has oceans of liquid water on its surface",
-       "Made mostly of hydrogen and helium",
-       "Is wider than the Moon but narrower than the Sun",
-       "Is the smallest of the three",
-       "Formed before the other two",
-       "Has the Moon in orbit around it",
-       "Is the largest of the three",
-       "Orbits Earth"
-      ],
-      "columns": 3
+      "right_items": [
+       "Formed about 4.6 billion years ago",
+       "Travels around Earth",
+       "Mostly rock",
+       "Widest of the three",
+       "Both about 4.5 billion years old",
+       "Almost four times as wide as the Moon",
+       "Very hot gas",
+       "Narrowest of the three",
+       "Travels around the Sun once a year"
+      ]
      },
+     "picture": "earth",
      "answers": [
       {
-       "item_ref": "tiles.0",
-       "answer": "Moon"
+       "item_ref": "left_items.0",
+       "answer": "Widest of the three"
       },
       {
-       "item_ref": "tiles.1",
-       "answer": "Earth"
+       "item_ref": "left_items.1",
+       "answer": "Almost four times as wide as the Moon"
       },
       {
-       "item_ref": "tiles.2",
-       "answer": "Sun"
+       "item_ref": "left_items.2",
+       "answer": "Narrowest of the three"
       },
       {
-       "item_ref": "tiles.3",
-       "answer": "Earth"
+       "item_ref": "left_items.3",
+       "answer": "Travels around the Sun once a year"
       },
       {
-       "item_ref": "tiles.4",
-       "answer": "Moon"
+       "item_ref": "left_items.4",
+       "answer": "Travels around Earth"
       },
       {
-       "item_ref": "tiles.5",
-       "answer": "Sun"
+       "item_ref": "left_items.5",
+       "answer": "Formed about 4.6 billion years ago"
       },
       {
-       "item_ref": "tiles.6",
-       "answer": "Earth"
+       "item_ref": "left_items.6",
+       "answer": "Both about 4.5 billion years old"
       },
       {
-       "item_ref": "tiles.7",
-       "answer": "Sun"
+       "item_ref": "left_items.7",
+       "answer": "Very hot gas"
       },
       {
-       "item_ref": "tiles.8",
-       "answer": "Moon"
+       "item_ref": "left_items.8",
+       "answer": "Mostly rock"
       }
      ]
     }
@@ -158,7 +163,7 @@
   },
   {
    "day": "Tuesday",
-   "title": "Show Moon Phases and Tidal Range",
+   "title": "Follow the Moon and the Tides",
    "standards": [
     "VA.SCIENCE.4.4.6.c"
    ],
@@ -171,111 +176,111 @@
      "id": "tue-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Show Moon Phases and Tidal Range",
-      "passage_title": "Two Questions from Earth",
-      "instructions": "Before you read, have a grown-up aim a flashlight at a ball and away from eyes while you look at the ball from two spots to see how much of the lit side shows.",
-      "passage": "Rook here. A reply pops up under the label preview. A class on Earth has two questions. Why does the Moon look like it changes shape? Why is there a bigger gap between high and low water at their coast on some days? I pull a fresh panel out of the supply bin.\n\nSunlight lights about half the Moon at a time, except during a lunar eclipse. As the Moon moves in its orbit, people on Earth see different amounts of that bright half. Each view is called a phase. At new moon, almost none of the lit half faces Earth. At first quarter, about half the face we see is lit. More of the bright half comes into view until full moon, when the face looks fully lit. Then we see less of it. At third quarter, the face looks half lit again. The cycle goes back to new moon.\n\nNow for the coast. A tide is a regular rise or fall of ocean water. The Moon’s gravity, or pull, is the main cause of Earth’s tides. The Sun’s gravity affects tides too. At new and full moon, the Sun, Earth, and Moon are nearly in a line. Their pulls tend to make the tidal range, the difference between high and low water levels, larger. At first and third quarter, the directions from Earth to the Sun and Moon form about a right angle. The range tends to be smaller then.\n\nTap, tap. I make room for a line of Moon views and a pair of water marks.",
+      "title": "Follow the Moon and the Tides",
+      "passage_title": "A Message from the Harbor",
+      "instructions": "Before reading, stay in one spot as Earth while a grown-up shines a flashlight from a fixed spot onto a ball held first to one side of you and then to the other.",
+      "picture": "wave",
+      "passage": "A message buzzes in from Harbor Station. “Some days the water climbs much farther up the pier than on other days. Why?” I tap a quiet drumroll and unfold a set of saved Moon views. We can send a tide report with our live view, if I can make sense of these notes.\n\nI trace the Moon’s orbit, just like yesterday. The Sun usually lights half of the Moon. A phase is how much of that lit half people on Earth can see. At new Moon, the Moon is roughly between Earth and the Sun. Its lit half faces mostly away from Earth. At first quarter, people on Earth see half of the Moon’s round face lit. At full Moon, Earth is roughly between the Sun and Moon, and the whole face looks lit. At third quarter, the other half of the face looks lit.\n\nThe harbor notes record high and low tides, the regular rise and fall of ocean water. Tidal range is the difference between the high and low water levels. The Moon’s and Sun’s gravity help cause tides. Near new and full Moon, all three bodies nearly line up. Their tide effects work together for a larger range, called a spring tide. At the quarters, the Sun and Moon form a right angle with Earth at the corner. Their tide effects partly offset each other, so the range is smaller.\n\nClick. One piece fits. I save the harbor’s full Moon report.",
       "vocabulary": [
        {
         "term": "phase",
-        "definition": "a shape the Moon’s lit part seems to have when seen from Earth"
+        "definition": "how the sunlit part of the Moon looks from Earth"
        },
        {
-        "term": "tide",
-        "definition": "a regular rise or fall in ocean water level"
-       },
-       {
-        "term": "gravity",
-        "definition": "the pull that objects with mass have on one another"
+        "term": "tides",
+        "definition": "the regular rise and fall of ocean water"
        },
        {
         "term": "tidal range",
         "definition": "the difference in water level between high and low tide"
+       },
+       {
+        "term": "gravity",
+        "definition": "the pull objects have on each other"
        }
       ],
       "questions": [
        {
-        "prompt": "Two pictures show half-lit faces. One was taken as more of the lit side came into view. The other was taken as less came into view. Name the phases in that order.",
+        "prompt": "In the ball warm-up, did the lighted part of the ball have to grow or shrink for your view of it to change? Explain.",
         "response_lines": 2
        },
        {
-        "prompt": "In your ball test, what did changing your viewing spot show about why the Moon seems to change shape?",
+        "prompt": "A saved view shows the Moon on the far side of Earth from the Sun. Which phase belongs on the record?",
         "response_lines": 2
        },
        {
-        "prompt": "One water chart is from near new moon and one is from near first quarter. On which would you expect the high and low marks to be farther apart? Why?",
+        "prompt": "Two harbor logs show a larger and a smaller tidal range. One is from new Moon and one is from first quarter. Which log goes with first quarter? Why?",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Two towns see the same full moon. Can you use that phase alone to tell when high tide will reach both towns? What could the towns check instead?",
+        "prompt": "LET'S DISCUSS: One harbor gets high tide at 8 a.m. near full Moon. Can a crew at another harbor use that time for its own high tide? What should the crew check?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "crescent-moon",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "First quarter, then third quarter."
+       "answer": "No. The flashlight still lit about half the ball; I saw that half from a different angle."
       },
       {
        "item_ref": "questions.1",
-       "answer": "From a different angle you see a different amount of the lit half. The ball and the Moon do not change shape; the Moon’s orbit changes our view."
+       "answer": "Full Moon."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Near new moon. The Sun, Earth, and Moon are nearly in a line, so the Moon’s and Sun’s effects on tides tend to make the range larger."
+       "answer": "The smaller range. At first quarter, the directions from Earth to the Sun and Moon are at right angles, and their tide effects partly offset each other."
       },
       {
        "item_ref": "questions.3",
-       "answer": "No. The full moon gives a clue about tidal range, not the time of local high tide. Each town could check its own tide chart."
+       "answer": "No. High-tide times depend on the place. The crew should check a local tide table for that harbor and date."
       }
      ]
     },
     {
      "id": "tue-2",
-     "kind": "taskList",
+     "kind": "moonPhasesWorksheet",
      "data": {
-      "title": "Draw the Four Main Moon Phases",
-      "instructions": "Draw a circle for each Moon view from Earth, shade the part that looks dark, and write the next major phase on each line.",
-      "tasks": [
+      "title": "Shade Four Views of the Moon",
+      "instructions": "At each letter, shade the dark part as seen from Earth, leave the bright part blank, and write the phase name.",
+      "moons": 4,
+      "questions": [
        {
-        "prompt": "Draw new moon and name the next major phase.",
-        "drawing_height_in": 1.25,
-        "response_lines": 1
+        "prompt": "Which two letters show the Moon making a right angle with the Sun as seen from Earth?",
+        "lines": 1
        },
        {
-        "prompt": "Draw first quarter and name the next major phase.",
-        "drawing_height_in": 1.25,
-        "response_lines": 1
-       },
-       {
-        "prompt": "Draw full moon and name the next major phase.",
-        "drawing_height_in": 1.25,
-        "response_lines": 1
-       },
-       {
-        "prompt": "Draw third quarter and name the next major phase as the cycle starts again.",
-        "drawing_height_in": 1.25,
-        "response_lines": 1
+        "prompt": "Which letter shows the Moon farthest from the Sun in this orbit drawing?",
+        "lines": 1
        }
       ]
      },
+     "picture": "moon-first-quarter",
      "answers": [
       {
-       "item_ref": "tasks.0",
-       "answer": "The whole circle is shaded or nearly all of it is shaded; first quarter."
+       "item_ref": "moons.0",
+       "answer": "new moon: shade all of it"
       },
       {
-       "item_ref": "tasks.1",
-       "answer": "About half the circle is shaded; full moon."
+       "item_ref": "moons.1",
+       "answer": "first quarter: shade the left half"
       },
       {
-       "item_ref": "tasks.2",
-       "answer": "The circle is unshaded; third quarter."
+       "item_ref": "moons.2",
+       "answer": "full moon: leave all of it light"
       },
       {
-       "item_ref": "tasks.3",
-       "answer": "About half the circle is shaded; new moon."
+       "item_ref": "moons.3",
+       "answer": "third quarter: shade the right half"
+      },
+      {
+       "item_ref": "questions.0",
+       "answer": "B and D"
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "C"
       }
      ]
     },
@@ -283,59 +288,60 @@
      "id": "tue-3",
      "kind": "causeEffectWorksheet",
      "data": {
-      "title": "Connect Moon Views and Ocean Tides",
-      "instructions": "For each cause, write the effect on the Moon’s look from Earth or on Earth’s tides.",
+      "title": "Connect Moon Positions to Tides",
+      "instructions": "Finish each pair with a short phrase that tells what happens or what the crew should do.",
       "pairs": [
        {
-        "cause": "The Moon moves around Earth, so we see its lit half from a changing angle. How does the Moon’s look change over time?",
+        "cause": "Near new Moon, the Moon is between Earth and the Sun, and their tide effects work together.",
         "effect_lines": 2
        },
        {
-        "cause": "At full moon, the lit half of the Moon faces Earth. What does the Moon’s face look like?",
+        "cause": "Near first quarter, the directions to the Sun and Moon are at right angles from Earth, and their tide effects partly offset each other.",
         "effect_lines": 2
        },
        {
-        "cause": "The Moon’s gravity acts on Earth and its oceans. What regular change in the oceans does it mainly cause?",
+        "cause": "Near full Moon, Earth is between the Sun and Moon, and their tide effects work together.",
         "effect_lines": 2
        },
        {
-        "cause": "The Sun’s gravity affects the oceans along with the Moon’s gravity. How can the Sun’s effect change the gap between high and low water?",
+        "cause": "Near third quarter, the directions to the Sun and Moon again form a right angle from Earth.",
         "effect_lines": 2
        },
        {
-        "cause": "At new moon and full moon, the Sun, Earth, and Moon are nearly in a line. What usually happens to the tidal range?",
+        "cause": "As Earth turns, a harbor moves through parts of the ocean where water is higher and parts where it is lower.",
         "effect_lines": 2
        },
        {
-        "cause": "At first and third quarter, the directions from Earth to the Moon and to the Sun form about a right angle. What usually happens to the tidal range?",
+        "cause": "The crew knows the Moon phase, but exact high-tide times depend on the harbor and date.",
         "effect_lines": 2
        }
       ]
      },
+     "picture": "wave",
      "answers": [
       {
        "item_ref": "pairs.0.effect",
-       "answer": "We see different amounts of the lit half, so the Moon appears to go through phases."
+       "answer": "The tidal range is larger: a spring tide."
       },
       {
        "item_ref": "pairs.1.effect",
-       "answer": "The face looks like a fully lit circle."
+       "answer": "The tidal range is smaller."
       },
       {
        "item_ref": "pairs.2.effect",
-       "answer": "Ocean water levels rise and fall in a regular pattern called tides."
+       "answer": "The tidal range is larger: a spring tide."
       },
       {
        "item_ref": "pairs.3.effect",
-       "answer": "It can make the gap larger or smaller, depending on the positions of the Sun and Moon."
+       "answer": "The tide effects partly offset each other, and the tidal range is smaller."
       },
       {
        "item_ref": "pairs.4.effect",
-       "answer": "It tends to be larger: the high and low water levels are farther apart."
+       "answer": "The harbor’s water level rises and falls in a regular tide cycle."
       },
       {
        "item_ref": "pairs.5.effect",
-       "answer": "It tends to be smaller: the high and low water levels are closer together."
+       "answer": "The crew should check the local tide table for that harbor and date."
       }
      ]
     }
@@ -343,7 +349,7 @@
   },
   {
    "day": "Wednesday",
-   "title": "Share Space at the Earth Window",
+   "title": "Choose Power for the Telescope",
    "standards": [
     "VA.MATH.4.4.2"
    ],
@@ -353,161 +359,145 @@
      "id": "wed-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Share Space at the Earth Window",
-      "passage_title": "Room for One More Panel",
-      "instructions": "Before you read, arrange 8 same-size blocks in 2 equal groups, then move them into 4 equal groups and tell what stayed the same.",
-      "passage": "Rook here. The new phase-and-tide panel lands on the floor with a soft thump. The label rack fits by the window, but the new panel sticks into the space I planned for visitors. I need to know how much floor each plan takes.\n\nI mark off 8 equal floor sections and set a block on each one. The new display takes up 3 sections. That is a fraction of the floor: 3/8. The denominator, 8, tells how many equal parts make the whole. The numerator, 3, tells how many of those parts I count for the display.\n\nNext I test a practice grid. I cover 1 of its 3 equal strips. I split each strip in two without moving the cover. Now I cover 2 out of 6 equal parts. The covered space stays the same, so 1/3 and 2/6 are equivalent. That means they name the same amount. I can compare plans this way when the whole floors are the same size.\n\nMy radio crackles. Two helpers want strips of tape to mark their work spots. I have 3 equal rolls. I hand each helper one roll and split the last roll in half. Each helper gets 1 and 1/2 rolls. The fraction 3/2 is another name for that share. It also names the answer to 3 ÷ 2.\n\nTap, tap. I slide the display into its 3 sections and roll my chair past it. No bumps this time.",
+      "title": "Choose Power for the Telescope",
+      "passage_title": "Not Enough Green Lights",
+      "instructions": "Before reading, split 6 blocks into 3 equal groups, then say how many blocks and what fraction of the whole pile are in one group.",
+      "picture": "battery",
+      "passage": "The full Moon report is saved. The telescope hums, then goes quiet. A red light blinks: CHECK POWER. I tap a quiet drumroll and unfold the battery chart. Each tray has 12 equal slots for battery cells. The live run needs at least 2/3 of a tray filled with ready cells.\n\nI count the ready cells in a tray and write that number on top of a fraction. That’s the numerator. The bottom number is the denominator. It tells how many equal parts make the whole tray. Here, that number is 12. Every slot is the same size, ready or not.\n\nI click 12 blocks into a strip to stand for one tray. I split the strip into three equal groups of four. Two groups cover 2/3 of the strip. I snap those two groups back together and count eight blocks. Eight single blocks cover the same length. So 2/3 and 8/12 are equivalent, or equal in value. I can check any tray against that mark.\n\nThere’s another use for a fraction. I have one snack bar to share equally among four crew members. One bar divided by four gives each person 1/4 of a bar. I write 1 ÷ 4 = 1/4. Fractions can show an equal share even when the answer is less than one whole.\n\nI circle the ready-cell mark on the chart. Check it before we send it.",
       "vocabulary": [
        {
-        "term": "fraction",
-        "definition": "a number that names a share made from equal parts"
-       },
-       {
-        "term": "denominator",
-        "definition": "the bottom number; it tells how many equal parts make one whole"
+        "term": "cell",
+        "definition": "one unit that supplies power in a battery tray"
        },
        {
         "term": "numerator",
-        "definition": "the top number; it tells how many of those equal parts are counted"
+        "definition": "the top number in a fraction"
+       },
+       {
+        "term": "denominator",
+        "definition": "the bottom number in a fraction"
        },
        {
         "term": "equivalent",
-        "definition": "equal in value, even if written in different ways"
+        "definition": "equal in value"
        }
       ],
       "questions": [
        {
-        "prompt": "Rook leaves all other floor sections open. What fraction is open? What does the top number count?",
+        "prompt": "If 7 slots hold ready cells, what fraction of the whole tray is ready?",
         "response_lines": 2
        },
        {
-        "prompt": "Split each of the 8 floor sections in half, but keep the display where it is. What fraction does it cover on the new grid? Why does that name the same amount?",
+        "prompt": "A builder snaps the 12-block strip into 4 equal groups. How many single blocks cover the same length as 1/4 of the strip?",
         "response_lines": 2
        },
        {
-        "prompt": "Share 2 equal rolls of tape among 3 helpers. Write the division statement and the fraction of one roll each helper gets.",
+        "prompt": "Share 2 snack bars equally among 3 people. Write a division statement that gives each person’s share.",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Two bases each give half a room to a display, but one room is bigger. Do the displays get the same amount of floor space? Why or why not?",
+        "prompt": "LET'S DISCUSS: A crew mate says 1/2 a tray is always the same number of cells. What if one tray has 12 slots and a different tray has 8?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "battery",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "5/8. The 5 counts the five open sections."
+       "answer": "7/12"
       },
       {
        "item_ref": "questions.1",
-       "answer": "6/16. Each section becomes two pieces, including each of the three covered sections, but the covered area stays the same."
+       "answer": "3"
       },
       {
        "item_ref": "questions.2",
-       "answer": "2 ÷ 3 = 2/3. Each helper gets 2/3 of a roll."
+       "answer": "2 ÷ 3 = 2/3"
       },
       {
        "item_ref": "questions.3",
-       "answer": "No. The same fraction of a bigger whole gives more space."
+       "answer": "Half is the same fraction, but not the same number of cells. Half of 12 is 6 and half of 8 is 4."
       }
      ]
     },
     {
      "id": "wed-2",
-     "kind": "fractionArea",
+     "kind": "pictographWorksheet",
      "data": {
-      "title": "Read Six Floor Plans",
-      "instructions": "Write the shaded fraction of each same-size floor, then tell a grown-up which letter pairs show equal shares and which plan in the unequal pair shows more.",
-      "size_in": 2.05,
-      "grids": [
+      "title": "Read the Ready-Cell Chart",
+      "instructions": "Use the key to read each row and answer the questions about trays with 12 slots each.",
+      "picture": "battery",
+      "per_symbol": 2,
+      "unit_label": "ready cells",
+      "unit_singular": "ready cell",
+      "max_symbols": 5,
+      "rows": [
        {
-        "cols": 2,
-        "rows": 1,
-        "shaded": [
-         0
-        ],
-        "caption": "A1"
+        "label": "Tray A",
+        "symbols": 1
        },
        {
-        "cols": 2,
-        "rows": 2,
-        "shaded": [
-         0,
-         2
-        ],
-        "caption": "A2"
+        "label": "Tray B",
+        "symbols": 2
        },
        {
-        "cols": 4,
-        "rows": 2,
-        "shaded": [
-         0,
-         1,
-         2
-        ],
-        "caption": "B1"
+        "label": "Tray C",
+        "symbols": 3
        },
        {
-        "cols": 4,
-        "rows": 4,
-        "shaded": [
-         0,
-         1,
-         2,
-         4,
-         5,
-         6
-        ],
-        "caption": "B2"
+        "label": "Tray D",
+        "symbols": 4
        },
        {
-        "cols": 4,
-        "rows": 1,
-        "shaded": [
-         0,
-         1,
-         2
-        ],
-        "caption": "C1"
+        "label": "Tray E",
+        "symbols": 5
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How many ready cells does Tray E have?",
+        "response_lines": 1
        },
        {
-        "cols": 4,
-        "rows": 2,
-        "shaded": [
-         0,
-         1,
-         4,
-         5
-        ],
-        "caption": "C2"
+        "prompt": "What fraction of Tray A is ready? Keep 12 as the denominator.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Which tray is exactly 2/3 ready? Write that fraction in twelfths, too.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Compare the ready fractions of Tray C and Tray B using >, <, or =.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "List trays D, A, and C in order from least to greatest ready fraction, with their fractions.",
+        "response_lines": 2
        }
       ]
      },
+     "picture": "battery",
      "answers": [
       {
-       "item_ref": "grids.0",
-       "answer": "1/2"
+       "item_ref": "questions.0",
+       "answer": "10"
       },
       {
-       "item_ref": "grids.1",
-       "answer": "2/4"
+       "item_ref": "questions.1",
+       "answer": "2/12"
       },
       {
-       "item_ref": "grids.2",
-       "answer": "3/8"
+       "item_ref": "questions.2",
+       "answer": "Tray D; 8/12"
       },
       {
-       "item_ref": "grids.3",
-       "answer": "6/16"
+       "item_ref": "questions.3",
+       "answer": "6/12 > 4/12"
       },
       {
-       "item_ref": "grids.4",
-       "answer": "3/4"
-      },
-      {
-       "item_ref": "grids.5",
-       "answer": "4/8"
+       "item_ref": "questions.4",
+       "answer": "Tray A (2/12), Tray C (6/12), Tray D (8/12)"
       }
      ]
     },
@@ -515,61 +505,60 @@
      "id": "wed-3",
      "kind": "taskList",
      "data": {
-      "title": "Compare Floor Space and Share Tape",
-      "instructions": "Write a comparison, an ordered list, or a number sentence for each job, and use the boxes when a job asks you to draw.",
+      "title": "Compare and Share Tray Loads",
+      "instructions": "Use blocks where asked, then write your fraction answers on the lines.",
       "tasks": [
        {
-        "prompt": "Look at plans C1 and C2 on Read Six Floor Plans. Compare 3/4 and 4/8 using <, >, or =. How does the shading show your answer?",
+        "prompt": "Build two 12-block trays. Set out 1/2 of one tray and 2/3 of the other, then compare the fractions with >, <, or =.",
         "response_lines": 2
        },
        {
-        "prompt": "Draw two rows of same-size bars to show 1 1/4 and 1 3/4. Shade one whole bar and part of the next in each row, then compare with <, >, or =.",
-        "drawing_height_in": 1,
+        "prompt": "Use 12 blocks for one whole tray. Build these amounts one at a time, then order them least to greatest: 1 1/4, 3/4, 1 1/2.",
         "response_lines": 2
        },
        {
-        "prompt": "Order 5/8, 1/8, and 3/8 from least to greatest. Tell how you know without drawing.",
+        "prompt": "Without blocks, order 3/4, 1/4, and 2/3 from least to greatest. Try naming them all in twelfths.",
         "response_lines": 2
        },
        {
-        "prompt": "Order 2 1/4, 1 3/4, and 2 3/4 from least to greatest. Compare the whole numbers first.",
+        "prompt": "Without blocks, compare 1 5/6 and 2 1/6 with >, <, or =. Which part of each number settles it?",
         "response_lines": 2
        },
        {
-        "prompt": "Split each eighth in two. Write a fraction with denominator 16 that equals 3/8, and tell what happened to the numerator.",
+        "prompt": "One tray has 9 of 12 cells ready. Write an equivalent fraction in fourths.",
         "response_lines": 2
        },
        {
-        "prompt": "Draw 3 equal rolls as bars and split each into 4 equal pieces for 4 helpers. Mark one helper’s share and write a division statement equal to that fraction of a roll.",
-        "drawing_height_in": 1,
+        "prompt": "Snap 4 blocks together to stand for each whole tray. Use the blocks to share 3 trays equally among 4 crews. Write a division statement for each crew’s share.",
         "response_lines": 2
        }
       ]
      },
+     "picture": "battery",
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "3/4 > 4/8. C1 has more shaded area than C2."
+       "answer": "1/2 < 2/3"
       },
       {
        "item_ref": "tasks.1",
-       "answer": "1 1/4 < 1 3/4. Each row shows one full bar; the second row has three shaded fourths of its next bar instead of one."
+       "answer": "3/4 < 1 1/4 < 1 1/2"
       },
       {
        "item_ref": "tasks.2",
-       "answer": "1/8, 3/8, 5/8. The parts are all eighths, so compare how many are counted."
+       "answer": "1/4 < 2/3 < 3/4"
       },
       {
        "item_ref": "tasks.3",
-       "answer": "1 3/4, 2 1/4, 2 3/4."
+       "answer": "1 5/6 < 2 1/6; the whole-number parts settle it."
       },
       {
        "item_ref": "tasks.4",
-       "answer": "6/16. The numerator doubles from 3 to 6."
+       "answer": "3/4"
       },
       {
        "item_ref": "tasks.5",
-       "answer": "3 ÷ 4 = 3/4. One helper gets one fourth from each of the three bars."
+       "answer": "3 ÷ 4 = 3/4"
       }
      ]
     }
@@ -577,7 +566,7 @@
   },
   {
    "day": "Thursday",
-   "title": "Schedule the Live Call",
+   "title": "Make the Radio Window",
    "standards": [
     "VA.MATH.4.4.9"
    ],
@@ -587,59 +576,61 @@
      "id": "thu-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Schedule the Live Call",
-      "passage_title": "A Clock That Wraps Around",
-      "instructions": "Before you read, take small steps in place as a grown-up calls 11:50 a.m., noon, and 12:10 p.m., then tell how many minutes each step stands for.",
-      "passage": "Rook here. The phase-and-tide panel fits in its 3 floor sections. Now it has to fit on my schedule. The class calls at 12:20 p.m. That is my deadline, the time by which setup and the radio check must be done.\n\nI find a note about a test I ran yesterday. It starts at 11:40 a.m. and ends at 12:10 p.m. I want to know its elapsed time, or how much time passed from start to finish. The clock numbers look like they have rolled over the edge of a hill.\n\nI draw a timeline, a line with times marked in order. From 11:40 a.m. to noon is 20 minutes. Noon is 12:00 p.m. From noon to 12:10 p.m. is 10 minutes more. I add my jumps. The test took 30 minutes.\n\nNext I give myself a longer practice case. I can hop from 9:10 a.m. to 10:10 a.m. in one jump of an hour. If my job ends at 10:25 a.m., I add a 15-minute jump. That makes 1 hour and 15 minutes. I do not have to count every minute on the clock.\n\nI hear a burst of radio noise. Time to try the real schedule. I put the jobs in order: set the panel, check the radio, then welcome the class. Tap, tap. I leave an open spot on the schedule for one small surprise.",
+      "title": "Make the Radio Window",
+      "passage_title": "The Clock Keeps Going",
+      "instructions": "Before reading, set out three blocks for 9:50, 10:00, and 10:15, then step beside each block and say how many minutes each jump takes.",
+      "picture": "alarm-clock",
+      "passage": "Click. The latch locks around the battery tray. The power test passes! I tap a quiet drumroll and unfold today’s work log. I have to time my setup, not guess it. The relay satellite carries our signal to Harbor Station. Our radio window is the stretch of time when the link is open.\n\nI start the setup test at 9:40 a.m. The mount sticks. I turn its knob again and hear a soft clack. When the last check is done, the clock reads 10:15 a.m. I stare at my note: ALLOW 20 MINUTES. Not even close.\n\nElapsed time means how much time passes from start to finish. I hop to the next hour first. From 9:40 to 10:00 is 20 minutes. Then I add 15 more minutes to reach 10:15. The clock changes hours, but the minutes keep adding up. I cross out my old note.\n\nThe deadline is the time by which the job must be finished. Suppose a test link closes at 11:30 a.m. and the test signal needs 10 minutes. I count back 10 minutes to find when the signal must begin. Then I count back the setup time to find when I must start working. I can jump back to an hour mark to make that easier, too.\n\nA timer chirps. This time I don’t rush for the switch. I check my work log first.",
       "vocabulary": [
        {
-        "term": "deadline",
-        "definition": "the time by which something must be done"
+        "term": "radio window",
+        "definition": "the time when the radio link is open"
        },
        {
         "term": "elapsed time",
-        "definition": "the time that passes between a start and a finish"
+        "definition": "how much time passes from start to finish"
        },
        {
-        "term": "timeline",
-        "definition": "a line that shows times in order"
+        "term": "deadline",
+        "definition": "the time by which a job must be finished"
        }
       ],
       "questions": [
        {
-        "prompt": "A test runs from 11:50 a.m. to 12:15 p.m. How many minutes does it take? Show your jumps through noon.",
+        "prompt": "How many minutes longer did setup take than Kit’s old note allowed?",
         "response_lines": 2
        },
        {
-        "prompt": "A job starts at 9:10 a.m. and lasts 1 hour and 20 minutes. At what time does it end?",
+        "prompt": "Using Kit’s real setup time and the test signal length, when is the latest Kit can start for the 11:30 a.m. test deadline?",
         "response_lines": 2
        },
        {
-        "prompt": "A radio check takes 10 minutes. What is the latest time it can start if it must finish by 12:20 p.m.?",
+        "prompt": "A second setup test starts at 10:50 a.m. and lasts as long as the first. When does it end?",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Rook plans to finish at 12:10 p.m. A small repair takes 15 more minutes. Would the class have to wait? How can you tell?",
+        "prompt": "LET'S DISCUSS: A radio link closes at noon. Your run ends at 11:59 a.m. on paper. Why might you choose an earlier start anyway?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "alarm-clock",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "25"
+       "answer": "15"
       },
       {
        "item_ref": "questions.1",
-       "answer": "10:30 a.m."
+       "answer": "10:45 a.m."
       },
       {
        "item_ref": "questions.2",
-       "answer": "12:10 p.m."
+       "answer": "11:25 a.m."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Yes. The repair would end at 12:25 p.m., five minutes after the call starts."
+       "answer": "One extra minute might not be enough if a latch sticks, a check has to be repeated, or another job takes longer than planned."
       }
      ]
     },
@@ -647,35 +638,36 @@
      "id": "thu-2",
      "kind": "taskList",
      "data": {
-      "title": "Find Times for Station Jobs",
-      "instructions": "Show your jumps or number work and write the time or duration each job asks for.",
+      "title": "Plan Work by the Base Clock",
+      "instructions": "Write each answer and show the time jumps that get you there.",
       "tasks": [
        {
-        "prompt": "Rook sorts cords from 9:25 a.m. to 10:00 a.m. How many minutes does that take?",
+        "prompt": "The crew checks the mount from 8:45 a.m. to 9:20 a.m. How many minutes does the check take?",
         "response_lines": 2
        },
        {
-        "prompt": "A window check runs from 10:45 a.m. to 12:05 p.m. How long does it take? Give your answer in hours and minutes.",
+        "prompt": "A relay test runs from 8:35 a.m. to 10:10 a.m. How long does it run in hours and minutes?",
         "response_lines": 2
        },
        {
-        "prompt": "A 35-minute radio test ends at 12:08 p.m. What time does it start?",
+        "prompt": "Kit starts a lens check at 10:20 a.m. It takes 1 hour 15 minutes. When does it end?",
         "response_lines": 2
        },
        {
-        "prompt": "A power test starts at 10:35 a.m. and takes 1 hour and 30 minutes. What time does it end?",
+        "prompt": "A log must be ready by 11:05 a.m. It takes 40 minutes to check. What is the latest time to start?",
         "response_lines": 2
        },
        {
-        "prompt": "Setting up the panel takes 48 minutes. A radio check takes 17 minutes right after that. How long do the two jobs take together in hours and minutes?",
+        "prompt": "At 11:40 a.m. Kit starts a 25-minute check, then runs a 20-minute test. At what time is the test done?",
         "response_lines": 2
        },
        {
-        "prompt": "Rook starts a 24-minute sound check at 11:58 a.m. Does it finish by the 12:20 p.m. call? Give the finish time as proof.",
+        "prompt": "A 50-minute job must finish by 2:00 p.m. Which start fits: 1:05 p.m. or 1:20 p.m.? Give both finish times.",
         "response_lines": 2
        }
       ]
      },
+     "picture": "alarm-clock",
      "answers": [
       {
        "item_ref": "tasks.0",
@@ -683,23 +675,23 @@
       },
       {
        "item_ref": "tasks.1",
-       "answer": "1 hour 20 minutes"
+       "answer": "1 hour 35 minutes"
       },
       {
        "item_ref": "tasks.2",
-       "answer": "11:33 a.m."
+       "answer": "11:35 a.m."
       },
       {
        "item_ref": "tasks.3",
-       "answer": "12:05 p.m."
+       "answer": "10:25 a.m."
       },
       {
        "item_ref": "tasks.4",
-       "answer": "1 hour 5 minutes"
+       "answer": "12:25 p.m."
       },
       {
        "item_ref": "tasks.5",
-       "answer": "No. It finishes at 12:22 p.m."
+       "answer": "1:05 p.m. fits; it ends at 1:55 p.m. A 1:20 p.m. start ends at 2:10 p.m."
       }
      ]
     }
@@ -707,7 +699,7 @@
   },
   {
    "day": "Friday",
-   "title": "Open the Earth Window Station",
+   "title": "Send the Live View",
    "standards": [
     "VA.SCIENCE.4.4.6.c",
     "VA.SCIENCE.4.4.6.d",
@@ -720,123 +712,183 @@
      "id": "fri-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Open the Earth Window Station",
-      "passage_title": "Ready to Go Live",
-      "instructions": "Before you read, line up 8 same-size blocks as equal floor sections, slide 3 forward for the display, and tell what fraction stays open.",
-      "passage": "Rook here. The radio is quiet for now. At 12:20 p.m., a class on Earth will look through our camera at Crater Base’s Earth window station. I roll my chair from one end of the station to the other for a last check.\n\nThe space labels are straight, but one card needs a clip. It has a note about age. Earth and the Moon formed early in the history of the solar system. I press the clip shut. Click! That card is not going anywhere.\n\nThen I check the phase-and-tide panel. One student sent me a note about the coast. The class saw how far the water dropped between high and low tide. They want to know whether the tidal range stays the same all month. I set the Moon views beside the water marks so we can talk through the cycle on the call.\n\nOn the new floor drawing, each of our 8 equal sections is split in half. I trace the edge of the display with my finger. It still fits in 3 of the old sections. The new fraction must name the same space so nobody moves a panel that is already in the right spot.\n\nNow for the clock. I finish the radio check and set the mic beside my blocks. There is time for one last job if I pick it well. Tap, tap. At 12:20 p.m. the call light comes on. I open the station. “Crater Base here. What do you want to look at first?”",
+      "title": "Send the Live View",
+      "passage_title": "One Last Check",
+      "instructions": "Before reading, line up three blocks for choosing a tray, setting up, and sending the view, then swap two blocks and explain what breaks.",
+      "picture": "satellite",
+      "passage": "The radio crackles. Harbor Station is listening. I tap a quiet drumroll and unfold the run sheet. At the top is a note I wrote after Monday’s mix-up: “Check the target before you touch the switch.” Out the window, a swirl of white slides over a blue ocean. It’s a good day to show the harbor crew their own world.\n\nThe tide report waits beside the telescope. It comes from a saved full Moon record, not a guess about today’s water. On that date Earth was nearly in line between the Sun and Moon. The report lists a high level and a low level. I check the difference, then clip the report to the run sheet.\n\nOnly two battery trays are left. Tray C has 6 of 12 cells ready. Tray D has 8 of 12 cells ready. The live run needs at least 2/3 of a tray ready. I need to check the fractions before I close the latch.\n\nOn the base clock, our radio window opens at 10:45 a.m. and closes at 12:00 noon. Setup takes 35 minutes. The live transmission takes 25 minutes. That’s the time we spend sending the view. The crew offers two starts: 10:55 a.m. and 11:10 a.m.\n\nThe mount gives a tiny tick as I rest my glove on it. The checks have to agree before I start. I slide the sheet your way. Check it before we send it.",
       "vocabulary": [
        {
-        "term": "solar system",
-        "definition": "the Sun and the objects that travel around it"
+        "term": "target",
+        "definition": "the object the telescope points at"
        },
        {
-        "term": "tidal range",
-        "definition": "the difference in water level between high and low tide"
+        "term": "record",
+        "definition": "information saved so it can be checked later"
        },
        {
-        "term": "cycle",
-        "definition": "a pattern that repeats in the same order"
-       },
-       {
-        "term": "fraction",
-        "definition": "a number that names a share made from equal parts"
+        "term": "transmission",
+        "definition": "the sending of a signal"
        }
       ],
       "questions": [
        {
-        "prompt": "A student wants to add a picture of oceans of liquid water to one space card. Which card should Rook use? How is its surface different from the Moon’s?",
+        "prompt": "Kit hears a radio crackle. What clue from the window, not the radio, helps check that the target is Earth?",
         "response_lines": 2
        },
        {
-        "prompt": "The camera is on during third quarter. How much of the Moon’s face looks lit to the class on Earth, and what major phase comes next?",
+        "prompt": "To find the tidal range from the saved report, what should Kit do with the two water levels?",
         "response_lines": 2
        },
        {
-        "prompt": "A cord needs 6 minutes to fix. If Rook starts at 12:13 p.m., is it done in time? Give the finish time.",
+        "prompt": "A crew member counts only the 25-minute transmission when planning the start time. What job and how much time are missing?",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: A visitor says the display grew because the new plan shades 6 pieces instead of 3. How could you use the blocks from the warm-up to show what really changed?",
+        "prompt": "LET'S DISCUSS: Suppose the only tray that meets the power rule arrives too late to finish the run by noon. Should Kit send the view anyway? What could Kit do instead?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "astronaut",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Earth. Earth has oceans of liquid water on its surface; the Moon has a rocky surface with no oceans of liquid water."
+       "answer": "Kit sees white clouds over a blue ocean."
       },
       {
        "item_ref": "questions.1",
-       "answer": "About half of the face looks lit. New moon is the next major phase."
+       "answer": "Subtract the low water level from the high water level."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Yes. It is done at 12:19 p.m., before the 12:20 p.m. call."
+       "answer": "The 35 minutes of telescope setup."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Keep all the blocks where they are. Treat each block as two equal halves. The same three display blocks now count as six halves, and all eight blocks count as sixteen halves. The display still covers the same area."
+       "answer": "No. Kit could save the report and book another radio window long enough for both setup and the full transmission."
       }
      ]
     },
     {
      "id": "fri-2",
+     "kind": "pictureSequenceWorksheet",
+     "data": {
+      "title": "Put the Live Run in Order",
+      "instructions": "Use the pictures and clues to number the cards from the first job to the last.",
+      "steps": [
+       {
+        "picture": "telescope",
+        "text": "Set up the telescope after choosing a start time. Point it at the target before sending."
+       },
+       {
+        "picture": "wave",
+        "text": "Check the saved coast report after opening the run sheet and before checking power."
+       },
+       {
+        "picture": "earth",
+        "text": "Send the live view of Earth and the tide report after setup is complete."
+       },
+       {
+        "picture": "satellite",
+        "text": "Catch the relay signal, then open the run sheet so you can check the coast report."
+       },
+       {
+        "picture": "alarm-clock",
+        "text": "Use the clock to pick a start time after the power check but before setup."
+       },
+       {
+        "picture": "battery",
+        "text": "Check the ready cells, then connect the tray that meets the power rule. Do both before choosing a start time."
+       }
+      ]
+     },
+     "picture": "satellite",
+     "answers": [
+      {
+       "item_ref": "steps.0",
+       "answer": "5"
+      },
+      {
+       "item_ref": "steps.1",
+       "answer": "2"
+      },
+      {
+       "item_ref": "steps.2",
+       "answer": "6"
+      },
+      {
+       "item_ref": "steps.3",
+       "answer": "1"
+      },
+      {
+       "item_ref": "steps.4",
+       "answer": "4"
+      },
+      {
+       "item_ref": "steps.5",
+       "answer": "3"
+      }
+     ]
+    },
+    {
+     "id": "fri-3",
      "kind": "taskList",
      "data": {
-      "title": "Check the Station Before the Call",
-      "instructions": "Give Rook a short answer for each check and show a number sentence or a reason where it helps.",
+      "title": "Decide Whether to Send the View",
+      "instructions": "Use the run facts in each task to check the target, tides, power, and timing before making your decision.",
       "tasks": [
        {
-        "prompt": "The loose label reads “The smallest of the three.” Name the body it belongs to and tell what that body orbits.",
+        "prompt": "The target orbits the Sun, has a moon, and has oceans over a rocky surface. Is it the Sun, Earth, or the Moon?",
         "response_lines": 2
        },
        {
-        "prompt": "At new moon, almost none of the lit half faces us. At first quarter, about half the face looks lit. Explain why the view changes.",
+        "prompt": "Harbor Station’s report is from full Moon. Should the crew expect a larger or smaller tidal range than near first quarter? Explain using the positions of the three bodies.",
         "response_lines": 2
        },
        {
-        "prompt": "Compare tides near full moon and near third quarter. At which phase would you expect a larger difference between high and low water? Explain.",
+        "prompt": "Tray C has 6 of 12 cells ready. Compare its ready fraction with the 2/3 minimum using >, <, or =.",
         "response_lines": 2
        },
        {
-        "prompt": "The display covers 3/8 of the floor. The new drawing shades 6 of 16 equal pieces. Do the two plans give the display the same space? Explain.",
+        "prompt": "Tray D has 8 of 12 cells ready. Write its ready fraction in thirds and say whether it meets the 2/3 minimum.",
         "response_lines": 2
        },
        {
-        "prompt": "Rook splits 3 equal rolls of tape among 5 helpers. Write the division statement and the fraction of one roll each helper gets.",
+        "prompt": "The window is 10:45 a.m. to 12:00 noon. Setup takes 35 minutes and sending takes 25 minutes. Find the finish times for starts at 10:55 a.m. and 11:10 a.m.",
         "response_lines": 2
        },
        {
-        "prompt": "One last check starts at 11:57 a.m. and takes 22 minutes. Will the check finish by the 12:20 p.m. call? Give the finish time and how many minutes early or late it is.",
+        "prompt": "Choose the one tray and start time that let Kit send the view. Give one reason for each choice.",
         "response_lines": 2
        }
       ]
      },
+     "picture": "telescope",
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "The Moon. It orbits Earth."
+       "answer": "Earth"
       },
       {
        "item_ref": "tasks.1",
-       "answer": "The Moon moves in its orbit, so from Earth we see a changing amount of the half lit by the Sun."
+       "answer": "Larger. At full Moon, the Sun, Earth, and Moon nearly line up, with Earth in the middle, so their tide effects work together."
       },
       {
        "item_ref": "tasks.2",
-       "answer": "Full moon. The Sun, Earth, and Moon are nearly in a line, so the Sun’s and Moon’s effects on tides tend to make the range larger."
+       "answer": "6/12 < 2/3"
       },
       {
        "item_ref": "tasks.3",
-       "answer": "Yes. Splitting every eighth in half doubles both counts without changing the covered area: 3/8 = 6/16."
+       "answer": "2/3; yes, it meets the minimum exactly."
       },
       {
        "item_ref": "tasks.4",
-       "answer": "3 ÷ 5 = 3/5. Each helper gets 3/5 of a roll."
+       "answer": "10:55 a.m. finishes at 11:55 a.m.; 11:10 a.m. finishes at 12:10 p.m."
       },
       {
        "item_ref": "tasks.5",
-       "answer": "Yes. It ends at 12:19 p.m., 1 minute early."
+       "answer": "Tray D and 10:55 a.m. Tray D is exactly 2/3 ready, and the run ends at 11:55 a.m., before noon."
       }
      ]
     }
@@ -848,85 +900,85 @@
    "id": "chk-1",
    "day": "Monday",
    "standard_id": "VA.SCIENCE.4.4.6.d",
-   "kind": "oral",
-   "prompt": "Name the Sun, Earth, and Moon from largest to smallest. Now tell me what Earth orbits and what the Moon orbits.",
-   "pass_criteria": "Says Sun, Earth, Moon; Earth orbits the Sun, and the Moon orbits Earth."
+   "kind": "activity",
+   "prompt": "Have your child point to the Sun, Earth, and Moon in the ball setup and show what goes around what.",
+   "pass_criteria": "Uses the largest ball for the Sun, the middle one for Earth, and the smallest for the Moon. Shows Earth going around the Sun and the Moon going around Earth."
   },
   {
    "id": "chk-2",
    "day": "Monday",
    "standard_id": "VA.SCIENCE.4.4.6.d",
-   "kind": "review",
-   "prompt": "Which of the three formed first? Are Earth and the Moon close in age? Tell one way the Sun’s material differs from theirs.",
-   "pass_criteria": "Names the Sun as oldest, says Earth and the Moon are close in age, and contrasts the Sun’s mostly hydrogen and helium material with the rocky Earth and Moon."
+   "kind": "oral",
+   "prompt": "Ask: “Which formed first, the Sun or Earth? Which is closest in age to Earth? How does the Sun’s makeup differ from the Moon’s?”",
+   "pass_criteria": "Says the Sun formed first, the Moon is closest to Earth in age, the Sun is very hot gas, and the Moon is mostly rock."
   },
   {
    "id": "chk-3",
    "day": "Tuesday",
    "standard_id": "VA.SCIENCE.4.4.6.c",
-   "kind": "observation",
-   "prompt": "Point to your four Moon drawings in order. Tell me why the bright part we see changes.",
-   "pass_criteria": "Goes from new to first quarter to full to third quarter and back to new. Explains that the orbit changes how much of the sunlit half we see."
+   "kind": "review",
+   "prompt": "Point to the four orbit spots on Shade Four Views of the Moon. Ask your child to name each phase and explain why the lit part looks different from Earth.",
+   "pass_criteria": "Names new Moon, first quarter, full Moon, and third quarter in order. Explains that we see different amounts of the Moon’s sunlit half as it orbits Earth."
   },
   {
    "id": "chk-4",
    "day": "Tuesday",
    "standard_id": "VA.SCIENCE.4.4.6.c",
    "kind": "oral",
-   "prompt": "Which phases tend to bring a larger gap between high and low tides? Which tend to bring a smaller gap? Tell me how the Sun and Moon are lined up in one case.",
-   "pass_criteria": "Names new and full for larger range and first and third quarter for smaller range. Describes either the near-line arrangement or the near-right-angle arrangement as seen from Earth."
+   "prompt": "Ask: “When is the tidal range usually larger: near full Moon or near third quarter? Why? Can that tell the exact time of high tide?”",
+   "pass_criteria": "Chooses full Moon because the three bodies nearly line up and their tide effects work together. Says an exact time needs local tide information."
   },
   {
    "id": "chk-5",
    "day": "Wednesday",
    "standard_id": "VA.MATH.4.4.2",
-   "kind": "review",
-   "prompt": "Use Read Six Floor Plans to show two fractions that are equal. Then, without the page, put 1 3/4, 2 1/4, and 1 1/4 in order from least to greatest.",
-   "pass_criteria": "Shows 1/2 = 2/4 or 3/8 = 6/16 and orders the mixed numbers 1 1/4, 1 3/4, 2 1/4."
+   "kind": "activity",
+   "prompt": "Give your child 12 blocks. Ask for two ways to name 8 of them as a fraction of the whole and ask whether it is more or less than half.",
+   "pass_criteria": "Shows 8/12 and 2/3 by regrouping into thirds, and says it is more than half because half would be 6 blocks."
   },
   {
    "id": "chk-6",
    "day": "Wednesday",
    "standard_id": "VA.MATH.4.4.2",
-   "kind": "activity",
-   "prompt": "On Compare Floor Space and Share Tape, point to one helper’s share in your drawing. Say the division and name the fraction.",
-   "pass_criteria": "Points to three fourths in the drawing and says that 3 rolls shared by 4 helpers is 3 ÷ 4, or 3/4 of a roll per helper."
+   "kind": "oral",
+   "prompt": "Ask: “If 3 bars are shared equally among 4 people, what division statement gives each share? Which is larger, 3/4 or 1 1/4?”",
+   "pass_criteria": "Says 3 ÷ 4 = 3/4 and picks 1 1/4 because it is more than a whole."
   },
   {
    "id": "chk-7",
    "day": "Thursday",
    "standard_id": "VA.MATH.4.4.9",
    "kind": "oral",
-   "prompt": "A battery check starts at 11:42 a.m. and ends at 12:07 p.m. How long does it take? Show or say your jumps.",
-   "pass_criteria": "Gets 25 minutes, for example by adding 18 minutes to noon and 7 minutes after noon."
+   "prompt": "Ask: “A job runs from 10:50 a.m. to 11:25 a.m. How long did it take? Show me your jumps.”",
+   "pass_criteria": "Gives 35 minutes and explains a valid calculation, such as 10 minutes to 11:00 plus 25 more."
   },
   {
    "id": "chk-8",
    "day": "Thursday",
    "standard_id": "VA.MATH.4.4.9",
    "kind": "quiz",
-   "prompt": "A power test ends at 12:15 p.m. and takes 1 hour and 10 minutes. When does it start?",
-   "pass_criteria": "Gives 11:05 a.m. and can explain a backward or forward check."
+   "prompt": "Ask: “The job must end by 1:10 p.m. and takes 45 minutes. What is the latest you can start?”",
+   "pass_criteria": "Gives 12:25 p.m. and checks by counting forward or backward."
   },
   {
    "id": "chk-9",
    "day": "Friday",
-   "standard_id": "VA.SCIENCE.4.4.6.c",
-   "kind": "oral",
-   "prompt": "The Moon looks half lit and more of its bright half has been coming into view. Name the phase and tell whether its tidal range is usually larger or smaller than at full moon.",
-   "pass_criteria": "Names first quarter and predicts a smaller difference between high and low tides than at full moon."
+   "standard_id": "VA.MATH.4.4.2",
+   "kind": "review",
+   "prompt": "Ask your child to recommend Tray C or Tray D for the live run and show how both ready fractions compare with 2/3.",
+   "pass_criteria": "Chooses Tray D because 8/12 equals 2/3. Explains that Tray C’s 6/12 is smaller."
   },
   {
    "id": "chk-10",
    "day": "Friday",
-   "standard_id": "VA.MATH.4.4.2",
-   "kind": "oral",
-   "prompt": "Without drawing, tell me which is greater, 1 3/8 or 1 5/8. Then show how to rename 3/8 with 16 equal parts.",
-   "pass_criteria": "Says 1 5/8 is greater because the whole numbers match and five eighths exceeds three eighths. Renames 3/8 as 6/16 by splitting each eighth in two."
+   "standard_id": "VA.MATH.4.4.9",
+   "kind": "review",
+   "prompt": "Ask your child to recommend 10:55 a.m. or 11:10 a.m. and show why only one start works for the noon deadline.",
+   "pass_criteria": "Combines 35 and 25 minutes for a one-hour run. Chooses 10:55 a.m., which finishes at 11:55 a.m.; the other start finishes at 12:10 p.m."
   }
  ],
  "teacher_guide": {
-  "title": "Teach the Moon Base Week",
+  "title": "Moon Base Parent Guide",
   "html_title": null,
   "meta": [
    [
@@ -938,15 +990,15 @@
     "Science and Math"
    ],
    [
-    "Daily time",
-    "45–48 minutes"
+    "Schedule",
+    "Monday through Friday"
    ]
   ],
-  "arc": "Follow Rook from the spilled space labels to Friday’s call at 12:20 p.m. Each day solves a problem the station needs fixed: labels, the phase-and-tide display, floor space, or timing. On Friday, let your child act as the person who clears the station to open.",
+  "arc": "Help Commander Kit check the target, explain the saved tide report, and use fractions and elapsed time to make Friday’s decision.",
   "days": [
    {
     "day": "Monday",
-    "title": "Sort the Earth Window Labels",
+    "title": "Find Earth from Moon Base",
     "page_break_before": false,
     "blocks": [
      {
@@ -958,9 +1010,8 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Rook needs three sets of labels. Use your hands to show how the sizes compare before you read.”",
-       "Before cutting: “I’ll stay beside you while you use the scissors. Read each whole clue before you choose where it goes.”",
-       "After sorting: “Pick one label that tells about age and one that tells what something is made of. Tell me how you placed them.”"
+       "Start: “Kit’s telescope has the wrong target. Let’s move these three objects and see how their paths fit together.”",
+       "Before the match: “Read the heading, then look for the fact that fits both the object and the heading.”"
       ]
      },
      {
@@ -972,7 +1023,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Warm up with hand gestures (4 minutes), read and answer (15), cut and sort the clues (15), explain the orbit example and discuss the age chart (7), then do the two checks (4)."
+       "Move the three objects (7 minutes), read and answer Find Earth from Moon Base (18), match the guide notes (11), discuss and check (9)."
       ]
      },
      {
@@ -984,8 +1035,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Sort the Earth Window Labels: 1. Earth goes between the larger Sun and the smaller Moon. 2. Bead = Moon, globe = Earth, lamp = Sun. The bead circles the globe, and both travel around the lamp. 3. Earth gets the ocean sticker. The Sun stays out of the rocky tray.",
-       "Sort Nine Space Clues: Sun—mostly hydrogen and helium, formed first, largest. Earth—surface oceans, middle size, has the Moon in orbit. Moon—formed early in Earth’s history, smallest, orbits Earth."
+       "Find Earth from Moon Base: 1. Earth and the Moon travel around the Sun together. 2. Sun, then Earth. 3. Sun, Earth, Moon. 4. The far side generally faces away from Earth; that does not keep sunlight from reaching it.",
+       "Match the Telescope Guide Notes: Sun width—widest; Earth width—almost four Moon widths; Moon width—narrowest; Earth orbit—around the Sun once a year; Moon orbit—around Earth; Sun age—about 4.6 billion years; Earth and Moon ages—both about 4.5 billion years; Sun makeup—very hot gas; Moon makeup—mostly rock."
       ]
      },
      {
@@ -997,11 +1048,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Keep size, age, and makeup separate. Earth and the Moon are both about 4.5 billion years old. The Sun formed first and is made mostly of hydrogen and helium, mostly as plasma. The towers show size order, not scale or age."
+       "The three objects show relative size and what travels around what, not exact size or distance. In particular, the real Sun is much larger compared with Earth than most pairs of balls suggest."
       ]
      },
      {
-      "heading": "If there’s time",
+      "heading": "Try another orbit",
       "style": null,
       "paragraphs": []
      },
@@ -1009,7 +1060,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Make three block towers of different heights and use them to retell the size order. Then use the cut clues to explain one way that the size towers cannot tell the whole story."
+       "Hold the Moon near Earth as Earth goes partway around the Sun. Then move the Moon around Earth while Earth stays put. Finally, try both motions together."
       ]
      },
      {
@@ -1021,14 +1072,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The smallest tower can stand for the Moon’s size, but it cannot give the Moon’s age. Ask which two age labels belong close together and why."
+       "Ask your child to explain the difference between facing Earth and facing the Sun. If needed, put the Moon between Earth and the Sun and ask which side faces the sunlight."
       ]
      }
     ]
    },
    {
     "day": "Tuesday",
-    "title": "Show Moon Phases and Tidal Range",
+    "title": "Follow the Moon and the Tides",
     "page_break_before": true,
     "blocks": [
      {
@@ -1040,13 +1091,13 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “I’ll aim the flashlight at the ball and away from our eyes. Watch the bright part from two spots. What changes?”",
-       "Before drawing: “Think about how much of each face looks bright from Earth. Use the order to tell the two half-lit drawings apart.”",
-       "Before the tide pairs: “Look for the cause first. Then tell me what changes at the coast.”"
+       "Start: “Keep your eyes at the Earth spot. Tell me what changes in your view when the ball moves.”",
+       "Before shading: “First find the Sun and Earth. At each letter, imagine looking from Earth toward the Moon before you shade.”",
+       "Before the tide pairs: “Check whether each sentence is about how far the water rises and falls or about when it happens.”"
       ]
      },
      {
-      "heading": "Today (about 48 minutes)",
+      "heading": "Today (about 50 minutes)",
       "style": null,
       "paragraphs": []
      },
@@ -1054,7 +1105,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Test the ball and flashlight (5 minutes), read and answer (14), sketch the phases (10), complete the cause-and-effect pairs (11), discuss the coast question (4), and do the two checks (4)."
+       "Try the flashlight and ball (6 minutes), read and answer Follow the Moon and the Tides (16), shade the four Moon views (10), complete the tide pairs (12), discuss and check (6). Swivel the flashlight from the same spot to keep it aimed at the ball."
       ]
      },
      {
@@ -1066,9 +1117,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Show Moon Phases and Tidal Range: 1. First quarter, then third quarter. 2. Changing the viewing angle changes how much of the lit half is visible. The Moon’s orbit changes our view, not the Moon’s shape. 3. Expect a larger gap near new moon, when the three bodies are nearly in a line and the Sun’s and Moon’s effects on tides reinforce each other.",
-       "Draw the Four Main Moon Phases: New moon is dark or nearly dark, followed by first quarter; first quarter is half lit, followed by full; full is fully lit, followed by third quarter; third quarter is half lit, followed by new moon. Accept either side lit on the half-lit drawings. Use the sequence to tell them apart.",
-       "Connect Moon Views and Ocean Tides: 1. We see phases as the visible share of the lit half changes. 2. Full moon looks like a bright circle. 3. The Moon’s gravity mainly causes the regular rise and fall of the oceans. 4. The Sun’s effect can make the range larger or smaller, depending on the positions. 5. Near new and full moon the range tends to be larger. 6. Near the quarter phases it tends to be smaller."
+       "Follow the Moon and the Tides: 1. The lit half stays about the same size; the viewing angle changes. 2. Full Moon. 3. The smaller range goes with first quarter because the tide effects partly offset each other. 4. Check a tide table for the second harbor and date.",
+       "Shade Four Views of the Moon: A new Moon, all dark; B first quarter, leave the right half bright; C full Moon, leave the whole disk bright; D third quarter, leave the left half bright. The half-disk conventions here are familiar from views in the Northern Hemisphere. Extra questions: B and D; C.",
+       "Connect Moon Positions to Tides, in order: larger range; smaller range; larger range; smaller range; water rises and falls in a tide cycle as Earth turns; check the harbor’s tide table for that date."
       ]
      },
      {
@@ -1080,11 +1131,12 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Keep the ball out of anyone’s shadow during the warm-up. In the ordinary phase cycle, about half the Moon is sunlit and we see varying amounts of that half. A lunar eclipse is a separate event. The names first quarter and third quarter mark places in the cycle; both views look about half lit."
+       "Earth’s shadow is involved in a lunar eclipse, not the usual phases. The drawing shows the positions from above, but your child shades what a viewer on Earth sees. Both quarter phases look half lit; the names mark how far the Moon is through its phase cycle.",
+       "Spring tides happen near new and full Moon in every season. The saved observations come from different dates; the full phase cycle takes about a month."
       ]
      },
      {
-      "heading": "If there’s time",
+      "heading": "Compare water levels",
       "style": null,
       "paragraphs": []
      },
@@ -1092,7 +1144,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Keep the flashlight fixed. Hold the ball a little above eye level at different spots around your child. Ask your child to find a spot that gives a half-lit view without blocking the beam."
+       "Make two pretend harbor records: high 8 feet and low 2 feet; high 7 feet and low 4 feet. The ranges are 6 feet and 3 feet. Ask which record shows the larger range and how your child knows."
       ]
      },
      {
@@ -1104,14 +1156,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "A full moon hints at a larger tidal range but not a shared high-tide time. Local coast shape and other conditions matter. Each town can use its own tide chart. If you ever go to the shore to observe, go together and stay back from the water."
+       "The same Moon phase applies to both harbors, but the shape and depth of the coast and nearby water affect local tides. Ask which piece of information can travel with the report and which needs a local source."
       ]
      }
     ]
    },
    {
     "day": "Wednesday",
-    "title": "Share Space at the Earth Window",
+    "title": "Choose Power for the Telescope",
     "page_break_before": true,
     "blocks": [
      {
@@ -1123,13 +1175,13 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Use all eight blocks both times. What changes when you switch from two equal groups to four?”",
-       "Before the floor plans: “Point to one whole floor. Count its equal parts first, then count the shaded parts.”",
-       "Before sharing tape: “Show me one helper’s share, even if it comes from more than one roll.”"
+       "Start: “Share the blocks so the groups match. Tell me what counts as the whole.”",
+       "Before the chart: “Check the key before you count the battery pictures.”",
+       "Before the tray problems: “Build the first amounts with blocks. When you put the blocks aside, explain what the numbers tell you.”"
       ]
      },
      {
-      "heading": "Today (about 48 minutes)",
+      "heading": "Today (about 50 minutes)",
       "style": null,
       "paragraphs": []
      },
@@ -1137,7 +1189,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Group the blocks (4 minutes), read and answer (13), compare the shaded plans (10), complete the floor and tape problems (13), discuss the two rooms (4), and do the two checks (4)."
+       "Share the blocks (5 minutes), read and answer Choose Power for the Telescope (16), read the chart (9), compare and share tray loads (14), discuss and check (6)."
       ]
      },
      {
@@ -1149,9 +1201,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Share Space at the Earth Window: 1. 5/8 open; 5 counts the open sections. 2. 6/16; cutting each section in half doubles both counts without moving the display. 3. 2 ÷ 3 = 2/3 of a roll per helper.",
-       "Read Six Floor Plans: A1 = 1/2, A2 = 2/4; B1 = 3/8, B2 = 6/16; C1 = 3/4, C2 = 4/8. A and B each show equal shares within the pair. C1 covers more than C2 because 3/4 is greater than 4/8, or 1/2. Have your child name the fractions as drawn before simplifying.",
-       "Compare Floor Space and Share Tape: 1. 3/4 > 4/8; C1 covers more. 2. 1 1/4 < 1 3/4; look for one full bar in each row and one or three fourths shaded in a second bar. 3. 1/8, 3/8, 5/8; same-size parts, different counts. 4. 1 3/4, 2 1/4, 2 3/4; compare wholes, then fourths. 5. 6/16; the numerator doubles. 6. 3 ÷ 4 = 3/4; look for one fourth from each roll marked for the same helper."
+       "Choose Power for the Telescope: 1. 7/12. 2. 3 blocks. 3. 2 ÷ 3 = 2/3. 4. Half of a 12-slot tray is 6 cells, while half of an 8-slot tray is 4 cells.",
+       "Read the Ready-Cell Chart: 1. 10. 2. 2/12. 3. D, 8/12. 4. 6/12 > 4/12. 5. A (2/12), C (6/12), D (8/12). Each picture stands for 2 ready cells, not 2 trays.",
+       "Compare and Share Tray Loads: 1. 1/2 < 2/3 because 6 blocks are fewer than 8. 2. 3/4, 1 1/4, 1 1/2, built with 9, 15, and 18 blocks. 3. 1/4, 2/3, 3/4, or 3/12, 8/12, 9/12. 4. 1 5/6 < 2 1/6 because 1 whole is less than 2 wholes and the fraction parts are less than one. 5. 3/4. 6. 3 ÷ 4 = 3/4. Take one block from each four-block tray for each crew, so each crew gets three fourths of a tray."
       ]
      },
      {
@@ -1163,11 +1215,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Compare fractions using the same-size whole. On a fixed whole, more equal parts means smaller pieces. In a sharing statement, the amount shared comes first and the number of helpers comes second."
+       "A larger denominator does not mean a larger piece. Show that one of twelve equal pieces is smaller than one of three of the same whole. When each third is split into four smaller parts, the number of pieces changes but the amount of tray does not."
       ]
      },
      {
-      "heading": "If there’s time",
+      "heading": "Name the same load",
       "style": null,
       "paragraphs": []
      },
@@ -1175,7 +1227,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Ask your child to explain how to show 3/8 as 9/24 without moving the display. Listen for splitting each eighth into three equal pieces."
+       "Set out 6 of the 12 blocks. Regroup them to name the same amount as 6/12, 3/6, 2/4, and 1/2. Keep all 12 blocks in view as the whole."
       ]
      },
      {
@@ -1187,14 +1239,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Half a larger room gives more actual floor space than half a smaller room. To show this, use a row of four blocks for one room and a row of eight for another. Compare two blocks with four blocks."
+       "For the reading’s last question, ask your child to keep the fraction the same and change the whole. Then ask when equal fractions would mean equal numbers of cells: when the trays have the same capacity."
       ]
      }
     ]
    },
    {
     "day": "Thursday",
-    "title": "Schedule the Live Call",
+    "title": "Make the Radio Window",
     "page_break_before": true,
     "blocks": [
      {
@@ -1206,9 +1258,8 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Take one small step in place each time I say the next time: 11:50 a.m., noon, 12:10 p.m. How much time does each step stand for?”",
-       "Before the schedule page: “Mark the time you know. Decide whether you need to move forward, move backward, or find the gap.”",
-       "Before the deadline question: “Say the finish time first. Then compare it to the call time.”"
+       "Start: “Move from one time mark to the next. Tell me how many minutes pass on each jump.”",
+       "Before the clock problems: “Decide whether you know the start, the finish, or how long the job takes. What do you need to find?”"
       ]
      },
      {
@@ -1220,7 +1271,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Step through noon (4 minutes), read and answer (14), work the station schedule (18), explain the repair decision (5), and do the two checks (4)."
+       "Step through three time marks (5 minutes), read and answer Make the Radio Window (16), solve the base-clock problems (17), discuss and check (7)."
       ]
      },
      {
@@ -1232,8 +1283,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Schedule the Live Call: 1. 25 minutes: 10 to noon and 15 after. 2. 10:30 a.m.: one hour to 10:10 a.m., then 20 minutes. 3. 12:10 p.m.: count back 10 minutes from the deadline.",
-       "Find Times for Station Jobs: 1. 35 minutes. 2. 1 hour 20 minutes: one hour to 11:45 a.m., 15 minutes to noon, and 5 more. 3. 11:33 a.m.: back 8 minutes to noon, then back 27 more. 4. 12:05 p.m. 5. 1 hour 5 minutes: 48 + 17 = 65 minutes. 6. No: 2 minutes to noon and 22 more gives 12:22 p.m., after the call starts."
+       "Make the Radio Window: 1. 15 minutes longer. 2. 10:45 a.m.; from 11:30, back up 10 minutes for the signal and 35 for setup. 3. 11:25 a.m.; jump 10 minutes to 11:00, then 25 more. 4. An early start leaves time to handle a snag.",
+       "Plan Work by the Base Clock: 1. 35 minutes (15 + 20). 2. 1 hour 35 minutes (one hour to 9:35, then 35 minutes). 3. 11:35 a.m. 4. 10:25 a.m. 5. The check ends at 12:05 p.m., then the test ends at 12:25 p.m. 6. The 1:05 p.m. start ends at 1:55 p.m. and fits. The 1:20 p.m. start ends at 2:10 p.m. and misses the deadline."
       ]
      },
      {
@@ -1245,11 +1296,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "A clock hour holds 60 minutes. Noon is 12:00 p.m.; 11:59 a.m. is one minute earlier. An hour jump lands on the same minute number, which helps with cases such as 10:45 a.m. to 12:05 p.m."
+       "An hour has 60 minutes, not 100. If subtracting clock readings leads to a strange answer, mark the next hour and count in jumps. Remind your child that 12:00 noon is followed by times marked p.m."
       ]
      },
      {
-      "heading": "If there’s time",
+      "heading": "Check a start time",
       "style": null,
       "paragraphs": []
      },
@@ -1257,7 +1308,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Ask for the latest start time for a 24-minute sound check that must end by 12:20 p.m. Check 11:56 a.m. by counting forward."
+       "Ask your child to work task 4 backward, then count forward from the answer. The two paths should meet at the same deadline."
       ]
      },
      {
@@ -1269,14 +1320,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Adding a 15-minute repair to a 12:10 p.m. finish gives 12:25 p.m. The class would wait five minutes. Ask what job Rook could move until after the call instead of rushing the radio check."
+       "Ask for one thing that might delay Kit’s work. Then ask what would happen to the finish time if the delay took five minutes."
       ]
      }
     ]
    },
    {
     "day": "Friday",
-    "title": "Open the Earth Window Station",
+    "title": "Send the Live View",
     "page_break_before": true,
     "blocks": [
      {
@@ -1288,13 +1339,13 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Today you clear the station for the call. Use the blocks to mark the display and the space left for visitors.”",
-       "Before the final checks: “Give one reason or a bit of number work for each decision that needs proof. Use a page from earlier in the week only if you get stuck.”",
-       "After checking: “Pretend I’m calling from the class on Earth. Pick one part of the station and explain how it works.”"
+       "Start: “Build the order with blocks, then swap two. Tell me which job is waiting on another.”",
+       "Before numbering the cards: “Find the job that can happen first. Use the clues to decide what each later job is waiting for.”",
+       "Before the decision: “Tell me what you checked for the target, tide report, power, and time. Use a fact or a number for each choice.”"
       ]
      },
      {
-      "heading": "Today (about 45 minutes)",
+      "heading": "Today (about 50 minutes)",
       "style": null,
       "paragraphs": []
      },
@@ -1302,7 +1353,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Mark the floor with blocks (4 minutes), read and answer (14), complete the six station checks (16), explain one station feature and discuss the floor (7), then do the two checks (4)."
+       "Arrange the job blocks (5 minutes), read and answer Send the Live View (15), number the run cards (8), make the final decision (16), check and discuss (6)."
       ]
      },
      {
@@ -1314,8 +1365,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Warm-up: 5/8 stays open. Open the Earth Window Station: 1. Earth has oceans of liquid water on its surface; the rocky Moon has no such oceans. 2. About half the face is lit at third quarter; new moon comes next. 3. Yes; 12:13 p.m. plus 6 minutes is 12:19 p.m.",
-       "Check the Station Before the Call: 1. Moon; it orbits Earth. 2. The Moon’s orbit changes how much of the sunlit half we see. 3. Near full moon, the three bodies are nearly in a line, and the Moon’s and Sun’s effects on tides tend to make the gap larger than near third quarter. 4. Yes; splitting each eighth in half makes 6/16 without changing the area. 5. 3 ÷ 5 = 3/5 of a roll per helper. 6. Yes; 3 minutes to noon, then 19 minutes more, gives 12:19 p.m., one minute early."
+       "Send the Live View: 1. White clouds over a blue ocean point to Earth. 2. Subtract the low level from the high level. 3. The 35-minute setup is missing. 4. Wait for a window that fits the complete run.",
+       "Put the Live Run in Order: Catch the signal and open the run sheet; check the coast report; check and connect the battery tray; pick the start time; set up and aim the telescope; send the view and report.",
+       "Decide Whether to Send the View: 1. Earth. 2. Larger near full Moon, when the Sun, Earth, and Moon nearly line up. 3. Tray C has 6/12, below 2/3 or 8/12. 4. Tray D has 8/12 = 2/3 and meets the minimum. 5. The 60-minute run ends at 11:55 a.m. or 12:10 p.m., respectively. 6. Tray D and 10:55 a.m. meet both limits. Once your child explains the choice, have them narrate Kit snapping the latch shut, doing the setup, and sending the live view and report before noon."
       ]
      },
      {
@@ -1327,11 +1379,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Ask for a reason when the answer is just a phase name or a yes. A phase is a clue about tidal range, not an exact local tide time. Equal fractions on the same floor name equal areas even if the number of pieces changes."
+       "An exact match to the 2/3 minimum is enough. Opening at 10:45 a.m. does not mean the run starts then; test each proposed time against the closing time. The saved full Moon report does not tell what the tide is doing during the live run."
       ]
      },
      {
-      "heading": "If there’s time",
+      "heading": "Find the latest possible start",
       "style": null,
       "paragraphs": []
      },
@@ -1339,7 +1391,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Have your child use the blocks or a finished page as a prop during a one-minute explanation to the pretend class. Ask one follow-up question about why the answer works."
+       "What if the crew is allowed to finish right at noon? Count back one hour: the latest start would be 11:00 a.m. The chosen 10:55 a.m. start leaves five minutes."
       ]
      },
      {
@@ -1351,7 +1403,7 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Leave the eight blocks in place. Point to two equal halves on each block. The three display blocks now count as six halves, and the whole floor counts as sixteen halves. The count changes; the covered space does not."
+       "Ask which checks could still be done if the radio window closed before the live run. The crew can keep the target, tide, and power checks and plan a new start, though they should recheck that the tray is ready when it is time to send."
       ]
      }
     ]
@@ -1359,15 +1411,16 @@
   ],
   "summary": {
    "heading": "By Friday, your child can",
-   "intro": "Use the short daily checks and Friday’s station page to see which ideas your child can explain without help.",
+   "intro": "Use the quick checks to see which ideas your child can explain without help.",
    "items": [
-    "Compare the Sun, Earth, and Moon by size, orbital position, age, and makeup.",
-    "Name the four major Moon phases in order and explain why the view changes from Earth.",
-    "Use the positions of the Sun, Earth, and Moon to predict when tidal range tends to be larger or smaller.",
-    "Compare and order fractions and mixed numbers, name equivalent fractions, and connect a fair share to division.",
-    "Find elapsed time, start times, and finish times in hours and minutes, including across noon."
+    "Compare the Sun, Earth, and Moon by size, orbit, age, and makeup.",
+    "Explain the four major Moon phases using the Moon’s position and our view of its sunlit half.",
+    "Connect new and full Moon with larger tidal ranges and quarter phases with smaller ranges, without using phase to guess the time of high tide.",
+    "Compare and order fractions and mixed numbers, with and without blocks.",
+    "Name equivalent fractions and write a division statement for an equal share.",
+    "Find elapsed time, finish times, and latest start times for jobs within a 12-hour period."
    ],
-   "closing": "If a check is shaky, return to the ball, blocks, or timeline and let your child show the idea before explaining it again."
+   "closing": "If a check is shaky, try one new example the next day and ask your child to show how it works."
   }
  }
 }

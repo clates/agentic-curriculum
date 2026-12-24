@@ -117,5 +117,22 @@
  ],
  "errorAuditWorksheet": [
   "specimens.N"
+ ],
+ "sceneCountWorksheet": [
+  "questions.N",
+  "things.N"
+ ],
+ "pictureStagesWorksheet": [
+  "questions.N",
+  "stages.N"
+ ],
+ "picturePracticeWorksheet": [
+  "parts.N.around",
+  "parts.N.groups.N",
+  "parts.N.pairs.N"
+ ],
+ "moonPhasesWorksheet": [
+  "moons.N",
+  "questions.N"
  ]
 }

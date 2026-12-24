@@ -387,6 +387,21 @@
           "minLength": 1,
           "title": "Kind",
           "type": "string"
+        },
+        "picture": {
+          "anyOf": [
+            {
+              "description": "id from PICTURES",
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Picture"
         }
       },
       "required": [
@@ -455,6 +470,21 @@
       "minLength": 1,
       "title": "Packet Title",
       "type": "string"
+    },
+    "picture": {
+      "anyOf": [
+        {
+          "description": "id from PICTURES",
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Picture"
     },
     "prep_checks": {
       "items": {
