@@ -2,7 +2,7 @@
 
     cd src && ../venv/bin/python -m authoring --student-json child.json \\
         --topic "Weather and seasons" --standards VA.SCIENCE.2.2.6.a,VA.SCIENCE.2.2.6.b \\
-        [--model z-ai/glm-5.3] [--pipeline week|days] [--out-dir DIR] [--no-save]
+        [--model openai/gpt-6.2-sol] [--pipeline week|days] [--out-dir DIR] [--no-save]
 
 ``--out-dir`` gets week.json, plan.json and run.json.
     cd src && ../venv/bin/python -m authoring --find-standards --grade 2 --subject Science

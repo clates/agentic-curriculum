@@ -3,27 +3,29 @@
 A front-page sample: the week the app writes for a fourth grader who loves space and reads on
 her own. It covers the Moon's phases and the tides, and the sizes and makeup of the Sun, Earth
 and Moon (science). It also covers comparing fractions, fractions as division, and elapsed time
-(math). The narrator is Commander Nova. It has no reading or writing skill, because the
+(math). The narrator is Rook, an astronaut at Crater Base. It has no reading or writing skill, because the
 standards data has no Virginia grade 4 English standards yet.
 
 | File | What it is |
 |---|---|
 | `week.json` | The week as data, as the author model wrote it, with the edits in `EDITS.md` |
-| `pages.html` | The child's pages (15 sheets; each hands-on card prints at the foot of a page) |
+| `pages.html` | The child's pages (12 sheets) |
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
 | `EDITS.md` | Every change made after the model wrote the week |
 
 ## How it was made
 
-Written on 23 December 2026 by the app's own author step (`python -m authoring`, prompt version
-`2026-12-23.6`, hash `d663c8b741ee0c37`), with no model override, the page check and the
-second-model review on. The run record names the model as `z-ai/glm-5.3`, the app's live author
-model. Then it was reviewed against the checklist in the front-page hand-off. Every change after
-generation is listed in [EDITS.md](EDITS.md); the unedited week is the version of `week.json`
-committed just before the edits. The three pages are printed from `week.json` by the live
-renderer with `venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py`
-fails if they drift from a fresh render.
+Written on 24 December 2026 by the app's own author step (`python -m authoring`, prompt version
+`2026-12-24.3`, hash `9d437d00a87bda5b`), with no model override, the page check on and the
+second-model review off. The run record names the model as `openai/gpt-6.2-sol`, the app's author
+model, for the plan and the week. Two other models then checked every statement and sum of the
+unedited week without being told who wrote it, and the whole week was read against the checklist
+in the front-page hand-off. Every change after generation is listed in
+[EDITS.md](EDITS.md); the unedited week is the version of `week.json` committed just before the
+edits. The three pages are printed from `week.json` by the live renderer with
+`venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py` fails if they
+drift from a fresh render.
 
 ```bash
 cd src
@@ -39,30 +41,26 @@ The child is made up. `child.json` held only the allowlisted fields:
 
 | | |
 |---|---|
-| Runs | One run with prompt `2026-12-23.6`. Earlier versions of this sample came from prompt `2026-12-21.2` |
-| This run | $0.23 on OpenRouter ($0.19 writing, $0.04 review), 17 minutes, 2 repairs: a table figure the renderer doesn't have, and Wednesday's reading over the 360-word limit |
+| Runs | One run with prompt `2026-12-24.3`. The version before it, from the same model and prompt `2026-12-24.2`, left too much of its sheets empty |
+| Prompt | Written with `2026-12-24.3`, not the app's current `2026-12-24.5`. Three rules have been reworded since: when to say "go with a grown-up" (rule 23), how full a reading page may be and the longest reading in grades 6 to 8, now 270 words (rule 21), and one large drawing box to a page (rule 24) |
+| This run | $0.21 on OpenRouter, 3 minutes 19 seconds, no repairs |
 | Gate | `completeness_problems`: none |
-| Page check | Ran. 15 sheets, each on one Letter page (29% to 98% full). Warnings: Monday's "Tick What Is True" (30%), Tuesday's "How Much of the Moon Is Lit?" (29%) and Thursday's "Compare the Supply Loads" (34%) are mostly empty |
-| Review | Ran, no errors, no fact findings. One page-review note, "blocks the child": the fraction circles have no line to write each fraction on. That is how the renderer draws fraction circles; the child writes under each caption |
-| Printed | 15 child's sheets, each one Letter sheet in Chromium's print preview; the teacher guide and prep sheet run over several pages |
+| Page check | Ran. 12 sheets, each on one Letter page (84% full on average, none under 40%). No warnings |
+| Fact audits | Claude Opus 5.6: 35 claims, no findings. Gemini 4 Hydrogen: 30 claims, no findings |
+| Printed | 12 child's sheets, each one Letter sheet in Chromium's print to PDF; the teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
 
 ## Fact check
 
-Checked on 23 December 2026.
+Checked on 24 December 2026.
 
 | Claim | Status | Source |
 |---|---|---|
-| The Sun is a star, a ball of hot gas that makes its own light; more than 100 Earths fit across it | Correct | NASA Sun facts: the Sun is about 109 Earths wide |
-| Earth is a rocky planet with air and liquid water | Correct | NASA Earth facts |
-| The Moon is rock with a dusty, cratered surface, about one fourth as wide as Earth, and makes no light of its own | Correct | NASA Moon facts: 2,159 miles across, 27% of Earth's width; moonlight is reflected sunlight |
-| The Moon is about 239,000 miles away; a rocket crosses in about three days | Correct | NASA: average distance 238,855 miles; Apollo crews took about three days |
-| The Sun, Earth and Moon are each about four and a half billion years old | Correct | NASA: Sun about 4.6 billion years, Earth 4.54, Moon about 4.5 |
-| Phases: the Sun always lights half the Moon; we see more or less of that half; new, first quarter, full, third quarter; Earth's shadow makes eclipses, not phases | Correct | NASA Moon phases |
-| The phases repeat about every 29 and a half days | **Was wrong, fixed** (edit 1) | The synodic month is 29.5 days; one orbit (sidereal month) is 27.3 days (NASA). The week called 29.5 days "one full trip" around Earth |
-| The Moon's pull on Earth is weak, and makes two tidal bulges, one on each side of Earth | Correct for grade 4 | NOAA Tides and Currents tutorial |
-| The Moon's pull is "one sixth as strong as Earth's" | **Was wrong, fixed** (edit 2) | One sixth is the Moon's surface gravity compared with Earth's (NASA), not its pull on Earth's oceans |
-| Most shores get two high and two low tides a day; spring tides come at new and full moon, about twice a month in every season; neap tides at the quarters | Correct | NOAA: semidiurnal tides; spring and neap tides |
-| No air, black sky by day, ice in permanently shadowed polar craters | Correct | NASA Lunar Reconnaissance Orbiter findings on polar ice |
-| About two weeks of daylight and two weeks of night; hotter than boiling water by day, colder than any Earth winter at night | Correct | NASA: lunar day about 29.5 Earth days; surface about 250°F by day and -208°F at night |
-| Fractions, comparisons and elapsed-time answers | Correct | Checked by hand: 0/4, 2/4, 4/4, 2/4, 1/2; the ten comparisons; 2/4 = 4/8; 7:20, 6 h 5 min, 3:35, 1 h 45 min, 12:10, 6:55; 10:15, 1:00, 5:00, 45 min, 3, 6, 12 |
+| The Sun is by far the largest of the three, and Earth is larger than the Moon | Correct | NASA Sun, Earth and Moon facts |
+| Earth orbits the Sun; the Moon orbits Earth and travels with it | Correct | NASA |
+| Earth and the Moon are rocky; the Sun is mostly hydrogen and helium, mostly as plasma | Correct | NASA Sun facts |
+| The Sun formed first; Earth and the Moon are both about 4.5 billion years old, and the Moon formed early in Earth's history | Correct | NASA Sun, Earth and Moon facts |
+| Phases: sunlight lights about half the Moon, except in a lunar eclipse, and we see different amounts of that half; new, first quarter, full, third quarter | Correct | NASA Moon phases |
+| The Moon's gravity is the main cause of tides and the Sun's affects them too; the range tends to be larger at new and full moon and smaller at the quarters | Correct | NOAA, "What are spring and neap tides?" |
+| The phase doesn't give the time of high tide; each town checks its own tide chart | Correct | NOAA tide predictions are made for each place |
+| Fractions, comparisons and elapsed-time answers | Correct | Worked by hand, with the shaded plans checked on the printed page: 1/2, 2/4, 3/8, 6/16, 3/4, 4/8; 5/8 open; 2/3, 3/4 and 3/5 of a roll; 25 min, 10:30, 12:10; 35 min, 1 h 20 min, 11:33, 12:05, 1 h 5 min, 12:22; 12:19 |

@@ -227,7 +227,7 @@ def test_a_written_week_can_be_reviewed_with_its_run_record(api, conn, db_path, 
     runs = os.environ["AUTHORING_RUNS_DIR"]
     os.makedirs(runs, exist_ok=True)
     with open(os.path.join(runs, f"{packet}.json"), "w") as f:
-        _json.dump({"status": "success", "model": "z-ai/glm-5.3", "cost_usd": 0.11, "repairs": 1,
+        _json.dump({"status": "success", "model": "openai/gpt-6.2-sol", "cost_usd": 0.11, "repairs": 1,
                     "wall_s": 400, "uncovered_standards": []}, f)  # fmt: skip
 
     c = child(api)
@@ -240,7 +240,7 @@ def test_a_written_week_can_be_reviewed_with_its_run_record(api, conn, db_path, 
     assert r.status_code == 200
     body = r.json()
     assert body["title"] == "Weather Week" and len(body["days"]) == 5 and body["grade"] == 2
-    assert body["run"]["model"] == "z-ai/glm-5.3" and body["run"]["repairs"] == 1
+    assert body["run"]["model"] == "openai/gpt-6.2-sol" and body["run"]["repairs"] == 1
     assert [d["doc"] for d in body["documents"]] == ["packet", "guide", "prep"]
     assert body["documents"][0]["url"].endswith(f"/weekly-packets/{packet}/print?doc=packet")
     assert any("1 rewrite" in f["message"] for f in body["flags"])

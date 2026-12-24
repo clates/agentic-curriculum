@@ -13,7 +13,8 @@ deterministic and makes no model call.
 Numbers. A Letter sheet with the packet's ``@page`` margins (0.45 in top and bottom, 0.5 in at
 the sides) has a printable area of 7.5 x 10.1 in, which is 720 x 969.6 CSS pixels. A sheet whose
 content runs more than ``OVERFLOW_TOLERANCE_PX`` past that prints a second sheet. A sheet whose
-content stops above ``NEAR_BLANK_SHARE`` of the height is mostly empty paper.
+content stops above ``NEAR_BLANK_SHARE`` of the height is mostly empty paper: a warning, never a
+repair, because a rewrite of a sound page costs a call and can break something else.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ PX_PER_IN = 96
 PRINT_WIDTH_PX = int(7.5 * PX_PER_IN)  # 8.5 in less 0.5 in each side
 PRINT_HEIGHT_PX = 10.1 * PX_PER_IN  # 11 in less 0.45 in top and bottom
 OVERFLOW_TOLERANCE_PX = 12  # rounding and a trailing margin, not a line of text
-NEAR_BLANK_SHARE = 0.35
+NEAR_BLANK_SHARE = 0.40
 
 
 @dataclass(frozen=True)

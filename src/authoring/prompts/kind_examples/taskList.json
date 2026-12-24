@@ -3,7 +3,7 @@
  "kind": "taskList",
  "data": {
   "title": "Garden Word Problems",
-  "instructions": "Read each problem. Write a number sentence and the answer on the lines.",
+  "instructions": "Read each problem. Write a number sentence and the answer on the lines. Draw in the box when it asks you to.",
   "start_number": 1,
   "tasks": [
    {
@@ -18,6 +18,21 @@
    {
     "prompt": "Ana picks 7 tomatoes on Monday and 8 on Tuesday. How many tomatoes does she pick in all?",
     "response_lines": 2
+   },
+   {
+    "prompt": "Draw the garden bed. It is a rectangle with 2 rows of lettuce and 4 lettuces in each row.",
+    "detail": "Write how many lettuces there are.",
+    "drawing_height_in": 1.5,
+    "response_lines": 1
+   },
+   {
+    "prompt": "A bean plant is 12 inches tall. A pea plant is 7 inches tall. How much taller is the bean plant?",
+    "response_lines": 2
+   },
+   {
+    "prompt": "Ana has 20 seeds. She plants 6 on Monday and 5 on Tuesday. How many seeds are left?",
+    "detail": "This one takes two steps. Show both.",
+    "response_lines": 3
    }
   ]
  },
@@ -33,6 +48,18 @@
   {
    "item_ref": "tasks.2",
    "answer": "7 + 8 = 15 tomatoes"
+  },
+  {
+   "item_ref": "tasks.3",
+   "answer": "4 + 4 = 8 lettuces"
+  },
+  {
+   "item_ref": "tasks.4",
+   "answer": "12 - 7 = 5 inches"
+  },
+  {
+   "item_ref": "tasks.5",
+   "answer": "6 + 5 = 11 and 20 - 11 = 9 seeds"
   }
  ]
 }

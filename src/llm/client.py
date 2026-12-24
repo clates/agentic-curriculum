@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
 from dataclasses import replace
 from typing import Any, Callable
 
-from .config import TaskConfig, task_config
+from .config import TaskConfig, structured_mode, task_config
 from .errors import LLMError
 from .ledger import CostCaps, Ledger, UsageContext, check_cap
 from .redact import install_log_redaction
@@ -18,6 +19,31 @@ from .settings import ProviderSettings
 from .types import Completion, CompletionRequest, Provider, Usage
 
 logger = logging.getLogger(__name__)
+
+
+def schema_message(schema: dict[str, Any]) -> dict[str, str]:
+    """The message that carries a reply's schema to a model in json_object mode, which does not
+    read one from the response format."""
+    return {
+        "role": "user",
+        "content": (
+            "Respond with a single JSON object matching this JSON Schema:\n" + json.dumps(schema)
+        ),
+    }
+
+
+def in_the_models_form(
+    model: str, messages: list[dict[str, Any]], response_format: dict[str, Any] | None, env=None
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    """A request written for one model, in the form ``model`` handles. A json_schema request to a
+    model that needs json_object mode gets that mode and the schema as a last message; any other
+    request is unchanged (a schema already in the prompt works for every model)."""
+    if (response_format or {}).get("type") != "json_schema":
+        return messages, response_format
+    if structured_mode(model, env) == "json_schema":
+        return messages, response_format
+    schema = response_format["json_schema"]["schema"]
+    return [*messages, schema_message(schema)], {"type": "json_object"}
 
 
 class LLMClient:
@@ -79,7 +105,10 @@ class LLMClient:
             alt = task_config(config_task or task, env=self._env, model=model)
             if max_tokens:
                 alt = replace(alt, max_tokens=max_tokens)
-            return self._request(alt, model, messages, response_format)
+            # The fallback may not read a schema from the response format, as the primary does.
+            return self._request(
+                alt, model, *in_the_models_form(model, messages, response_format, self._env)
+            )
 
         policy = self._policy or RetryPolicy.from_env(env)
         try:
