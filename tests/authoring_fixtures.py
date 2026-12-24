@@ -46,7 +46,7 @@ def good_week() -> dict:
                 "kind": "readingWorksheet",
                 "data": {
                     "title": f"{d} reading",
-                    "passage": "Nova looks at the sky.\n\nIt is sunny.",
+                    "passage": "Nova looks at the sky.\n\nThe sun is out.",
                     "vocabulary": [{"term": "sun", "definition": "a star"}],
                     "questions": [{"prompt": "Who looks?"}, {"prompt": "LET'S DISCUSS: why?", "response_lines": 0}],
                 },

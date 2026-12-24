@@ -234,3 +234,21 @@ def test_a_guide_day_without_a_say_script_warns():
     warned = warnings(good_week())
     assert len(warned) == 5
     assert warned[0] == "Monday's guide has no script for what to say"
+
+
+def test_a_word_to_know_the_passage_never_uses_is_a_warning():
+    from authoring.gate import _unused_vocabulary, completeness_problems, completeness_warnings
+    from weekdoc import WeekDoc
+
+    page = {
+        "passage": "Equal parts of one whole. The ponies orbited, and three gills moved.",
+        "vocabulary": [{"term": t, "definition": "x"} for t in ("Orbit", "gill", "pony", "shelter")],
+    }
+    assert _unused_vocabulary(page) == ["shelter"]
+
+    def edit(w):
+        w["days"][0]["worksheets"][0]["data"]["vocabulary"] = page["vocabulary"][3:]
+
+    week = WeekDoc.model_validate(mutate(edit))
+    assert completeness_problems(week) == []
+    assert any("“shelter” under Words to Know" in w for w in completeness_warnings(week))
