@@ -483,7 +483,7 @@ def picture_stages(data: dict[str, Any], primary: str, tint: str, room: float) -
     asks = [q.model_dump() for q in d.questions]
     pictures = kp.settle([s.picture for s in d.stages])
     high = max(330.0, min(660.0, room - _questions_height(asks) - 6))
-    if d.shape == "cycle" and high >= {3: 430, 4: 470, 5: 540, 6: 570}[len(d.stages)]:
+    if d.shape == "cycle" and high >= {3: 430, 4: 470, 5: 485, 6: 570}[len(d.stages)]:
         body = _cycle(d, pictures, high, primary, tint)
     else:
         body, used = _in_line(d, pictures, high, primary, tint)

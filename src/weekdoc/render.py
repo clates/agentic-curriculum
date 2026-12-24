@@ -180,6 +180,7 @@ _GROWS = frozenset(
         "wordSortWorksheet",
         "sequencingWorksheet",
         "pictographWorksheet",
+        "taskList",
     }
 )
 

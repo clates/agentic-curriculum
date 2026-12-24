@@ -26,6 +26,7 @@ from weekdoc.kinds_pictures import (
     settle,
 )
 from weekdoc.render import render_packet, render_teacher_guide
+from worksheet_html_renderer import render_worksheet_html
 
 WEEKS = sorted((Path(__file__).parent / "fixtures/weekdoc/picture_weeks").glob("*.json"))
 COLORS = ("#1d4ed8", "#e8effd")
@@ -781,3 +782,55 @@ def test_earths_name_stays_clear_of_the_moon_below_it(room):
     x_y_r = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#fff"', page)[:4]
     below = max(x_y_r, key=lambda c: float(c[1]))
     assert name_y + 5 < float(below[1]) - float(below[2])
+
+
+def _tasks(n: int, lines: int, box: float | None = None) -> dict:
+    task = {
+        "prompt": "Guess the length of the notebook in whole inches, then measure it to check.",
+        "detail": "Line up one end of its long side with zero. Write your guess and the length.",
+        "response_lines": lines,
+    }
+    if box:
+        task["drawing_height_in"] = box
+    page = {"title": "Pond gear", "instructions": "Guess first, then measure.", "tasks": [task] * n}
+    return {"kind": "taskList", "data": page}
+
+
+def _task_scales(html: str) -> list[float]:
+    return [float(s) for s in re.findall(r'class="fx-tasks big" style="--s:([\d.]+)"', html)]
+
+
+@pytest.mark.parametrize("grade, least", [("K", 1.4), ("2", 1.4), ("4", 1.3)])
+def test_tasks_print_larger_for_young_children_and_stay_on_the_sheet(grade, least):
+    pages = [[_tasks(4, 1)], [_tasks(6, 2)], [_tasks(6, 3)], [_tasks(3, 1, 1.9)], [_tasks(6, 2), CARD]]
+    tall, html = _measured(grade, pages)
+    assert max(tall) <= 969.6, tall
+    assert _task_scales(html)[0] >= least
+
+
+def test_tasks_for_older_children_and_tasks_with_a_figure_keep_their_size():
+    assert _task_scales(_measured("7", [[_tasks(4, 1)]])[1]) == []
+    drawn = _tasks(2, 1)
+    drawn["data"]["tasks"][0] = {
+        **drawn["data"]["tasks"][0],
+        "figure": {"kind": "calibrationRuler", "data": {"inches": 6}},
+    }
+    assert _task_scales(_measured("2", [[drawn]])[1]) == []
+
+
+def test_two_groups_to_sort_into_fill_the_width_whatever_columns_says():
+    page = {
+        "title": "Sort", "instructions": "Cut out the tiles and sort them.", "columns": 3,
+        "categories": [{"label": "Insects"}, {"label": "Others"}], "tiles": ["ant", "fly", "leaf"],
+    }  # fmt: skip
+    assert "repeat(2," in render_worksheet_html("wordSortWorksheet", page, "Monday")
+
+
+def test_a_cycle_of_five_with_three_questions_is_still_a_circle():
+    asks = [{"prompt": "Which legs come first?", "lines": 1}] * 2
+    asks.append({"prompt": "How can an adult frog start the cycle again?", "lines": 2})
+    names = ["frog-eggs", "tadpole", "tadpole-back-legs", "froglet", "frog"]
+    page = {"title": "Frog", "shape": "cycle", "questions": asks,
+            "stages": [{"picture": n, "name": n} for n in names]}  # fmt: skip
+    assert "in a circle" in picture_pages.picture_stages(page, "#000000", "#ffffff", 743.0)
+    assert "start again at 1" not in picture_pages.picture_stages(page, "#000000", "#ffffff", 743.0)

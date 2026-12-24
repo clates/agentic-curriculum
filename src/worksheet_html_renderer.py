@@ -957,6 +957,12 @@ _BLOCK_CSS = """\
   .fx-task-body { flex: 1; min-width: 0; }
   .fx-task-prompt { font-size: 10pt; font-weight: bold; margin-bottom: 4px; line-height: 1.35; }
   .fx-task-detail { font-size: 9.5pt; color: #444; margin-bottom: 4px; }
+  /* Larger type for children up to grade 5, as far as the sheet has room (_task_scale) */
+  .fx-tasks.big .fx-task { margin-bottom: calc(11px * var(--s)); }
+  .fx-tasks.big .fx-task-prompt { font-size: calc(10pt * var(--s)); }
+  .fx-tasks.big .fx-task-detail { font-size: calc(9.5pt * var(--s)); line-height: 1.4; }
+  .fx-tasks.big .answer-line { height: calc(22px * var(--s)); }
+  .ws-instructions:has(~ .fx-tasks.big) { font-size: 11.5pt; }
 
   /* Warm-up / speed math */
   .fx-drill { margin-bottom: 11px; break-inside: avoid; }
@@ -1675,6 +1681,7 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
     categories = data.get("categories", [])
     tiles = data.get("tiles", [])
     col_count = data.get("columns", len(categories) or 1)
+    col_count = min(col_count, len(categories) or 1)  # a spare column would stand empty
 
     cut = _asks_to_cut(data.get("instructions"))
     box_cls, box_style = "ws-category", f"border-color:{primary};"
@@ -2067,6 +2074,31 @@ def _render_cut_line(data: dict, primary: str, light: str) -> str:
     return '<div class="fx-cutline"></div>'
 
 
+def _task_scale(data: dict, tasks: list) -> float:
+    """How much larger than its plain size a page of tasks prints for a child up to grade 5: the
+    most that keeps it on the sheet. 1 when a task holds a figure, whose height isn't known."""
+    grade, room = data.get("grade"), _room_px(data, roomy=False)
+    if grade is None or grade > 5 or room is None or any(t.get("figure") for t in tasks):
+        return 1.0
+    wide = 720 - 34
+
+    def rows(text: str, size: float) -> int:
+        return math.ceil(picture_pages.text_width(text, size) * 1.06 / wide) if text else 0
+
+    def height(s: float) -> float:
+        prompt, detail = 13.34 * s, 12.67 * s
+        return 30 + sum(
+            max(25, rows(t.get("prompt", ""), prompt * 1.08) * prompt * 1.35 + 4)
+            + (rows(t.get("detail", ""), detail) * detail * 1.4 + 4 if t.get("detail") else 0)
+            + (float(t["drawing_height_in"]) * 96 + 10 if t.get("drawing_height_in") else 0)
+            + int(t.get("response_lines") or 0) * (22 * s + 3) + 6 + 11 * s
+            for t in tasks
+        )  # fmt: skip
+
+    sizes = [1.5, 1.4, 1.3, 1.2, 1.1] if grade <= 2 else [1.3, 1.2, 1.1]
+    return next((s for s in sizes if height(s) <= room), 1.0)
+
+
 def _render_task_list(data: dict, primary: str, light: str) -> str:
     """Numbered tasks. Each task may embed a figure block via ``figure`` and, with
     ``drawing_height_in``, a blank box to draw in above its answer lines."""
@@ -2100,6 +2132,9 @@ def _render_task_list(data: dict, primary: str, light: str) -> str:
             f"{detail_html}{fig_html}{answer}"
             f"</div></div>"
         )
+    scale = _task_scale(data, tasks)
+    if scale > 1:
+        return f'<div class="fx-tasks big" style="--s:{scale:g}">{"".join(out)}</div>'
     return "".join(out)
 
 
