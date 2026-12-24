@@ -769,3 +769,15 @@ def test_the_eight_moon_page_keeps_some_white():
     page = {"kind": "moonPhasesWorksheet", "data": CASES["moonPhasesWorksheet"]}
     tall, _html = _measured("4", [[page]])
     assert max(tall) <= 0.94 * 969.6
+
+
+@pytest.mark.parametrize("room", [560, 640, 730])
+def test_earths_name_stays_clear_of_the_moon_below_it(room):
+    """A page full of questions shrinks the orbit; Earth and its name shrink with it."""
+    asks = CASES["moonPhasesWorksheet"]["questions"][:1] * 2
+    data = {"title": "Moon", "moons": 4, "questions": asks}
+    page = picture_pages.moon_phases(data, "#000000", "#ffffff", room)
+    name_y = float(re.search(r'<text x="282[^"]*" y="([\d.]+)"[^>]*>\s*Earth<', page).group(1))
+    x_y_r = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#fff"', page)[:4]
+    below = max(x_y_r, key=lambda c: float(c[1]))
+    assert name_y + 5 < float(below[1]) - float(below[2])

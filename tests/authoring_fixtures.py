@@ -21,7 +21,8 @@ def good_plan() -> dict:
                 "worksheets": [
                     {"id": f"{d[:3].lower()}-1", "kind": "readingWorksheet", "focus": "read a passage",
                      "responds_by": "writes words", "fills": "a short passage and 3 questions"},
-                    {"id": f"{d[:3].lower()}-2", "kind": "twoOperandWorksheet", "focus": "count rain",
+                    {"id": f"{d[:3].lower()}-2", "kind": "wordSortWorksheet", "focus": "count rain",
+                     "pictures": ["sun", "cloud"],
                      "responds_by": "writes numbers", "fills": "8 sums with answer boxes"},
                 ],
             }

@@ -18,8 +18,8 @@ from authoring.plan import WeekPlan
 from llm import Completion, LLMClient, LLMServerError, Usage
 from llm.config import structured_mode, task_config
 from tests.authoring_fixtures import STANDARDS, good_plan, good_week, text
-from tests.test_authoring_ladder import GLM, PARTS, SOL, ladder_plan, unit
-from tests.test_authoring_pipeline import STUDENT, TENANT, env  # noqa: F401
+from tests.test_authoring_ladder import GLM, PARTS, SOL, STUDENT, ladder_plan, unit
+from tests.test_authoring_pipeline import TENANT, env  # noqa: F401
 from weekdoc import WeekDoc
 
 

@@ -20,7 +20,8 @@ from llm import Completion, CompletionRequest, LLMClient, Usage
 from llm.ledger import RunBudget
 from llm.openrouter import parse_usage
 from tests.authoring_fixtures import DAYS, STANDARDS, good_plan, good_week, mutate, text
-from tests.test_authoring_pipeline import ENV, STUDENT, TENANT, env  # noqa: F401
+from tests.test_authoring_pipeline import ENV, TENANT, env  # noqa: F401
+from tests.test_authoring_pipeline import STUDENT as SECOND_GRADER
 from authoring import author_week
 from weekdoc import WeekDoc
 
@@ -48,8 +49,14 @@ PARTS = {
 }
 
 
+# The days written here match good_week, which has no picture page: fine for an older child.
+STUDENT = {**SECOND_GRADER, "grade": 6}
+
+
 def ladder_plan(**changes) -> dict:
     plan = good_plan()
+    for d in plan["days"]:
+        d["worksheets"][1].update(kind="twoOperandWorksheet", pictures=[])
     plan["days"][2]["worksheets"].append(
         {
             "id": "wed-3",

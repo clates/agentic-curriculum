@@ -165,12 +165,13 @@ AREA = "Use Area Models to Check the Amounts"
 
 def test_the_live_moon_week_ends_ready_with_all_four_errors_fixed(env):  # noqa: F811
     """Its short answer, "1 hour 25 minutes", is also a correct duration in three other fields.
-    It was held although the writer fixed the right one."""
+    It was held although the writer fixed the right one. (Grade 6: its recorded plan is from
+    before picture pages, which goes back to the planner for a younger child.)"""
     standards = [Standard(s, "What the week teaches") for s in MOON["standards"]]
     provider = ScriptedProvider(*map(json.dumps, [MOON["plan"], MOON["week"], *MOON["replies"]]))
     client = LLMClient(provider, env=ENV, sleep=lambda _s: None)
     res = author_week(
-        TENANT, {**STUDENT, "grade": 4}, "Moon Base", standards, student_id="stu_1",
+        TENANT, {**STUDENT, "grade": 6}, "Moon Base", standards, student_id="stu_1",
         client=client, audit="repair",
     )  # fmt: skip
     a = res.run.audit

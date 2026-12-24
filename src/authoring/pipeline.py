@@ -35,7 +35,7 @@ from .ladder import CannotProceed, FactRepair, Ladder, day_workers, pipeline_mod
 from .gate import Problem, completeness_warnings, describe, hard, located_problems
 from .page_check import PageReport, check_pages, chromium_measurer, chromium_screenshotter
 from .review import review_mode, review_week
-from .plan import WeekPlan, make_ladder_plan_check, make_plan_check
+from .plan import WeekPlan, make_ladder_plan_check, make_plan_check, picture_fault
 from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
 
@@ -390,11 +390,21 @@ def author_week(
         plan_check = lambda p: weak_check(p) or strong(p)  # noqa: E731
     else:
         plan_check = weak_check
+    asked: list[str] = []  # too few picture pages is said once: a plain week beats no week
+
+    def check_plan(p: WeekPlan) -> str | None:
+        why = plan_check(p)
+        if why or asked:
+            return why
+        if fault := picture_fault(p, student.grade):
+            asked.append(fault)
+        return fault
+
     plan, fail = run_step(
         "plan",
         prompts.plan_messages(by_day=by_day),
         WeekPlan,
-        plan_check,
+        check_plan,
         task="plan",
         rungs=("plan", "plan-repair"),
     )

@@ -648,14 +648,15 @@ def moon_phases(data: dict[str, Any], primary: str, tint: str, room: float) -> s
     high = min(410.0, max(260.0, room - rest - air))
 
     cx, cy, orbit = 282.0, high / 2, high / 2 - small - 34
-    if d.moons == 8:
-        small = min(small, int(orbit * 0.31))  # neighbors stay clear of each other
+    small = min(small, int(orbit * 0.31))  # neighbors, and Earth's name, stay clear of the Moons
     body = _box(1.5, 1.5, W - 3, high - 3)
     body += (
         f'<circle cx="{cx}" cy="{cy}" r="{orbit:.1f}" fill="none" stroke="#8a94a3" '
         'stroke-width="2.6" stroke-dasharray="4 9" stroke-linecap="round"/>'
     )
     globe = min(120.0, orbit * 1.02) if d.moons == 4 else min(112.0, orbit * 0.9)
+    if d.moons == 4:  # the Moon below Earth starts under Earth's name
+        globe = min(globe, 2 * (orbit - small - 20))
     known = art.pictures()
     body += art.use(known["earth"], cx - globe / 2, cy - globe / 2 - 6, globe)
     body += _text(cx, cy + globe / 2 + 8, "Earth", 15)
