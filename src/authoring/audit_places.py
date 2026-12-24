@@ -52,7 +52,7 @@ def pointers_named(fields: dict[str, str] | list[str], where: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def _day(doc: dict[str, Any], pointer: str) -> str:
+def day_of(doc: dict[str, Any], pointer: str) -> str:
     m = re.match(r"/(days|teacher_guide/days|prep_checks)/(\d+)", pointer)
     if not m:
         return ""
@@ -69,7 +69,9 @@ def _style(doc: dict[str, Any], pointer: str) -> str | None:
 
 def _with_titles_marked(doc: dict[str, Any], where: str) -> str:
     """``where`` in plain small letters, each worksheet title replaced by "§day.sheet§" and any
-    other quoted title dropped, so that the words of a title are not read as a place."""
+    other quoted title dropped, so that the words of a title are not read as a place. A title that
+    another title that day starts with ("Moon", "Moon Phases Chart") may be short for it, so it
+    stands for both."""
     titles = {}
     for i, day in enumerate(doc["days"]):
         for j, ws in enumerate(day["worksheets"]):
@@ -79,7 +81,14 @@ def _with_titles_marked(doc: dict[str, Any], where: str) -> str:
                     titles.setdefault(title, []).append(f"{i}.{j}")
     where = normalise(where)
     for title in sorted(titles, key=len, reverse=True):
-        marks = "".join(f" §{at}§ " for at in titles[title])
+        days = {at.split(".")[0] for at in titles[title]}
+        longer = [
+            at
+            for other, places in titles.items()
+            for at in places
+            if other.startswith(f"{title} ") and at.split(".")[0] in days
+        ]
+        marks = "".join(f" §{at}§ " for at in dict.fromkeys(titles[title] + longer))
         where = re.sub(rf"(?<!\w){re.escape(title)}(?!\w)", marks, where)
     return re.sub(r"(?<!\w)(['\"])([^§]+?)\1(?!\w)", " ", where)
 
@@ -97,7 +106,7 @@ def _fitting(doc: dict[str, Any], hits: list[str], words: str, day: str) -> list
     days = [d for d in DAYS if d in words]
     left, clues = hits, len(days)
     if days or day:
-        left = [p for p in left if _day(doc, p) in (days or [day])]
+        left = [p for p in left if day_of(doc, p) in (days or [day])]
     parts = [at for _, said, at in _PARTS if re.search(said, words)]
     guide = _PARTS[0][2] in parts
     if re.search(r"\banswer keys?\b", words) or (not guide and re.search(r"\banswers?\b", words)):

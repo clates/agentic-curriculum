@@ -34,7 +34,7 @@ import logging
 import os
 import re
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable, Iterator, Literal
+from typing import Any, Callable, Iterable, Iterator, Literal
 
 from pydantic import BaseModel, Field
 
@@ -53,7 +53,14 @@ from weekdoc.models import STUDENT_NAME_TOKEN
 
 from . import audit_findings as af
 from .gate import Problem, describe
-from .text_edits import apply_edits, label, related_places, text_fields
+from .text_edits import (
+    apply_edits,
+    has_quote,
+    label,
+    related_places,
+    sentences,
+    text_fields,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -122,7 +129,9 @@ class Edit(BaseModel):
 
 class Kept(BaseModel):
     finding: int
-    where: str = Field("", description="JSON pointer of the place this is about, when several.")
+    where: str | None = Field(
+        None, description="JSON pointer of the place this is about, when several."
+    )
     reason: str = Field(min_length=1)
 
 
@@ -212,6 +221,13 @@ def _false_in(text: str) -> list[Reported]:
                 Reported(type="false", quote=str(f["quote"]), where=where, why=why, confidence=sure)
             )
     return out
+
+
+def _around(text: str, quotes: Iterable[str]) -> str:
+    """The sentences of ``text`` that hold one of ``quotes``, or all of a short text."""
+    quotes = list(quotes)
+    held = [s for s in sentences(text) if any(has_quote(s, q) for q in quotes)]
+    return text if len(text) < 200 or not held else " … ".join(held)
 
 
 def _day_of(week: WeekDoc, pointer: str) -> int | None:
@@ -324,6 +340,13 @@ class AuditStage:
             note = f["note"] or ("It was left as it is." if f["outcome"] == "warning" else "")
             said = f"“{f['quote']}” {is_a[f['type']]}. {f['why']} {fate[f['outcome']]} {note}"
             out.append(f"Fact check: {f['label']}: {' '.join(said.split())}")
+        for f in self.findings:
+            if f.get("copies_left"):
+                words = "”, “".join(f["short"])
+                out.append(
+                    f"Fact check: “{words}” was corrected in {f['label']}. The same words still "
+                    f"stand in {f['copies_left']}. Check that they are right there."
+                )
         if len(rows) > MAX_FINDINGS:
             out.append(f"Fact check: {len(rows) - MAX_FINDINGS} more are in the run record.")
         return out
@@ -349,7 +372,20 @@ class AuditStage:
                     f["outcome"] = "not_fixed"
                 if not f["note"]:
                     f["note"] = f"{self.stopped[0].upper()}{self.stopped[1:]}."
+        try:
+            self._note_copies()
+        except Exception as exc:  # only a warning is lost
+            logger.exception("fact audit: could not look for copies")
+            self.errors.append(f"copies: {type(exc).__name__}: {exc}")
         return self._week
+
+    def _note_copies(self) -> None:
+        """Record where a corrected short answer still stands on its day (``copies_left``)."""
+        doc = self.mask.hide(self._week.model_dump(mode="json"))
+        fields = dict(text_fields(doc))
+        for f in self.findings:
+            if f["changes"]:
+                f["copies_left"] = af.copies_left(f, doc, fields)
 
     def _run(self) -> None:
         self._audit(self._week, set())
@@ -459,7 +495,7 @@ class AuditStage:
             for f in reply.findings
         ]
         self.findings = af.merge(self.findings, reports, doc, fields, self._touched, edited)
-        af.settle_explained(self.findings, fields, self._touched, self.audits)
+        af.settle_explained(self.findings, doc, fields, self._touched, self.audits)
 
     def _fix(self, todo: list[af.Finding]) -> WeekDoc | None:
         """One round of fixes: the changed week when it still passes the checks, else None."""
@@ -515,8 +551,9 @@ class AuditStage:
             else:
                 f["outcome"], f["note"] = "not_fixed", "The writer sent no change for it."
         if not applied.done:
-            now = dict(text_fields(self.mask.hide(self._week.model_dump(mode="json"))))
-            af.settle_explained(self.findings, now, self._touched, self.audits)
+            doc = self.mask.hide(self._week.model_dump(mode="json"))
+            now = dict(text_fields(doc))
+            af.settle_explained(self.findings, doc, now, self._touched, self.audits)
             return None
 
         problems = self.find_problems(changed)
@@ -559,6 +596,7 @@ class AuditStage:
         The writer wrote the week, so it sees the text as it is, with the child's name."""
         doc = self._week.model_dump(mode="json")
         fields = dict(text_fields(doc))
+        hidden = dict(text_fields(self.mask.hide(doc)))
         show = self.mask.show
 
         def listed(places: list[str]) -> list[str]:
@@ -586,7 +624,18 @@ class AuditStage:
                 lines.append("   PLACE UNCLEAR: the fact-checker did not single one of these out.")
             if found:
                 lines += ["   FOUND IN:", *listed(found)]
-            others = related_places(doc, quote, set(found), about=why)
+            copies = af.copies(f, hidden)
+            if copies:
+                lines.append(
+                    "   SAME WORDS ELSEWHERE (they may be right there; change one only when it "
+                    "gives the same wrong answer):"
+                )
+                lines += [
+                    f"   - {p} ({label(doc, p)}): "
+                    + json.dumps(_around(fields[p], map(show, f["short"])), ensure_ascii=False)
+                    for p in copies
+                ]
+            others = related_places(doc, quote, {*found, *copies}, about=why)
             if others:
                 lines += ["   OTHER PLACES:", *listed([p for p, _ in others])]
             blocks.append("\n".join(lines))

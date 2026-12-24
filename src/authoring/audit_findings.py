@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .audit_places import places_meant, pointers_named
+from .audit_places import day_of, places_meant, pointers_named
 from .text_edits import (
     bare,
     has_quote,
@@ -142,7 +142,31 @@ def words_gone(report: Report, fields: dict[str, str], touched: set[str]) -> boo
     return all(bare(fields[p]) != report["was"][p] for p in report["at"])
 
 
-def explained(f: Finding, fields: dict[str, str], touched: set[str]) -> str:
+def copies(f: Finding, fields: dict[str, str]) -> list[str]:
+    """The other fields that hold a short answer the finding is or was about, as the week is now.
+    They may be right there, and nothing requires them to change."""
+    return [
+        p
+        for p, text in fields.items()
+        if p not in f["at"] and any(has_quote(text, words) for words in f.get("short", []))
+    ]
+
+
+def copies_left(f: Finding, doc: dict[str, Any], fields: dict[str, str]) -> str:
+    """The copies still on the day of a finding that is settled, named for the admin, each with
+    the writer's reason when it gave one; or ""."""
+    if is_open(f):
+        return ""
+    days = {day_of(doc, p) for p in f["at"]}
+    names = []
+    for p in copies(f, fields):
+        if day_of(doc, p) in days:
+            reason = f.get("left", {}).get(p)
+            names.append(label(doc, p) + (f" (the writer: {reason})" if reason else ""))
+    return "; ".join(dict.fromkeys(names))
+
+
+def explained(f: Finding, doc: dict[str, Any], fields: dict[str, str], touched: set[str]) -> str:
     """For a short quote in several places when nobody can tell which is wrong: why the finding is
     settled, or "". The writer must have changed at least one and given its reason for each of the
     others (``left``)."""
@@ -157,20 +181,24 @@ def explained(f: Finding, fields: dict[str, str], touched: set[str]) -> str:
     reasons = f.get("left", {})
     if not changed or not others or not all(reasons.get(p) for p in others):
         return ""
-    why = " ".join(dict.fromkeys(reasons[p] for p in others))
+    why = " ".join(dict.fromkeys(f"{label(doc, p)}: {reasons[p]}" for p in others))
     return (
         f"The writer changed {len(changed)} of the {len(f['at'])} places and kept the rest: {why}"
     )
 
 
 def settle_explained(
-    findings: list[Finding], fields: dict[str, str], touched: set[str], audits: int
+    findings: list[Finding],
+    doc: dict[str, Any],
+    fields: dict[str, str],
+    touched: set[str],
+    audits: int,
 ) -> None:
     """Make a warning of each open finding that is ``explained``, once an audit has read the
     changed week and not raised it again."""
     for f in findings:
         if is_open(f) and max(r["audit"] for r in f["said"]) < audits:
-            why = explained(f, fields, touched)
+            why = explained(f, doc, fields, touched)
             if why:
                 f["outcome"], f["note"] = "warning", why
 
@@ -243,6 +271,8 @@ def merge(
             f["said"], f["outcome"] = [r], "open"  # new words: the verdict on the old is past
         else:
             f["said"].append(r)
+        if r["quoted"] and not r["statement"]:
+            f["short"] = list(dict.fromkeys([*f.get("short", []), r["quote"]]))
         refresh(f, doc)
         if not f["needs_fix"]:
             f["outcome"] = "warning"
