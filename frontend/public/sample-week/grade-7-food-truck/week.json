@@ -1,20 +1,20 @@
 {
  "schema_version": 1,
  "title": "Run a Food Truck",
- "packet_title": "{{student_name}}’s Food Truck Week",
- "theme": "Plan a food truck’s service at a basketball tournament",
- "subject": "Math, Economics, and Persuasive Writing",
+ "packet_title": "Run a Food Truck: {{student_name}}’s Week",
+ "theme": "Plan bean-wrap sales at a neighborhood basketball tournament.",
+ "subject": "Mathematics, Economics, and English",
  "grade_band": "7",
- "narrator": "Jules, the owner of Backboard Bites, invents wraps, explains decisions in plain language, and taps the serving bell once when the numbers check out.",
- "arc": "Jules wants Backboard Bites to earn at least $60 in profit at Saturday’s basketball tournament at Maple Rec Center. First Jules chooses one main dish, then scales the recipe, finds the sales target, and improves service. On Friday, the student uses the week’s numbers to recommend a serving window to the event coordinator.",
+ "narrator": "Rosa Vega, owner of the Corner Wrap Truck",
+ "arc": "Rosa has one prep hour and can book one court space for Saturday’s neighborhood basketball tournament. Follow her from a loose order slip to a court recommendation backed by recipe ratios, a break-even equation, and a fair look at what each court offers.",
  "materials": [
-  "12 small counters",
-  "3 slips of scrap paper"
+  "12 buttons or other small counters",
+  "6 small slips of scrap paper"
  ],
  "days": [
   {
    "day": "Monday",
-   "title": "Choose One Main Dish",
+   "title": "Choose How to Use a Prep Hour",
    "standards": [
     "VA.HISTORY.7.ce.11"
    ],
@@ -24,43 +24,43 @@
      "id": "mon-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Choose One Main Dish",
-      "passage_title": "The Cooler Won’t Close",
-      "instructions": "Before reading, put two paper slips side by side as menu choices, lay the third slip on top of just one as the cooler space, and point to what you’d leave out.",
-      "passage": "Meet Jules, the owner of Backboard Bites. That’s me, leaning against a cooler door that won’t latch. One pan sticks out just far enough to stop it. I slide both pans out and listen to a basketball thump against the wall of Maple Rec Center.\n\nI want to serve here at Saturday’s tournament and earn at least $60 in profit. But my cooler has room for supplies for only one main dish. That’s scarcity: there’s less of a resource than people want to use. I rank bean wraps first because fans can carry them back to the bleachers in one hand. Rice bowls come second. I can’t offer both, so I choose bean wraps. Click. This time the door shuts.\n\nThe value of your next-best option is your opportunity cost. If I use my one free hour to test a new filling instead of shopping for supplies, I give up what that shopping trip would get me.\n\nI’m a producer, so my choices affect what goes on the menu. A fan is a consumer and might have enough money for only one item. A town council faces limits, too. Money it uses for one project isn’t available for another.",
+      "title": "Choose How to Use a Prep Hour",
+      "passage_title": "The Slip That Got Away",
+      "instructions": "Before you read, use six counters as ten-minute blocks and try to give four blocks to each of two jobs.",
+      "passage": "Meet Rosa Vega, the owner of the Corner Wrap Truck.\n\nI tap my order clip twice. Two taps. Window open. A ball thumps on the court. A gust sneaks through the truck window and sends a loose order slip skittering across the counter. I catch it just before it slips behind a bin. Nice save. I’d rather not make that move during Saturday’s neighborhood basketball tournament.\n\nI have one free prep hour. I can use it to test a ticket rack that holds slips in order, or I can develop a new topping for my bean wraps. Either job takes the whole hour. Scarcity means there isn’t enough of a resource to meet every want at once. I have time, just not enough for both jobs. I put the rack on my work list. The recipe stays as it is.\n\nWhen I make a choice, I ask, “What do we give up?” The opportunity cost is the value of the next-best thing I could have chosen. That’s true for more than the person behind the counter.\n\nAs a producer, I make and sell food. At the window, a customer has enough money for a wrap or a fruit cup, but not both. He picks the wrap. Then I see a note from the city. It can mark one last space by the gym for either a vendor or a bike rack. It chooses the bike rack. Three decisions, three tight limits. I clip the city note firmly to the board. One flying piece of paper is enough for today.",
       "vocabulary": [
        {
+        "term": "resource",
+        "definition": "something useful, such as time, money, or space"
+       },
+       {
         "term": "scarcity",
-        "definition": "having less of a resource than people want to use"
+        "definition": "not having enough resources to meet every want at once"
        },
        {
         "term": "opportunity cost",
-        "definition": "the value of the next-best option you give up when you choose"
+        "definition": "the value of the next-best option given up"
        },
        {
         "term": "producer",
-        "definition": "someone who makes or sells goods or provides services"
-       },
-       {
-        "term": "consumer",
-        "definition": "someone who buys or uses goods or services"
+        "definition": "a person or business that makes goods or provides services"
        }
       ],
       "questions": [
        {
-        "prompt": "If Jules chose rice bowls instead, what benefit of bean wraps would Jules give up?",
-        "response_lines": 1
+        "prompt": "Why is Rosa’s time scarce even though she still has an hour?",
+        "response_lines": 2
        },
        {
-        "prompt": "A bigger cooler arrives. Name a different limit that could still keep Jules from offering both dishes.",
-        "response_lines": 1
+        "prompt": "What benefit does Rosa give up by putting the rack first?",
+        "response_lines": 2
        },
        {
-        "prompt": "The town can pay for court lights or a water fountain. It ranks lights first and funds them. What benefit does it give up?",
-        "response_lines": 1
+        "prompt": "Compare the customer’s choice with the city’s: what limits each one, and what benefit does each give up?",
+        "response_lines": 3
        },
        {
-        "prompt": "LET'S DISCUSS: A fan has $7 and ranks a $7 wrap above a $6 snack and a $5 souvenir. The fan buys the wrap. Is the opportunity cost both other items, or just one? Why?",
+        "prompt": "LET'S DISCUSS: Suppose Rosa ranks testing the rack first, practicing fast checkout second, and making a topping third. If she tests the rack, which benefit is her opportunity cost, and why not both?",
         "response_lines": 0
        }
       ]
@@ -68,19 +68,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Fans would lose the option of a main dish they can carry to the bleachers in one hand."
+       "answer": "Each job takes an hour, so one free hour is enough for either job but not both."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Sample: Jules might not have enough prep time to make both dishes."
+       "answer": "She gives up the chance to develop a new topping that could give customers another flavor."
       },
       {
        "item_ref": "questions.2",
-       "answer": "The town gives up having a water fountain for people to use."
+       "answer": "Money limits the customer, who gives up eating the fruit cup. Space limits the city, which gives up room for another vendor to serve customers."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Just the benefit of the $6 snack, the fan’s next-best choice. The souvenir ranked below it."
+       "answer": "She gives up the benefit of faster checkout from practice. Practice is her next-best option; the topping ranks below it."
       }
      ]
     },
@@ -88,43 +88,59 @@
      "id": "mon-2",
      "kind": "causeEffectWorksheet",
      "data": {
-      "title": "Name What Each Choice Gives Up",
-      "instructions": "Write the benefit given up in the first three cases, then use the benefit given up to find the choice in the last case.",
+      "title": "Trace Six Choices and Their Costs",
+      "instructions": "For each choice, write the benefit the person or group gives up by not taking the next-best option.",
       "pairs": [
        {
-        "cause": "A fan can buy one item. In order, the fan wants a wrap for lunch, fruit for a snack, then a team sticker. The fan buys the wrap. What benefit does the fan give up?",
-        "effect_lines": 1
+        "cause": "A fan can afford a wrap or a fruit cup, but not both. The fan picks the wrap.",
+        "effect_lines": 2
        },
        {
-        "cause": "Jules has one free prep hour. The crew ranks it this way: make extra wraps, practice handing off orders, then design a new sign. Jules makes extra wraps. What benefit does the crew give up?",
-        "effect_lines": 1
+        "cause": "A player has one break and can either buy lunch or get autographs before the guests leave. The player buys lunch.",
+        "effect_lines": 2
        },
        {
-        "cause": "The town can fund one project. It ranks repairing the court, adding a bench, then painting a mural. It repairs the court. What benefit does the town give up?",
-        "effect_lines": 1
+        "cause": "Rosa uses her only free prep hour to test the ticket rack instead of developing a new topping.",
+        "effect_lines": 2
        },
        {
-        "cause": "Work backward: Jules can spend the last free hour either testing a filling or shopping for supplies. The benefit given up is getting the supplies. What does Jules choose to do?",
-        "effect_lines": 1
+        "cause": "Rosa has one storage slot left. She fills it with extra napkins instead of backup cups.",
+        "effect_lines": 2
+       },
+       {
+        "cause": "The city uses its last marked space by the gym for a bike rack instead of a vendor spot.",
+        "effect_lines": 2
+       },
+       {
+        "cause": "The city can pay for one improvement. It repairs a water fountain instead of adding a bench by the court.",
+        "effect_lines": 2
        }
       ]
      },
      "answers": [
       {
        "item_ref": "pairs.0.effect",
-       "answer": "Having fruit for a snack."
+       "answer": "The fan gives up getting to eat the fruit cup."
       },
       {
        "item_ref": "pairs.1.effect",
-       "answer": "Getting practice handing off orders."
+       "answer": "The player gives up the chance to get autographs from the guests."
       },
       {
        "item_ref": "pairs.2.effect",
-       "answer": "Having another place to sit."
+       "answer": "Rosa gives up the chance to offer a new flavor."
       },
       {
        "item_ref": "pairs.3.effect",
-       "answer": "Test a filling."
+       "answer": "Rosa gives up having backup cups ready if she runs out."
+      },
+      {
+       "item_ref": "pairs.4.effect",
+       "answer": "The city gives up space for another vendor to serve customers."
+      },
+      {
+       "item_ref": "pairs.5.effect",
+       "answer": "The city gives up a place for people to sit by the court."
       }
      ]
     }
@@ -132,7 +148,7 @@
   },
   {
    "day": "Tuesday",
-   "title": "Scale the Wrap Order",
+   "title": "Scale the Bean-Wrap Recipe",
    "standards": [
     "VA.MATH.7.7.3"
    ],
@@ -142,35 +158,43 @@
      "id": "tue-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Scale the Wrap Order",
-      "passage_title": "One Wrap Left",
-      "instructions": "Before reading, use each counter as half a cup of cooked beans, make a group of four for one batch, and build a second batch beside it.",
-      "passage": "The door at Maple Rec bangs open after practice. Sneakers squeak. A player buys a bean wrap, and two more players step up behind her. By the time the line clears, I have one wrap left. Good thing I picked just one main dish for Saturday. I only have one recipe to scale before I order ingredients.\n\nMy base batch makes 8 wraps with 2 cups of cooked beans. The ingredients for that batch cost $24. To keep the portions the same, I multiply the wraps and the beans by the same number. For 40 wraps, I need 5 batches. That’s 5 times 2 cups, or 10 cups of beans.\n\nThere’s another way to work: divide to find the amount for one wrap. For beans, I divide the cups by the number of wraps. For cost, I divide the dollars by the number of wraps. Then I can multiply that unit rate by the size of any order. The method works for smaller orders, too.\n\nI tap the serving bell once. Check the count. I’d rather catch a mistake on paper than with a line at the window.",
+      "title": "Scale the Bean-Wrap Recipe",
+      "passage_title": "Same Bite, Bigger Batch",
+      "instructions": "Before you read, make three groups of two counters and say how the total changes as you add each group.",
+      "passage": "Two taps. Window open. The first customer takes a bite and nods. Good. That’s the wrap I want to serve at Saturday’s tournament. I keep the same recipe because I chose the ticket rack over a new topping. Now I need to know how much to prepare if the line stretches past the end of the counter.\n\nOne batch makes 8 bean wraps and uses 2 cups of beans. A batch is the amount I make from one run of the recipe. The ratio of cups of beans to wraps is 2 to 8. I can also think of it as 1 cup for every 4 wraps. That smaller pair is handy when I don’t need a whole batch.\n\nSuppose I need 16 wraps. That’s twice as many as 8, so my scale factor is 2. A scale factor tells me what number to multiply by. I multiply the beans by 2, too. That gives me 4 cups. I scale the other ingredients the same way so each serving keeps the same mix.\n\nAn order slip flutters. Someone’s coming back for another wrap. I reach for my recipe card, not my biggest scoop. A bigger scoop alone won’t help if it changes the amount of beans in each wrap. And if I have fewer beans than I need, I can work backward: start with the cups I have, then use the ratio to plan how many wraps I can make. The recipe works in either direction.",
       "vocabulary": [
        {
         "term": "batch",
-        "definition": "the amount made from one full recipe"
+        "definition": "the amount made in one run of a recipe"
+       },
+       {
+        "term": "ratio",
+        "definition": "a comparison of two amounts"
        },
        {
         "term": "scale factor",
-        "definition": "the number you multiply each amount by to resize a recipe"
+        "definition": "the number used to multiply each amount when scaling"
        },
        {
-        "term": "unit rate",
-        "definition": "an amount for one unit, such as dollars per wrap"
+        "term": "serving",
+        "definition": "a portion meant for one person"
        }
       ],
       "questions": [
        {
-        "prompt": "How many cups of cooked beans would Jules need for 16 wraps?",
-        "response_lines": 1
+        "prompt": "How many cups of beans does Rosa need for 12 wraps? Show how you know.",
+        "response_lines": 2
        },
        {
-        "prompt": "What would the ingredients for 4 wraps cost at the same rate, in dollars?",
-        "response_lines": 1
+        "prompt": "How many wraps can Rosa make with 5 cups of beans if she has enough of everything else? Show your calculation.",
+        "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: A helper has exactly enough beans for a batch but fills the first few wraps with heaping scoops. What will probably happen, and how could the helper prevent it?",
+        "prompt": "A helper plans 24 wraps but measures only 4 cups of beans. Explain the mistake and give the correct amount.",
+        "response_lines": 3
+       },
+       {
+        "prompt": "LET'S DISCUSS: Rosa has 7 cups of beans and an order for 30 wraps. If she won’t change the recipe, how many wraps can she promise from her stock, and what could she tell the customer?",
         "response_lines": 0
        }
       ]
@@ -178,15 +202,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "4"
+       "answer": "3"
       },
       {
        "item_ref": "questions.1",
-       "answer": "12"
+       "answer": "20"
       },
       {
        "item_ref": "questions.2",
-       "answer": "The helper will run short or make later wraps smaller. Use the same measured portion of beans in every wrap."
+       "answer": "The helper doubled the beans but tripled the wraps. Multiply both recipe amounts by 3, so Rosa needs 6 cups."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "She can promise 28 wraps. She could offer 28 now or explain that she needs another half cup of beans before she can fill the entire order."
       }
      ]
     },
@@ -194,27 +222,31 @@
      "id": "tue-2",
      "kind": "taskList",
      "data": {
-      "title": "Calculate Ingredients and Costs",
-      "instructions": "Use the base batch of 8 wraps, 2 cups of cooked beans, and $24 in total ingredients to show your work and label each answer.",
+      "title": "Calculate Wraps, Beans, and Packages",
+      "instructions": "Use 2 cups of beans for every 8 wraps, show your work, and label each final amount.",
       "tasks": [
        {
-        "prompt": "How many cups of cooked beans does Jules need for 24 wraps?",
+        "prompt": "How many cups of beans does Rosa need for 24 wraps?",
         "response_lines": 2
        },
        {
-        "prompt": "What is the ingredient cost per wrap, in dollars?",
+        "prompt": "How many cups of beans does Rosa need for 40 wraps?",
         "response_lines": 2
        },
        {
-        "prompt": "What do the ingredients for an order of 20 wraps cost, in dollars?",
+        "prompt": "Rosa has 7 cups of beans and plenty of the other ingredients. How many wraps can she make?",
         "response_lines": 2
        },
        {
-        "prompt": "How many wraps can Jules make with 9 cups of cooked beans if all other ingredients are available?",
+        "prompt": "Rosa needs only 6 wraps. How many cups of beans should she use to make part of a batch?",
         "response_lines": 2
        },
        {
-        "prompt": "Jules has $54 for total ingredient costs and can get at most 4 cups of cooked beans within that budget. What is the greatest number of whole wraps Jules can make?",
+        "prompt": "Rosa needs 32 wraps and has 3 cups of beans. How many more cups does she need?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Rosa needs 44 wraps and has no beans in stock. Each package holds 3 cups of beans. How many whole packages must she buy?",
         "response_lines": 2
        }
       ]
@@ -226,19 +258,23 @@
       },
       {
        "item_ref": "tasks.1",
-       "answer": "3"
+       "answer": "10"
       },
       {
        "item_ref": "tasks.2",
-       "answer": "60"
+       "answer": "28"
       },
       {
        "item_ref": "tasks.3",
-       "answer": "36"
+       "answer": "1.5"
       },
       {
        "item_ref": "tasks.4",
-       "answer": "16"
+       "answer": "5"
+      },
+      {
+       "item_ref": "tasks.5",
+       "answer": "4"
       }
      ]
     }
@@ -246,7 +282,7 @@
   },
   {
    "day": "Wednesday",
-   "title": "Find the Sales Target",
+   "title": "Find the Break-Even Sales Target",
    "standards": [
     "VA.MATH.7.7.12"
    ],
@@ -256,39 +292,43 @@
      "id": "wed-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Find the Sales Target",
-      "passage_title": "The Fee on the Clipboard",
-      "instructions": "Before reading, put 7 counters in a money-in pile, move 3 to a money-out pile for ingredients, and count what remains before any other costs.",
-      "passage": "The event coordinator clips a form to the board by my window. The fee for Saturday is $36. I owe it even if the line is empty. That makes it a fixed cost.\n\nI sell each wrap for $7. That money is revenue, not profit. Yesterday’s recipe math tells me that ingredients cost $3 per wrap. That leaves $4 from each sale before the fee. For this plan, I count only ingredients and the event fee. I also assume I sell every wrap I make. With x wraps sold, my profit in dollars is 4x − 36.\n\nHere’s how I solve that kind of equation. Say a fruit stand keeps $2 per cup after ingredients and pays a $10 fee. To earn $20 in profit, it solves 2x − 10 = 20. I add 10 to both sides, then divide both sides by 2. That’s 15 cups. Check the count: 2 times 15, minus 10, really is 20.\n\nNow I want to know where Backboard Bites breaks even and where it hits my $60 profit goal. I leave my bell quiet until I’ve checked both numbers.",
+      "title": "Find the Break-Even Sales Target",
+      "passage_title": "The Cost Sheet Lands",
+      "instructions": "Before you read, push six counters forward for one sale, slide two aside for its cost, and set the rest next to a paper slip marked event costs.",
+      "passage": "The cost sheet lands beside my order clip. Slap. Two taps. Window open. Yesterday’s recipe tells me how much to make. This sheet asks a different question: how much do I need to sell before I cover my costs?\n\nA wrap sells for $6. That money is revenue, the money brought in by sales. For this plan, I count $2 in variable cost for each wrap sold. That cost changes with the number I sell. Each sale leaves $4 to put toward my fixed cost. That’s the cost that stays the same no matter how many wraps I sell. For this event it’s $96 at either court.\n\nA vendor at the next window sells lemonade. She shows me her numbers. After paying the cost of each cup, she has $3 per sale to put toward her $18 fixed cost. She wants $6 in profit, the money left after all costs. If x is the number of cups sold, she writes 3x − 18 = 6. She adds 18 to both sides to get 3x = 24, then divides both sides by 3. She checks: 3 times 8 minus 18 really is 6.\n\nMy first goal is to break even. That means I cover all my costs with no profit or loss. I can use the same steps with my wrap numbers and set my profit goal to zero. A loud cheer comes from the court. I’ll save mine until I’ve checked my answer.",
       "vocabulary": [
        {
         "term": "revenue",
-        "definition": "the money customers pay for what a business sells"
+        "definition": "money brought in by sales before costs are taken out"
+       },
+       {
+        "term": "variable cost",
+        "definition": "a cost that changes with the number of items made or sold"
        },
        {
         "term": "fixed cost",
-        "definition": "a cost that stays the same as the number sold changes"
-       },
-       {
-        "term": "profit",
-        "definition": "the money left after subtracting all costs from revenue"
+        "definition": "a cost that stays the same as the number of items sold changes in this plan"
        },
        {
         "term": "break even",
-        "definition": "to make enough revenue to cover costs exactly"
+        "definition": "bring in exactly enough revenue to cover all costs"
        }
       ],
       "questions": [
        {
-        "prompt": "Jules makes and sells 10 wraps. What is the profit, in dollars? Show how the fee affects it.",
+        "prompt": "If Rosa sells 9 wraps, what is her revenue? Show the calculation.",
         "response_lines": 2
        },
        {
-        "prompt": "A fruit stand keeps $2 per cup after ingredients and pays a $10 fee. How many cups must it sell to earn $30 in profit? Show two steps.",
+        "prompt": "If Rosa sells 10 wraps, what is her profit or loss? Show what you subtract.",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Jules makes twice as many wraps as planned but sells only the original number. Why could the cash box look just as full while profit falls?",
+        "prompt": "Write a two-step equation for Rosa to earn $20 in profit, and say what x stands for.",
+        "response_lines": 3
+       },
+       {
+        "prompt": "LET'S DISCUSS: At the tournament, a helper counts $180 in wrap sales. Before calling any of it profit, what else should the helper check, and why?",
         "response_lines": 0
        }
       ]
@@ -296,15 +336,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "4"
+       "answer": "54"
       },
       {
        "item_ref": "questions.1",
-       "answer": "20"
+       "answer": "-56"
       },
       {
        "item_ref": "questions.2",
-       "answer": "Revenue is the same because the number sold is the same. Ingredients for the extra wraps still cost money, and the event fee does not change."
+       "answer": "4x − 96 = 20, where x is the number of wraps sold."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Check both the costs tied to the wraps sold and the fixed event costs. Revenue alone does not show what is left after costs."
       }
      ]
     },
@@ -312,23 +356,27 @@
      "id": "wed-2",
      "kind": "taskList",
      "data": {
-      "title": "Write, Solve, and Check Profit Equations",
-      "instructions": "Use x for wraps sold, assume every wrap made is sold, and show your equation and steps or your substitution for each task.",
+      "title": "Solve and Check Five Sales Targets",
+      "instructions": "For each case, use x for wraps sold, write a two-step equation, solve it, and check by putting your answer back into the equation.",
       "tasks": [
        {
-        "prompt": "At the tournament, wraps sell for $7, ingredients cost $3 per wrap, and the fee is $36. How many wraps must Jules sell to break even?",
+        "prompt": "Original plan: Wraps sell for $6, cost $2 each, and fixed costs are $96. How many wraps must Rosa sell to break even?",
         "response_lines": 3
        },
        {
-        "prompt": "Use the same prices and fee. How many wraps must Jules sell to make exactly $60 in profit?",
+        "prompt": "Original plan: How many wraps must Rosa sell to earn $32 in profit?",
         "response_lines": 3
        },
        {
-        "prompt": "At a different booking, wraps sell for $8, ingredients cost $3 per wrap, and the fee is $25. How many wraps must Jules sell to make $45 in profit?",
+        "prompt": "What if fixed costs were $120? Keep the $6 price and $2 cost per wrap. How many wraps would Rosa need to sell to break even?",
         "response_lines": 3
        },
        {
-        "prompt": "Substitute your answer from problem 2 and then one fewer wrap into the tournament profit expression. What is the profit, in dollars, with one fewer sale?",
+        "prompt": "What if Rosa charged $7 per wrap? Keep the $2 cost per wrap and $96 fixed cost. How many wraps would she need to sell to earn $54 in profit?",
+        "response_lines": 3
+       },
+       {
+        "prompt": "What if each wrap cost $3 to make and serve? Keep the $6 price and $96 fixed cost. How many wraps would Rosa need to sell to earn $12 in profit?",
         "response_lines": 3
        }
       ]
@@ -336,19 +384,23 @@
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "9"
-      },
-      {
-       "item_ref": "tasks.1",
        "answer": "24"
       },
       {
+       "item_ref": "tasks.1",
+       "answer": "32"
+      },
+      {
        "item_ref": "tasks.2",
-       "answer": "14"
+       "answer": "30"
       },
       {
        "item_ref": "tasks.3",
-       "answer": "56"
+       "answer": "30"
+      },
+      {
+       "item_ref": "tasks.4",
+       "answer": "36"
       }
      ]
     }
@@ -356,7 +408,7 @@
   },
   {
    "day": "Thursday",
-   "title": "Improve Service and Compare Market Rules",
+   "title": "Compare Who Decides and What Raises Output",
    "standards": [
     "VA.HISTORY.7.ce.11",
     "VA.MATH.7.7.3"
@@ -367,43 +419,43 @@
      "id": "thu-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Improve Service and Compare Market Rules",
-      "passage_title": "The Ticket I Call Twice",
-      "instructions": "Before reading, write three different orders on slips, say them aloud in order, then turn away and try to relay all three to an imaginary cook before checking the slips.",
-      "passage": "“Two wraps, no sauce!” I call. Then I call it again. A minute later I have two bags for one customer. Someone else is still waiting. The tickets look like a deck of cards after a bad shuffle.\n\nWe try a digital order display. The cook can see which orders are still open. I train the crew to mark an order done only after it reaches the right customer. The display is technology. The new way we use it is an innovation, a change meant to improve how we work. The skill we gain from practice is part of our human capital.\n\nI like cooking, and my helper likes keeping orders straight. Where people are free to choose an occupation, they can look for work that fits their skills and interests. On this crew, I let people try the roles that suit them.\n\nI check productivity by counting correct orders in the same amount of time. A faster handoff only helps if the right bag lands in the right hands. While I’m checking the tickets, the event coordinator asks me to make a case for either one hour or two hours of service on Saturday.\n\nThe town has a space problem of its own: it has fewer vending spots than trucks that want them. How a town handles that limit can change who gets to sell and what fans can buy.",
+      "title": "Compare Who Decides and What Raises Output",
+      "passage_title": "A Better Line, a Limited Lot",
+      "instructions": "Before you read, number six slips, mix them up, and then put them in order as if they were lunch tickets.",
+      "passage": "Two taps. Window open. Today I try the rack I picked over the topping. Its slots hold our slips in order. No more fishing for ticket number three under ticket number five.\n\nIn our trial, the same crew finishes 12 wraps in 30 minutes without the rack and 18 wraps in 30 minutes with it. The rack is simple technology, a tool that helps us do a job. Using it to improve our way of working is an innovation. To judge productivity, I count output for the same input. Here that means wraps per labor hour, counting the time of everyone on the crew. Practice helps, too. When my crew learns to read tickets faster, they build human capital, the skills and knowledge people bring to work.\n\nThen a city notice rattles on the clip. Only so many trucks fit by the courts. Who gets a spot? In a free-market model, owners and buyers make most choices. Owners can offer spaces at prices vendors agree to pay. Someone who can’t afford the price may miss out. People generally choose what work to pursue instead of being assigned jobs.\n\nIn a command model, government planners make most choices. They could assign spaces and decide what gets sold there, giving a vendor less say over location or menu. A mixed economy combines market choices and government decisions. The city might set aside some spaces for new vendors while letting owners rent the rest at market prices. Those rules could open a spot for a first-time seller. The notice doesn’t make the lot bigger. It makes me look at who gets in.",
       "vocabulary": [
        {
         "term": "technology",
-        "definition": "tools people use to solve problems or do work"
+        "definition": "tools and methods people use to do work"
        },
        {
         "term": "innovation",
-        "definition": "a new or improved way of doing something"
-       },
-       {
-        "term": "human capital",
-        "definition": "the skills and knowledge people bring to their work"
+        "definition": "a new or improved way to do something"
        },
        {
         "term": "productivity",
-        "definition": "how much useful work is done with a given amount of time or other resources"
+        "definition": "output made for each unit of input"
+       },
+       {
+        "term": "human capital",
+        "definition": "knowledge and skills people bring to work"
        }
       ],
       "questions": [
        {
-        "prompt": "The display shows an order as done, but the bag is still on the counter. What should the crew change about the handoff?",
-        "response_lines": 1
+        "prompt": "Why does using the same crew for equal periods make the two trial results useful for comparing labor productivity?",
+        "response_lines": 2
        },
        {
-        "prompt": "If the display stops working, name one skill from training the crew could still use with paper tickets.",
-        "response_lines": 1
+        "prompt": "If the rack trial rate holds, how many wraps can the crew finish in 45 minutes? Show how you scaled the rate.",
+        "response_lines": 2
        },
        {
-        "prompt": "A worker enjoys organizing orders and is good at spotting errors. How could letting that worker choose the handoff role help customers?",
-        "response_lines": 1
+        "prompt": "A new vendor can’t afford the going rent. Compare how the price-only approach and the mixed example could affect that vendor’s chance of getting in.",
+        "response_lines": 3
        },
        {
-        "prompt": "LET'S DISCUSS: The crew can fill more orders per hour now, but all the waiting fans have already bought food. Will faster prep lead to more sales right now? Why?",
+        "prompt": "LET'S DISCUSS: If the city gives every spot to vendors by lottery instead of letting the highest bidders rent them, who might gain a chance and who might lose an advantage?",
         "response_lines": 0
        }
       ]
@@ -411,97 +463,87 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Wait until the bag goes to the right customer before marking the order done."
+       "answer": "Both trials use the same amount of labor time because the crew size and time stay the same. More wraps with that same input means higher labor productivity in the trial."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Sample: Check that the bag matches the ticket before marking that ticket done."
+       "answer": "27"
       },
       {
        "item_ref": "questions.2",
-       "answer": "The worker might catch a wrong order before it goes out, so more customers get what they asked for."
+       "answer": "With only market rent, the vendor could be priced out. In the mixed example, a reserved spot could give the new vendor another way in, depending on the terms."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Not unless someone else wants to buy. Faster prep raises what the crew can serve, but it doesn’t create more customers by itself."
+       "answer": "Vendors with smaller budgets might have a better chance if they qualify for the lottery. Vendors who can pay the most would lose the advantage their bigger bids gave them."
       }
      ]
     },
     {
      "id": "thu-2",
-     "kind": "featureMatrixWorksheet",
+     "kind": "matchingWorksheet",
      "data": {
-      "title": "Compare Three Ways to Assign Vending Spots",
-      "instructions": "In each version of the same town, three trucks want two spots; tick every column that the version describes.",
-      "items": [
-       "Free-market: A private lot owner rents the spots to the highest bidders. The winning trucks pick menus and prices. Fans choose what to buy from those winners.",
-       "Command: A public planning office picks which trucks run. It sets their menus and prices. Fans may buy the items the office makes available or go without.",
-       "Mixed: The town holds a lottery for trucks that pass a safety check. The winners pick menus and prices. Fans choose what to buy from those winners."
+      "title": "Match Decisions to Their Effects",
+      "instructions": "Draw one line from each case to its most direct effect, using each effect once.",
+      "left_items": [
+       "Free market: A lot owner rents the last event spot to the highest bidder.",
+       "Free market: Private lots compete for vendors by cutting rents.",
+       "Command: Planners assign trucks to courts based on where they want meals served.",
+       "Command: Planners reserve the last open spot for a soup vendor.",
+       "Mixed: The city reserves some spaces for first-time vendors and rents the rest at market rates.",
+       "Mixed: Private owners set rents, but the city limits each vendor to one space.",
+       "New tool: The same crew fills more orders in the same time with a rack.",
+       "Practice: A worker learns to read order slips quickly.",
+       "Job choice: A worker leaves stocking shelves to cook for a truck."
       ],
-      "properties": [
-       "Private bids decide spots",
-       "Public office picks trucks",
-       "Public lottery decides spots",
-       "Trucks set prices",
-       "Fans choose from menus made by the trucks"
+      "right_items": [
+       "The crew fills more orders per labor hour.",
+       "The worker builds skills that make order handling easier.",
+       "Only a seller who serves soup can fill that opening, even if a wrap seller offers more rent.",
+       "The ability to pay the most decides who gets the last space.",
+       "The worker chooses a different occupation.",
+       "Lower rents make space affordable to more vendors.",
+       "No single vendor can rent several places and crowd out other vendors.",
+       "Truck owners have less say over which court they serve.",
+       "A beginner can get in without competing for every spot at the going rent."
       ]
      },
      "answers": [
       {
-       "item_ref": "items.0",
-       "answer": "Private bids decide spots; Trucks set prices; Fans choose from menus made by the trucks"
+       "item_ref": "left_items.0",
+       "answer": "The ability to pay the most decides who gets the last space."
       },
       {
-       "item_ref": "items.1",
-       "answer": "Public office picks trucks"
+       "item_ref": "left_items.1",
+       "answer": "Lower rents make space affordable to more vendors."
       },
       {
-       "item_ref": "items.2",
-       "answer": "Public lottery decides spots; Trucks set prices; Fans choose from menus made by the trucks"
-      }
-     ]
-    },
-    {
-     "id": "thu-3",
-     "kind": "taskList",
-     "data": {
-      "title": "Compare Orders Filled per Hour",
-      "instructions": "Use these 15-minute checks of one-wrap orders to find and compare hourly rates at the same pace.",
-      "tasks": [
-       {
-        "prompt": "Before the display and training, the crew fills 3 orders correctly in 15 minutes. At that pace, how many orders can it fill correctly per hour?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "After the changes, the crew fills 4 orders correctly in 15 minutes. At that pace, how many orders can it fill correctly per hour?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "How many more orders per hour can the crew fill correctly at the new pace?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "What else has to happen for that extra capacity to lead to more sales?",
-        "response_lines": 1
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "tasks.0",
-       "answer": "12"
+       "item_ref": "left_items.2",
+       "answer": "Truck owners have less say over which court they serve."
       },
       {
-       "item_ref": "tasks.1",
-       "answer": "16"
+       "item_ref": "left_items.3",
+       "answer": "Only a seller who serves soup can fill that opening, even if a wrap seller offers more rent."
       },
       {
-       "item_ref": "tasks.2",
-       "answer": "4"
+       "item_ref": "left_items.4",
+       "answer": "A beginner can get in without competing for every spot at the going rent."
       },
       {
-       "item_ref": "tasks.3",
-       "answer": "More customers have to want to buy wraps, and Jules has to have wraps to sell them."
+       "item_ref": "left_items.5",
+       "answer": "No single vendor can rent several places and crowd out other vendors."
+      },
+      {
+       "item_ref": "left_items.6",
+       "answer": "The crew fills more orders per labor hour."
+      },
+      {
+       "item_ref": "left_items.7",
+       "answer": "The worker builds skills that make order handling easier."
+      },
+      {
+       "item_ref": "left_items.8",
+       "answer": "The worker chooses a different occupation."
       }
      ]
     }
@@ -509,7 +551,7 @@
   },
   {
    "day": "Friday",
-   "title": "Recommend a Serving Window",
+   "title": "Recommend a Court for the Truck",
    "standards": [
     "VA.MATH.7.7.3",
     "VA.MATH.7.7.12",
@@ -522,35 +564,43 @@
      "id": "fri-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Recommend a Serving Window",
-      "passage_title": "Two Times on the Schedule",
-      "instructions": "Before reading, put two slips on the table for known and uncertain details, then point to one for each number in the coordinator’s plan as you read.",
-      "passage": "A basketball hits the rim with a clang. I lean out of the Backboard Bites window while the event coordinator holds up Saturday’s schedule. I can ask for one hour or two hours at Maple Rec Center. The coordinator expects 12 wrap sales in one hour or 24 in two hours. Those are projections, not promises.\n\nThe $36 fee stays the same either way. A wrap sells for $7 and costs $3 in ingredients. My profit goal is at least $60. I pull out Wednesday’s equation and Tuesday’s recipe: 2 cups of cooked beans for every 8 wraps. I can check the numbers as long as I say what I’m assuming. This plan counts only ingredients and the fee, and the profit projections assume I sell every wrap I prepare.\n\nI also have Thursday’s order checks. Before the changes, my crew filled 3 one-wrap orders correctly in 15 minutes. Afterward, we filled 4 in the same time. That tells me something about service capacity, but not how many fans will buy lunch.\n\nA second hour means tying up the crew for longer, even if nobody buys another wrap. I tap the bell once when I’ve checked the figures. Now I need a short note to the coordinator. Which window should I ask for, and why?",
+      "title": "Recommend a Court for the Truck",
+      "passage_title": "Two Courts, One Booking",
+      "instructions": "Before you read, label two slips East Court and West Court, then move one counter between them to stand for the truck’s only booking.",
+      "passage": "Two taps. Window open. I have two court slips under my clip, but I can book only one space for Saturday’s neighborhood basketball tournament. The event organizer wants my choice today. Shoes squeak on the gym floor behind us. I slide the slips apart.\n\nEast Court has an uncovered line and a sales estimate of 36 wraps. At West Court, the line is under cover, but the sales estimate is 20 wraps. An estimate is a best guess, not a promise. At the same $6 price, East Court is expected to have higher demand, which here means more wraps that fans are willing and able to buy. Either booking gives me one hour to serve.\n\nI tap yesterday’s trial notes. With the rack, my crew finishes 18 wraps in 30 minutes. That rate helps me project our capacity, the most we can serve in the time if that pace holds. Even if people line up for more, I can’t count sales above that limit. And just because I can make a wrap doesn’t mean someone will buy it.\n\nI lay out the rest of my notes: 2 cups of beans for every 8 wraps, $2 in cost for each wrap sold, and $96 in fixed event costs at either court. I want to cover my costs and choose a spot where the crew can keep up. But a dry place to wait matters, too. What do we give up? I have room for just one slip under the clip. Make the case for the one I should keep.",
       "vocabulary": [
        {
-        "term": "projection",
-        "definition": "an estimate of what might happen"
+        "term": "estimate",
+        "definition": "a reasonable guess based on what is known now"
+       },
+       {
+        "term": "demand",
+        "definition": "how much buyers are willing and able to buy at a given price"
+       },
+       {
+        "term": "rate",
+        "definition": "a comparison of amounts with different units, such as wraps per minute"
        },
        {
         "term": "capacity",
-        "definition": "how much work a crew can handle in a given time"
-       },
-       {
-        "term": "trade-off",
-        "definition": "what you give up or take on to get a benefit"
+        "definition": "the most the crew can serve in the time at the planned pace"
        }
       ],
       "questions": [
        {
-        "prompt": "If fewer fans show up than expected, which number is more likely to change: 24 wrap sales or the $36 fee? Explain.",
+        "prompt": "If 40 people show up at East Court and each wants one wrap, why shouldn’t Rosa count all 40 as sales in advance?",
         "response_lines": 2
        },
        {
-        "prompt": "Could sales fall short even if the crew keeps up its new pace? Give a reason that does not involve slow service.",
+        "prompt": "If West Court’s line moves quickly but is often empty, what is likely limiting sales: demand or capacity? Explain.",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Tip-off moves later, but the serving windows stay put. Both windows start at the same time. What would you check before you trust either sales estimate?",
+        "prompt": "If rain is likely, which court has an advantage for people waiting, and how could that advantage change sales?",
+        "response_lines": 3
+       },
+       {
+        "prompt": "LET'S DISCUSS: Suppose Rosa picks East Court, but the actual crowd there wants fewer wraps than West Court’s estimate. Does that alone prove she made a poor choice when she booked? Why or why not?",
         "response_lines": 0
        }
       ]
@@ -558,15 +608,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "The 24 wrap sales could change because fewer fans may buy. The fee stays $36."
+       "answer": "The crew’s pace and one-hour window limit sales. At the trial pace it can serve only 36 wraps, even if 40 people want to buy."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Yes. For example, fans might bring food from home, so even a fast crew might get fewer orders than expected."
+       "answer": "Demand is likely the limit. The empty line suggests the crew can serve more people than are coming to buy."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Check when fans are likely to arrive or take breaks and whether those times overlap either window. The old estimates may no longer fit."
+       "answer": "West Court’s covered line offers shelter. People may be more willing to stay and buy if they can wait out of the rain."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "No. Judge the booking using what Rosa knew when she chose. Estimates can miss, and West Court’s estimate does not tell her what would actually have happened there."
       }
      ]
     },
@@ -574,51 +628,51 @@
      "id": "fri-2",
      "kind": "taskList",
      "data": {
-      "title": "Calculate Evidence for Your Recommendation",
-      "instructions": "Use the recipe and cost figures below to show your work, compare both projections with your sales target, and name one trade-off.",
+      "title": "Calculate the Evidence for Both Courts",
+      "instructions": "Show your work using Rosa’s notes in Two Courts, One Booking, and keep these results for your recommendation.",
       "tasks": [
        {
-        "prompt": "The recipe uses 2 cups of cooked beans for 8 wraps. How many cups does Jules need for the 24 wraps projected in two hours?",
-        "response_lines": 2
+        "prompt": "At 18 wraps in 30 minutes, what is the crew’s maximum output in the one-hour window if the rate holds?",
+        "response_lines": 3
        },
        {
-        "prompt": "Jules prepares and sells 12 wraps in one hour. Each sells for $7 and costs $3 in ingredients. After the $36 fee, what is the profit in dollars?",
-        "response_lines": 2
+        "prompt": "How many cups of beans does Rosa need for the higher sales estimate? Use 2 cups for every 8 wraps.",
+        "response_lines": 3
        },
        {
-        "prompt": "Jules prepares and sells 24 wraps in two hours. At the same price and costs, what is the profit in dollars?",
-        "response_lines": 2
+        "prompt": "Use x for wraps sold. Write, solve, and check the two-step equation for the number of wraps Rosa must sell to break even.",
+        "response_lines": 3
        },
        {
-        "prompt": "Solve 4x − 36 = 60 for the number of wraps needed. Use that target to mark each projection, 12 wraps and 24 wraps, as meeting or missing the goal.",
-        "response_lines": 2
+        "prompt": "Use 36 sales for East Court and 20 for West Court. Work out and label both results after costs. On the last line, record West Court’s result as a signed number.",
+        "response_lines": 3
        },
        {
-        "prompt": "Name one downside of choosing two hours instead of one, even though the fee is the same.",
-        "response_lines": 2
+        "prompt": "By how many dollars is East Court’s result higher than West Court’s? Also name one benefit Rosa gives up if she chooses East Court.",
+        "response_lines": 3
        }
       ]
      },
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "6"
+       "answer": "36"
       },
       {
        "item_ref": "tasks.1",
-       "answer": "12"
+       "answer": "9"
       },
       {
        "item_ref": "tasks.2",
-       "answer": "60"
-      },
-      {
-       "item_ref": "tasks.3",
        "answer": "24"
       },
       {
+       "item_ref": "tasks.3",
+       "answer": "-16"
+      },
+      {
        "item_ref": "tasks.4",
-       "answer": "The crew gives up an extra hour of its time without a guarantee of more sales."
+       "answer": "64"
       }
      ]
     },
@@ -626,29 +680,29 @@
      "id": "fri-3",
      "kind": "writingScaffoldWorksheet",
      "data": {
-      "title": "Write to the Event Coordinator",
-      "instructions": "Write a short note that recommends one window, keeps money and service evidence in separate sections, and answers a concern about your choice.",
-      "topic": "Which serving window should Backboard Bites request?",
+      "title": "Write Rosa a Court Recommendation",
+      "instructions": "Write a short note to Rosa in four parts, using the starters if they help.",
+      "topic": "Which court should the Corner Wrap Truck book for Saturday?",
       "sections": [
        {
-        "label": "Recommendation",
-        "starter": "I recommend the",
-        "lines": 1
+        "label": "Claim: Name your court and your main reason.",
+        "starter": "Rosa, I recommend booking",
+        "lines": 3
        },
        {
-        "label": "Profit evidence and why it matters",
-        "starter": "Based on the sales estimates,",
-        "lines": 2
+        "label": "Evidence: Group the sales, capacity, and money figures that support your claim.",
+        "starter": "The numbers that matter most are",
+        "lines": 3
        },
        {
-        "label": "Service evidence and why it matters",
-        "starter": "The crew’s order check suggests",
-        "lines": 2
+        "label": "Reasoning: Explain how your numbers fit Rosa’s goals.",
+        "starter": "This matters because your crew",
+        "lines": 3
        },
        {
-        "label": "A trade-off and what to do about it",
-        "starter": "One concern is",
-        "lines": 2
+        "label": "Trade-off: Give the other court credit for one real benefit, then explain why you still prefer your choice.",
+        "starter": "The other court offers",
+        "lines": 3
        }
       ]
      },
@@ -663,84 +717,84 @@
    "day": "Monday",
    "standard_id": "VA.HISTORY.7.ce.11",
    "kind": "oral",
-   "prompt": "Ask: “What scarce resource limits Jules’s menu? How does it affect the choice?”",
-   "pass_criteria": "Names cooler space and explains that there is room for supplies for just one main dish."
+   "prompt": "Ask: A fan has $6 and wants two snacks that each cost $6. Why is money scarce even though the fan has some?",
+   "pass_criteria": "Explains that $6 buys one snack but cannot pay for both wants."
   },
   {
    "id": "chk-2",
    "day": "Monday",
    "standard_id": "VA.HISTORY.7.ce.11",
    "kind": "oral",
-   "prompt": "Ask: “A town ranks a bench first, a water fountain second, and a sign third. It buys the bench. What benefit does it give up?”",
-   "pass_criteria": "Names the benefit of having a water fountain, not both remaining options."
+   "prompt": "Ask: The city prefers a bike rack, then a bench, then a vendor space. There is room for only one. If it picks the rack, what benefit does it give up?",
+   "pass_criteria": "Names the seating a bench would provide because the bench was the next-best choice."
   },
   {
    "id": "chk-3",
    "day": "Tuesday",
    "standard_id": "VA.MATH.7.7.3",
    "kind": "quiz",
-   "prompt": "Ask: “If 8 wraps use 2 cups of beans, how many cups do 32 wraps use? How do you know?”",
-   "pass_criteria": "Gets 8 cups and explains that both recipe amounts are multiplied by 4, or uses an equal rate."
+   "prompt": "Ask: The recipe uses 2 cups of beans for 8 wraps. How many cups for 20 wraps? Tell me how you scaled.",
+   "pass_criteria": "Says 5 cups and explains using 1 cup for 4 wraps or multiplying both recipe amounts by 2.5."
   },
   {
    "id": "chk-4",
    "day": "Tuesday",
    "standard_id": "VA.MATH.7.7.3",
-   "kind": "review",
-   "prompt": "Ask: “Show me the last problem on Calculate Ingredients and Costs. Which limit stops you first?”",
-   "pass_criteria": "Shows that the budget would cover 18 wraps but the available beans cover only 16, so 16 is the most possible."
+   "kind": "oral",
+   "prompt": "Ask: Rosa wants 28 wraps and has 2 cups of beans. How many more cups does she need?",
+   "pass_criteria": "Finds 7 cups in all and subtracts 2 to get 5 more cups."
   },
   {
    "id": "chk-5",
    "day": "Wednesday",
    "standard_id": "VA.MATH.7.7.12",
-   "kind": "quiz",
-   "prompt": "Ask: “Solve 4x − 36 = 0. Tell me what your answer means at the truck.”",
-   "pass_criteria": "Adds 36, divides by 4, and explains that selling 9 wraps covers the modeled costs exactly."
+   "kind": "review",
+   "prompt": "Look at the original break-even problem. Ask: What does 4x − 96 = 0 mean, and what does x equal?",
+   "pass_criteria": "Explains that $4 per wrap goes toward $96 in fixed costs and zero means neither profit nor loss; finds 24 wraps."
   },
   {
    "id": "chk-6",
    "day": "Wednesday",
    "standard_id": "VA.MATH.7.7.12",
-   "kind": "review",
-   "prompt": "Ask: “Show how you found the sales target on Write, Solve, and Check Profit Equations. Then show me your check.”",
-   "pass_criteria": "Gets 24 wraps by adding 36 to both sides and dividing by 4, and shows that 24 gives $60 while 23 gives $56."
+   "kind": "quiz",
+   "prompt": "Ask: Solve 4x − 96 = 40. What are the two steps?",
+   "pass_criteria": "Adds 96 to both sides and divides by 4 to find 34 wraps."
   },
   {
    "id": "chk-7",
    "day": "Thursday",
    "standard_id": "VA.HISTORY.7.ce.11",
    "kind": "oral",
-   "prompt": "Ask: “In the three versions of town, who decides which trucks get the spots? How could that affect what fans can buy?”",
-   "pass_criteria": "Distinguishes private bids, a public office, and a public lottery. Gives one effect on fans, such as having to choose from the office’s menu in the command example."
+   "prompt": "Ask: Who could decide which truck gets a space in a free-market model, a command model, and a mixed economy?",
+   "pass_criteria": "Describes a price or rental agreement, a planner’s assignment, and a mix of public rules and market choices."
   },
   {
    "id": "chk-8",
    "day": "Thursday",
    "standard_id": "VA.MATH.7.7.3",
    "kind": "oral",
-   "prompt": "Ask: “What hourly rate matches 4 correct orders in 15 minutes? Does that rate promise 16 sales next hour?”",
-   "pass_criteria": "Gets 16 orders per hour by using four equal time blocks and explains that actual sales depend on buyers."
+   "prompt": "Ask: At the trial rate of 18 wraps in 30 minutes, how many wraps could the crew finish in 90 minutes?",
+   "pass_criteria": "Triples both time and output to get 54 wraps if the rate holds."
   },
   {
    "id": "chk-9",
    "day": "Friday",
-   "standard_id": "VA.MATH.7.7.12",
+   "standard_id": "VA.ENGLISH.7.7.w.1.c",
    "kind": "review",
-   "prompt": "Ask: “Show me your sales target. Which window reaches it on paper, and why is that not a promise?”",
-   "pass_criteria": "Shows that 4x − 36 = 60 gives 24 wraps, identifies the two-hour forecast as the only one that meets the target, and says sales can differ from the forecast."
+   "prompt": "Read the note. Ask your child to point to the recommendation, the supporting numbers, and the sentence that explains why they matter.",
+   "pass_criteria": "Names one court, groups accurate and relevant numbers, and explains how they support the choice while fairly noting a benefit of the other court."
   },
   {
    "id": "chk-10",
    "day": "Friday",
-   "standard_id": "VA.ENGLISH.7.7.w.1.c",
-   "kind": "review",
-   "prompt": "Read the note and ask: “Point to your recommendation, your money evidence, your service evidence, and your reply to a concern.”",
-   "pass_criteria": "Clearly recommends one window, groups accurate money and service evidence, explains how each supports the recommendation, and gives a practical reply to a trade-off."
+   "standard_id": "VA.HISTORY.7.ce.11",
+   "kind": "oral",
+   "prompt": "Ask: If Rosa chooses the uncovered East Court, what benefit does she give up? If she chooses West instead, what different benefit does she give up?",
+   "pass_criteria": "Names a sheltered line as West Court’s benefit and higher expected sales or profit as East Court’s benefit."
   }
  ],
  "teacher_guide": {
-  "title": "Teach Run a Food Truck",
+  "title": "Run a Food Truck: Parent Guide",
   "html_title": null,
   "meta": [
    [
@@ -749,18 +803,18 @@
    ],
    [
     "Schedule",
-    "Monday through Friday"
+    "45–50 minutes per day"
    ],
    [
-    "Daily routine",
-    "Warm up, read together, work independently, then check in"
+    "Routine",
+    "Read and work independently, then check and discuss together."
    ]
   ],
-  "arc": "Follow Jules from a crowded cooler to a written recommendation for the event coordinator. Keep the Tuesday recipe, the Wednesday equation, and the Thursday service rates handy for Friday.",
+  "arc": "Work alongside Rosa Vega as she chooses how to spend a prep hour, scales a recipe, and finds the sales target for Saturday’s tournament. Finish by using the crew’s trial and the two court estimates to write her a recommendation.",
   "days": [
    {
     "day": "Monday",
-    "title": "Choose One Main Dish",
+    "title": "Choose How to Use a Prep Hour",
     "page_break_before": false,
     "blocks": [
      {
@@ -772,20 +826,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Try fitting both menu choices into one cooler space. What decision do you have to make?”",
-       "Before the cases: “Look at the order of the choices before you write what each person gives up.”"
+       "Start: “Try to set aside enough time for both jobs with your counters. Where do you run into trouble?”",
+       "Before reading: “Rosa runs the truck in the story. We’ll keep our work indoors. If we visit a food truck or a court, we’ll go together.”",
+       "Before Trace Six Choices and Their Costs: “Look beyond the thing each person doesn’t pick. What would that thing have let them do?”"
       ]
      },
      {
-      "heading": "Today (about 30 minutes)",
+      "heading": "Today (about 45 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Use 5 minutes for the slips, 10 for Choose One Main Dish, 10 for Name What Each Choice Gives Up, and 5 for discussion and checks. Read the passage aloud together, then let your child work independently."
+       "Set up the counter warm-up (5 minutes), read and answer the written questions (15), complete Trace Six Choices and Their Costs (15), then discuss and run the two quick checks (10)."
       ]
      },
      {
@@ -797,8 +852,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Choose One Main Dish: 1. Fans would lose the benefit of a main dish they can carry in one hand. 2. Prep time is one possible limit; money, storage elsewhere, or crew time can also work. 3. The town gives up a water fountain that people could use. 4. The snack was the next-best option; only its benefit counts in this case.",
-       "Name What Each Choice Gives Up: 1. Fruit to eat as a snack. 2. Practice handing off orders. 3. Another place to sit. 4. Jules tests a filling; that is the choice that rules out the shopping trip."
+       "Choose How to Use a Prep Hour: 1. Rosa has enough time for one job but not both. 2. She gives up the chance to offer a new flavor. 3. The customer’s money limits him, so he gives up eating the fruit cup. The city’s space limits it, so it gives up an extra place for a vendor to serve.",
+       "Trace Six Choices and Their Costs: 1. Eating the fruit cup. 2. Getting the autographs. 3. Offering a new flavor. 4. Having spare cups if supplies run out. 5. Giving another vendor space to serve. 6. Giving people a place to sit. Accept equivalent benefits in your child’s own words."
       ]
      },
      {
@@ -810,7 +865,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Have your child identify the highest-ranked option still available if the first choice is removed. The opportunity cost is the value of that next-best option."
+       "Scarcity doesn’t mean there is none left. Rosa has an hour, but two hours’ worth of jobs compete for it. Opportunity cost is the benefit of the next-best option, not the total of all the options left behind."
       ]
      },
      {
@@ -822,7 +877,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Have your child rank three possible uses of one free half hour. Ask what benefit would be given up by choosing the top use."
+       "Set out two more time counters. Ask which limit changes and whether the original two jobs can now both fit."
       ]
      },
      {
@@ -834,14 +889,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "In the fan case, ask what would change if the fan ranked the souvenir above the snack. The benefit given up depends on the fan’s ranking."
+       "If checkout practice ranks second, the opportunity cost of testing the rack is the chance to get faster at checkout. Ask what change in the rankings would make the topping the next-best option."
       ]
      }
     ]
    },
    {
     "day": "Tuesday",
-    "title": "Scale the Wrap Order",
+    "title": "Scale the Bean-Wrap Recipe",
     "page_break_before": true,
     "blocks": [
      {
@@ -853,20 +908,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Build a batch with counters. What does each counter stand for?”",
-       "Before the problems: “Keep track of which numbers count wraps, cups, and dollars.”"
+       "Start: “Make equal groups with the counters. Then see how Rosa keeps her recipe in the same balance.”",
+       "Before reading: “Rosa handles the food in the story. Here we’ll use counters. If we try a recipe later, we’ll do it together.”",
+       "Before Calculate Wraps, Beans, and Packages: “Mark what the question asks for: wraps, cups, or whole packages.”"
       ]
      },
      {
-      "heading": "Today (about 35 minutes)",
+      "heading": "Today (about 45 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Use 5 minutes for counters, 10 for Scale the Wrap Order, 15 for Calculate Ingredients and Costs, and 5 for the checks. Accept a rate table, a drawing, or equations."
+       "Group counters (5 minutes), read and work through the written questions (15), solve the supply problems (15), then discuss the shortage and run the quick checks (10)."
       ]
      },
      {
@@ -878,8 +934,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Scale the Wrap Order: 1. 4 cups: 16 wraps is twice the base batch. 2. $12: 4 wraps is half a batch. 3. Heaping scoops use up beans too soon or leave smaller portions later. A measured scoop of the same size each time keeps portions equal.",
-       "Calculate Ingredients and Costs: 1. 6 cups, from 3 batches. 2. $3 per wrap, from 24 ÷ 8. 3. $60, from 20 × 3. 4. 36 wraps, at 4 wraps per cup. 5. 16 wraps. The budget covers 54 ÷ 3 = 18 wraps, but 4 cups make only 16 wraps. Making 16 costs $48, within budget."
+       "Scale the Bean-Wrap Recipe: 1. 3 cups; 12 wraps is 3 groups of 4. 2. 20 wraps; 5 cups times 4 wraps per cup. 3. The helper doubled the beans but tripled the wraps. At three times the recipe, Rosa needs 6 cups.",
+       "Calculate Wraps, Beans, and Packages: 1. 6 cups. 2. 10 cups. 3. 28 wraps. 4. 1.5 cups. 5. 5 more cups: 32 wraps call for 8 cups, and 8 minus 3 is 5. 6. Four packages: 44 wraps call for 11 cups. Three packages supply only 9 cups, while four supply 12."
       ]
      },
      {
@@ -891,7 +947,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "The recipe amounts and ingredient costs scale here. A fixed event fee would stay the same. In the last problem, check both limits before choosing a quantity."
+       "Scaling means multiplying both quantities by the same factor, not adding the same number to each. For packages, finding the nearest whole number is not the goal. Check that the number bought supplies at least what is needed."
       ]
      },
      {
@@ -903,7 +959,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Ask your child to use counters to show why 3 cups make 12 wraps. Each counter represents half a cup and enough beans for 2 wraps."
+       "Ask how many wraps Rosa could make with the 1 cup left from the package problem. The recipe allows 4 more wraps if the other ingredients are on hand."
       ]
      },
      {
@@ -915,14 +971,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask how a cook could catch the scoop problem before filling any wraps. One option is to measure a quarter cup of cooked beans for each wrap."
+       "Seven cups make 28 wraps. Ask your child to offer the customer a clear choice: take 28 or wait until Rosa can get the extra half cup needed for 30."
       ]
      }
     ]
    },
    {
     "day": "Wednesday",
-    "title": "Find the Sales Target",
+    "title": "Find the Break-Even Sales Target",
     "page_break_before": true,
     "blocks": [
      {
@@ -934,20 +990,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Use the counters to separate what the customer pays from what the truck spends on one wrap.”",
-       "Before the equations: “As you solve, ask what each number means in Jules’s business.”"
+       "Start: “Use the counters to follow the money from one sale. Notice which pile grows when Rosa makes another sale.”",
+       "Before reading: “Rosa serves from the truck in the story. We’ll stay here with the counters. If we visit a vendor, we’ll go together.”",
+       "Before Solve and Check Five Sales Targets: “On the what-if cases, underline the number that changes before you write the equation.”"
       ]
      },
      {
-      "heading": "Today (about 35 minutes)",
+      "heading": "Today (about 45 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Use 5 minutes for the counters, 10 for Find the Sales Target, 15 for Write, Solve, and Check Profit Equations, and 5 for the checks. Let your child try the equations before offering help."
+       "Move the counters and compare piles (5 minutes), read and answer the written questions (12), solve and check the equations (20), then discuss and do the quick checks (8)."
       ]
      },
      {
@@ -959,8 +1016,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Find the Sales Target: 1. $4, because 4 × 10 − 36 = 4. 2. 20 cups: add 10 to both sides of 2x − 10 = 30 to get 2x = 40, then divide by 2. 3. The same sales bring in the same revenue, but the extra ingredients cost money.",
-       "Write, Solve, and Check Profit Equations: 1. 4x − 36 = 0 gives 4x = 36, then x = 9 wraps. 2. 4x − 36 = 60 gives 4x = 96, then x = 24 wraps. 3. 5x − 25 = 45 gives 5x = 70, then x = 14 wraps. 4. 4 × 24 − 36 = 60 and 4 × 23 − 36 = 56. One fewer sale gives $56. Each extra sale adds $4 under the stated assumptions, so 24 is the minimum for at least $60."
+       "Find the Break-Even Sales Target: 1. $54, since 9 × $6 = $54. 2. A $56 loss: $60 in revenue minus $20 in costs tied to wraps minus $96 in fixed costs gives −$56. 3. 4x − 96 = 20, where x is the number of wraps sold.",
+       "Solve and Check Five Sales Targets: 1. 4x − 96 = 0; 4x = 96; x = 24. Check: 4 × 24 − 96 = 0. 2. 4x − 96 = 32; 4x = 128; x = 32. Check: 4 × 32 − 96 = 32. 3. 4x − 120 = 0; 4x = 120; x = 30. Check: 4 × 30 − 120 = 0.",
+       "4. The new amount left per sale is $5. Solve 5x − 96 = 54; 5x = 150; x = 30. Check: 5 × 30 − 96 = 54. 5. The new amount left per sale is $3. Solve 3x − 96 = 12; 3x = 108; x = 36. Check: 3 × 36 − 96 = 12."
       ]
      },
      {
@@ -972,7 +1030,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Track revenue and profit separately. The $4 per sale is the amount left after that wrap’s ingredients, before the fee. The model subtracts the $36 fee once and assumes every wrap made is sold."
+       "The $6 sales price is not $6 of profit. In the original plan each sale leaves $4 after the cost per wrap, and fixed costs still have to come out. In the equations, undo the fixed-cost subtraction before dividing by the amount left per sale."
       ]
      },
      {
@@ -984,7 +1042,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Ask what happens at 8 sales. The truck takes in $56 and spends $60 on ingredients and the fee, leaving a $4 loss."
+       "Ask what happens at 23 sales and at 25 sales. The results are a $4 loss and a $4 profit, one wrap’s difference on either side of break-even."
       ]
      },
      {
@@ -996,14 +1054,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "In the cash-box case, ask which changes: revenue, ingredient cost, or event fee. Only ingredient cost rises when Jules makes extra wraps but sells the same number."
+       "The $180 is revenue, not profit. Ask which costs the helper still needs to count. If your child wants to check the total, $180 represents 30 sales, so profit in this model is $180 minus $60 and $96, or $24."
       ]
      }
     ]
    },
    {
     "day": "Thursday",
-    "title": "Improve Service and Compare Market Rules",
+    "title": "Compare Who Decides and What Raises Output",
     "page_break_before": true,
     "blocks": [
      {
@@ -1015,20 +1073,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Try the order relay and notice where it’s easiest to lose track.”",
-       "Before the grid: “Read each version of town separately. Who makes each decision, and what can the other people still choose?”"
+       "Start: “Mix up the slips. As you put them back in order, think about what would help you find the next one quickly.”",
+       "Before reading: “Rosa works at the truck in the story. We’ll use paper at home. If we go look at vendor spaces, we’ll go together.”",
+       "Before Match Decisions to Their Effects: “For each space decision, ask who makes it. For each job change, look for what changes for the crew or the worker.”"
       ]
      },
      {
-      "heading": "Today (about 40 minutes)",
+      "heading": "Today (about 45 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Use 5 minutes for the relay, 10 for Improve Service and Compare Market Rules, 10 for Compare Three Ways to Assign Vending Spots, 10 for Compare Orders Filled per Hour, and 5 for the checks."
+       "Order the paper tickets (5 minutes), read and answer the written questions (15), match decisions and effects (15), then discuss access and run the quick checks (10)."
       ]
      },
      {
@@ -1040,9 +1099,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Improve Service and Compare Market Rules: 1. Mark an order done only after the right customer gets the bag. 2. Accept a skill that still works on paper, such as matching the ticket to the bag. 3. A worker who catches mix-ups can help more customers get the correct orders. 4. If nobody else wants a wrap, the crew has capacity to spare but no extra sales.",
-       "Compare Three Ways to Assign Vending Spots: Free-market: mark Private bids decide spots, Trucks set prices, and Fans choose from menus made by the trucks. Command: mark Public office picks trucks. Mixed: mark Public lottery decides spots, Trucks set prices, and Fans choose from menus made by the trucks. In each case a different method decides which trucks have access to the two scarce spots.",
-       "Compare Orders Filled per Hour: 1. 12 orders per hour. 2. 16 orders per hour. Both rates use four 15-minute periods. 3. 4 more orders per hour. 4. More customers must want to buy, and the truck must have enough food to sell."
+       "Compare Who Decides and What Raises Output: 1. Equal crew size and equal time mean equal labor input, so the higher output shows higher labor productivity in the trial. 2. 27 wraps: 45 minutes is 1.5 times 30 minutes, and 18 × 1.5 = 27. 3. The going rent can price the vendor out. A reserved spot could give a qualifying new vendor another way in.",
+       "Match Decisions to Their Effects, in left-column order: 1. Ability to pay the most decides. 2. Lower rents improve affordability. 3. Truck owners have less say over location. 4. Only a soup seller can fill the opening. 5. Beginners have another way to get a spot. 6. One vendor cannot rent several spaces. 7. More orders are filled per labor hour. 8. The worker builds order-handling skills. 9. The worker chooses a different occupation. Cases 1–6 contrast who allocates spaces and on what terms; cases 7–9 contrast a tool, learned skill, and job choice."
       ]
      },
      {
@@ -1054,7 +1112,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "These are simplified examples, not rules every town must use. In the mixed example, the town sets safety rules and allocates spots, while businesses still choose what to sell and at what price. Also distinguish the display, a tool, from the crew’s improved handoff skills."
+       "More output doesn’t necessarily mean higher productivity if more labor went into it. Here labor input stays the same. Also, a mixed economy does not require a fifty-fifty split: markets and government both play roles, and the balance can vary."
       ]
      },
      {
@@ -1066,7 +1124,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Ask which rule gives a new truck with a small budget a chance to get a spot without outbidding anyone. In these examples, the lottery does that once the truck passes the safety check."
+       "Ask what else Rosa could keep the same in a second rack trial, such as the mix of orders or how the supplies are set out. This helps separate the effect of the rack from other possible changes."
       ]
      },
      {
@@ -1078,14 +1136,14 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask how the spot rule could affect a fan who wants a bean wrap. In the command example, the public plan determines whether wraps are offered. In the other examples, it depends on which trucks get spots and what those trucks decide to sell."
+       "A lottery could give qualified vendors with smaller budgets a chance, but higher bidders would lose their price advantage. Ask what else matters: who can enter, what the winners pay, and whether those terms let small vendors use the space."
       ]
      }
     ]
    },
    {
     "day": "Friday",
-    "title": "Recommend a Serving Window",
+    "title": "Recommend a Court for the Truck",
     "page_break_before": true,
     "blocks": [
      {
@@ -1097,20 +1155,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Listen for what the coordinator has set and what the coordinator is only estimating.”",
-       "Before the note: “Pick a window. Use one part of your note to make the money case and another to explain what the crew can handle.”"
+       "Start: “Your counter is the only truck Rosa can book. Before you settle it on a court, look for the evidence you’d want if it were your business.”",
+       "Before reading: “The bookings are Rosa’s job in the story. We’ll do ours at the table. If we visit a court or a truck, we’ll go together.”",
+       "Before Write Rosa a Court Recommendation: “Lead with the court you’d pick, then show Rosa the numbers she needs. Give the other court a fair hearing too.”"
       ]
      },
      {
-      "heading": "Today (about 40 minutes)",
+      "heading": "Today (about 50 minutes)",
       "style": null,
       "paragraphs": []
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Use 5 minutes to sort known and uncertain details, 10 for Recommend a Serving Window, 10 for Calculate Evidence for Your Recommendation, 10 for Write to the Event Coordinator, and 5 for the checks. Let your child rehearse the note aloud before writing."
+       "Move the booking counter and preview the choice (4 minutes), read and answer the written questions (10), calculate the evidence (15), write and reread the note (15), then discuss and run the two quick checks (6)."
       ]
      },
      {
@@ -1122,9 +1181,10 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Recommend a Serving Window: 1. Sales may change; the $36 fee is fixed. 2. Sales can fall short for reasons unrelated to service, such as fans bringing food. 3. Check whether the new tip-off changes when people will arrive or take breaks. Compare those times with both serving windows.",
-       "Calculate Evidence for Your Recommendation: 1. 6 cups of cooked beans. 2. $12, since 4 × 12 − 36 = 12. 3. $60, since 4 × 24 − 36 = 60. 4. Add 36 to get 4x = 96, then divide by 4 to get 24 wraps. The 12-wrap projection misses the goal; the 24-wrap projection meets it exactly. 5. The longer window takes an extra hour of crew time without guaranteeing more sales.",
-       "Write to the Event Coordinator: Look for a clear recommendation, then a money reason and a service reason, each tied to a number. A strong two-hour note explains that projected profit is $60 rather than $12, and the new pace of 16 correct one-wrap orders per hour suggests the crew can handle an average of 12 wraps per hour if orders are spread out. It acknowledges the extra hour of crew time and proposes checking the game schedule and expected crowd before committing. A one-hour note can defend saving crew time, but it must acknowledge that the current projection misses the goal and state what would need to change or why the goal is being set aside."
+       "Recommend a Court for the Truck: 1. At the trial pace the crew can serve 36 in the one-hour window, so 40 willing buyers do not guarantee 40 sales. 2. An empty line and fast service point to low demand rather than a slow crew. 3. West’s shelter may make fans more willing to wait and buy in the rain.",
+       "Calculate the Evidence for Both Courts: 1. Double 18 wraps because 60 minutes is twice 30 minutes: 36 wraps if the rate holds. 2. 36 ÷ 4 = 9 cups of beans. 3. 4x − 96 = 0; add 96, then divide by 4 to get 24 wraps. Check: 4 × 24 − 96 = 0.",
+       "4. East: 4 × 36 − 96 = 48, a $48 profit. West: 4 × 20 − 96 = −16, a $16 loss. 5. $48 − (−$16) = $64. Choosing East means giving up West’s covered line.",
+       "Write Rosa a Court Recommendation: A strong note names one court, groups accurate figures, explains how they connect to covering costs and keeping up, and acknowledges a real benefit of the other court. East is the stronger choice under the stated estimates: 36 sales meet the projected service limit and clear the 24-wrap break-even target, while West’s 20 sales fall short. If your child recommends West, look for a clear explanation of why shelter is worth the projected $16 loss or what evidence would justify revising the estimate."
       ]
      },
      {
@@ -1136,7 +1196,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Use words such as “projected” and “if” in the note. The hourly service rate comes from a short check, and fans may arrive in bursts. The simplified profit model counts ingredients and the event fee only; discuss crew time as a trade-off rather than adding an unspecified wage to the equation."
+       "Capacity is not a promise of sales. East’s forecast reaches the projected limit, so there is no spare capacity at that pace. Also, compare a profit and a loss on opposite sides of zero: the gap is $64, not $32."
       ]
      },
      {
@@ -1148,7 +1208,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Ask what happens if Jules prepares 24 wraps but sells only 22. Revenue is $154; ingredients for all 24 wraps cost $72, and the fee is $36. Profit is $46. Ask why using 4 × 22 − 36 would miss the cost of the two unsold wraps."
+       "Ask how many fewer wraps East can sell than forecast and still cover costs. It can sell 12 fewer and be exactly at 24, using the stated cost model."
       ]
      },
      {
@@ -1160,7 +1220,7 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Ask your child to read the note as if you were the coordinator. Then ask which piece of new information would most change the recommendation: expected crowd size, when fans will arrive, or whether the crew can stay the extra hour."
+       "A forecast can miss without making the original choice unreasonable. Ask what information Rosa would want before booking next time and how she could use it to revise her estimates."
       ]
      }
     ]
@@ -1168,16 +1228,16 @@
   ],
   "summary": {
    "heading": "By Friday, your child can",
-   "intro": "Use the quick checks and the final note to see what your child can explain without help.",
+   "intro": "Use the quick checks and the court recommendation to see what your child can do independently.",
    "items": [
-    "Explain how limited resources force consumers, businesses, and governments to make choices and identify the next-best option given up.",
-    "Scale a recipe and use unit rates to solve ingredient, cost, and service problems.",
-    "Write, solve, and check a two-step equation for a sales target.",
-    "Explain how technology, training, and choice of work roles can affect productivity.",
-    "Compare who allocates vending spots in free-market, command, and mixed examples, and explain what that means for vendors or fans.",
-    "Write a persuasive recommendation that groups relevant evidence, explains why it matters, and addresses a trade-off."
+    "Explain what limits a customer, a producer, or a city and name the benefit of the next-best choice.",
+    "Scale a recipe and a service rate while keeping the ratios the same.",
+    "Write, solve, and check a two-step sales equation.",
+    "Compare who decides how limited spaces are used in free-market, command, and mixed models.",
+    "Explain how tools, skills, and job choice affect work, and compare output for the same amount of labor.",
+    "Recommend a court using grouped numerical evidence, clear reasoning, and a fair account of the trade-off."
    ],
-   "closing": "If a check is shaky, revisit the relevant page and have your child explain one new example aloud."
+   "closing": "If one idea is shaky, revisit a single case and have your child explain each step aloud before trying a fresh one."
   }
  }
 }
