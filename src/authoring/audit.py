@@ -410,14 +410,16 @@ class AuditStage:
             )
             text = comp.text
             reply, error = parse_structured(text, AuditReply)
-            if reply is not None and len(reply.findings) > MAX_FINDINGS:
-                why = f"{len(reply.findings)} findings is more than any real week has"
-                break  # it lists what is right too, and would again
-            if reply is not None and (reply.findings or reply.claims > 0):
+            found = len(reply.findings) if reply else 0
+            if reply is not None and found <= MAX_FINDINGS and (found or reply.claims > 0):
                 return reply
+            # Kept as each answer arrives: the next call may fail with nothing to read.
+            self._distrusted += _false_in(text)
+            if found > MAX_FINDINGS:
+                why = f"{found} findings is more than any real week has"
+                break  # it lists what is right too, and would again
             why = error or "claims is 0, but every week teaches real-world facts: read all of it"
             msgs = full_repair_messages(messages, text, why, comp.finish_reason == "length")
-        self._distrusted += _false_in(text)
         raise StructuredOutputError(f"{model}: {why}", raw=text, errors=[why], model=model)
 
     def _read(self, messages: list[dict[str, Any]]) -> AuditReply:

@@ -592,8 +592,10 @@ def broken_json_type():
         [many(), LLMAuthError("no"), LLMAuthError("no")],
         [LLMAuthError("no"), many(), LLMAuthError("no")],
         [*[broken_json_type()] * 2, LLMAuthError("no"), LLMAuthError("no")],
+        [broken_json_type(), "junk", LLMAuthError("no"), LLMAuthError("no")],
+        [broken_json_type(), LLMAuthError("no"), LLMAuthError("no"), LLMAuthError("no")],
     ],
-    ids=["first", "second", "wrong shape"],
+    ids=["first", "second", "wrong shape", "then junk", "then an outage"],
 )
 def test_what_an_unusable_audit_called_false_holds_the_week(env, replies):  # noqa: F811
     """No model gave an answer to trust, but one said something is false: a person looks."""
