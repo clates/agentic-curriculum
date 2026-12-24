@@ -6,4 +6,5 @@ For each worksheet also give:
 Also return:
 - "story_facts": every name, number, price, size, time and place the story uses on more than one page, each with its one value, as {"fact": "price of one cup of lemonade", "value": "$0.50"}. Later pages use these values exactly. An empty list is fine when nothing repeats.
 - "watch_facts": 3 to 5 statements about this topic that children's books and websites often get wrong, each with the correct statement in one sentence, as {"wrong": "Gills take air out of the water.", "right": "Gills take in oxygen that is mixed into the water."}. The week never says the wrong version.
+Give the story life. "narrator" is a name and, in one line, a personality: what they love, how they talk, a harmless quirk. In "arc" the narrator wants something this week, and each day something happens that makes that day's lesson useful. Set the story inside the parent's topic as they gave it; don't tone it down to a practice or pretend version.
 Never plan a page whose answer depends on where the child draws or places something.
