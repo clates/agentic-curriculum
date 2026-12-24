@@ -242,7 +242,7 @@ A guide to the 14 printable worksheet types available in this system. Each entry
 
 ## 11. Sequencing (`sequencing`)
 
-**What it is:** A set of step-description cards displayed in shuffled order. Students cut out the cards and paste them in the correct sequence on a separate sheet.
+**What it is:** A set of step-description cards displayed in shuffled order. Students cut out the cards and paste them in the correct sequence on a separate sheet. When the page's own instructions only ask for numbers in the boxes, no cut line prints.
 
 **Key parameters:** `activity_name`, `steps` (each with `text`, optional `image_path`, and optional `correct_order`), `show_answers`
 
@@ -314,7 +314,7 @@ A guide to the 14 printable worksheet types available in this system. Each entry
 
 ## 14. Word Sort (`word_sort`)
 
-**What it is:** Cut-out word tiles and 2–4 labeled category boxes. Students cut out the tiles and place them into the correct box. An answer mode renders tiles inside their correct boxes.
+**What it is:** Cut-out word tiles and 2–4 labeled category boxes. Students cut out the tiles and place them into the correct box. An answer mode renders tiles inside their correct boxes. When the page's instructions say to cut, it prints large tiles and boxes with room for them; when they say to write, it prints a small word bank instead.
 
 **Key parameters:** `categories` (2–4 labels), `tiles` (each with `text` and `category`), `show_answers`
 
