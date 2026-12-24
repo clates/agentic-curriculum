@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 import os
 import threading
-from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_EXCEPTION, CancelledError, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Protocol
 
@@ -309,17 +309,34 @@ class Ladder:
         rung is "day-<index into days>" or "week-parts"."""
         prefix = self._prefix()
         index = {d.day: i for i, d in enumerate(self.plan.days)}
+        stop = threading.Event()
+
+        def unless_stopped(write: Callable[..., Any], *args: Any) -> Any:
+            """The worker that fails says so itself, so it cannot take up the next queued day
+            before the thread waiting here has woken to cancel it."""
+            if stop.is_set():
+                raise CancelledError
+            try:
+                return write(*args)
+            except BaseException:
+                stop.set()
+                raise
+
         pool = ThreadPoolExecutor(max_workers=self.workers)
         try:
-            futures = {n: pool.submit(self.write_day, prefix, n, f"day-{index[n]}") for n in names}
-            parts_f = pool.submit(self.write_parts, prefix) if with_parts else None
+            futures = {
+                n: pool.submit(unless_stopped, self.write_day, prefix, n, f"day-{index[n]}")
+                for n in names
+            }
+            parts_f = pool.submit(unless_stopped, self.write_parts, prefix) if with_parts else None
             every = [*futures.values(), *([parts_f] if parts_f else [])]
             wait(every, return_when=FIRST_EXCEPTION)
         finally:
             # After a failure the days still queued are cancelled; the calls already running
             # finish, so none is still spending once this returns.
             pool.shutdown(wait=True, cancel_futures=True)
-        failed = [f.exception() for f in every if not f.cancelled() and f.exception()]
+        errors = [f.exception() for f in every if not f.cancelled()]
+        failed = [e for e in errors if e and not isinstance(e, CancelledError)]
         # A budget or provider error wins over a day that could not be written.
         for exc in sorted(failed, key=lambda e: isinstance(e, CannotProceed)):
             raise exc

@@ -655,6 +655,5 @@ def test_queued_days_are_cancelled_after_a_fatal_error(env, monkeypatch):
     provider = Router(lambda k, d, n: LLMAuthError("HTTP 401") if k == "day" else standard(k, d, n))
     res = go(provider, monkeypatch, workers=1)
     assert res.status == "provider_error"
-    # One worker: the failing day, and at most the one the worker took up before the cancel.
-    # The other four are never sent.
-    assert sum(1 for k, _ in provider.kinds() if k in ("day", "parts")) <= 2
+    # One worker: only the failing day is sent, however fast the machine is.
+    assert sum(1 for k, _ in provider.kinds() if k in ("day", "parts")) == 1
