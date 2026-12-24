@@ -114,9 +114,12 @@ def structured_request(
     return msgs, _response_format(model_cls, mode)
 
 
-def response_format_for(task: str, model_cls: type[BaseModel], client: LLMClient) -> dict[str, Any]:
-    """The response format a call for ``model_cls`` uses with ``task``'s model."""
-    return _response_format(model_cls, structured_mode(client.config(task).model, client._env))
+def response_format_for(
+    task: str, model_cls: type[BaseModel], client: LLMClient, model: str | None = None
+) -> dict[str, Any]:
+    """The response format a call for ``model_cls`` uses with ``task``'s model, or ``model``."""
+    model = model or client.config(task).model
+    return _response_format(model_cls, structured_mode(model, client._env))
 
 
 def parse_structured(

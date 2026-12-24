@@ -101,6 +101,8 @@ def author(ctx: JobContext) -> None:
             )
             if not (result.ok and result.saved):
                 raise AuthoringFailed(result.status)
+            if result.run.audit.get("status") == "not_audited":
+                logger.warning("author job %s: nobody checked this week's facts", ctx.job.id)
         saved = packet_store.get_weekly_packet(plan.student_id, packet_id, family_id=family_id)
         if saved is not None and saved["status"] == packet_store.HELD_STATUS:
             loop_state.advance(

@@ -29,7 +29,11 @@ from tests.test_pick_service import SmartProvider
 
 FAM = "fam_local"
 LONG = "The student will investigate and understand skill number {n} in {subject}"
-ENV = {"LLM_MODEL_AUTHOR": "z-ai/glm-5.3", "LLM_FALLBACK_MODEL_AUTHOR": ""}
+ENV = {
+    "LLM_MODEL_AUTHOR": "z-ai/glm-5.3",
+    "LLM_FALLBACK_MODEL_AUTHOR": "",
+    "LLM_FALLBACK_MODEL_AUDIT": "",
+}
 
 
 def utc(y, m, d, h=0, mi=0):
@@ -337,7 +341,9 @@ def test_a_week_with_a_false_statement_is_held_from_the_family(db_path, conn, he
     assert jobs.status(conn)["counts"].get("dead", 0) == 0
 
 
-def test_an_unaudited_week_still_reaches_the_family(db_path, conn, real_handlers, monkeypatch):
+def test_an_unaudited_week_still_reaches_the_family_and_the_log_says_so(
+    db_path, conn, real_handlers, monkeypatch, caplog
+):
     from llm.errors import LLMAuthError
 
     monkeypatch.setenv("AUTHOR_AUDIT", "repair")
@@ -352,3 +358,4 @@ def test_an_unaudited_week_still_reaches_the_family(db_path, conn, real_handlers
     run_worker(db_path)
     done = wp.get_plan(conn, FAM, plan.plan_id)
     assert done.status == "ready" and not done.needs_attention
+    assert "nobody checked this week's facts" in caplog.text

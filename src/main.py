@@ -877,6 +877,12 @@ def print_weekly_packet(
     return HTMLResponse(content=build_print_packet_html(pages, title))
 
 
+def _given_to_family(student_id: str, packet_id: str, family: str) -> bool:
+    """Whether the packet exists and is not held: a held week has no feedback, from anyone."""
+    packet = get_weekly_packet(student_id, packet_id, family_id=family)
+    return packet is not None and packet.get("status") != HELD_STATUS
+
+
 def _submit_feedback_v2(
     family: str,
     student_id: str,
@@ -885,7 +891,7 @@ def _submit_feedback_v2(
     background_tasks: BackgroundTasks,
 ) -> None:
     """v2: check_results or quick_rating (+ workload), applied transactionally and idempotently."""
-    if get_weekly_packet(student_id, packet_id, family_id=family) is None:
+    if not _given_to_family(student_id, packet_id, family):
         raise HTTPException(status_code=404, detail="Packet not found")
     if not get_student_profile(student_id):
         raise HTTPException(status_code=404, detail="Student not found")
@@ -930,7 +936,7 @@ def submit_packet_feedback(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
-    if get_weekly_packet(student_id, packet_id, family_id=family) is None:
+    if not _given_to_family(student_id, packet_id, family):
         raise HTTPException(status_code=404, detail="Packet not found")
     profile = get_student_profile(student_id)
     if not profile:

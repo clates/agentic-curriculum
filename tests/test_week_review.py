@@ -178,4 +178,7 @@ def test_the_fact_check_says_what_happened():
     assert said({"status": "not_audited"}, ["Fact check did not run, because x."])[0].startswith(
         "Fact check did not run"
     )
+    one = {"status": "passed", "auditor": "a/main", "read_by": ["a/main"]}
+    assert not any("backup" in m for m in said(one))
+    assert any("backup model (b/spare)" in m for m in said({**one, "read_by": ["b/spare"]}))
     assert not any("Fact check" in m for m in said(None))  # a week from before the audit

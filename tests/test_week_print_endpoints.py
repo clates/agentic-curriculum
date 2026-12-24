@@ -104,6 +104,9 @@ def test_a_held_week_opens_for_an_admin_only_and_is_in_no_list(api, monkeypatch)
     monkeypatch.setattr(sys.modules["main"], "user_permissions", lambda request: frozenset())
     assert [client.get(r).status_code for r in routes] == [404] * 4
     assert client.get(base).json()["items"] == []
+    old = {"mastery_feedback": {}, "quantity_feedback": 0}
+    for body in (old, {"quick_rating": "got_it"}):
+        assert client.post(f"{base}/pk1/feedback", json=body).status_code == 404
     ws.save_week("stu_1", "pk1", WEATHER, grade_level=0, week_of="2026-01-05")
     assert [client.get(r).status_code for r in routes] == [200] * 4
     assert len(client.get(base).json()["items"]) == 1

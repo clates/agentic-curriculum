@@ -10,6 +10,7 @@ import {
   useRetryJob,
   useSeedDemo,
   useWeekReview,
+  type HeldWeek,
   type LoopAction,
   type LoopChild,
   type LoopIdea,
@@ -296,6 +297,7 @@ function RecentWeeks({ child }: { child: LoopChild }) {
               <span className="font-medium text-neutral-900">Week of {w.week_start}</span>
               <Badge variant="default">{w.status}</Badge>
               {w.held && <Badge variant="warning">held</Badge>}
+              {w.facts_unchecked && <Badge variant="warning">facts not checked</Badge>}
               {w.picked_title && <span>· {w.picked_title}</span>}
               {w.packet_id ? (
                 <Button
@@ -320,6 +322,77 @@ function RecentWeeks({ child }: { child: LoopChild }) {
   );
 }
 
+const HELD_CONFIRM = {
+  release: {
+    ask: 'The family will be able to print this week as it is, wrong statement included.',
+    yes: 'Yes, release',
+  },
+  dismiss: { ask: 'The family will never see this week.', yes: 'Yes, dismiss' },
+};
+
+/** One held week: why, and the two ways out. Each is confirmed first. */
+function HeldNotice({
+  week,
+  busy,
+  onRun,
+}: {
+  week: HeldWeek;
+  busy: boolean;
+  onRun: (action: string, extra: { plan_id: string }) => void;
+}) {
+  const [asking, setAsking] = useState<keyof typeof HELD_CONFIRM | null>(null);
+  return (
+    <div
+      role="group"
+      aria-label={`Held week of ${week.week_start}`}
+      data-testid="loop-held"
+      className="space-y-2 rounded-md border border-primary-600 p-3 text-sm text-neutral-800"
+    >
+      <p className="font-medium text-primary-700">
+        The week of {week.week_start} is written but held: the fact check found a wrong statement
+        that was not fixed. The family cannot see it. Read it under “Review this week” below first.
+      </p>
+      {asking ? (
+        <p className="flex flex-wrap items-center gap-2">
+          {HELD_CONFIRM[asking].ask}
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => {
+              onRun(asking, { plan_id: week.plan_id });
+              setAsking(null);
+            }}
+          >
+            {HELD_CONFIRM[asking].yes}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setAsking(null)}>
+            Cancel
+          </Button>
+        </p>
+      ) : (
+        <p className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setAsking('release')}
+          >
+            Release to family
+          </Button>
+          {week.can_dismiss && (
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAsking('dismiss')}>
+              Dismiss
+            </Button>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const OWN_PLACE = new Set(['pick', 'reset_weeks', 'new_week', 'release', 'dismiss']);
+
 function ChildCard({ child }: { child: LoopChild }) {
   const act = useLoopAction(child.student_id);
   const retry = useRetryJob();
@@ -327,7 +400,7 @@ function ChildCard({ child }: { child: LoopChild }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const busy = act.isPending || retry.isPending;
   const plan = child.plan;
-  const run = (action: string, extra: { option?: string; week?: string } = {}) =>
+  const run = (action: string, extra: { option?: string; week?: string; plan_id?: string } = {}) =>
     act.mutate({ action, ...extra });
   const action = (id: string) => child.actions.find((a) => a.id === id);
 
@@ -349,6 +422,11 @@ function ChildCard({ child }: { child: LoopChild }) {
           {plan ? (
             <>
               Week of {plan.week_start} · <strong>{plan.status}</strong>
+              {plan.facts_unchecked && (
+                <Badge variant="warning" className="ml-2" data-testid="facts-unchecked">
+                  facts not checked
+                </Badge>
+              )}
             </>
           ) : (
             'No week yet'
@@ -358,17 +436,13 @@ function ChildCard({ child }: { child: LoopChild }) {
 
       <Stepper steps={child.steps} />
 
-      {plan?.held && (
-        <p role="status" data-testid="loop-held" className="font-medium text-primary-700">
-          This week is written but held: the fact check found a false statement that was not fixed.
-          The family cannot see it. Open “Review this week” below, then release it if it is fine as
-          it is.
-        </p>
-      )}
+      {child.held_weeks.map((w) => (
+        <HeldNotice key={w.plan_id} week={w} busy={busy} onRun={run} />
+      ))}
 
       <div className="flex flex-wrap items-center gap-2">
         {child.actions
-          .filter((a) => a.id !== 'pick' && a.id !== 'reset_weeks' && a.id !== 'new_week')
+          .filter((a) => !OWN_PLACE.has(a.id))
           .map((a) => (
             <ActionButton key={a.id} action={a} busy={busy} onRun={() => run(a.id)} />
           ))}

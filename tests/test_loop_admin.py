@@ -260,8 +260,10 @@ def test_a_written_week_can_be_reviewed_with_its_run_record(api, conn, db_path, 
 
 def test_a_held_week_is_reviewed_and_released_from_the_console(api, conn, held_plan):
     c = child(api)
-    button = next(a for a in c["actions"] if a["id"] == "author_now")
-    assert button["label"] == "Release to family" and button["enabled"]
+    assert "release" in enabled(c) and not {"author_now", "dismiss"} & enabled(c)
+    assert c["held_weeks"] == [
+        {"plan_id": held_plan.plan_id, "week_start": "2026-01-12", "can_dismiss": False}
+    ]
     assert c["plan"]["held"] and c["weeks"][0]["held"]
     packet = c["weeks"][0]["packet_id"]
     assert packet == f"pk_{held_plan.plan_id}" and c["plan"]["packet_id"] is None
@@ -274,10 +276,72 @@ def test_a_held_week_is_reviewed_and_released_from_the_console(api, conn, held_p
     status = "SELECT status FROM weekly_packets WHERE packet_id=?"
     assert conn.execute(status, (packet,)).fetchone()[0] == "held"
 
-    c = act(api, "author_now").json()["child"]
+    # only the week that is named, and only while it is held
+    assert act(api, "author_now").status_code == 409
+    assert act(api, "release").status_code == 422
+    assert act(api, "release", plan_id="wp_other").status_code == 409
+    assert act(api, "dismiss", plan_id=held_plan.plan_id).status_code == 409
+    c = act(api, "release", plan_id=held_plan.plan_id).json()["child"]
+    assert act(api, "release", plan_id=held_plan.plan_id).status_code == 409
+    assert c["held_weeks"] == [] and "release" not in enabled(c)
     assert c["plan"]["status"] == "ready" and not c["plan"]["held"]
     assert not c["plan"]["needs_attention"] and c["plan"]["packet_id"] == packet
     assert conn.execute(status, (packet,)).fetchone()[0] == "ready"
+
+
+def test_release_is_refused_for_a_week_that_is_only_being_written(api, conn):
+    act(api, "new_week", week="2026-01-12")
+    act(api, "skip_checkin")
+    plan = wp.latest_plan_for_student(conn, FAM, "kid")
+    wp.store_outlines(conn, FAM, plan.plan_id, ideas())
+    ls.advance(conn, FAM, plan.plan_id, ls.Event("outlines_ready"))
+    act(api, "pick", option="a")
+    assert enabled(child(api)) >= {"author_now"} and "release" not in enabled(child(api))
+    assert act(api, "release", plan_id=plan.plan_id).status_code == 409
+    assert wp.get_plan(conn, FAM, plan.plan_id).status == "authoring"
+
+
+@pytest.mark.parametrize("way_out", ["release", "dismiss"])
+def test_a_held_week_behind_newer_ones_can_still_be_settled(api, conn, held_plan, way_out):
+    for n in range(8):  # further back than the console's list of recent weeks
+        week = (date(2026, 1, 19) + timedelta(weeks=n)).isoformat()
+        assert act(api, "new_week", week=week).status_code == 200
+    c = child(api)
+    assert [w["plan_id"] for w in c["held_weeks"]] == [held_plan.plan_id]
+    assert c["held_weeks"][0]["can_dismiss"] and {"release", "dismiss"} <= enabled(c)
+    assert held_plan.plan_id in [w["plan_id"] for w in c["weeks"]]
+    url = f"{BASE}/students/kid/weeks/{held_plan.plan_id}/review"
+    assert api.get(url).status_code == 200
+
+    c = act(api, way_out, plan_id=held_plan.plan_id).json()["child"]
+    assert c["held_weeks"] == [] and c["plan"]["status"] == "awaiting_feedback"
+    after = wp.get_plan(conn, FAM, held_plan.plan_id)
+    packet = conn.execute("SELECT status FROM weekly_packets").fetchone()[0]
+    assert (after.status, packet) == (
+        ("ready", "ready") if way_out == "release" else ("expired", "held")
+    )
+    assert not after.needs_attention
+
+
+def test_a_week_nobody_fact_checked_is_badged(api, conn, held_plan):
+    import json as _json
+    import os
+
+    packet = f"pk_{held_plan.plan_id}"
+    path = os.path.join(os.environ["AUTHORING_RUNS_DIR"], f"{packet}.json")
+
+    def shown(status):
+        with open(path, "w") as f:
+            _json.dump({"audit": {"status": status}, "pad": "x" * len(status)}, f)
+        c = child(api)
+        assert c["plan"]["facts_unchecked"] == c["weeks"][0]["facts_unchecked"]
+        return c["plan"]["facts_unchecked"]
+
+    assert [shown(s) for s in ("passed", "not_audited", "unresolved", "off")] == [
+        False, True, False, True,
+    ]  # fmt: skip
+    os.remove(path)
+    assert child(api)["plan"]["facts_unchecked"] is False
 
 
 # --- login on: admin only; an admin sees every family, and each look at another is audited ------

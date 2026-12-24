@@ -64,30 +64,55 @@ test.describe('Loop console', () => {
     await shot(page, 'loop-console-authoring');
   });
 
-  test('a held week says so and offers to release it', async ({ page, request }) => {
+  test('a held week is released or dismissed by name, after a confirm', async ({
+    page,
+    request,
+  }) => {
     const kid = await pickChild(request, 'loopheld', { status: 'authoring' });
+    const planId = (await planOf(request, kid.id)).plan_id;
+    const older = { plan_id: 'wp_older', week_start: '2025-12-29', can_dismiss: true };
+    const newest = { plan_id: planId, week_start: '2026-01-05', can_dismiss: false };
     await page.route('**/api/loop-admin/overview', async (route) => {
       const response = await route.fetch();
       const json = await response.json();
       for (const family of json.families)
         for (const child of family.children)
           if (child.student_id === kid.id) {
-            child.plan.held = true;
+            child.held_weeks = [newest, older];
             child.weeks[0].held = true;
-            child.actions.find((a: { id: string }) => a.id === 'author_now').label =
-              'Release to family';
+            child.weeks[0].facts_unchecked = true;
+            child.plan.facts_unchecked = true;
           }
       await route.fulfill({ response, json });
     });
+    const sent: { url: string; body: unknown }[] = [];
+    await page.route('**/api/loop-admin/students/*/actions/*', async (route) => {
+      sent.push({ url: route.request().url(), body: route.request().postDataJSON() });
+      await route.fulfill({ json: {} });
+    });
     await open(page, kid.id);
-    await expect(card(page, kid.id).getByTestId('loop-held')).toContainText(
-      'The family cannot see it.'
-    );
-    await expect(card(page, kid.id).getByText('held', { exact: true })).toBeVisible();
-    await expect(
-      card(page, kid.id).getByRole('button', { name: 'Release to family' })
-    ).toBeEnabled();
+    const kidCard = card(page, kid.id);
+    await expect(kidCard.getByTestId('loop-held')).toHaveCount(2);
+    await expect(kidCard.getByText('held', { exact: true })).toBeVisible();
+    await expect(kidCard.getByTestId('facts-unchecked')).toBeVisible();
+    await expect(kidCard.getByText('facts not checked')).toHaveCount(2); // card and week list
     await expectNoViolations(page);
+
+    const first = kidCard.getByRole('group', { name: 'Held week of 2026-01-05' });
+    await expect(first.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
+    await first.getByRole('button', { name: 'Release to family' }).click();
+    await first.getByRole('button', { name: 'Cancel' }).click();
+    expect(sent).toEqual([]);
+    await first.getByRole('button', { name: 'Release to family' }).click();
+    await first.getByRole('button', { name: 'Yes, release' }).click();
+    const second = kidCard.getByRole('group', { name: 'Held week of 2025-12-29' });
+    await second.getByRole('button', { name: 'Dismiss' }).click();
+    await second.getByRole('button', { name: 'Yes, dismiss' }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent.map((s) => [s.url.split('/').pop(), s.body])).toEqual([
+      ['release', { plan_id: planId }],
+      ['dismiss', { plan_id: 'wp_older' }],
+    ]);
   });
 
   test('fresh ideas can be asked for past the parent cap', async ({ page, request }) => {

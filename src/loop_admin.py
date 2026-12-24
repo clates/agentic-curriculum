@@ -23,6 +23,7 @@ import os
 import re
 import sqlite3
 from datetime import date, timedelta
+from functools import lru_cache
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -76,6 +77,7 @@ _CURRENT = {
 class ActionBody(BaseModel):
     option: Literal["a", "b", "c"] | None = None
     week: str | None = None  # Monday, YYYY-MM-DD
+    plan_id: str | None = None  # release and dismiss: which held week
 
 
 class _NoCap:
@@ -171,8 +173,12 @@ def _action(action_id: str, label: str, enabled: bool, why: str = "") -> dict[st
     return {"id": action_id, "label": label, "enabled": enabled, "why_not": "" if enabled else why}
 
 
-def _actions(plan: wp.WeekPlan | None) -> list[dict[str, Any]]:
+def _actions(
+    plan: wp.WeekPlan | None, held: list[wp.WeekPlan] | None = None
+) -> list[dict[str, Any]]:
+    """``held``: every held week of the child, which ``release`` and ``dismiss`` act on by id."""
     status = plan.status if plan else None
+    older = [p for p in held or [] if plan and p.plan_id != plan.plan_id]
     return [
         _action("new_week", "Start a new week", True),
         _action(
@@ -190,10 +196,16 @@ def _actions(plan: wp.WeekPlan | None) -> list[dict[str, Any]]:
         _action("pick", "Pick", status == "awaiting_pick", "Only while the ideas are open."),
         _action(
             "author_now",
-            "Release to family" if plan and plan.held else "Author now",
-            status == "authoring",
-            "Only after an idea is picked and before the week is ready.",
+            "Author now",
+            status == "authoring" and not plan.held,
+            (
+                "The week is written and held: release it instead."
+                if plan and plan.held
+                else "Only after an idea is picked and before the week is ready."
+            ),
         ),
+        _action("release", "Release to family", bool(held), "Only a held week can be released."),
+        _action("dismiss", "Dismiss", bool(older), "Only a held week with a newer week after it."),
         _action("mark_printed", "Mark printed", status == "ready", "Only once the week is ready."),
         _action("reset_weeks", "Reset this child's weeks", plan is not None, "No weeks yet."),
     ]
@@ -263,6 +275,7 @@ def _plan_view(
         "packet_id": plan.packet_id,
         "needs_attention": plan.needs_attention,
         "held": plan.held,
+        "facts_unchecked": _facts_unchecked(plan.written_packet_id),
         "pick_deadline": plan.pick_deadline,
         "outlines": [_idea(o, info) for o in options],
         "jobs": _plan_jobs(conn, family, plan.plan_id, is_own),
@@ -300,15 +313,20 @@ def _grade(conn: sqlite3.Connection, family: str, student_id: str) -> int | None
 def _weeks(
     conn: sqlite3.Connection, family: str, student_id: str, limit: int = 6
 ) -> list[dict[str, Any]]:
-    """The child's recent weeks, newest first, so an earlier week can still be reviewed."""
+    """The child's recent weeks and every held one, newest first, so an earlier week can still be
+    reviewed."""
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
         "SELECT * FROM week_plan WHERE family_id=? AND student_id=? ORDER BY week_start DESC LIMIT ?",
         (family, student_id, limit),
     ).fetchall()
+    plans = [wp.row_to_plan(r) for r in rows]
+    shown = {p.plan_id for p in plans}
+    plans += [
+        p for p in wp.held_plans_for_student(conn, family, student_id) if p.plan_id not in shown
+    ]
     out = []
-    for r in rows:
-        p = wp.row_to_plan(r)
+    for p in plans:
         picked = _picked_idea(p)
         out.append(
             {
@@ -318,9 +336,21 @@ def _weeks(
                 "picked_title": picked.title if picked else None,
                 "packet_id": p.written_packet_id,
                 "held": p.held,
+                "facts_unchecked": _facts_unchecked(p.written_packet_id),
             }
         )
     return out
+
+
+def _held_weeks(held: list[wp.WeekPlan], latest: wp.WeekPlan | None) -> list[dict[str, Any]]:
+    return [
+        {
+            "plan_id": p.plan_id,
+            "week_start": p.week_start,
+            "can_dismiss": latest is not None and p.plan_id != latest.plan_id,
+        }
+        for p in held
+    ]
 
 
 def _child(
@@ -328,6 +358,7 @@ def _child(
 ) -> dict[str, Any]:
     meta = _meta(metadata_blob)
     plan = wp.latest_plan_for_student(conn, family, student_id)
+    held = wp.held_plans_for_student(conn, family, student_id)
     return {
         "student_id": student_id,
         "name": (meta.get("name") or student_id).split()[0],
@@ -336,7 +367,8 @@ def _child(
         "plan": _plan_view(conn, family, plan, is_own) if plan else None,
         "weeks": _weeks(conn, family, student_id),
         "steps": _steps(plan.status if plan else None),
-        "actions": _actions(plan),
+        "held_weeks": _held_weeks(held, plan),
+        "actions": _actions(plan, held),
     }
 
 
@@ -496,19 +528,58 @@ def feed_forward(
         conn.close()
 
 
-def _run_record(packet_id: str) -> dict[str, Any] | None:
-    """The authoring run record saved next to the week (cost, model, rewrites), if there is one."""
+def _run_path(packet_id: str) -> str:
     try:
         from authoring.pipeline import runs_dir  # type: ignore
     except ImportError:  # pragma: no cover - package-relative import in some contexts
         from .authoring.pipeline import runs_dir  # type: ignore
     name = os.path.basename(packet_id)  # never a path from the request
-    path = os.path.join(runs_dir(), f"{name}.json")
+    return os.path.join(runs_dir(), f"{name}.json")
+
+
+def _run_record(packet_id: str) -> dict[str, Any] | None:
+    """The authoring run record saved next to the week (cost, model, rewrites), if there is one."""
+    return _read_run(_run_path(packet_id))
+
+
+def _read_run(path: str) -> dict[str, Any] | None:
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError):
         return None
+
+
+def _child_name(conn: sqlite3.Connection, family: str, student_id: str) -> str:
+    row = conn.execute(
+        "SELECT metadata_blob FROM student_profiles WHERE family_id=? AND student_id=?",
+        (family, student_id),
+    ).fetchone()
+    return (_meta(row[0] if row else None).get("name") or "the child").split()[0]
+
+
+def _with_name(run: dict[str, Any] | None, name: str) -> dict[str, Any] | None:
+    """The record with its warnings readable: it holds a placeholder where the name was."""
+    if run:
+        run["warnings"] = [
+            str(w).replace("{{student_name}}", name) for w in run.get("warnings") or []
+        ]
+    return run
+
+
+def _facts_unchecked(packet_id: str | None) -> bool:
+    """Whether a written week went out without its fact audit (it failed, or was turned off).
+    False for a week with no record, or one from before the audit existed."""
+    try:
+        path = _run_path(packet_id or "")
+        return _audit_missed(path, os.stat(path).st_mtime_ns)
+    except OSError:
+        return False
+
+
+@lru_cache(maxsize=512)  # the console asks for every child every few seconds
+def _audit_missed(path: str, _changed: int) -> bool:
+    return ((_read_run(path) or {}).get("audit") or {}).get("status") in ("not_audited", "off")
 
 
 @router.get("/students/{student_id}/weeks/{plan_id}/review")
@@ -545,7 +616,7 @@ def review(
             grade=_grade(conn, family, student_id) or 0,
             skills=_skill_info(conn, ids),
             planned=planned,
-            run=_run_record(packet_id),
+            run=_with_name(_run_record(packet_id), _child_name(conn, family, student_id)),
         ).to_dict()
         base = f"/api/students/{student_id}/weekly-packets/{packet_id}/print?doc="
         result.update(
@@ -661,11 +732,18 @@ def _run(
     elif action == "author_now":
         plan = _require(plan, "authoring")
         if plan.held:
-            _release(conn, family, plan)
-            return
+            raise _refuse(409, "This week is written and held. Release it instead.")
         _ensure_job_runs(
             conn, loop_integration.enqueue_author(conn, family, plan.plan_id, plan.picked_option)
         )
+    elif action in ("release", "dismiss"):
+        held = _held(conn, family, student_id, body.plan_id)
+        if action == "release":
+            _release(conn, family, held)
+        elif plan is None or plan.plan_id == held.plan_id:
+            raise _refuse(409, "This is the child's newest week. Release it, or reset the weeks.")
+        else:
+            _dismiss(conn, family, held)
     elif action == "mark_printed":
         plan = _require(plan, "ready")
         print_week.mark_printed(conn, family, student_id, plan.plan_id)
@@ -673,6 +751,26 @@ def _run(
         _reset(conn, family, student_id)
     else:
         raise _refuse(404, "Unknown action.")
+
+
+def _held(
+    conn: sqlite3.Connection, family: str, student_id: str, plan_id: str | None
+) -> wp.WeekPlan:
+    """The held week the request names. It must be named: the newest week can change between the
+    page being drawn and the click."""
+    if not plan_id:
+        raise _refuse(422, "Say which week.")
+    held = wp.held_plans_for_student(conn, family, student_id)
+    plan = next((p for p in held if p.plan_id == plan_id), None)
+    if plan is None:
+        raise _refuse(409, "That week is not held.")
+    return plan
+
+
+def _dismiss(conn: sqlite3.Connection, family: str, plan: wp.WeekPlan) -> None:
+    """Give up on a held week a newer one has replaced. The family never sees it."""
+    for event in ("held_dismissed", "clear_attention"):
+        loop_state.advance(conn, family, plan.plan_id, loop_state.Event(event))
 
 
 def _release(conn: sqlite3.Connection, family: str, plan: wp.WeekPlan) -> None:

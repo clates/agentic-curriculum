@@ -110,9 +110,29 @@ the fact audit's findings.
 
 | Fact audit result | Saved packet status | Plan status | What the parent sees |
 |---|---|---|---|
-| passed, turned off, or could not run | `ready` | `ready` | the week, ready to print |
-| a false statement is left | `held` | `authoring`, with `needs_attention` and the reason `fact_check` | "We’re taking a closer look at this one" |
+| passed, or left with warnings only | `ready` | `ready` | the week, ready to print |
+| turned off, or no model could run it | `ready` | `ready` | the week, ready to print. The loop console shows "facts not checked", and a failed audit logs a worker warning |
+| a wrong statement is left that holds the week | `held` | `authoring`, with `needs_attention` and the reason `fact_check` | "We’re taking a closer look at this one" |
 
-A held week's print, packet and check routes answer 404 to anyone without the `admin` permission.
-In the loop console the **Author now** button reads **Release to family** while a week is held.
-Running the author job again does not release it. No email is sent; the worker logs a warning.
+What holds a week:
+
+| Finding still open | Holds the week |
+|---|---|
+| `false` | yes, unless its confidence is low and the writer kept the text with a reason |
+| `misleading`, high confidence, on the child's pages | yes |
+| anything else | no; it is a warning on the week's review |
+
+A held week's print, packet and check routes answer 404 to anyone without the `admin` permission,
+and feedback on it is refused for everyone. Running the author job again does not release it. No
+email is sent; the worker logs a warning.
+
+Loop console actions for a held week. Both need its `plan_id` and answer 409 when that week is not
+held:
+
+| Action | Effect | Allowed |
+|---|---|---|
+| `release` | packet `ready`, plan `ready` | any held week |
+| `dismiss` | plan `expired`; the packet stays `held` and hidden | only when the child has a newer week |
+
+`AUTHOR_MAX_RUN_USD` keeps 40% for the audit: planning, writing and repairs stop at 60% of it
+unless `AUTHOR_AUDIT=off`.

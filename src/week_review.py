@@ -237,9 +237,13 @@ def review_week(
         elif audit.get("status") == "off":
             flags.append(Flag("info", "Fact check is turned off: nobody has checked this week's "
                                       "facts."))  # fmt: skip
+        backups = sorted(set(audit.get("read_by") or []) - {audit.get("auditor")})
+        if backups:
+            flags.append(Flag("info", f"Fact check was done by a backup model ({', '.join(backups)}) "
+                                      "because the usual one did not answer."))  # fmt: skip
         if audit.get("held"):
             flags.append(Flag("warn", "Fact check: this week is held. A statement in it is still "
-                                      "false, so the family cannot see it until you release it."))  # fmt: skip
+                                      "wrong, so the family cannot see it until you release it."))  # fmt: skip
 
     # Worst first, and a hold or a false fact before anything else.
     flags.sort(key=lambda f: (f.level != "warn", not f.message.startswith("Fact check"),

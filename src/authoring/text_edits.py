@@ -54,6 +54,21 @@ def quote_key(quote: str) -> str:
     return normalise(quote).strip(" .\"'")
 
 
+_ABBREV = re.compile(r"\b(?:Mr|Mrs|Ms|Dr|St|vs|e\.g|i\.e|etc|approx|ca|Fig|No)\.$", re.I)
+_SPLIT = re.compile(r"(?:(?<=[.!?])|(?<=[.!?][\"'”’)\]]))\s+(?=[\"'“‘(\[]?[A-Z0-9{])|\n+")
+
+
+def sentences(text: str) -> list[str]:
+    """Split prose into sentences (a line break also ends one), each with its own text."""
+    out: list[str] = []
+    for part in filter(None, map(str.strip, _SPLIT.split(text or ""))):
+        if out and _ABBREV.search(out[-1]):
+            out[-1] = f"{out[-1]} {part}"
+        else:
+            out.append(part)
+    return out
+
+
 def _stem(word: str) -> str:
     word = word.removesuffix("'s")
     for end in ("ies", "es", "s"):
@@ -119,12 +134,9 @@ def has_quote(text: str, quote: str) -> bool:
     )
 
 
-def places_quoting(doc: dict[str, Any], quote: str, where: str = "") -> list[tuple[str, str]]:
-    """The fields that hold ``quote``. When ``where`` names one of them by its pointer, only
-    that one."""
-    hits = [(p, t) for p, t in text_fields(doc) if has_quote(t, quote)]
-    named = [(p, t) for p, t in hits if re.search(re.escape(p) + r"(?![\w/])", where)]
-    return named or hits
+def places_quoting(doc: dict[str, Any], quote: str) -> list[tuple[str, str]]:
+    """The fields that hold ``quote``."""
+    return [(p, t) for p, t in text_fields(doc) if has_quote(t, quote)]
 
 
 def related_places(

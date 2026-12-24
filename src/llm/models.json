@@ -50,7 +50,7 @@
     },
     "audit": {
       "model": "google/gemini-4-hydrogen",
-      "fallback_model": "anthropic/claude-opus-5.5",
+      "fallback_model": "google/gemini-4-neon,mistralai/mistral-large-4-0",
       "temperature": null,
       "max_tokens": 32000,
       "timeout_s": 300

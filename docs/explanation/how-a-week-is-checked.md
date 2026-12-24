@@ -9,7 +9,7 @@ single sentences; the fifth only flags.
 | Plan shape | `src/authoring/plan.py` | Unknown or hidden kinds, fewer than 2 or more than 3 printed pages a day, missing `story_facts`, `watch_facts`, `responds_by` or `fills`; when the week is written one day at a time, also a standard no day teaches, a page the plan already makes too big, more than one card a day, and a missing style sheet | The plan goes back to the plan model for a rewrite |
 | Gate | `src/authoring/gate.py` | Missing answers, wrong arithmetic and clock answers, matching rows that show their own answer, a page with no title or instructions, a drawing page whose labels have no clue, pages too big by count (reading words and answer lines, ten-frame problems), standards, prep checks, guide callouts, placeholder text | The days with problems go back for a rewrite, or the whole week (see below) |
 | Page check | `src/authoring/page_check.py` | A sheet that runs past one Letter page or printed with no day bar or name line (measured in headless Chromium); sheets under 35% full are warnings | The days with overflow or missing heads go back for a rewrite, or the whole week (see below); how full each sheet is goes on the run record |
-| Fact audit | `src/authoring/audit.py` | Statements that are false, misleading for the child's age, or contradict another part of the week; wrong answers in a key. A strong model that did not write the week reads all of its text | False statements, and others it is sure of, go back to the writer sentence by sentence; a week with a false statement left is held for an admin (see below). Doubts are warnings |
+| Fact audit | `src/authoring/audit.py`, `audit_findings.py` | Statements that are false, misleading for the child's age, or contradict another part of the week; wrong answers in a key; readings that give away an answer the child should work out. A strong model that did not write the week reads all of its text | Wrong statements go back to the writer sentence by sentence; a week with one left can be held for an admin (see below). Doubts are warnings |
 | Page review | `src/authoring/review.py` | From pictures of the sheets: labels that point at nothing, pictures that contradict the words, nowhere to write | Flags on the run record's warnings, which the admin review screen lists; the week is saved as written |
 
 ## Switches
@@ -17,13 +17,14 @@ single sentences; the fifth only flags.
 | Setting | Values | Default |
 |---|---|---|
 | `AUTHOR_PAGE_CHECK` | `auto` (runs when Playwright and Chromium are installed, records `unavailable` otherwise), `off` | `auto` |
-| `AUTHOR_AUDIT` | `repair` (find and fix), `flag` (find only; a false statement still holds the week), `off` | `repair` |
+| `AUTHOR_AUDIT` | `repair` (find and fix), `flag` (find only; a wrong statement can still hold the week), `off` | `repair` |
 | `AUTHOR_REVIEW` | `flag` (page pictures), `off`. The old value `facts` now means `off`: the audit reads the facts | `flag` |
 | `AUTHOR_REPAIR_SCOPE` | `day` (repair only the days with problems when it can), `week` (always repair the whole week) | `day` |
 | `AUTHOR_PIPELINE` | `week` (one call writes the whole week), `days` (each day is written by its own call, side by side) | `week` |
 | `AUTHOR_DAY_WORKERS` | how many calls of a `days` week run at once | `6` |
 | `LLM_MODEL_PLAN` | any OpenRouter model id; plans the week in both pipelines (`LLM_MODEL_AUTHOR` and `--model` do not) | `openai/gpt-6.2-sol` (`src/llm/models.json`); after its retries run out on a rate limit, timeout, connection or server error, `z-ai/glm-5.3`. A refused request (4xx) does not fall back |
-| `LLM_MODEL_AUDIT` | any OpenRouter model id with a zero-retention endpoint, which the hosted app requires | `google/gemini-4-hydrogen` (`src/llm/models.json`); after its retries run out, `anthropic/claude-opus-5.5` |
+| `LLM_MODEL_AUDIT` | any OpenRouter model id with a zero-retention endpoint, which the hosted app requires | `google/gemini-4-hydrogen` (`src/llm/models.json`) |
+| `LLM_FALLBACK_MODEL_AUDIT` | backup auditors, comma-separated, tried in order when the one before fails for any reason but the spending cap; empty for none | `google/gemini-4-neon`, then `mistralai/mistral-large-4-0` |
 | `LLM_MODEL_REVIEW` | any OpenRouter model id that reads images | `anthropic/claude-haiku-5.5` (`src/llm/models.json`) |
 
 The page check and the page pictures need Playwright with Chromium on the machine that writes
@@ -117,43 +118,70 @@ cached input heavily would gain from writing one day first and the rest after it
 
 A false fact reaching a child is the worst thing a week can do, and no rule in the gate can see
 one. The writer can't be asked to check itself: it wrote the sentence because it believed it. So a
-different, strong model reads the whole week once it is otherwise finished, with the week's text
-and the grade and nothing else about the child. In trials on weeks with planted errors it found
-all of them, and it raised no alarm on clean weeks from the current writer. It replaced a small
-model's fact review, which only flagged.
+different, strong model reads the whole week once it is otherwise finished. It gets the week's
+text and the grade. The child's first name is taken out first, because a fact-checker has no use
+for it.
 
-A finding goes back to the writer when it says something is false, or when the auditor is sure
-that something misleads or contradicts. The writer changes sentences, not pages: rewriting a page
-to fix one fact would put every other checked sentence on it at risk. A wrong fact in a reading
-usually comes back in a question, an answer key and the guide, so the writer is also shown the
-other places that seem to say the same thing. It may keep a sentence it believes is right, and its
-reason is recorded.
+The auditor was chosen by trial, on weeks with planted errors and on clean ones. It found every
+planted error and raised no alarm on clean weeks. It isn't perfect: on one week it read past a
+real error and caught it only on the second read. The audit makes a false fact much less likely to
+reach a child; it doesn't rule one out. Its backups are there for the day it fails: the
+first is the better reader, and the second runs at another provider, so one outage can't take out
+all three. An answer that claims to have found no facts to check, or that lists more than 30
+errors, is a model that didn't do the job, and the next one is asked.
+
+### What goes back to the writer
+
+Everything the auditor calls false goes back, however unsure it is. So does anything misleading or
+contradictory unless its confidence is low: in the trials, real errors were often called
+"misleading" with medium confidence.
+
+The writer changes sentences, not pages. Rewriting a page to fix one fact would put every other
+checked sentence on it at risk. A wrong fact in a reading usually comes back in a question, an
+answer key and the guide, so the writer is also shown the other places that seem to say the same
+thing. It may keep a sentence it believes is right, and its reason is recorded.
 
 Then the week is checked as if it were new: the gate, the page check, and the auditor again, for
 at most two rounds. A sentence that no longer fits its page gets the one-day repair described
-above; if that fails too, the change is dropped. A finding counts as fixed only when its text
-changed and the next audit didn't raise it. A contradiction can also be settled by changing its
-other side.
+above; if that fails too, the changes on that day are dropped and the others stay.
+
+### Why "fixed" is decided by the text
+
+An auditor that finds an error once can miss it the next time, so its silence is not proof. A
+finding counts as fixed only when every sentence that held the wrong words reads differently, in
+every place, and the next audit didn't raise it. Changing the sentence beside it doesn't count.
+Short answers such as "7" are the exception, since the same answer can be right on the next page:
+those have to change where the auditor pointed. A guide note that names a wrong idea so the parent
+can watch for it may stay. A contradiction can also be settled by changing its other side.
+
+A fix is a new sentence nobody has checked. If no auditor can read the changed week, the fix is
+undone and the week goes back to the text that was last audited, with its findings still open.
 
 ### Why a week can be held
 
-When a false statement is still open at the end, the auditor and the writer disagree, or the money
+When something false is still open at the end, the auditor and the writer disagree, or the money
 or the model ran out first. A person should decide, and the family shouldn't get the week in the
-meantime. So the week is saved but held: its plan stays at the authoring step with the attention
-flag up, the parent's card says someone is taking a closer look, and the week is missing from
-their past weeks. The loop console shows an admin the statement, why it is false and what the
-writer said, and the admin can release the week as it is.
+meantime. The same goes for something on the child's own pages that the auditor is sure is
+misleading. The one exception is a false finding the auditor had little confidence in and the
+writer rejected with a reason: that is only a warning.
 
-An audit that can't run at all is different. Nothing is known to be wrong, and an outage at a
-model provider shouldn't leave every family without a week. That week goes out, and its review in
-the console opens with a warning that nobody checked its facts.
+A held week is saved, but its plan stays at the authoring step with the attention flag up, the
+parent's card says someone is taking a closer look, and the week is missing from their past weeks.
+The loop console shows an admin the statement, why it is wrong and what the writer said. The admin
+releases that week by name, after a confirmation, or dismisses it once a newer week has replaced
+it.
 
-The audit counts toward the run's spending cap like any other call. A run that reaches the cap
-still saves its week: without an audit it goes out with that warning, and with a false statement
-found but not settled it is held.
+A week no auditor could read is different. Nothing is known to be wrong, and an outage at a model
+provider shouldn't leave every family without a week. That week goes out, but the console marks
+it "facts not checked" on the child's card and in the list of weeks, and the worker logs a warning.
 
-The run record keeps all of it under `audit`: each finding with its outcome and the text before
-and after, the rounds, the cost and the time.
+The audit counts toward the run's spending cap like any other call. Two fifths of the cap is kept
+for it, because a week that needed many repairs is the last one that should skip its fact check.
+A run that reaches the cap during the audit still saves its week, under the rules above.
+
+The run record keeps all of it under `audit`: which model read the week, each finding with its
+outcome and the text before and after, the edits that were refused or undone, the rounds, the cost
+and the time.
 
 ## Trying a lower author temperature
 

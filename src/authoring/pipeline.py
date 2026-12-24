@@ -27,7 +27,7 @@ from llm.ledger import RunBudget, UsageContext
 from llm.structured import generate_structured, parse_structured, structured_request
 from weekdoc import WeekDoc
 
-from .audit import AuditStage, audit_mode
+from .audit import RESERVE_SHARE, AuditStage, audit_mode
 from .context import ModelStudentContext, Tenant
 from .day_repair import repair_week, write_week
 from .ladder import CannotProceed, FactRepair, Ladder, day_workers, pipeline_mode
@@ -247,7 +247,8 @@ def author_week(
     ``page_check`` ("auto" or "off", default from AUTHOR_PAGE_CHECK) controls the
     render-and-measure check; ``page_measurer`` replaces Chromium (tests). ``audit`` ("repair",
     "flag" or "off", default from AUTHOR_AUDIT) controls the fact audit (``audit.py``); a week
-    with a false statement left is saved with the status "held". ``review`` ("flag" or "off",
+    with a wrong statement left (``audit_findings.holds_week``) is saved with the status "held";
+    part of the spending cap is kept for the audit. ``review`` ("flag" or "off",
     default from AUTHOR_REVIEW) controls the review of the printed pages, whose findings are
     warnings only; ``review_screenshotter`` replaces Chromium's page pictures.
     ``repair_scope`` ("day" or "week", default from AUTHOR_REPAIR_SCOPE) says whether a rejected
@@ -309,6 +310,9 @@ def author_week(
         if max_cost_usd is not None
         else float(os.environ.get("AUTHOR_MAX_RUN_USD") or DEFAULT_MAX_RUN_USD)
     )
+    audit_as = audit_mode(audit)
+    if audit_as != "off" and budget.limit_usd:  # a much-repaired week must still get its audit
+        budget.reserved_usd = budget.limit_usd * RESERVE_SHARE
     usage = UsageContext(family_id=tenant.family_id, student_id=student_id, budget=budget)
 
     def run_step(name, messages, model_cls, check, write=None, task="author", rungs=None):
@@ -489,13 +493,15 @@ def author_week(
             return None
 
     stage = AuditStage(
-        audit_mode(audit),
+        audit_as,
         grade="kindergarten" if student.grade == 0 else f"grade {student.grade_label}",
         client=client,
         usage=usage,
         find_problems=week_problems,
         repair_structure=repair_structure,
+        first_name=student.first_name,
     )
+    budget.reserved_usd = 0.0
     start, t0 = len(budget.calls), time.monotonic()
     week = stage.run(week)
     step = _step_from_budget("audit", budget, start, time.monotonic() - t0)

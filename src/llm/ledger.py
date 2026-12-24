@@ -30,6 +30,7 @@ class RunBudget:
 
     def __init__(self, limit_usd: float | None = None) -> None:
         self.limit_usd = limit_usd
+        self.reserved_usd = 0.0  # held back for a later step; that step sets it to 0
         self.spent_usd = 0.0
         self.calls: list[dict] = []
         self._lock = threading.Lock()
@@ -37,9 +38,10 @@ class RunBudget:
     def check(self, model: str | None = None) -> None:
         with self._lock:
             spent = self.spent_usd
-        if self.limit_usd is not None and spent >= self.limit_usd:
+        if self.limit_usd is not None and spent >= self.limit_usd - self.reserved_usd:
+            kept = f", ${self.reserved_usd:.2f} of it set aside" if self.reserved_usd else ""
             raise CostCapExceeded(
-                f"run budget reached (${spent:.4f} of ${self.limit_usd:.2f})",
+                f"run budget reached (${spent:.4f} of ${self.limit_usd:.2f}{kept})",
                 family_id=None,
                 spent=spent,
                 cap=self.limit_usd,

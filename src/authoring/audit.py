@@ -1,60 +1,66 @@
-"""Fact audit of a finished week: one strong model reads it, and false statements go back.
+"""Fact audit of a finished week: a strong model reads it, and wrong statements go back.
 
 The gate proves a week is complete and fits on paper. It cannot tell that a footprint is a trace
-fossil. Here a model that did not write the week (the ``audit`` task) reads its text once it has
-passed the gate and the page check, and lists what is false, misleading or inconsistent. It gets
-the week's text and the grade, nothing else.
+fossil. Here a model that did not write the week (the ``audit`` task) reads all of its text once
+it has passed the gate and the page check, and lists what is false, misleading or inconsistent.
+It gets the week's text and the grade. The child's first name is replaced by
+``{{student_name}}`` first, and the record keeps it that way.
 
 ``AUTHOR_AUDIT``: "repair" (default), "flag" (list only) or "off". In "repair":
 
-1. Findings that are ``false`` at any confidence, or ``misleading`` or ``inconsistent`` with high
-   confidence, go to the writer with every other place that seems to say the same thing. It
-   returns replacement text for exact fields, or keeps a statement and says why.
+1. What is false, or misleading or inconsistent with at least medium confidence, goes to the
+   writer with every other place that seems to say the same thing. It returns replacement text
+   for exact fields, or keeps a statement with a reason.
 2. The changed week must pass the gate and the page check. A day an edit broke gets the day-scoped
-   repair; when that fails too, the round's changes are dropped.
-3. The auditor reads the changed week again. At most ``MAX_ROUNDS`` rounds of fixes.
+   repair; when that fails too, the changes on that day are dropped.
+3. The auditor reads the changed week again. When it can't, the changes are undone: text nobody
+   audited after a fix never goes out. At most ``MAX_ROUNDS`` rounds of fixes.
 
-A finding is ``fixed`` only when its text changed and the next audit did not raise it again.
-Everything else stays open. A week with an open ``false`` finding is ``held``: it is saved, but
-not handed to the family until an admin releases it (``job_handlers_real``, ``loop_admin``).
+A finding is ``fixed`` only when every sentence that held its words has changed and the next
+audit did not raise it again (``audit_findings.py``). Everything else stays open.
+``audit_findings.holds_week`` says which open findings hold the week: it is saved, but not handed
+to the family until an admin releases it (``job_handlers_real``, ``loop_admin``).
 
-Nothing here can lose a week: every failure ends the audit and leaves the last good week.
+When the auditor fails for any reason but the spending cap, the task's backup models are tried in
+turn. Only when all fail is the week "not_audited". Nothing here can lose a week.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import os
+import re
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Iterator, Literal
 
 from pydantic import BaseModel, Field
 
 from llm import LLMClient
-from llm.errors import CostCapExceeded, LLMError
+from llm.errors import CostCapExceeded, LLMError, StructuredOutputError
 from llm.ledger import UsageContext
-from llm.structured import generate_structured, parse_structured, structured_request
-from weekdoc import WeekDoc
-
-from .gate import Problem, describe
-from .text_edits import (
-    apply_edits,
-    has_quote,
-    label,
-    places_quoting,
-    quote_key,
-    related_places,
-    text_fields,
+from llm.structured import (
+    full_repair_messages,
+    parse_structured,
+    response_format_for,
+    structured_request,
 )
+from weekdoc import WeekDoc
+from weekdoc.models import STUDENT_NAME_TOKEN
+
+from . import audit_findings as af
+from .gate import Problem, describe
+from .text_edits import apply_edits, label, related_places, text_fields
 
 logger = logging.getLogger(__name__)
 
 AUDIT_TASK_NAME = "audit"
 AUDIT_MODES = ("repair", "flag", "off")
 MAX_ROUNDS = 2  # rounds of fixes; each is followed by one more audit
-FIX_MAX_TOKENS = 32000  # hidden reasoning counts towards it
+RESERVE_SHARE = 0.4  # of the run's spending cap, kept from the writing for the audit
 MAX_PLACE_CHARS = 4000
+MAX_FINDINGS = 30  # more is a model listing true statements, not a bad week
 
 SYSTEM = (
     "You are a meticulous fact-checker for children's educational material. You did not write "
@@ -65,10 +71,11 @@ SYSTEM = (
 TASK = """Below is all the reader-facing text of a printable homeschool week for a {grade} child: worksheets, answer keys, prep checks and the parent's teacher guide. List every statement that is:
 - "false": wrong about the real world, a wrong arithmetic answer, or an answer key that is wrong for its question;
 - "misleading": would leave a child of this age with a wrong idea, beyond the ordinary simplification a good published children's book would use;
-- "inconsistent": contradicts another part of the same week (numbers, names, sequence).
+- "inconsistent": contradicts another part of the same week (numbers, names, sequence);
+- "gives_away": a reading passage that states outright the answer to a question asking the child to infer, predict or explain it. A question that only asks the child to find or recall a detail is fine.
 Rules: made-up characters, prices and story events are not errors. A fair simplification is not an error. Wrong ideas that the text itself presents as wrong are not errors. Recompute every sum. Report the same error once and give the number of places it appears. Don't pad the list; an empty list is a good answer.
 Also count the distinct real-world factual claims the week teaches (rough integer), as "claims".
-Reply with only JSON: {{"claims": int, "findings": [{{"type": "false|misleading|inconsistent", "quote": exact words, "where": short location, "places": int, "why": what is true and how you know, "confidence": "high|medium|low", "audience": "child|parent"}}]}}
+Reply with only JSON: {{"claims": int, "findings": [{{"type": "false|misleading|inconsistent|gives_away", "quote": exact words, "where": short location, "places": int, "why": what is true and how you know, "confidence": "high|medium|low", "audience": "child|parent"}}]}}
 
 {text}"""
 
@@ -87,8 +94,8 @@ RULES
 - The fact-checker can be wrong. If a statement is true as written, keep it: put it in "kept" with your reason and make no edit for it."""
 
 
-class Finding(BaseModel):
-    type: Literal["false", "misleading", "inconsistent"]
+class Reported(BaseModel):
+    type: Literal["false", "misleading", "inconsistent", "gives_away"]
     quote: str = Field(min_length=1)
     where: str = ""
     places: int = 1
@@ -99,7 +106,7 @@ class Finding(BaseModel):
 
 class AuditReply(BaseModel):
     claims: int = 0
-    findings: list[Finding]
+    findings: list[Reported]
 
 
 class Edit(BaseModel):
@@ -119,6 +126,13 @@ class FixReply(BaseModel):
     kept: list[Kept] = Field(default_factory=list)
 
 
+def auditors(client: LLMClient) -> list[str]:
+    """The ``audit`` task's model, then its backups (``fallback_model``, comma-separated)."""
+    cfg = client.config(AUDIT_TASK_NAME)
+    names = [cfg.model, *(cfg.fallback_model or "").split(",")]
+    return list(dict.fromkeys(n.strip() for n in names if n.strip()))
+
+
 def audit_mode(value: str | None) -> str:
     """``value``, else AUTHOR_AUDIT, as one of AUDIT_MODES; anything else is "repair"."""
     mode = (value or os.environ.get("AUTHOR_AUDIT") or "repair").strip().lower()
@@ -128,12 +142,12 @@ def audit_mode(value: str | None) -> str:
 # ── what the auditor reads ──
 
 _NOT_READ = {
-    "id", "kind", "standards", "standard_id", "schema_version", "claims", "tone", "type",
+    "id", "kind", "standards", "standard_id", "schema_version", "claims", "tone",
     "week_of", "day_id", "worksheet_id", "style",
 }  # fmt: skip
 
 
-def reader_text(week: WeekDoc) -> str:
+def reader_text(doc: dict[str, Any]) -> str:
     """Every word and number of the week, one line per field, each after its JSON pointer."""
 
     def walk(o: Any, path: str) -> Iterator[str]:
@@ -147,27 +161,46 @@ def reader_text(week: WeekDoc) -> str:
         elif isinstance(o, (str, int, float)) and not isinstance(o, bool) and str(o).strip():
             yield f"{path}: {o}"
 
-    return "\n".join(walk(week.model_dump(mode="json"), ""))
+    return "\n".join(walk(doc, ""))
 
 
-def _needs_fix(f: Finding) -> bool:
-    return f.type == "false" or f.confidence == "high"
+@dataclass(frozen=True)
+class NameMask:
+    """The child's first name out of a text and back in. A name that is also a word ("Rose",
+    "Will") is masked wherever it is written with its capital."""
+
+    name: str = ""
+
+    def hide(self, value: Any) -> Any:
+        if isinstance(value, dict):
+            return {k: self.hide(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [self.hide(v) for v in value]
+        if not isinstance(value, str) or not self.name:
+            return value
+        forms = {r"\s+".join(map(re.escape, n.split())) for n in (self.name, self.name.upper())}
+        return re.sub(rf"(?<!\w)(?:{'|'.join(sorted(forms))})(?!\w)", STUDENT_NAME_TOKEN, value)
+
+    def show(self, text: str) -> str:
+        return text.replace(STUDENT_NAME_TOKEN, self.name) if self.name else text
 
 
-def _same(old: dict[str, Any], quote: str, at: list[str]) -> bool:
-    """Whether a finding of an earlier audit is this one: the same words (or a sentence and a
-    part of it) in the same place."""
-    a, b = quote_key(old["quote"]), quote_key(quote)
-    short, long = sorted((a, b), key=len)
-    if not short or not (a == b or (len(short.split()) >= 4 and short in long)):
-        return False
-    return not old["at"] or not at or bool(set(old["at"]) & set(at))
+def _day_of(week: WeekDoc, pointer: str) -> int | None:
+    """The index of the day a field is on: its pages, its guide day or a prep check of it."""
+    m = re.match(r"/(days|teacher_guide/days|prep_checks)/(\d+)", pointer)
+    if not m:
+        return None
+    i = int(m.group(2))
+    if m.group(1) == "days":
+        return i
+    name = (week.prep_checks if m.group(1) == "prep_checks" else week.teacher_guide.days)[i].day
+    return next((k for k, d in enumerate(week.days) if d.day == name), None)
 
 
 def _plain_error(exc: BaseException) -> str:
     if isinstance(exc, CostCapExceeded):
         return "the spending limit was reached"
-    return "the model did not give a usable answer"
+    return "no checking model gave a usable answer"
 
 
 @dataclass
@@ -180,25 +213,28 @@ class AuditStage:
     usage: UsageContext
     find_problems: Callable[[WeekDoc], list[Problem]]
     repair_structure: Callable[[WeekDoc], WeekDoc | None]
-    # Each finding: what the auditor said, ``at`` (the fields that hold the words), ``needs_fix``,
-    # ``outcome`` ("open", "fixed", "kept", "not_fixed", "unconfirmed" when changed but not
-    # audited again, or "warning" for one that needs no fix), a note on it, and its changes.
-    findings: list[dict[str, Any]] = field(default_factory=list)
+    first_name: str = ""  # masked before any text goes to the auditor or on the record
+    findings: list[af.Finding] = field(default_factory=list)  # see audit_findings.py
     errors: list[str] = field(default_factory=list)
     audits: int = 0  # audits that gave an answer
+    read_by: list[str] = field(default_factory=list)  # the model that answered each of them
     rounds: int = 0  # rounds of fixes asked for
     claims: int = 0
     stopped: str = ""  # why it could not finish, in plain words
+    refused_edits: list[dict[str, Any]] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.mask = NameMask(self.first_name.strip())
 
     # ── results ──
 
     @property
-    def open(self) -> list[dict[str, Any]]:
-        return [f for f in self.findings if f["needs_fix"] and f["outcome"] != "fixed"]
+    def open(self) -> list[af.Finding]:
+        return [f for f in self.findings if af.is_open(f)]
 
     @property
     def held(self) -> bool:
-        return any(f["type"] == "false" for f in self.open)
+        return any(map(af.holds_week, self.findings))
 
     @property
     def status(self) -> str:
@@ -214,9 +250,12 @@ class AuditStage:
             "status": self.status,
             "held": self.held,
             "audits": self.audits,
+            "auditor": self.client.config(AUDIT_TASK_NAME).model,
+            "read_by": self.read_by,
             "rounds": self.rounds,
             "claims": self.claims,
-            "findings": self.findings,
+            "findings": [{**f, "holds_week": af.holds_week(f)} for f in self.findings],
+            "refused_edits": self.refused_edits,
             "stopped": self.stopped,
             "errors": self.errors,
         }
@@ -232,17 +271,17 @@ class AuditStage:
             "false": "That is false",
             "misleading": "That could mislead a child",
             "inconsistent": "That does not match the rest of the week",
+            "gives_away": "That gives away the answer to a question",
         }
         fate = {
             "open": "It was not fixed.",
             "kept": "The writer kept it:",
             "not_fixed": "It was not fixed:",
-            "unconfirmed": "The writer changed it, but the change was not checked again:",
-            "warning": "The checker was not sure enough to have it changed.",
+            "warning": "It was left as it is.",
         }
         rows = sorted(
-            self.open + [f for f in self.findings if not f["needs_fix"]],
-            key=lambda f: (not f["needs_fix"], f["type"] != "false"),
+            [f for f in self.findings if f["outcome"] != "fixed"],
+            key=lambda f: (not af.holds_week(f), not f["needs_fix"], af.TYPES.index(f["type"])),
         )
         return [
             f"Fact check: {f['label']}: “{f['quote']}” {is_a[f['type']]}. {f['why']} "
@@ -256,7 +295,7 @@ class AuditStage:
         """Audit ``week`` and, in "repair" mode, have it fixed. Never raises."""
         if self.mode == "off":
             return week
-        self._week = week  # the last week that passes the checks
+        self._week = week  # the last week that was audited (or, before that, as written)
         try:
             self._run()
         except Exception as exc:  # an audit fault must never lose a written week
@@ -267,12 +306,12 @@ class AuditStage:
             for f in self.open:
                 if f["outcome"] == "open":
                     f["outcome"] = "not_fixed"
-                if f["outcome"] == "unconfirmed" or not f["note"]:
+                if not f["note"]:
                     f["note"] = f"{self.stopped[0].upper()}{self.stopped[1:]}."
         return self._week
 
     def _run(self) -> None:
-        self._audit()
+        self._audit(self._week, set())
         if self.mode == "flag":
             for f in self.open:
                 f["note"] = "Repairs are turned off."
@@ -282,170 +321,203 @@ class AuditStage:
             if not todo:
                 return
             self.rounds += 1
-            if self._fix(todo):
-                self._audit()
+            before = copy.deepcopy(self.findings)
+            changed = self._fix(todo)
+            if changed is None:
+                continue
+            try:
+                self._audit(changed, {id(f) for f in todo if f["outcome"] == "changed"})
+            except Exception as exc:
+                self._undo(before, _plain_error(exc))
+                raise
+            self._week = changed
 
-    def _audit(self) -> None:
-        """One audit of the current week, merged into the findings."""
-        messages = [
-            {"role": "system", "content": SYSTEM},
-            {
-                "role": "user",
-                "content": TASK.format(grade=self.grade, text=reader_text(self._week)),
-            },
-        ]
-        reply = generate_structured(
-            AUDIT_TASK_NAME,
-            messages,
-            AuditReply,
-            client=self.client,
-            max_repairs=1,
-            usage=self.usage,
-            rungs=("audit", "audit-retry"),
-        ).parsed
+    def _undo(self, before: list[af.Finding], why: str) -> None:
+        """Nobody could audit the last changes: the week stays as last audited, and the changes
+        are only recorded."""
+        for f, old in zip(self.findings, before, strict=True):
+            tried = f["changes"][len(old["changes"]) :]
+            if f["outcome"] == "changed":
+                f["outcome"] = "not_fixed"
+                f["note"] = f"The fix was undone, because {why} and it could not be checked."
+            f["changes"] = old["changes"]
+            if tried:
+                f["undone"] = tried
+
+    def _ask(self, model: str, messages: list[dict[str, Any]]) -> AuditReply:
+        """One model's answer; an unusable one is asked for once more."""
+        fmt = response_format_for(AUDIT_TASK_NAME, AuditReply, self.client, model=model)
+        msgs, why, text = messages, "", ""
+        for rung in ("audit", "audit-retry"):
+            comp = self.client.complete(
+                AUDIT_TASK_NAME,
+                msgs,
+                model=model,
+                response_format=fmt,
+                usage=replace(self.usage, rung=rung),
+            )
+            text = comp.text
+            reply, error = parse_structured(text, AuditReply)
+            if reply is not None and len(reply.findings) > MAX_FINDINGS:
+                why = f"{len(reply.findings)} findings is more than any real week has"
+                break  # it lists what is right too, and would again
+            if reply is not None and reply.claims > 0:
+                return reply
+            why = error or "claims is 0, but every week teaches real-world facts: read all of it"
+            msgs = full_repair_messages(messages, text, why, comp.finish_reason == "length")
+        raise StructuredOutputError(f"{model}: {why}", raw=text, errors=[why], model=model)
+
+    def _read(self, messages: list[dict[str, Any]]) -> AuditReply:
+        """The auditor's answer, or the first backup's that gives one. A backup is tried when the
+        model before it fails for any reason but the spending cap."""
+        last: Exception | None = None
+        for model in auditors(self.client):
+            try:
+                reply = self._ask(model, messages)
+            except CostCapExceeded:
+                raise
+            except Exception as exc:
+                self.errors.append(f"{model}: {type(exc).__name__}: {exc}")
+                last = exc
+                continue
+            self.read_by.append(model)
+            return reply
+        assert last is not None
+        raise last
+
+    def _audit(self, week: WeekDoc, edited: set[int]) -> None:
+        """One audit of ``week``, joined into the findings."""
+        doc = self.mask.hide(week.model_dump(mode="json"))
+        reply = self._read(
+            [
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": TASK.format(grade=self.grade, text=reader_text(doc))},
+            ]
+        )
         self.audits += 1
         self.claims = reply.claims
-        doc = self._week.model_dump(mode="json")
-        earlier, raised = list(self.findings), []
-        for f in reply.findings:
-            at = [p for p, _ in places_quoting(doc, f.quote, f.where)]
-            now = {
-                **f.model_dump(),
-                "at": at,
-                "label": label(doc, at[0]) if at else f.where or "somewhere in the week",
-                "needs_fix": _needs_fix(f),
-            }
-            old = next((o for o in earlier if _same(o, f.quote, at)), None)
-            if old is None:
-                outcome = "open" if now["needs_fix"] else "warning"
-                old = {**now, "audit": self.audits, "outcome": outcome, "note": "", "changes": []}
-                self.findings.append(old)
-            else:
-                # The words as they stand now; a later, milder verdict never lowers the first.
-                sure = "false" if "false" in (old["type"], now["type"]) else now["type"]
-                old.update(now, type=sure, needs_fix=old["needs_fix"] or now["needs_fix"])
-                if old["needs_fix"] and old["outcome"] != "kept":
-                    old["outcome"], old["note"] = "open", ""
-            raised.append(id(old))
         fields = dict(text_fields(doc))
-        for f in earlier:
-            if id(f) in raised or not f["needs_fix"] or f["outcome"] == "fixed":
-                continue
-            moved = {c["where"] for c in f["changes"] if c["round"] == self.rounds}
-            if f["at"]:
-                done = any(
-                    p in moved or not has_quote(fields.get(p, ""), f["quote"]) for p in f["at"]
-                )
-            else:
-                done = bool(moved)
-            if done:
-                f["outcome"], f["note"] = "fixed", ""
-            elif f["type"] == "inconsistent":  # changing the other side settles it too
-                f["note"] = f["note"] if f["outcome"] == "kept" else ""
-                f["outcome"] = "fixed"
-            elif f["outcome"] == "unconfirmed":
-                f["outcome"], f["note"] = "not_fixed", "The writer changed other places only."
-        # A doubt about words that are gone is no longer worth a look.
-        self.findings = [
-            f
-            for f in self.findings
-            if f["needs_fix"] or id(f) in raised or places_quoting(doc, f["quote"])
+        reports = [
+            af.report_from(doc, fields, {**f.model_dump(), "audit": self.audits})
+            for f in reply.findings
         ]
+        self.findings = af.merge(self.findings, reports, doc, fields, edited)
 
-    def _fix(self, todo: list[dict[str, Any]]) -> bool:
-        """One round of fixes. True when the week changed and still passes the checks."""
+    def _fix(self, todo: list[af.Finding]) -> WeekDoc | None:
+        """One round of fixes: the changed week when it still passes the checks, else None."""
         msgs, fmt = structured_request(
             "author",
-            [{"role": "user", "content": fix_prompt(self._week, todo, self.grade)}],
+            [{"role": "user", "content": self._fix_prompt(todo)}],
             FixReply,
             self.client,
         )
-        limit = self.client.config("author").max_tokens
         comp = self.client.complete(
             "repair",
             msgs,
-            config_task="author",  # the week's writer
+            config_task="author",  # the week's writer, with its own limits
             response_format=fmt,
             usage=replace(self.usage, rung="audit-fix"),
-            max_tokens=min(limit or FIX_MAX_TOKENS, FIX_MAX_TOKENS),
         )
         reply, why = parse_structured(comp.text, FixReply)
         if reply is None:
             self.errors.append(f"audit-fix: {why}")
             for f in todo:
                 f["outcome"], f["note"] = "not_fixed", "The writer's answer could not be read."
-            return False
+            return None
 
-        changed, applied = apply_edits(self._week, reply.edits)
-        doc = self._week.model_dump(mode="json")
-        kept = {k.finding: k.reason for k in reply.kept}
+        known = range(1, len(todo) + 1)
+        usable = [e for e in reply.edits if e.finding in known]
+        changed, applied = apply_edits(self._week, usable)
+        strays = [
+            {"finding": e.finding, "where": e.where, "before": e.old, "after": e.new,
+             "why": "there is no finding with that number"}
+            for e in reply.edits if e.finding not in known
+        ]  # fmt: skip
+        self.refused_edits += [
+            self.mask.hide({"round": self.rounds, **e}) for e in applied.refused + strays
+        ]
+        kept = {k.finding: self.mask.hide(k.reason) for k in reply.kept}
         done = {e["finding"] for e in applied.done}
         for n, f in enumerate(todo, 1):
-            refused = next((e["why"] for e in applied.refused if e["finding"] == n), None)
+            bad = next((e["why"] for e in applied.refused if e["finding"] == n), None)
             if n in done:
-                f["outcome"], f["note"] = "not_fixed", "The change broke a page and was dropped."
+                f["outcome"], f["note"] = "not_fixed", "The change was dropped: it broke a page."
             elif n in kept:
                 f["outcome"], f["note"] = "kept", kept[n]
-            elif refused:
-                f["outcome"], f["note"] = "not_fixed", f"The change could not be used ({refused})."
+            elif bad:
+                f["outcome"], f["note"] = "not_fixed", f"The change could not be used ({bad})."
             else:
                 f["outcome"], f["note"] = "not_fixed", "The writer sent no change for it."
         if not applied.done:
-            return False
+            return None
 
         problems = self.find_problems(changed)
         if problems:
-            self.errors.append(f"audit-fix broke a page: {describe(problems)}")
+            broke = describe(problems)[:300]
+            self.errors.append(f"audit-fix broke a page: {broke}")
+            for n in done:
+                todo[n - 1]["note"] = f"The change was dropped: it broke a page ({broke})."
             fixed = self.repair_structure(changed)
-            if fixed is None:
-                return False
+            if fixed is None:  # keep the changes on the days that are still whole
+                days = {p.scope for p in problems}
+                if None in days:
+                    return None
+                whole = [e for e in usable if _day_of(self._week, e.where) not in days]
+                fixed, applied = apply_edits(self._week, whole)
+                done = {e["finding"] for e in applied.done}
+                if not done or self.find_problems(fixed):
+                    return None
             changed = fixed
-        self._week = changed
+        doc = self.mask.hide(self._week.model_dump(mode="json"))
         for n, f in enumerate(todo, 1):
             if n in done:
-                f["outcome"], f["note"] = "unconfirmed", ""
-            f["changes"] += [
+                f["outcome"], f["note"] = "changed", ""
+            f["changes"] = f["changes"] + [
                 {
                     "round": self.rounds,
                     "where": e["where"],
                     "label": label(doc, e["where"]),
-                    "before": e["before"],
-                    "after": e["after"],
+                    "before": self.mask.hide(e["before"]),
+                    "after": self.mask.hide(e["after"]),
                 }
                 for e in applied.done
                 if e["finding"] == n
             ]
-        return True
+        return changed
 
+    def _fix_prompt(self, todo: list[af.Finding]) -> str:
+        """What the writer gets: each finding, where it is, and what else may say the same thing.
+        The writer wrote the week, so it sees the text as it is, with the child's name."""
+        doc = self._week.model_dump(mode="json")
+        fields = dict(text_fields(doc))
+        show = self.mask.show
 
-def fix_prompt(week: WeekDoc, todo: list[dict[str, Any]], grade: str) -> str:
-    """What the writer gets: each finding, where it is, and what else may say the same thing."""
-    doc = week.model_dump(mode="json")
+        def listed(places: list[str]) -> list[str]:
+            return [
+                f"   - {p} ({label(doc, p)}): "
+                f"{json.dumps(fields[p][:MAX_PLACE_CHARS], ensure_ascii=False)}"
+                for p in places
+            ]
 
-    def show(places: list[tuple[str, str]]) -> list[str]:
-        return [
-            f"   - {p} ({label(doc, p)}): {json.dumps(t[:MAX_PLACE_CHARS], ensure_ascii=False)}"
-            for p, t in places
-        ]
-
-    blocks = []
-    for n, f in enumerate(todo, 1):
-        found = places_quoting(doc, f["quote"], f["where"])
-        lines = [
-            f'{n}. {f["type"].upper()}: "{f["quote"]}"',
-            f"   the fact-checker says it is at: {f['where']} (counted {f['places']} place(s))",
-            f"   why: {f['why']}",
-        ]
-        if f["outcome"] == "not_fixed" and f["note"]:
-            lines.append(f"   your last try failed: {f['note']}")
-        if f["changes"]:
-            last = f["changes"][-1]
-            lines.append(f"   your last change did not settle it: {json.dumps(last['after'])}")
-        if found:
-            lines += ["   FOUND IN:", *show(found)]
-        others = related_places(doc, f["quote"], {p for p, _ in found}, about=f["why"])
-        if others:
-            lines += ["   OTHER PLACES:", *show(others)]
-        blocks.append("\n".join(lines))
-    about = " | ".join(str(doc.get(k)) for k in ("title", "narrator", "arc") if doc.get(k))
-    return FIX_TASK.format(grade=grade, about=about[:900], problems="\n\n".join(blocks))
+        blocks = []
+        for n, f in enumerate(todo, 1):
+            quote, why = show(f["quote"]), show(f["why"])
+            lines = [
+                f'{n}. {f["type"].upper()}: "{quote}"',
+                f"   the fact-checker says it is at: {f['where']}",
+                f"   why: {why}",
+            ]
+            if f["outcome"] == "not_fixed" and f["note"]:
+                lines.append(f"   your last try failed: {f['note']}")
+            if f["changes"]:
+                last = json.dumps(show(f["changes"][-1]["after"]), ensure_ascii=False)
+                lines.append(f"   your last change did not settle it: {last}")
+            found = [p for p in f["at"] if p in fields]
+            if found:
+                lines += ["   FOUND IN:", *listed(found)]
+            others = related_places(doc, quote, set(found), about=why)
+            if others:
+                lines += ["   OTHER PLACES:", *listed([p for p, _ in others])]
+            blocks.append("\n".join(lines))
+        about = " | ".join(str(doc.get(k)) for k in ("title", "narrator", "arc") if doc.get(k))
+        return FIX_TASK.format(grade=self.grade, about=about[:900], problems="\n\n".join(blocks))

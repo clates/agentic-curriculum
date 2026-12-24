@@ -11,6 +11,7 @@ States live on ``week_plan.status``. Each transition is a compare-and-set on
 
     awaiting_feedback --feedback_submitted--> outlining --outlines_ready--> awaiting_pick
     awaiting_pick --pick_made--> authoring --authoring_done--> ready --marked_printed--> printed
+    authoring --held_dismissed--> expired (an admin gave up on a held week a newer one replaced)
     awaiting_pick --pick_expired--> expired;  awaiting_pick|expired --outlines_regenerate--> outlining
 """
 
@@ -38,6 +39,7 @@ TRANSITIONS: dict[str, tuple[frozenset[str], str]] = {
     "pick_expired": (frozenset({"awaiting_pick"}), "expired"),
     "authoring_done": (frozenset({"authoring"}), "ready"),
     "marked_printed": (frozenset({"ready"}), "printed"),
+    "held_dismissed": (frozenset({"authoring"}), "expired"),
 }
 FLAG_EVENTS = ("flag_attention", "clear_attention")
 EVENT_TYPES = tuple(TRANSITIONS) + FLAG_EVENTS
