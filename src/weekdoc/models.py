@@ -15,7 +15,14 @@ from __future__ import annotations
 import re
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_serializer,
+    model_validator,
+)
 
 from .kinds import ExtraPicture, computed_answers, item_refs
 
@@ -39,6 +46,18 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class _Pictured(_Strict):
+    """Has an optional ``picture``. An empty one is left out when the week is saved, so a week
+    without pictures still opens in versions of the app from before pictures existed."""
+
+    @model_serializer(mode="wrap")
+    def _no_empty_picture(self, handler: Any) -> dict[str, Any]:
+        out = handler(self)
+        if out.get("picture") is None:
+            out.pop("picture", None)
+        return out
+
+
 class Answer(_Strict):
     """One answer-key entry, addressed by the item it answers (D3)."""
 
@@ -48,7 +67,7 @@ class Answer(_Strict):
     answer: Text
 
 
-class Worksheet(_Strict):
+class Worksheet(_Pictured):
     """One printable page (or block) in a day."""
 
     id: StableId = Field(description="Stable within the packet; item refs and checks hang off it.")
@@ -144,7 +163,7 @@ class TeacherGuide(_Strict):
     summary: GuideSummary | None = None
 
 
-class WeekDoc(_Strict):
+class WeekDoc(_Pictured):
     schema_version: Literal[1] = Field(default=SCHEMA_VERSION)
     title: Text
     packet_title: Text

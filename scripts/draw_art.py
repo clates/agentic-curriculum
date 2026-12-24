@@ -90,6 +90,36 @@ FROG = (
     + P("M59 48C56 38 42 37 39 46C37 52 42 57 49 58Z", GREEN)
     + limb("M51 58L37 63M37 63H29M37 63L31 67M51 58C55 59 59 58 60 55", GREEN, 3)
 )
+# ── a hen and her chick, facing left like the frogs ──
+HEN = (
+    limb("M30 55V65M30 65H23M30 65L34 67", ORANGE, 2)
+    + limb("M46 55V65M46 65H39M46 65L50 67", ORANGE, 2)
+    + P("M14 13C12 8 16 5 18 8C19 3 25 3 25 8C29 5 32 9 28 14Z", RED)
+    + P("M13 23C9 25 9 32 13 33C17 32 17 26 16 23Z", RED)
+    + P("M12 17L4 21L12 24Z", YELLOW)
+    + P(
+        "M12 21C11 14 16 10 21 10C28 10 31 15 31 21C31 28 36 31 43 30C50 29 53 22 55 15"
+        "C58 17 59 20 59 22C62 21 64 23 64 25C67 26 68 29 67 32C68 46 58 58 40 58"
+        "C24 58 15 49 16 37C16 31 13 27 12 21Z",
+        TAN,
+    )
+    + P("M29 40C33 36 41 37 47 38C52 38 55 36 57 34C57 46 50 51 42 51C34 51 29 47 29 40Z", BROWN)
+    + P("M38 45C42 46 46 45 49 42")
+    + eye(20, 18, 2.600)
+)
+CHICK = (
+    limb("M31 57V65M31 65H24M31 65L35 67", ORANGE, 1.8)
+    + limb("M46 57V65M46 65H39M46 65L50 67", ORANGE, 1.8)
+    + P("M14 26L6 30L14 33Z", ORANGE)
+    + P(
+        "M14 28C13 18 20 12 28 12C37 12 43 18 43 26C43 30 45 32 49 33C53 34 57 32 61 29"
+        "C63 45 54 59 38 59C25 59 17 51 19 41C16 38 14 33 14 28Z",
+        YELLOW,
+    )
+    + P("M26 12C25 8 27 6 29 5M29 12C30 9 32 7 35 7")
+    + P("M33 42C38 38 46 40 51 41C49 50 36 53 33 42Z", ORANGE)
+    + eye(23, 25, 3)
+)
 _EGG = [(24, 21), (41, 18), (15, 36), (32, 34), (49, 33), (24, 51), (41, 50), (57, 47)]
 FROG_EGGS = "".join(C(x, y, 9.600, BLUE) + dot(x, y, 3) for x, y in _EGG)
 
@@ -155,6 +185,9 @@ FLOWER_PLANT = (
     + leaf(36, 36, -1, 0.9)
     + _PETAL
     + C(36, 15, 5, BROWN)
+)
+LEAF = P("M17 53C9 31 25 11 58 11C62 43 42 63 17 53Z", ORANGE) + P(
+    "M9 62C20 47 32 35 47 23M29 39L28 27M29 39L41 41M21 48L19 38M21 48L33 51"
 )
 ACORN = (
     P("M18 32C18 48 27 58 36 64C45 58 54 48 54 32Z", TAN)
@@ -227,6 +260,8 @@ DRAWN = {
     "tadpole-back-legs": BACK_LEGS,
     "froglet": FROGLET,
     "frog": FROG,
+    "hen": HEN,
+    "chick": CHICK,
     "butterfly-eggs": BUTTERFLY_EGGS,
     "chrysalis": CHRYSALIS,
     "seed": SEED,
@@ -234,6 +269,7 @@ DRAWN = {
     "sprout": SPROUT,
     "young-plant": YOUNG_PLANT,
     "flowering-plant": FLOWER_PLANT,
+    "leaf": LEAF,
     "acorn": ACORN,
     "cattails": CATTAILS,
     "lily-pad": LILY_PAD,

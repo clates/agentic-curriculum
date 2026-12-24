@@ -174,15 +174,9 @@
        "cheese",
        "truck payment",
        "cups and straws",
-       "insurance bill"
-      ],
-      "tile_pictures": [
-       "corn",
-       "",
-       "cheese",
-       "food-truck",
-       "cup-with-straw",
-       "receipt"
+       "insurance bill",
+       "napkins",
+       "city food license"
       ],
       "columns": 2
      },
@@ -211,6 +205,14 @@
       {
        "item_ref": "tiles.5",
        "answer": "Fixed cost"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "Variable cost"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "Fixed cost"
       }
      ]
     }
@@ -233,19 +235,17 @@
        "Buy a second grill",
        "Open an hour earlier",
        "Use cheaper beans",
-       "Park by the stadium"
-      ],
-      "left_pictures": [
-       "fire",
-       "alarm-clock",
-       "beans",
-       "food-truck"
+       "Park by the stadium",
+       "Hire a second cook",
+       "Cut the menu to three items"
       ],
       "right_items": [
        "some of the flavor customers like",
        "the regular customers downtown",
+       "sales to people who want more choice",
+       "cash she was saving for repairs",
        "an hour of paid prep time",
-       "cash she was saving for repairs"
+       "part of each day's profit, for wages"
       ]
      },
      "picture": "balance-scale",
@@ -265,6 +265,14 @@
       {
        "item_ref": "left_items.3",
        "answer": "the regular customers downtown"
+      },
+      {
+       "item_ref": "left_items.4",
+       "answer": "part of each day's profit, for wages"
+      },
+      {
+       "item_ref": "left_items.5",
+       "answer": "sales to people who want more choice"
       }
      ]
     }

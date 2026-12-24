@@ -9,7 +9,12 @@ Printing. A page refers to a drawing with ``use()`` or ``image()``; ``definition
 each drawing used into the document once, however often it is printed.
 
 A name that isn't in the library never stops a week: ``find()`` gives the closest match, and where
-there is none the page prints the thing's word on a card instead.
+there is none the page prints the thing's word on a card instead. It is strict on purpose: a
+word card is dull, but a lizard called a newt is wrong.
+
+Counting. A drawing may show several things (``several``: two mittens), or be an example of
+something with another name (``kinds``: an owl is a bird, a nest with eggs holds eggs).
+``counts_as()`` and ``names()`` tell a page which drawings would spoil a count.
 """
 
 from __future__ import annotations
@@ -27,7 +32,37 @@ CREDIT = (
     "Pictures: OpenMoji (openmoji.org) and drawings made to match, some changed. "
     "License: CC BY-SA 4.0."
 )
-_TYPO_CUTOFF = 0.86  # "buterfly" finds "butterfly"; "boat" does not find "goat"
+# A slip of spelling is only looked for in long words ("buterfly"): short ones are too often a
+# different word ("flour", "beard", "coast").
+_TYPO_CUTOFF, _TYPO_LETTERS = 0.9, 8
+# Words that may stand before a thing's name without making it another thing ("red apple", but not
+# "sea star" or "guinea pig").
+_PLAIN = frozenset(
+    "red orange yellow green blue purple pink brown black white gray grey golden big large little "
+    "small tiny tall short long old new young happy sleepy hungry wild real one a an the my".split()
+)
+_IRREGULAR = {
+    "geese": "goose",
+    "mice": "mouse",
+    "people": "person",
+    "children": "child",
+    "teeth": "tooth",
+    "feet": "foot",
+    "knives": "knife",
+}
+# What everything in a category is, by any of these names.
+_CATEGORY_KINDS = {
+    "animals": ("animal",),
+    "birds": ("animal", "bird"),
+    "sea": ("animal", "sea animal", "sea creature"),
+    "bugs": ("animal", "bug", "insect"),
+    "plants": ("plant",),
+    "food": ("food",),
+    "tools": ("tool",),
+    "vehicles": ("vehicle",),
+    "people": ("person",),
+    "places": ("place",),
+}
 
 
 @dataclass(frozen=True)
@@ -36,6 +71,8 @@ class Picture:
     name: str  # what it shows, in plain words: also its text alternative
     category: str
     words: tuple[str, ...] = ()
+    kinds: tuple[str, ...] = ()  # other things a child could rightly call it, or see in it
+    several: bool = False  # shows more than one of what it is named for
     spot: str = "ground"  # where it goes in a scene: "sky", "ground" or "water"
     alike: str = ""  # drawings with the same value are too alike to tell apart on one page
     note: str = ""  # what it really shows, where that could mislead
@@ -53,6 +90,7 @@ def pictures() -> dict[str, Picture]:
     return {
         e["id"]: Picture(
             words=tuple(e.pop("words", ())),
+            kinds=tuple(e.pop("kinds", ())),
             **{k: v for k, v in e.items() if k != "code"},
         )
         for e in raw
@@ -66,6 +104,8 @@ def _slug(text: str) -> str:
 def _forms(slug: str) -> list[str]:
     """``slug``, then its likely singulars ("flies": "fly", "foxes": "fox", "ducks": "duck")."""
     out = [slug]
+    if slug in _IRREGULAR:
+        out.append(_IRREGULAR[slug])
     for end, put in (("ies", "y"), ("ves", "f"), ("es", ""), ("s", "")):
         if slug.endswith(end) and len(slug) > len(end) + 2:
             out.append(slug[: -len(end)] + put)
@@ -84,23 +124,42 @@ def _by_word() -> dict[str, str]:
 
 @cache
 def find(text: str) -> Picture | None:
-    """The picture called ``text``: by id, by name or search word, by its last word ("red apple"),
-    then by spelling. None when nothing is close."""
+    """The picture called ``text``: by id, by name or search word, the same without a plain word
+    before it ("red apple"), then by spelling. None when nothing is close enough to be true."""
     slug = _slug(text)
     known = _by_word()
-    tries = [*_forms(slug), *(_forms(slug.rsplit("-", 1)[-1]) if "-" in slug else [])]
-    for t in tries:
+    words = slug.split("-")
+    while len(words) > 1 and words[0] in _PLAIN:
+        words = words[1:]
+    for t in [*_forms(slug), *_forms("-".join(words))]:
         if t in known:
             return pictures()[known[t]]
-    close = difflib.get_close_matches(slug, list(known), n=1, cutoff=_TYPO_CUTOFF)
-    return pictures()[known[close[0]]] if close and len(slug) > 4 else None
+    if len(slug) < _TYPO_LETTERS:
+        return None
+    alike = [k for k in known if k[0] == slug[0]]
+    close = difflib.get_close_matches(slug, alike, n=1, cutoff=_TYPO_CUTOFF)
+    return pictures()[known[close[0]]] if close else None
+
+
+def names(text: str) -> set[str]:
+    """What a counted thing's name could mean, in the singular: all of it and its last word
+    ("small birds": small-bird, bird). In "nests with eggs" that is the nests."""
+    slug = re.split(r"-(?:with|of|on|in|from)-", _slug(text))[0]
+    return {f for part in {slug, slug.rsplit("-", 1)[-1]} for f in _forms(part) if f}
+
+
+def counts_as(picture: Picture) -> set[str]:
+    """Every name under which a child could count ``picture``."""
+    own = (picture.id, picture.name, *picture.words, *picture.kinds)
+    return {_slug(n) for n in (*own, *_CATEGORY_KINDS.get(picture.category, ()))}
 
 
 def menu() -> str:
     """Every id by category, one line each, for the author's prompt."""
     lines: dict[str, list[str]] = {}
     for p in pictures().values():
-        lines.setdefault(p.category, []).append(f"{p.id} ({p.menu})" if p.menu else p.id)
+        mark = "*" if p.several else ""
+        lines.setdefault(p.category, []).append(p.id + mark + (f" ({p.menu})" if p.menu else ""))
     return "\n".join(f"{c}: {', '.join(ids)}" for c, ids in lines.items())
 
 

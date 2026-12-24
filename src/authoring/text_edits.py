@@ -196,8 +196,8 @@ def _set(doc: dict[str, Any], pointer: str, value: str) -> None:
 
 def apply_edits(week: WeekDoc, edits: list[Any]) -> tuple[WeekDoc, Applied]:
     """Each edit (``finding``, ``where``, ``old``, ``new``) on its own: one that names no text
-    field, quotes text that is not there or is there twice, empties a field or makes the week
-    invalid is refused, and the others still count."""
+    field, quotes text that is not there or is there twice, empties a field, changes an
+    answer that code works out, or makes the week invalid is refused, and the others still count."""
     doc = week.model_dump(mode="json")
     out = Applied()
     for e in edits:
@@ -221,10 +221,14 @@ def apply_edits(week: WeekDoc, edits: list[Any]) -> tuple[WeekDoc, Applied]:
         trial = copy.deepcopy(doc)
         _set(trial, e.where, new)
         try:
-            WeekDoc.model_validate(trial)
+            kept = WeekDoc.model_validate(trial).model_dump(mode="json")
         except ValidationError as exc:
             out.refused.append({**entry, "why": exc.errors()[0]["msg"]})
             continue
-        doc = trial
+        if (dict(text_fields(kept)).get(e.where) or "").strip() != new.strip():
+            why = "code works this answer out from the page's data; change the data instead"
+            out.refused.append({**entry, "why": why})
+            continue
+        doc = kept
         out.done.append(entry)
     return WeekDoc.model_validate(doc), out

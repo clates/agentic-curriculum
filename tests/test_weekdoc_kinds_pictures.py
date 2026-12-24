@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import re
 from pathlib import Path
 
@@ -16,7 +17,14 @@ from authoring.gate import completeness_problems, picture_warnings
 from tests.authoring_fixtures import STANDARDS, good_week
 from weekdoc import WeekDoc, art, computed_answers, item_refs
 from weekdoc.kinds import parse_data
-from weekdoc.kinds_pictures import MoonPhasesData, SceneCountData, mixed, page_in_words, settle
+from weekdoc.kinds_pictures import (
+    MoonPhasesData,
+    SceneCountData,
+    countable,
+    mixed,
+    page_in_words,
+    settle,
+)
 from weekdoc.render import render_packet, render_teacher_guide
 
 WEEKS = sorted((Path(__file__).parent / "fixtures/weekdoc/picture_weeks").glob("*.json"))
@@ -278,11 +286,189 @@ def test_the_word_box_and_the_right_column_are_mixed():
 
 
 def test_an_unknown_name_takes_the_closest_picture_or_prints_its_word():
-    assert [p.id if p else None for p in settle(["robin", "gizmotron"])] == ["bird", None]
+    assert [p.id if p else None for p in settle(["sparrow", "gizmotron"])] == ["bird", None]
     # The closest match is on the page already, so it could not be told apart.
-    assert settle(["bird", "robin"])[1] is None and settle(["robin", "wren"])[1] is None
-    page = draw("sceneCountWorksheet", scene(things=[pic("bird", "birds", count=2), pic("robin", "robins", count=3)], questions=[{"ask": "most"}]))  # fmt: skip
-    assert page.count(">robins</text>") == 3 + 2  # on each card, on the graph's card and row
+    assert settle(["bird", "sparrow"])[1] is None and settle(["sparrow", "wren"])[1] is None
+    page = draw("sceneCountWorksheet", scene(things=[pic("bird", "birds", count=2), pic("sparrow", "sparrows", count=3)], questions=[{"ask": "most"}]))  # fmt: skip
+    assert page.count(">sparrows</text>") == 3 + 2  # each card, and the graph's card and row
+
+
+def test_a_stage_without_a_picture_never_shows_its_name():
+    data = {**CASES["pictureStagesWorksheet"], "questions": []}
+    data["stages"] = [*data["stages"][:4], pic("gizmotron", "metamorph")]
+    for shape in ("cycle", "line"):
+        page = draw("pictureStagesWorksheet", {**data, "shape": shape})
+        assert page.count("metamorph") == 1  # in the word box only
+        assert page.count("Draw it here") == 1
+
+
+# ── the sheet always agrees with its key ──
+
+
+def _shown_things(page: str, name: str, own: str) -> float:
+    """How many ``name`` a child could count among the drawings and word cards of ``page``."""
+    total = 0.0
+    for ref in re.findall(r'<use href="#art-([a-z0-9-]+)"', page):
+        drawn = art.pictures()[ref]
+        if ref == own or art.names(name) & art.counts_as(drawn):
+            total += 99 if drawn.several else 1
+    return total + len(re.findall(rf"<text [^>]*>{re.escape(name)}</text>", page))
+
+
+def test_random_scenes_and_groups_hold_as_many_things_as_the_key_says():
+    known = list(art.pictures().values())
+    chance = random.Random(7)
+    kin = {k: [p for p in known if k in art.counts_as(p)] for k in ("tree", "bird", "egg", "cloud", "star", "leaf")}  # fmt: skip
+    for n in range(400):
+        pool = known if n % 2 else [*chance.choice(list(kin.values())), *chance.sample(known, 4)]
+        picked = list({p.id: p for p in chance.sample(pool, min(len(pool), 8))}.values())
+        things = [pic(p.id, f"{p.id.replace('-', ' ')}s", count=chance.randint(1, 5)) for p in picked[: chance.randint(2, 4)]]  # fmt: skip
+        data = scene(
+            title=f"Scene {n}",
+            place=chance.choice(list(picture_pages._BANDS)),
+            things=things,
+            also=[p.id for p in picked[-3:]],
+            questions=[{"ask": "how_many_in_all"}],
+        )
+        key = computed_answers("sceneCountWorksheet", data)
+        for i, t in enumerate(things):
+            drawn = _shown_things(_scene_only(data), t["name"], _own(data, i))
+            assert drawn == int(key[f"things.{i}"]), (n, t, data["also"])
+        groups = {"title": "G", "parts": [{"do": "count", "say": "Count.", "groups": things}]}
+        page = draw("picturePracticeWorksheet", groups)
+        for i, t in enumerate(things):
+            box = page.split("stroke-dasharray")[i]
+            own = countable([(t["name"], t["picture"])])[0]
+            assert _shown_things(box, t["name"], own.id if own else "") == t["count"]
+
+
+def _scene_only(data: dict) -> str:
+    """The scene's drawing without the graph under it."""
+    page = draw("sceneCountWorksheet", data)
+    rows = len(data["things"])
+    drawings = re.findall(r"<use [^>]*/>|<rect [^>]*/><text [^>]*>[^<\d]*</text>", page)
+    return "".join(drawings[: len(drawings) - rows])
+
+
+def _own(data: dict, i: int) -> str:
+    own = countable([(t["name"], t["picture"]) for t in data["things"]])[i]
+    return own.id if own else ""
+
+
+@pytest.mark.parametrize(
+    "place, thing, gone",
+    [
+        ("sky", pic("cloud", "clouds", count=3), "a7 7 0 0 0"),
+        ("pond", pic("wave", "waves", count=3), "q9-8 18 0t18 0"),
+        ("garden", pic("seedling", "seedlings", count=3), "q0-8-4-13"),
+        ("space", pic("star", "stars", count=3), "<circle"),
+        ("snow", pic("snowflake", "snowflakes", count=3), "h.1M"),
+    ],
+)
+def test_scenery_never_looks_like_what_is_counted(place, thing, gone):
+    ask = [{"ask": "most"}]
+    with_it = scene(
+        place=place, things=[thing, pic("key", "keys", count=1)], questions=ask, also=[]
+    )
+    without = scene(place=place, things=[pic("key", "keys", count=3), pic("cup-with-straw", "cups", count=1)], questions=ask, also=[])  # fmt: skip
+    assert gone in draw("sceneCountWorksheet", without)
+    assert gone not in draw("sceneCountWorksheet", with_it)
+
+
+@pytest.mark.parametrize(
+    "things, why",
+    [
+        ([pic("mittens", count=2), pic("key", "keys", count=3)], "several things"),
+        ([pic("bird", "birds", count=2), pic("owl", "owls", count=3)], "among the birds"),
+        ([pic("egg", "eggs", count=2), pic("nest-with-eggs", "nests", count=3)], "among the eggs"),
+    ],
+)
+def test_a_count_that_would_not_match_the_drawings_goes_back(things, why):
+    data = scene(things=things, questions=[{"ask": "most"}])
+    week = WeekDoc.model_validate(_week("sceneCountWorksheet", data))
+    problems = completeness_problems(week, allowed_standards=set(STANDARDS))
+    assert len(problems) == 1 and why in problems[0]
+
+
+def test_a_picture_graph_never_uses_a_drawing_of_several_things():
+    data = {"title": "G", "rows": [{"label": "pairs", "symbols": 3, "picture": "socks"}], "questions": [{"prompt": "How many?"}]}  # fmt: skip
+    answers = [{"item_ref": "questions.0", "answer": "3"}]
+    week = WeekDoc.model_validate(_week("pictographWorksheet", data, answers))
+    assert "socks" in completeness_problems(week, allowed_standards=set(STANDARDS))[0]
+    assert "#art-socks" not in render_packet(week, "Zoe")
+
+
+@pytest.mark.parametrize("place", list(picture_pages._BANDS))
+def test_the_fullest_scene_fits_the_lowest_height_in_every_place(place):
+    mixes = (
+        ["fish", "crab", "jellyfish", "whale", "sun"],
+        ["cloud", "kite", "bee", "airplane", "star"],
+        ["cow", "pig", "goat", "zzz", "horse"],
+    )
+    for ids in mixes:
+        things = [pic(k, f"{k}s", count=c) for k, c in zip(ids, (9, 9, 8, 1, 1), strict=True)]
+        d = SceneCountData.model_validate(scene(place=place, things=things, questions=[{"ask": "how_many_in_all"}], also=["sun", "boat", "tree", "key"]))  # fmt: skip
+        placed, _spare, _edges = picture_pages.scene_layout(d, 250)
+        assert sum(p["counted"] for p in placed) == 28
+        assert min(p["size"] for p in placed if p["counted"]) >= 18
+
+
+def test_the_two_names_of_a_comparison_differ():
+    with pytest.raises(ValidationError, match="names in of must be unique"):
+        parse_data("sceneCountWorksheet", scene(questions=[{"ask": "how_many_in_all", "of": ["frogs", "Frogs"]}]))  # fmt: skip
+
+
+def test_a_page_that_cannot_be_drawn_goes_back_to_the_author(monkeypatch):
+    from authoring.page_check import check_pages
+
+    def broken(*_args):
+        raise ValueError("math domain error")
+
+    data = scene(questions=[{"ask": "most"}])
+    week = WeekDoc.model_validate(_week("sceneCountWorksheet", data))
+    import weekdoc.render as render
+
+    monkeypatch.setitem(render._r._RENDERERS, "sceneCountWorksheet", broken)
+    problems = completeness_problems(week, allowed_standards=set(STANDARDS))
+    assert len(problems) == 1 and "can't be drawn" in problems[0]
+    report = check_pages(week, lambda html: [])
+    assert [p.scope for p in report.located] == [0] and "mon-9" in report.problems[0]
+
+
+# ── saving and editing ──
+
+
+def test_a_week_without_pictures_is_saved_as_it_was_before_pictures():
+    dumped = WeekDoc.model_validate(good_week()).model_dump(mode="json")
+    assert '"picture"' not in json.dumps(dumped)
+    assert '"picture"' not in WeekDoc.model_validate(good_week()).model_dump_json()
+    w = _week("sceneCountWorksheet", scene(questions=[{"ask": "most"}]), picture="duck")
+    assert WeekDoc.model_validate(w).model_dump()["days"][0]["worksheets"][-1]["picture"] == "duck"
+
+
+def test_the_fact_check_cannot_edit_an_answer_code_works_out():
+    from types import SimpleNamespace
+
+    from authoring.text_edits import apply_edits
+
+    week = WeekDoc.model_validate(_week("sceneCountWorksheet", scene(questions=[{"ask": "most"}])))
+    at = "/days/0/worksheets/2"
+    edits = [
+        SimpleNamespace(finding=1, where=f"{at}/answers/0/answer", old="5", new="6"),
+        SimpleNamespace(
+            finding=1, where=f"{at}/data/things/0/name", old="frogs", new="green frogs"
+        ),
+    ]
+    changed, out = apply_edits(week, edits)
+    assert [e["before"] for e in out.done] == ["frogs"]
+    assert len(out.refused) == 1 and "code works this answer out" in out.refused[0]["why"]
+    assert changed.days[0].worksheets[2].answers[0].answer == "5"
+
+
+def test_pictures_that_look_alike_are_marked():
+    known = art.pictures()
+    for a, b in (("fox", "wolf"), ("bear", "panda"), ("hen", "chick")):
+        assert known[a].alike and known[a].alike == known[b].alike
 
 
 def test_an_unknown_picture_never_fails_a_week_and_is_reported():
@@ -442,3 +628,124 @@ def test_every_sheet_of_the_demo_weeks_fits_one_letter_page(path):
     week = WeekDoc.model_validate(json.loads(path.read_text()))
     report = check_pages(week, measurer)
     assert report.problems == [] and report.warnings == []
+
+
+# ── pages that grow with the room they have ──
+
+ANIMALS = ["dog", "cat", "cow", "pig", "bird", "bee", "fish", "frog", "owl", "ant", "bat", "deer"]
+CARD = {
+    "kind": "doingCard",
+    "data": {"label": "Go and do", "text": "Find three round things at home. " * 6},
+}
+PARAGRAPH = (
+    "Tap! A small brown bird lands on the feeder and looks at me with one bright eye. I hold very "
+    "still. It picks a seed, cracks the shell and drops the pieces into the grass below. "
+)
+
+
+def _long_reading(words: int, warm_up: int, lines: int, picture: str = "bird") -> dict:
+    """A reading page at the most the author is asked for."""
+    said = (PARAGRAPH * 20).split()
+    parts = [" ".join(said[i : min(i + 34, words)]) for i in range(0, words, 34)]
+    left = [lines // 3 + (1 if k < lines % 3 else 0) for k in range(3)]
+    ask = "What does the bird do after it lands, and how can you tell from the story?"
+    out = {
+        "title": "A Very Quiet Visit at the Feeder",
+        "passage_title": "One Bright Eye",
+        "instructions": " ".join(said[:warm_up]),
+        "passage": "\n\n".join(parts),
+        "questions": [{"prompt": ask, "response_lines": n} for n in left]
+        + [{"prompt": "LET'S DISCUSS: " + ask, "response_lines": 0}],
+        "vocabulary": [
+            {"term": t, "definition": "a dish or box that holds food for wild birds"}
+            for t in ("feeder", "shell", "still", "pieces")
+        ],
+    }
+    return {**out, "picture": picture} if picture else out
+
+
+def _measured(grade: str, pages: list[list[dict]]) -> tuple[list[float], str]:
+    from authoring.page_check import chromium_measurer
+
+    measurer = chromium_measurer()
+    if measurer is None:
+        pytest.skip("Playwright with Chromium is not installed")
+    w = good_week()
+    w["grade_band"], w["picture"] = grade, "bird"
+    w["days"] = [
+        {**w["days"][i], "worksheets": [{"id": f"d{i}-{n}", **ws} for n, ws in enumerate(page)]}
+        for i, page in enumerate(pages)
+    ]
+    names = [d["day"] for d in w["days"]]
+    w["prep_checks"] = [c for c in w["prep_checks"] if c["day"] in names]
+    w["teacher_guide"]["days"] = [g for g in w["teacher_guide"]["days"] if g["day"] in names]
+    html = render_packet(WeekDoc.model_validate(w), "Zoe")
+    return [m.content_px for m in measurer(html)], html
+
+
+def _sizes(html: str) -> list[tuple[float, float]]:
+    """(passage type, drawing) in px, for each reading page that prints larger."""
+    type_ = [float(x) for x in re.findall(r'class="rd" style="--p:([\d.]+)px', html)]
+    art_ = [float(x) for x in re.findall(r'class="passage-pic"[^>]*? width="([\d.]+)"', html)]
+    return list(zip(type_, art_, strict=True))
+
+
+@pytest.mark.parametrize(
+    "grade, words, lines, least_type, least_art",
+    [("K", 150, 3, 17.5, 180), ("1", 175, 6, 16.5, 130), ("2", 175, 6, 16.5, 130), ("5", 280, 7, 13.5, 120)],
+)  # fmt: skip
+def test_the_longest_reading_page_fits_in_larger_type(grade, words, lines, least_type, least_art):
+    reading = {"kind": "readingWorksheet", "data": _long_reading(words, 25, lines)}
+    pages = [[reading], [reading, CARD]] if grade != "5" else [[reading]]
+    tall, html = _measured(grade, pages)  # a grade 5 page this long never had room for a card
+    assert max(tall) <= 969.6, tall
+    type_, drawing = _sizes(html)[0]
+    assert type_ >= least_type and drawing >= least_art
+
+
+def test_a_reading_page_too_full_for_larger_type_prints_as_it_did():
+    reading = {"kind": "readingWorksheet", "data": _long_reading(330, 30, 8)}
+    plain = {"kind": "readingWorksheet", "data": _long_reading(120, 20, 3, picture="")}
+    _tall, html = _measured("4", [[reading], [plain]])
+    assert html.count('class="rd"') == 1  # the second page only
+
+
+@pytest.mark.parametrize("grade, larger", [("7", 0), ("K-1", 0), ("Grade 2", 1), ("K", 1)])
+def test_which_grades_get_larger_reading_type(grade, larger):
+    reading = {"kind": "readingWorksheet", "data": _long_reading(120, 20, 3)}
+    assert _measured(grade, [[reading]])[1].count('class="rd"') == larger
+
+
+def test_full_pages_that_grow_still_fit_above_a_card():
+    sort = {
+        "title": "Sort",
+        "categories": ["Has four legs", "Has wings or fins"],
+        "tiles": ANIMALS,
+        "tile_pictures": ANIMALS,
+        "columns": 2,
+    }
+    rows = [{"label": a, "symbols": 3 + i, "picture": a} for i, a in enumerate(ANIMALS[:6])]
+    steps = [{"text": f"The {a} walks to the pond", "correct_order": i, "picture": a} for i, a in enumerate(ANIMALS[:8], 1)]  # fmt: skip
+    pages = [
+        ("wordSortWorksheet", {**sort, "instructions": "Cut out the pictures and glue them."}),
+        ("wordSortWorksheet", {**sort, "instructions": "Write each name in its box."}),
+        ("wordSortWorksheet", {**sort, "tile_pictures": [], "instructions": "Write each name."}),
+        ("pictographWorksheet", {"title": "Graph", "rows": rows, "questions": [{"prompt": "How many more frogs than dogs came to the pond on Saturday?"}] * 5}),
+        ("sequencingWorksheet", {"title": "Order", "activity_name": "Pond", "instructions": "Cut out the cards.", "steps": steps}),
+    ]  # fmt: skip
+    tall, _html = _measured("2", [[{"kind": k, "data": d}, CARD] for k, d in pages])
+    assert max(tall) <= 969.6, tall
+    match = {
+        "title": "Match",
+        "left_items": [f"{a} number {i}" for i, a in enumerate(ANIMALS[:10])],
+        "right_items": [f"a longer clue about animal {i}, on two lines" for i in range(10)],
+    }
+    both = [{**match, "left_pictures": ANIMALS[:10]}, match]
+    tall, _html = _measured("7", [[{"kind": "matchingWorksheet", "data": d}, CARD] for d in both])
+    assert max(tall) <= 969.6, tall
+
+
+def test_the_eight_moon_page_keeps_some_white():
+    page = {"kind": "moonPhasesWorksheet", "data": CASES["moonPhasesWorksheet"]}
+    tall, _html = _measured("4", [[page]])
+    assert max(tall) <= 0.94 * 969.6

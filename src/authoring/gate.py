@@ -16,7 +16,15 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from weekdoc import HEADLESS_PAGE_KINDS, WeekDoc, art, is_page, item_refs
-from weekdoc.kinds_pictures import PICTURE_KINDS, picture_names, settle, told_apart, too_alike
+from weekdoc.render import draw_worksheet
+from weekdoc.kinds_pictures import (
+    PICTURE_KINDS,
+    miscounted,
+    picture_names,
+    settle,
+    told_apart,
+    too_alike,
+)
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 GUIDE_CALLOUTS = ("answer", "misconception", "extension", "discuss")
@@ -175,6 +183,13 @@ def _worksheet_problems(day: str, ws: Any) -> list[str]:
     if ws.kind == "readClockWorksheet":
         out += _clock_problems(where, ws.data, answers)
     out += _size_problems(where, ws.kind, ws.data)
+    for why in miscounted(ws.kind, ws.data):
+        out.append(f"{where}: {why}; use a drawing of one thing that is only itself")
+    if ws.kind in PICTURE_KINDS:
+        try:
+            draw_worksheet(ws.kind, ws.data, day, ws.id)
+        except Exception as exc:  # the author can change the data; a crash would lose the week
+            out.append(f"{where}: the page can't be drawn ({type(exc).__name__}); use fewer things")
     for clash in too_alike(ws.kind, ws.data):
         out.append(
             f"{where}: a child can't tell these pictures apart on one page: {clash}; use a "

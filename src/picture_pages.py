@@ -23,8 +23,27 @@ except ImportError:  # scripts put src/ on sys.path
 
 W = 720  # CSS pixels: the printable width of a Letter sheet
 INK, FAINT = "#111", "#9a9a9a"
-# Letter widths in Andika as a share of the size, near enough to space words and fit them.
-_CHAR = {**dict.fromkeys("fijlrtI.,;:!'’-() ", 0.34), **dict.fromkeys("mwMW", 0.86)}
+# Letter widths in Andika as a share of its size, measured in Chromium.
+_WIDTHS = {
+    0.27: " '`’‘il",
+    0.30: "j.:",
+    0.32: ",;|",
+    0.38: "!f()[]",
+    0.42: "t-^r",
+    0.48: "JsI/{}”",
+    0.51: '"*c?kz“vy–',
+    0.54: "Lexégq",
+    0.57: "FaboEShpPdnuñ",
+    0.59: "#$+0123456789<=>&Z",
+    0.63: "T_BKRY",
+    0.66: "XCVA",
+    0.71: "GDUOHQN",
+    0.76: "%w",
+    0.84: "m@…—",
+    0.88: "M",
+    1.02: "W",
+}
+_CHAR = {c: w for w, letters in _WIDTHS.items() for c in letters}
 DEFAULT_ROOM = 730.0
 
 CSS = """\
@@ -48,13 +67,14 @@ def _h(text: Any) -> str:
     return html.escape(str(text))
 
 
-def _wide(text: str, size: float) -> float:
-    return size * sum(_CHAR.get(c, 0.57) for c in text)
+def text_width(text: str, size: float) -> float:
+    """About how wide ``text`` prints in Andika."""
+    return size * sum(_CHAR.get(c, 0.59) for c in text)
 
 
 def _fit(text: str, size: float, width: float) -> float:
     """``size``, or the smaller one at which ``text`` is no wider than ``width``."""
-    return min(size, width / max(0.1, _wide(text, 1)))
+    return min(size, width / max(0.1, text_width(text, 1)))
 
 
 def _text(
@@ -104,12 +124,13 @@ def _picture(picture: Any, name: str, x: float, y: float, size: float, **how: An
 
 def _word_box(words: list[str], top: float, primary: str, tint: str) -> tuple[str, float]:
     """The word box across the page: its drawing and its height."""
-    size, x, line, rows = 18, 128.0, 27, [[]]  # type: ignore[var-annotated]
+    left = 114.0
+    size, x, line, rows = 17, left, 27, [[]]  # type: ignore[var-annotated]
     for word in words:
-        width = _wide(word, size) + 30
+        width = text_width(word, size) + 24
         if x + width > W - 8 and rows[-1]:
             rows.append([])
-            x = 128.0
+            x = left
         rows[-1].append((x, word))
         x += width
     height = len(rows) * line + 17
@@ -214,9 +235,12 @@ def scene_layout(
     """Where everything in a scene goes: the pictures, a few spots for scenery, and the lines
     between bands. Every picture keeps a square to itself, so each can be counted."""
     chance = kp.rng(d.place, d.title, [(t.picture, t.count) for t in d.things], round(height))
-    counted = kp.settle([t.picture for t in d.things])
-    here = {t for p in counted if p for t in (p.id, p.alike) if t}
-    extras = [p for p in map(art.find, d.also) if p and not {p.id, p.alike} & here]
+    counted = kp.countable([(t.name, t.picture) for t in d.things])
+    extras = [
+        p
+        for p in map(art.find, d.also)
+        if p and not any(kp.spoils(t.name, c, p) for t, c in zip(d.things, counted, strict=True))
+    ]
     extras = list(dict.fromkeys(extras))
     bands = _BANDS[d.place]
     holds: dict[str, list[tuple[Any, str, bool]]] = {b: [] for b in bands}
@@ -231,12 +255,12 @@ def scene_layout(
         holds[band_of(picture)].append((picture, picture.name, False))
 
     share = {b: len(items) + 1.8 for b, items in holds.items()}
-    least = 0.17 * sum(share.values())  # a band is never too thin for what is in it
-    share = {b: max(v, least if holds[b] else least / 2) for b, v in share.items()}
-    total = sum(share.values())
+    # Every band gets a least height, whatever the scene's; the rest goes by what is in each.
+    floor = {b: 48.0 if holds[b] else 36.0 for b in bands}
+    rest, total = max(0.0, height - sum(floor.values())), sum(share.values())
     placed, spare, edges, top = [], [], [], 0.0
     for n, band in enumerate(bands):
-        tall = height * share[band] / total
+        tall = floor[band] + rest * share[band] / total
         if n:
             edges.append(top)
         pad_top, pad_end = (11 if n else 7), (11 if n < len(bands) - 1 else 7)
@@ -264,7 +288,10 @@ def scene_layout(
     return placed, spare, edges
 
 
-def _wave(y: float, chance: Any) -> str:
+def _wave(y: float, chance: Any, flat: bool = False) -> str:
+    """The line between two bands; straight where waves are counted."""
+    if flat:
+        return f'<path d="M2 {y:.1f}H{W - 2}" stroke="{INK}" stroke-width="2.4"/>'
     a, b = chance.uniform(4, 7), chance.uniform(4, 7)
     return (
         f'<path d="M2 {y:.1f}C{W * 0.12:.0f} {y - a:.1f} {W * 0.2:.0f} {y + b:.1f} {W * 0.36:.0f} '
@@ -273,8 +300,38 @@ def _wave(y: float, chance: Any) -> str:
     )
 
 
-def _mark(place: str, band: str, x: float, y: float) -> str:
-    """A small grey bit of scenery that can't be taken for a thing to count."""
+def _taken(d: Any) -> set[str]:
+    """Every name for the things a scene counts."""
+    out: set[str] = set()
+    for t, picture in zip(
+        d.things, kp.countable([(t.name, t.picture) for t in d.things]), strict=True
+    ):
+        out |= art.names(t.name) | (art.counts_as(picture) if picture else set())
+    return out
+
+
+# What each bit of scenery could be taken for. It is left out when one of these is counted.
+_LOOKS_LIKE = {
+    "waves": {"wave", "water", "worm", "snake"},
+    "clouds": {"cloud"},
+    "grass": {"grass", "plant", "leaf", "wheat", "feather"},
+    "specks": {"snowflake", "snow", "rock", "stone", "shell", "seed", "drop", "bug", "dot"},
+    "dots": {"star", "planet", "moon", "dot", "rock", "meteor", "satellite"},
+}
+
+
+def _mark(place: str, band: str, x: float, y: float, taken: set[str]) -> str:
+    """A small grey bit of scenery, or nothing where it could be taken for a thing to count."""
+    if place == "space":
+        looks = "dots"
+    elif band == "water":
+        looks = "waves"
+    elif band == "sky":
+        looks = "clouds"
+    else:
+        looks = "grass" if place in ("garden", "forest", "farm", "pond") else "specks"
+    if _LOOKS_LIKE[looks] & taken:
+        return ""
     if place == "space":
         return f'<circle cx="{x:.0f}" cy="{y:.0f}" r="2.4" fill="{INK}"/>'
     if band == "water":
@@ -300,10 +357,10 @@ def scene_count(data: dict[str, Any], primary: str, tint: str, room: float) -> s
     graph = len(d.things) * row + foot
     high = min(430.0, max(250.0, room - graph - _questions_height(asks) - 14))
     placed, spare, edges = scene_layout(d, high)
-    chance = kp.rng("scenery", d.title)
+    chance, taken = kp.rng("scenery", d.title), _taken(d)
     body = _box(1.5, 1.5, W - 3, high - 3)
-    body += "".join(_wave(y, chance) for y in edges)
-    body += "".join(_mark(d.place, s["band"], s["x"], s["y"]) for s in spare)
+    body += "".join(_wave(y, chance, "wave" in taken) for y in edges)
+    body += "".join(_mark(d.place, s["band"], s["x"], s["y"], taken) for s in spare)
     for p in placed:
         how = {"flip": p["flip"], "turn": p["turn"]} if p["picture"] else {}
         body += _picture(p["picture"], p["name"], p["x"], p["y"], p["size"], **how)
@@ -312,7 +369,7 @@ def scene_count(data: dict[str, Any], primary: str, tint: str, room: float) -> s
     left, top = 196, high + 14
     cell = (W - 2 - left) / across
     for r, (thing, picture) in enumerate(
-        zip(d.things, kp.settle([t.picture for t in d.things]), strict=True)
+        zip(d.things, kp.countable([(t.name, t.picture) for t in d.things]), strict=True)
     ):
         y = top + r * row
         body += _picture(picture, thing.name, 4, y + 2, row - 4)
@@ -347,17 +404,19 @@ def _stage(
 ) -> str:
     half = max(74.0, size * 0.55)
     base = top + size + 30
-    return (
-        _picture(
-            picture, stage.name, cx - size / 2, top, size, label=f"picture {n}: {_shown(picture)}"
+    if picture:
+        shown = _picture(
+            picture, stage.name, cx - size / 2, top, size, label=f"picture {n}: {picture.name}"
         )
+    else:  # its word would give the answer away: the child draws it, from the word box
+        look = 'fill="#fff" stroke="#777" stroke-width="2.4" stroke-dasharray="7 6"'
+        shown = _box(cx - size / 2 + 6, top + 6, size - 12, size - 12, 12, look)
+        shown += _text(cx, top + size / 2 + 6, "Draw it here", min(17, size / 7), fill="#555")
+    return (
+        shown
         + _text(cx - half, base - 2, str(n), 21, bold=True, fill=primary)
         + _rule(cx - half + 14, base, cx + half)
     )
-
-
-def _shown(picture: Any) -> str:
-    return picture.name if picture else "a word"
 
 
 def _cycle(d: Any, pictures: list[Any], high: float, primary: str, tint: str) -> str:
@@ -380,7 +439,7 @@ def _cycle(d: Any, pictures: list[Any], high: float, primary: str, tint: str) ->
         body += _arrow(ax, ay, lean, primary)
     words = kp.mixed([s.name for s in d.stages], d.title)
     line = 25
-    wide = min(214.0, max(150.0, max(_wide(w, 18) for w in words) + 30))
+    wide = min(214.0, max(150.0, max(text_width(w, 18) for w in words) + 30))
     deep = 42 + line * n
     # In the middle of the free space: between the top picture's line and the lowest pictures.
     mid_y = cy + (0 if n % 2 == 0 else size * 0.06)
@@ -456,7 +515,7 @@ def _count_part(part: Any, high: float, primary: str, tint: str) -> str:
     gap, wide, body = 14, (W - 14) / 2, ""
     rows = math.ceil(len(part.groups) / 2)
     tall = (high - gap * (rows - 1)) / rows
-    pictures = [art.find(g.picture) for g in part.groups]
+    pictures = [kp.countable([(g.name, g.picture)])[0] for g in part.groups]
     for i, (g, picture) in enumerate(zip(part.groups, pictures, strict=True)):
         r, c = divmod(i, 2)
         x, y = c * (wide + gap), r * (tall + gap)
@@ -585,7 +644,8 @@ def moon_phases(data: dict[str, Any], primary: str, tint: str, room: float) -> s
     _b, box_high = _word_box(words, 0, primary, tint)
     say = "Shade the part that looks dark from the northern half of Earth. Then name the phase."
     rest = 46 + 14 + rows * cell + 12 + box_high + _questions_height(asks)
-    high = min(410.0, max(260.0, room - rest))
+    air = 36 if d.moons == 8 else 0  # the fullest page there is: leave it some white
+    high = min(410.0, max(260.0, room - rest - air))
 
     cx, cy, orbit = 282.0, high / 2, high / 2 - small - 34
     if d.moons == 8:

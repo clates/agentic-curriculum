@@ -6,7 +6,7 @@ The drawings a hosted week may print, and the worksheet kinds made of them. Code
 
 ## The library
 
-352 drawings, each as an outline to color (`outline/<id>.svg`) and in color
+353 drawings, each as an outline to color (`outline/<id>.svg`) and in color
 (`color/<id>.svg`), listed in `src/weekdoc/art/index.json`.
 
 | Category | Drawings |
@@ -15,14 +15,14 @@ The drawings a hosted week may print, and the worksheet kinds made of them. Code
 | birds | 17 |
 | sea | 11 |
 | bugs | 13 |
-| plants | 24 |
+| plants | 25 |
 | food | 42 |
 | weather | 18 |
 | space | 19 |
 | tools | 30 |
-| vehicles | 17 |
+| vehicles | 18 |
 | people | 17 |
-| places | 25 |
+| places | 24 |
 | body | 15 |
 | things | 42 |
 | history | 14 |
@@ -36,12 +36,14 @@ Fields of an entry in `index.json`:
 | `code` | The OpenMoji file it comes from. Absent on our own drawings |
 | `name` | What it shows, in plain words. Also its text alternative on the page |
 | `category`, `words` | Its line in the author's menu; other names that find it |
+| `kinds` | Other things a child could rightly call it, or see in it: an owl is a `bird`, a nest with eggs holds an `egg`. Its category adds more (`animal`, `food`) |
+| `several` | `true` when it shows more than one of what it is named for (`mittens`). Never counted; marked `*` in the author's menu |
 | `spot` | Where it stands in a scene: `sky`, `water`, or the ground when absent |
 | `alike` | Drawings with the same value are too alike to tell apart on one page |
 | `note` | What it really shows, where that could mislead. The fact audit reads it |
 | `menu` | A few words of the note that the author's prompt carries |
 
-Drawn for this project (28): `seed`, `seed-with-root`, `sprout`, `young-plant`, `flowering-plant`, `acorn`, `cattails`, `lily-pad`, `watering-can`, `food-truck`, `barn`, `beehive`, `birdhouse`, `frog-eggs`, `tadpole`, `tadpole-back-legs`, `froglet`, `frog`, `butterfly-eggs`, `chrysalis`, and the eight Moon phases
+Drawn for this project (31): `hen`, `chick`, `leaf`, `seed`, `seed-with-root`, `sprout`, `young-plant`, `flowering-plant`, `acorn`, `cattails`, `lily-pad`, `watering-can`, `food-truck`, `barn`, `beehive`, `birdhouse`, `frog-eggs`, `tadpole`, `tadpole-back-legs`, `froglet`, `frog`, `butterfly-eggs`, `chrysalis`, and the eight Moon phases
 (`moon-new` to `moon-waning-crescent`), as seen from the Northern Hemisphere.
 
 There are no flags, brands or weapons in the library.
@@ -64,9 +66,9 @@ Pictures: [OpenMoji](https://openmoji.org), CC BY-SA 4.0, changed: cleaned and s
 | The name a week gives | What prints |
 |---|---|
 | An id | That drawing |
-| Another name, search word, plural or near spelling ("robin", "Frogs") | The closest drawing, with a warning on the run record |
+| Another name of it, a plural, a plain word before it ("Frogs", "songbird", "red apple"), or a slip in a word of 8 letters or more | That drawing, with a warning on the run record |
 | The same, on a page where the closest drawing is already used | The word on a card, with a warning |
-| Nothing close | The word on a card; no picture at all beside a title, a passage or an item with words. With a warning |
+| Anything else ("newt", "sea star") | The word on a card; an empty box to draw in for a stage; no picture at all beside a title, a passage or an item with words. With a warning |
 
 ## Page heads
 
@@ -93,6 +95,10 @@ The Moon page: the Sun is on the right, so the right half of every Moon on the o
 new Moon, between Earth and the Sun. The letters run counterclockwise, as seen from above the North
 Pole. The Moons to shade are as seen from the Northern Hemisphere.
 
+In a scene, a drawing in `also` that could be counted among the things is left out, and so is any
+grey scenery that looks like one of them. A counted thing whose drawing shows several things, or
+could be counted among another, prints as a word card.
+
 ## Pictures on other kinds
 
 | Kind | Fields |
@@ -104,11 +110,27 @@ Pole. The Moons to shade are as seen from the Northern Hemisphere.
 | `pictographWorksheet` | `picture` for every row, or on a row |
 | `readingWorksheet` | `picture`: an outline to color beside the passage |
 
+## Sizes
+
+`readingWorksheet` in a week for a single grade (`src/reading_layout.py`). The largest size that
+keeps the page on one sheet is used; a page too full for the smallest prints at 12.7 px.
+
+| Grade | Passage | Drawing | Answer line |
+|---|---|---|---|
+| Kindergarten to 2 | 14.5 to 18 px | 130 to 250 px | 27 to 38 px |
+| 3 to 5 | 13.5 to 15.5 px | 120 to 210 px | 25 to 31 px |
+| 6 to 8 | 12.7 px | 104 px | 22 px |
+
+Drawings, tiles, boxes and rows on matching, sorting, sequencing and pictograph pages also grow with
+the room left on the sheet.
+
 ## Checks
 
 | Check | On failure |
 |---|---|
 | Two of the same or too-alike pictures where the child must tell them apart | Back to the author |
+| A counted picture that shows several things, or two counted things of which one is an example of the other (scenes, count parts, pictographs) | Back to the author |
+| A page that can't be drawn | Back to the author |
 | An eight-Moon page with more than 2 answer lines | Back to the author |
 | A name the library lacks | Warning |
 | No page that works with pictures on some day (kindergarten to grade 2), or on fewer than 3 days (grades 3 to 5) | Warning |

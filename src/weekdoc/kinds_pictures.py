@@ -63,6 +63,29 @@ def settle(names: list[str]) -> list[art.Picture | None]:
     return out
 
 
+def spoils(name: str, picture: art.Picture | None, other: art.Picture) -> bool:
+    """Whether a child counting ``name`` (drawn as ``picture``) could rightly count ``other``
+    too: an owl among the birds, a nest of eggs among the eggs, or a drawing that looks alike."""
+    asked = art.names(name)
+    if picture:
+        if other.id == picture.id or (other.alike and other.alike == picture.alike):
+            return True
+        asked = asked | {picture.id}
+    return bool(asked & art.counts_as(other))
+
+
+def countable(things: list[tuple[str, str]]) -> list[art.Picture | None]:
+    """The picture to draw for each counted (name, picture name), so that the number of things
+    on the page is the number in the key. A drawing that shows several things, or that belongs
+    among another of the counted things, gives way to a card with the word."""
+    found = [p if p and not p.several else None for p in settle([p for _n, p in things])]
+    for i, (name, _p) in enumerate(things):
+        for j, other in enumerate(found):
+            if i != j and other and spoils(name, found[i], other):
+                found[j] = None
+    return found
+
+
 def _listed(words: list[str]) -> str:
     return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 2 else words)
 
@@ -105,6 +128,7 @@ class SceneCountData(KindData):
             raise ValueError(f"a scene holds at most {MAX_IN_SCENE} things in all")
         counts = self.counts
         for q in self.questions:
+            _unique(q.of, "names in of")
             unknown = [n for n in q.of if n.casefold() not in counts]
             if unknown:
                 raise ValueError(f"question about {unknown}, which is not one of the things")
@@ -442,6 +466,43 @@ def too_alike(kind: str, data: dict[str, Any]) -> list[str]:
                 by_look.setdefault(known[i].alike, []).append(i)
         clashes += [_listed(same) for same in by_look.values() if len(same) > 1]
     return clashes
+
+
+def miscounted(kind: str, data: dict[str, Any]) -> list[str]:
+    """Why a page's counts would not match what is drawn, for pictures named by their ids."""
+    known = art.pictures()
+    if kind == "sceneCountWorksheet":
+        groups = [[(t["name"], t["picture"]) for t in data["things"]]]
+    elif kind == "picturePracticeWorksheet":
+        groups = [
+            [(g["name"], g["picture"])]
+            for part in data["parts"]
+            if part["do"] == "count"
+            for g in part["groups"]
+        ]
+    elif kind == "pictographWorksheet":
+        every = [data.get("picture"), *(r.get("picture") for r in data.get("rows", []))]
+        groups = [[(p, p)] for p in dict.fromkeys(every) if p]
+    else:
+        return []
+    out = []
+    for group in groups:
+        for _name, picture in group:
+            if picture in known and known[picture].several:
+                out.append(
+                    f'"{picture}" shows several things in one drawing, so it can\'t be counted'
+                )
+        for i, (name, picture) in enumerate(group):
+            for other_name, other in group[i + 1 :]:
+                a, b = known.get(picture), known.get(other)
+                if not a or not b or a.id == b.id or (a.alike and a.alike == b.alike):
+                    continue  # too_alike says so
+                if spoils(name, a, b) or spoils(other_name, b, a):
+                    out.append(
+                        f'a child could count "{other}" among the {name}, or "{picture}" among '
+                        f"the {other_name}"
+                    )
+    return out
 
 
 def picture_words(name: str) -> str:

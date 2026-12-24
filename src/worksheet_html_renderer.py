@@ -38,13 +38,14 @@ try:  # package context (tests, app): src.worksheet_html_renderer
     from .worksheets.ten_frame import TenFrameProblem
     from .worksheets.error_audit import decimal_stack_rows
     from .worksheet_layouts import get_layout
-    from . import picture_pages
+    from . import picture_pages, reading_layout
     from .weekdoc import art
 except ImportError:  # top-level context (scripts run with src on sys.path)
     from worksheets.ten_frame import TenFrameProblem
     from worksheets.error_audit import decimal_stack_rows
     from worksheet_layouts import get_layout  # type: ignore
     import picture_pages  # type: ignore
+    import reading_layout  # type: ignore
     from weekdoc import art  # type: ignore
 
 logger = logging.getLogger(__name__)
@@ -310,6 +311,13 @@ _CSS = """\
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile.stacked {
+    display: inline-block; border: 1.5px dashed #555; border-radius: 6px; padding: 6px 4px;
+    text-align: center; font-size: 18px; line-height: 1.35;
+  }
+  .stacked .with-pic { display: block; }
+  .stacked .with-pic svg { display: block; margin: 0 auto 2px; }
+  .ws-tile-large { font-size: 12pt; padding: 3px 11px; }
   .ws-tile-drawn {
     display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
     font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
@@ -357,7 +365,9 @@ _CSS = """\
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
   .pg-drawn .pg-label { font-size: 13pt; }
-  .pg-drawn ~ .graph-questions .question-prompt { font-size: 12pt; }
+  .pg-drawn ~ .graph-questions h3 { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .answer-line { height: 28px; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
@@ -1152,11 +1162,11 @@ def _paragraphs(text: str) -> str:
     return "".join(f"<p>{_h(p.strip())}</p>" for p in text.split("\n\n") if p.strip())
 
 
-def _passage_html(text: str, picture: str = "") -> str:
+def _passage_html(text: str, picture: str = "", size: float = 104) -> str:
     """The passage, with a picture to color in its corner where the page names one. The words
-    run round it, so it takes about four lines and the page grows by no more than that."""
+    run round it."""
     found = art.find(picture) if picture else None
-    pic = art.image(found, 104, cls="passage-pic") if found else ""
+    pic = art.image(found, size, cls="passage-pic") if found else ""
     return f'<div class="passage">{pic}{_paragraphs(text)}</div>'
 
 
@@ -1283,13 +1293,30 @@ def _render_reading(data: dict, primary: str, light: str) -> str:
     instructions = _h(data.get("instructions", "Read the passage, then answer the questions."))
     passage_title = _h(data.get("passage_title", ""))
 
-    return f"""
+    sizes = reading_layout.fit(data, data.get("grade"), data.get("foot_px") or 0)
+    if sizes is not None:  # larger type: the numbers head the questions, the words run on
+        qs_html = _questions(questions, 2)
+        words = "".join(
+            (
+                f'<span><b>{_h(v.get("term", ""))}:</b> {_h(v.get("definition", ""))}</span> '
+                if isinstance(v, dict)
+                else f"<span><b>{_h(v)}</b></span> "
+            )
+            for v in vocab
+        )
+        head = f'<b style="color:{primary}">Words to Know</b>'
+        v_html = f'<div class="words">{head}{words}</div>' if vocab else ""
+    page = f"""
 {_sheet_head(data, title, primary, instructions)}
 <div class="passage-title">{passage_title}</div>
-{_passage_html(data.get("passage", ""), data.get("picture") or "")}
+{_passage_html(data.get("passage", ""), data.get("picture") or "", (sizes or {}).get("art") or 104)}
 {qs_html}
 {v_html}
 """
+    if sizes is None:
+        return page
+    look = ";".join(f"--{k}:{v:g}px" for k, v in sizes.items() if k != "art")
+    return f'{reading_layout.CSS}\n<div class="rd" style="{look}">{page}</div>\n'
 
 
 def _render_feature_matrix(data: dict, primary: str, light: str) -> str:
@@ -1408,6 +1435,22 @@ def _render_odd_one_out(data: dict, primary: str, light: str) -> str:
 """
 
 
+_SHEET_PX, _SPARE_PX = 969, 16
+
+
+def _room_px(data: dict, roomy: bool = True) -> float | None:
+    """The height below a page's head and instructions, when the packet says what else prints on
+    the sheet (``foot_px``); None for a loose page, which keeps its plain sizes."""
+    if data.get("foot_px") is None:
+        return None
+    title, how = str(data.get("title") or ""), str(data.get("instructions") or "x")
+    if roomy:
+        head = 158 + 26 * math.ceil(len(how) / 78) + (30 if len(title) > 52 else 0)
+    else:
+        head = 122 + 20 * math.ceil(len(how) / 104) + (24 if len(title) > 60 else 0)
+    return _SHEET_PX - _SPARE_PX - data["foot_px"] - head
+
+
 def _picture_list(names: Any, count: int) -> list:
     """The library's picture for each of ``count`` items (None where it has none), or [] when
     the page asks for none."""
@@ -1433,11 +1476,21 @@ def _render_matching(data: dict, primary: str, light: str) -> str:
     left_art = _picture_list(data.get("left_pictures"), len(left_items))
     right_art = _picture_list(data.get("right_pictures"), len(right_items))
     size = min(92, 590 // max(1, len(left_items)) - 26)
+    drawn = bool(left_art or right_art)
+    large, row_px = drawn, 0.0
+    if (room := _room_px(data, drawn)) is not None and left_items:
+        each = room / len(left_items) - 10
+        size = min(size, each - 14)
+        longest = max(len(str(x)) for x in [*left_items, *right_items])
+        # Without pictures: taller rows and larger words, where every row gets the height.
+        if not drawn and each >= 24 + 22 * math.ceil(longest / 34):
+            large, row_px = True, min(74.0, each)
+    row_style = f' style="min-height:{row_px:.0f}px"' if row_px else ""
     for i, (left, right) in enumerate(zip(left_items, right_items, strict=False), 1):
         ltext = left if isinstance(left, str) else left.get("text", "")
         rtext = right if isinstance(right, str) else right.get("text", "")
         rows_html += (
-            f'<div class="matching-row{" drawn" if left_art or right_art else ""}">'
+            f'<div class="matching-row{" drawn" if large else ""}"{row_style}>'
             f'<div class="matching-number">{i}.</div>'
             f'<div class="matching-left">{_pictured(left_art, i - 1, size, _h(ltext))}</div>'
             f'<div class="matching-line"></div>'
@@ -1452,7 +1505,7 @@ def _render_matching(data: dict, primary: str, light: str) -> str:
     )
 
     return f"""
-{_sheet_head(data, title, primary, instructions, bool(left_art or right_art))}
+{_sheet_head(data, title, primary, instructions, drawn)}
 {rows_html}
 """
 
@@ -1588,6 +1641,35 @@ def _cut_sort_sizes(
     return round(max(0.75, min(0.45 + box_rows * row_h, room)), 2), widest, font
 
 
+_TILE_GAP_PX = 12
+
+
+def _picture_tiles(
+    texts: list[str], n_boxes: int, columns: int, room: float
+) -> tuple[int, int, int, int] | None:
+    """Tiles to cut with the picture over its word: the picture's size, the boxes' height, the
+    tiles' width and the space beside each, in px, as large as the sheet takes. A box holds its
+    share of the tiles and one more. None when even small ones don't fit."""
+    columns, n_boxes = max(columns, 1), max(n_boxes, 1)
+    word = max((picture_pages.text_width(t, 18) for t in texts), default=0) + 22
+    for pic in range(104, 47, -4):
+        wide = math.ceil(max(pic + 26, word))
+        tall = pic + 44 + _TILE_GAP_PX
+        across = int((716 / columns - 24 + _TILE_GAP_PX) / (wide + _TILE_GAP_PX))
+        if across < 1:
+            continue
+        bank_rows = math.ceil(len(texts) / int(690 / (wide + _TILE_GAP_PX)))
+        bank = bank_rows * tall
+        box = math.ceil((math.ceil(len(texts) / n_boxes) + 1) / across) * tall + 44
+        rows = math.ceil(n_boxes / columns)
+        if bank + rows * (box + 10) + 62 <= room:
+            in_row = math.ceil(len(texts) / bank_rows)  # rows of the same length: 4 and 4
+            beside = int(min(60, 690 / in_row - wide))
+            spare = (room - bank - 62) / rows - 10
+            return pic, int(min(spare, box * 1.2)), wide, max(_TILE_GAP_PX, beside)
+    return None
+
+
 def _render_word_sort(data: dict, primary: str, light: str) -> str:
     title = data.get("title", "Word Sort")
     categories = data.get("categories", [])
@@ -1598,10 +1680,14 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
     box_cls, box_style = "ws-category", f"border-color:{primary};"
     tile_cls, tile_style = "ws-tile", ""
     caption = "Word Bank — write each word in the correct box above:"
+    pic_px = 0
     if cut:
         texts = [str(x if isinstance(x, str) else x.get("word", "")) for x in tiles]
         pictured = any(_picture_list(data.get("tile_pictures"), len(tiles)))
         box_h, tile_max, tile_pt = _cut_sort_sizes(texts, len(categories), col_count, pictured)
+        stacked = None
+        if pictured and (room := _room_px(data)) is not None:
+            stacked = _picture_tiles(texts, len(categories), col_count, room)
         box_cls += " ws-category-cut"
         box_style += f"min-height:{box_h}in;"
         tile_cls += " ws-tile-cut"
@@ -1611,6 +1697,14 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
             "display:inline-flex;align-items:center;justify-content:center;text-align:center;"
             f'white-space:normal;font-size:{tile_pt}pt;"'
         )
+        if stacked:
+            pic_px, box_px, wide_px, beside = stacked
+            box_style = f"border-color:{primary};min-height:{box_px / 96:.2f}in;"
+            tile_cls += " stacked"
+            tile_style = (
+                f' style="width:{wide_px}px;margin-right:{beside}px;'
+                f'margin-bottom:{_TILE_GAP_PX}px;"'
+            )
         caption = "Cut out each piece and put it in its box above:"
 
     cats_html = ""
@@ -1623,17 +1717,37 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
         )
 
     tile_art = _picture_list(data.get("tile_pictures"), len(tiles))
+    pic_px = pic_px or (_TILE_PIC_PX if cut else 56)
     if tile_art and not cut:  # drawings make the page the child's: room to write each word large
         tile_cls += " ws-tile-drawn"
         lines = math.ceil(len(tiles) / max(1, len(categories))) + 1
         rows_of_boxes = math.ceil(len(categories) / max(1, col_count))
         tall = min(0.45 + 0.5 * lines, 4.4 / rows_of_boxes)
+        if (room := _room_px(data)) is not None:
+            for pic_px in (84, 72, 56):
+                wide = sum(picture_pages.text_width(str(t), 18) + pic_px + 44 for t in tiles)
+                bank = 54 + (pic_px + 18) * math.ceil(wide / 600)
+                spare = (room - bank) / rows_of_boxes - 10
+                if spare >= tall * 96:
+                    break
+            tall = max(0.75, min(spare / 96, tall * 1.35))
         cats_html = cats_html.replace(
             f'style="{box_style}', f'style="{box_style}min-height:{tall:.2f}in;'
         )
+    elif not cut and (room := _room_px(data, roomy=False)) is not None and tiles:
+        # No drawings: boxes with a line's room for each word, as far as the sheet allows.
+        rows_of_boxes = math.ceil(len(categories) / max(1, col_count))
+        bank = 60 + 34 * math.ceil(sum(len(str(t)) * 8 + 32 for t in tiles) / 640)
+        lines = math.ceil(len(tiles) / max(1, len(categories))) + 2
+        tall = min(44 + 42 * lines, (room - bank) / rows_of_boxes - 10)
+        if tall > 72:
+            cats_html = cats_html.replace(
+                f'style="{box_style}', f'style="{box_style}min-height:{tall:.0f}px;'
+            )
+            tile_cls += " ws-tile-large"
     tiles_html = "".join(
         f'<span class="{tile_cls}"{tile_style}>'
-        f'{_pictured(tile_art, i, _TILE_PIC_PX if cut else 56, _h(t if isinstance(t, str) else t.get("word", "")))}'
+        f'{_pictured(tile_art, i, pic_px, _h(t if isinstance(t, str) else t.get("word", "")))}'
         "</span>"
         for i, t in enumerate(tiles)
     )
@@ -1849,8 +1963,17 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
         or week_picture
         for r in rows
     ]
+    # A drawing of several things would read as more than one symbol.
+    row_pictures = [p if p and not p.several else None for p in row_pictures]
     most = max([int(r.get("symbols") or 0) for r in rows if isinstance(r, dict)] or [0])
     drawn = min(58, 400 // max(1, len(rows)) - 12, 540 // max(1, most) - 4)
+    if any(row_pictures) and (room := _room_px(data)) is not None:
+        asked = sum(
+            24 * math.ceil(len(q.get("prompt", "")) / 72) + 31 * int(q.get("response_lines", 1)) + 9
+            for q in questions
+        )
+        each = (room - 44 - 50 - asked) / max(1, len(rows)) - 14
+        drawn = int(max(28, min(96, each, 550 // max(1, most) - 5)))
     row_symbols = {r.get("symbol") for r in rows if isinstance(r, dict) and r.get("symbol")}
     shown = "picture" if row_symbols or any(row_pictures) else symbol  # rows' own symbols
     key_text = f"Key:  each {shown} = {per_disp}"
@@ -3397,6 +3520,9 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
 
     drawn = any(isinstance(s, dict) and s.get("picture") and art.find(s["picture"]) for s in steps)
     pic_px = 118 if len(steps) <= 6 else 96 if len(steps) <= 8 else 70
+    if drawn and (room := _room_px(data)) is not None:
+        rows = math.ceil(len(steps) / 2)
+        pic_px = max(56, min(164, int((room - 40 - (28 if cut else 0)) / rows) - 44))
 
     cards_html = ""
     for step in steps:

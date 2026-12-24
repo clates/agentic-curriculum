@@ -90,7 +90,7 @@ def test_cleaning_keeps_what_a_shape_inherits_from_its_groups():
     [
         ("frog", "frog"),
         ("Frogs", "frog"),
-        ("robin", "bird"),
+        ("sparrow", "bird"),
         ("butterflies", "butterfly"),
         ("red apple", "apple"),
         ("buterfly", "butterfly"),
@@ -98,6 +98,20 @@ def test_cleaning_keeps_what_a_shape_inherits_from_its_groups():
         ("leaves", "leaf"),
         ("full moon", "moon-full"),
         ("boat", "sailboat"),
+        ("small brown bird", "bird"),
+        ("fall leaf", "leaf"),
+        # Close in spelling or in its last word, and another thing altogether.
+        ("robin", None),
+        ("newt", None),
+        ("slug", None),
+        ("sea star", None),
+        ("baseball bat", None),
+        ("guinea pig", None),
+        ("bladder", None),
+        ("flour", None),
+        ("beard", None),
+        ("coast", None),
+        ("river bank", None),
         ("quantum flux", None),
         ("bagpipes", None),
         ("", None),
@@ -106,6 +120,40 @@ def test_cleaning_keeps_what_a_shape_inherits_from_its_groups():
 def test_a_picture_is_found_by_the_closest_name(asked, got):
     found = art.find(asked)
     assert (found.id if found else None) == got
+
+
+SEVERAL = {
+    "cherries", "beans", "socks", "mittens", "paw-prints", "footprints", "fallen-leaves",
+    "pyramid", "houses", "books", "cattails", "paper-money", "brick",
+}  # fmt: skip
+
+
+def test_drawings_of_several_things_are_marked_and_a_leaf_is_one_leaf():
+    several = {p.id for p in art.pictures().values() if p.several}
+    assert SEVERAL <= several and "leaf" not in several and "nest-with-eggs" not in several
+    for i in several:
+        assert f"{i}*" in art.menu()
+
+
+@pytest.mark.parametrize(
+    "name, picture, among",
+    [
+        ("trees", "evergreen-tree", True),
+        ("birds", "owl", True),
+        ("small birds", "duck", True),
+        ("fish", "tropical-fish", True),
+        ("eggs", "nest-with-eggs", True),
+        ("animals", "frog", True),
+        ("clouds", "rain-cloud", True),
+        ("leaves", "maple-leaf", True),
+        ("mice", "mouse", True),
+        ("ducks", "owl", False),
+        ("nests", "egg", False),
+        ("birds", "butterfly", False),
+    ],
+)
+def test_what_a_child_could_count_among_what(name, picture, among):
+    assert bool(art.names(name) & art.counts_as(art.pictures()[picture])) is among
 
 
 def test_a_page_names_its_pictures_and_the_document_holds_each_once():
@@ -121,7 +169,7 @@ def test_a_page_names_its_pictures_and_the_document_holds_each_once():
 
 def test_the_menu_lists_every_id_once_and_stays_short():
     menu = art.menu()
-    ids = re.findall(r"[a-z0-9-]+", re.sub(r"\([^)]*\)|^[a-z]+:", "", menu, flags=re.M))
+    ids = re.findall(r"[a-z0-9-]+", re.sub(r"\([^)]*\)|^[a-z]+:|\*", "", menu, flags=re.M))
     assert sorted(ids) == sorted(art.pictures())
     assert len(menu) < 5000
 

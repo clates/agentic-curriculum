@@ -245,6 +245,13 @@
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile.stacked {
+    display: inline-block; border: 1.5px dashed #555; border-radius: 6px; padding: 6px 4px;
+    text-align: center; font-size: 18px; line-height: 1.35;
+  }
+  .stacked .with-pic { display: block; }
+  .stacked .with-pic svg { display: block; margin: 0 auto 2px; }
+  .ws-tile-large { font-size: 12pt; padding: 3px 11px; }
   .ws-tile-drawn {
     display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
     font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
@@ -292,7 +299,9 @@
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
   .pg-drawn .pg-label { font-size: 13pt; }
-  .pg-drawn ~ .graph-questions .question-prompt { font-size: 12pt; }
+  .pg-drawn ~ .graph-questions h3 { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .answer-line { height: 28px; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
