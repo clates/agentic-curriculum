@@ -17,7 +17,10 @@ from tests.conftest import ExternalNetworkBlocked
 SRC = Path(__file__).resolve().parents[1] / "src"
 
 # Modules allowed to make outbound calls (HTTP or SMTP), and the env var that redirects each one.
-OUTBOUND_HTTP_ALLOWLIST = {"mailer.py": "SMTP_HOST"}  # unset = off
+OUTBOUND_HTTP_ALLOWLIST = {
+    "mailer.py": "SMTP_HOST",  # unset = off
+    "facts/sources.py": "FACT_SOURCE_BASE_URL",  # src/facts: allowlisted trusted-source pages only
+}
 
 HTTP_CLIENT_PATTERN = re.compile(
     r"^\s*(?:import|from)\s+(requests|httpx|aiohttp|urllib\.request|http\.client|smtplib)\b",
@@ -74,10 +77,10 @@ def test_no_other_llm_sdk_or_hardcoded_llm_host():
 
 def test_outbound_http_only_from_allowlisted_env_driven_modules():
     offenders = [
-        path.name
+        path.relative_to(SRC).as_posix()
         for path in _source_files()
         if HTTP_CLIENT_PATTERN.search(path.read_text(encoding="utf-8"))
-        and path.name not in OUTBOUND_HTTP_ALLOWLIST
+        and path.relative_to(SRC).as_posix() not in OUTBOUND_HTTP_ALLOWLIST
     ]
     assert not offenders, f"HTTP client imported outside the allow-list: {offenders}"
 

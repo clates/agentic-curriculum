@@ -52,12 +52,18 @@ class LLMClient:
         model: str | None = None,
         max_tokens: int | None = None,
         config_task: str | None = None,
+        temperature: float | None = None,
+        extra_body: dict[str, Any] | None = None,
     ) -> Completion:
         """Run one task. ``usage`` names who is billed; with a ledger it is checked against the
         family cap before any request is made, and the call is recorded afterwards.
 
         ``model`` overrides the task's model for this call only (used by the taste-test harness);
         an explicit model never silently falls back to another one.
+
+        ``temperature`` overrides the resolved sampling temperature (a fact check wants 0 whatever
+        the model's profile says); ``extra_body`` adds provider request fields such as OpenRouter's
+        ``reasoning`` control.
 
         ``config_task`` resolves model, fallback and sampling from another task's config while
         ``task`` stays the ledger label: a repair call uses the author's model and sampling.
@@ -67,19 +73,23 @@ class LLMClient:
             cfg = replace(cfg, model=model, fallback_model=None)
         if max_tokens:
             cfg = replace(cfg, max_tokens=max_tokens)
+        if temperature is not None:
+            cfg = replace(cfg, temperature=temperature)
         ctx = usage or UsageContext()
         env = self._env if self._env is not None else os.environ
         if self.ledger is not None:
             check_cap(self.ledger, self._caps or CostCaps.from_env(env), ctx, cfg.model)
         if ctx.budget is not None:
             ctx.budget.check(cfg.model)
-        request = self._request(cfg, cfg.model, messages, response_format)
+        request = self._request(cfg, cfg.model, messages, response_format, extra_body)
 
         def request_for(model: str) -> CompletionRequest:
             alt = task_config(config_task or task, env=self._env, model=model)
             if max_tokens:
                 alt = replace(alt, max_tokens=max_tokens)
-            return self._request(alt, model, messages, response_format)
+            if temperature is not None:
+                alt = replace(alt, temperature=temperature)
+            return self._request(alt, model, messages, response_format, extra_body)
 
         policy = self._policy or RetryPolicy.from_env(env)
         try:
@@ -110,7 +120,9 @@ class LLMClient:
             logger.warning("llm usage ledger write failed (task=%s)", task, exc_info=True)
 
     @staticmethod
-    def _request(cfg: TaskConfig, model: str, messages, response_format) -> CompletionRequest:
+    def _request(
+        cfg: TaskConfig, model: str, messages, response_format, extra_body=None
+    ) -> CompletionRequest:
         return CompletionRequest(
             model=model,
             messages=messages,
@@ -120,6 +132,7 @@ class LLMClient:
             max_tokens=cfg.max_tokens,
             response_format=response_format,
             timeout_s=cfg.timeout_s,
+            extra_body=dict(extra_body or {}),
         )
 
 
