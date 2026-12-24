@@ -2,7 +2,7 @@ TASK STEP 1 of 2: plan the week. Return JSON {"narrator": str, "arc": str, "days
 
 For each worksheet also give:
 - "responds_by": how the child answers on that page, one of: "writes words", "writes numbers", "circles or marks", "draws", "cuts and sorts", "says aloud", "does off the page".
-- "fills": what fills most of the page, with counts ("6 word problems, 2 lines each").
+- "fills": what fills most of the page, with counts that meet the sizes in rule 21 for this grade ("6 word problems, 2 lines each"; "a 180-word story, 3 written questions on 6 lines, 1 to talk about"). The writer makes exactly this much, so a thin line here prints a half-empty sheet. For a page that stays short, plan the doingCard that shares its sheet.
 Also return:
 - "story_facts": every name, number, price, size, time and place the story uses on more than one page, each with its one value, as {"fact": "price of one cup of lemonade", "value": "$0.50"}. Later pages use these values exactly. An empty list is fine when nothing repeats.
 - "watch_facts": 3 to 5 statements about this topic that children's books and websites often get wrong, each with the correct statement in one sentence, as {"wrong": "Gills take air out of the water.", "right": "Gills take in oxygen that is mixed into the water."}. The week never says the wrong version.
