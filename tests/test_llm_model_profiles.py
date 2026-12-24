@@ -35,6 +35,7 @@ EXPECTED = {
     "qwen/qwen3.8-flash": (1.0, 0.95, 20),
     "openai/gpt-6-luna": (None, None, None),
     "meta/muse-ember": (None, None, None),
+    "openai/gpt-6.2-sol": (None, None, None),
 }
 
 
@@ -64,8 +65,10 @@ def test_repair_uses_the_author_model_not_the_repair_task_model():
 
 def test_default_author_model_and_fallback_and_ceiling():
     cfg = task_config("author", env={})
-    assert cfg.model == "z-ai/glm-5.3" and cfg.fallback_model == "z-ai/glm-5.3-flash"
-    assert cfg.max_tokens == 131072  # 943718 vendor max, capped by the task ceiling
+    assert cfg.model == "openai/gpt-6.2-sol" and cfg.fallback_model == "z-ai/glm-5.3"
+    assert cfg.max_tokens == 128000  # Sol's own maximum, under the task ceiling
+    # 943718 vendor max, capped by the task ceiling: room for the 75,000+ tokens a GLM week uses
+    assert task_config("author", env={}, model="z-ai/glm-5.3").max_tokens == 131072
     assert task_config("author", env={"LLM_MODEL_AUTHOR": "tencent/hy4"}).max_tokens == 65536
     assert task_config("author", env={"LLM_MAX_TOKENS_AUTHOR": "5000"}).max_tokens == 5000
 
@@ -84,7 +87,8 @@ def test_fallback_model_gets_its_own_sampling():
     client = LLMClient(provider, env={"LLM_MAX_ATTEMPTS": "2"}, sleep=lambda _s: None)
     client.complete("author", [{"role": "user", "content": "x"}])
     primary, fallback = provider.requests[0], provider.requests[-1]
-    assert primary.model == "z-ai/glm-5.3" and fallback.model == "z-ai/glm-5.3-flash"
+    assert primary.model == "openai/gpt-6.2-sol" and fallback.model == "z-ai/glm-5.3"
+    assert primary.temperature is None and primary.top_p is None
     assert (fallback.temperature, fallback.top_p) == (1.0, 0.95)
     qwen = LLMClient(
         ScriptedProvider(LLMServerError("x"), GOOD),

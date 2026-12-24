@@ -196,11 +196,13 @@ def repair_week(
     whole-week one (``AUTHOR_REPAIR_SCOPE=week``). Raises StructuredOutputError when the repairs
     run out, and whatever the client raises (the run budget's CostCapExceeded among them)."""
     task = "author"
-    cfg = client.config(task)
     week_format = response_format_for(task, WeekDoc, client)
     unit_format = response_format_for(task, DayUnit, client)
     hint = None
-    if structured_mode(cfg.model, client._env) == "json_object" and not unit_schema_in_prefix:
+    if (
+        structured_mode(client.config(task).model, client._env) == "json_object"
+        and not unit_schema_in_prefix
+    ):
         hint = json.dumps(DayUnit.model_json_schema())
     calls: list[Completion] = list(completions or [])
     made = 0  # repair calls made here
@@ -216,7 +218,6 @@ def repair_week(
             config_task=task,  # same model and sampling as the author call it repairs
             response_format=fmt,
             usage=_labelled(usage, rung),
-            max_tokens=cfg.max_tokens,
         )
 
     def counted(comp: Completion) -> Completion:

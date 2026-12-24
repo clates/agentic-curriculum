@@ -36,8 +36,8 @@
       "timeout_s": 900
     },
     "author": {
-      "model": "z-ai/glm-5.3",
-      "fallback_model": "z-ai/glm-5.3-flash",
+      "model": "openai/gpt-6.2-sol",
+      "fallback_model": "z-ai/glm-5.3",
       "max_tokens": "model_max",
       "max_tokens_ceiling": 131072,
       "timeout_s": 1500
