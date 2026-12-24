@@ -15,7 +15,7 @@ import json
 import os
 import time
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -84,6 +84,7 @@ class RunRecord:
     review: str = ""  # second-model review: "ran", "partial", "failed" or "off" (review.py)
     review_errors: list[str] = field(default_factory=list)
     sheets: list[dict] = field(default_factory=list)  # per printed sheet: label and share filled
+    fact_check: str = ""  # "ran" when a fact hook checked the week's claims (src/facts), else ""
     final_errors: list[str] = field(default_factory=list)
 
     @property
@@ -170,6 +171,7 @@ def author_week(
     page_measurer: Any = None,
     review: str | None = None,
     review_screenshotter: Any = None,
+    fact_hook: Any = None,
 ) -> AuthorResult:
     """Author, validate and (given a ``student_id``) save one week. Never raises for model or
     validation failures; those come back as ``AuthorResult(status=..., errors=[...])``.
@@ -177,7 +179,11 @@ def author_week(
     ``page_check`` ("auto" or "off", default from AUTHOR_PAGE_CHECK) controls the
     render-and-measure check; ``page_measurer`` replaces Chromium (tests). ``review`` ("flag",
     "facts" or "off", default from AUTHOR_REVIEW) controls the second-model review, whose
-    findings are warnings only; ``review_screenshotter`` replaces Chromium's page pictures."""
+    findings are warnings only; ``review_screenshotter`` replaces Chromium's page pictures.
+
+    ``fact_hook`` (``facts.hook.WeekFactHook``, optional) puts a fact bank in the prompts, checks
+    the plan's fact ids, and fact-checks each week the gate accepts; its failures are repair
+    feedback like the gate's, so a week that still fails is not saved."""
     started = time.monotonic()
     run = RunRecord(
         run_id="run_" + uuid.uuid4().hex[:12],
@@ -216,6 +222,9 @@ def author_week(
         return finish(INVALID_INPUT)
 
     prompts = build_prompts(student, topic, std_list)
+    if fact_hook is not None:
+        prompts = replace(prompts, common=prompts.common + "\n\n" + fact_hook.prompt_block())
+        run.fact_check = "ran"
     run.prompt_version, run.prompt_hash = prompts.version, prompts.hash
     run.standards = [s.standard_id for s in std_list]
     allowed = set(run.standards)
@@ -260,7 +269,14 @@ def author_week(
         return res.parsed, None
 
     # ── step 1: plan ──
-    plan, fail = run_step("plan", prompts.plan_messages(), WeekPlan, make_plan_check(allowed))
+    plan_check = make_plan_check(allowed)
+    if fact_hook is not None:
+        base_plan_check = plan_check
+
+        def plan_check(p: WeekPlan) -> str | None:
+            return base_plan_check(p) or fact_hook.check_plan(p)
+
+    plan, fail = run_step("plan", prompts.plan_messages(), WeekPlan, plan_check)
     if plan is None:
         return finish({"validation": PLAN_FAILED}.get(fail, fail))
 
@@ -280,10 +296,16 @@ def author_week(
 
     def week_check(candidate: WeekDoc) -> str | None:
         problems = gate_check(candidate)
+        if fact_hook is not None:
+            fact_hook.observe("gate", not problems, problems or "")
+            if not problems:  # the fact check runs on a week the gate already accepts
+                problems = fact_hook.check_week(candidate)
         if problems or measurer is None:
             return problems  # the page check runs on a week the gate already accepts
         report = check_pages(candidate, measurer)
         last_report[:] = [report]
+        if fact_hook is not None:
+            fact_hook.observe("page_check", not report.problems, "; ".join(report.problems))
         return "; ".join(report.problems) or None
 
     week, fail = run_step("week", week_msgs, WeekDoc, week_check)

@@ -23,6 +23,37 @@
       "title": "Answer",
       "type": "object"
     },
+    "Claim": {
+      "additionalProperties": false,
+      "description": "One factual sentence and the fact-bank fact it states (an optional sidecar; the renderer\nignores it). ``where`` is a JSON pointer to the text field holding the sentence.",
+      "properties": {
+        "fact": {
+          "description": "The fact-bank id it states, e.g. 'f03'.",
+          "minLength": 1,
+          "title": "Fact",
+          "type": "string"
+        },
+        "sentence": {
+          "description": "The sentence exactly as it appears in that field.",
+          "minLength": 1,
+          "title": "Sentence",
+          "type": "string"
+        },
+        "where": {
+          "description": "JSON pointer to the text field, e.g. '/days/0/worksheets/0/data/passage'.",
+          "minLength": 1,
+          "title": "Where",
+          "type": "string"
+        }
+      },
+      "required": [
+        "where",
+        "sentence",
+        "fact"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
     "Day": {
       "additionalProperties": false,
       "properties": {
@@ -414,6 +445,14 @@
       ],
       "default": null,
       "title": "Arc"
+    },
+    "claims": {
+      "description": "Optional: each real-world factual sentence and the fact-bank id it states.",
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Claims",
+      "type": "array"
     },
     "days": {
       "items": {

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sourced fact bank: proof of concept</title>
+<style>
+:root {
+  --ink: #1d2430; --muted: #5d6877; --faint: #8a94a3; --line: #dde2e8; --bg: #f6f7f9; --card: #fff;
+  --pass: #2e7d4f; --pass-bg: #e6f3eb; --fail: #b83a2e; --fail-bg: #fbe9e7; --warn: #a86a12; --warn-bg: #fdf3e1;
+  --none: #a7b0bb; --accent: #2d5d9f; --hl: #f2c94c;
+  --wikipedia: #51607f; --adw: #2f8a66; --nasa: #b5523b; --noaa: #2b74a8; --usgs: #876a35;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+header { background: var(--card); border-bottom: 1px solid var(--line); padding: 16px 24px 0; }
+header h1 { margin: 0; font-size: 20px; }
+header p { margin: 4px 0 12px; color: var(--muted); max-width: 900px; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--line); border-bottom: none; background: var(--bg); padding: 8px 14px; border-radius: 8px 8px 0 0; cursor: pointer; font: inherit; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--card); color: var(--ink); font-weight: 600; position: relative; top: 1px; }
+main { padding: 20px 24px 40px; }
+section.view { display: none; }
+section.view.on { display: block; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+h3 { font-size: 14px; margin: 0 0 8px; }
+.note { color: var(--muted); font-size: 13px; margin: 0 0 12px; max-width: 980px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+button.ctl, select { font: inherit; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 5px 10px; cursor: pointer; color: var(--ink); }
+button.ctl:hover { border-color: var(--accent); }
+button.ctl.primary { background: var(--accent); color: #fff; border-color: var(--accent); min-width: 74px; }
+.progress { flex: 1 1 200px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 120px; }
+.progress > div { height: 100%; background: var(--accent); width: 0; }
+.caption { font-size: 13px; color: var(--muted); min-height: 20px; margin-bottom: 12px; }
+.caption b { color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.stat .n { font-size: 20px; font-weight: 650; }
+.stat .l { font-size: 12px; color: var(--muted); }
+.replay { display: grid; grid-template-columns: 1fr 2.2fr 1.2fr; gap: 12px; align-items: start; }
+.col h3 { display: flex; justify-content: space-between; }
+.col h3 span { color: var(--faint); font-weight: 400; }
+.src, .fact, .mis { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; animation: in .35s ease; }
+@keyframes in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.src.failed { opacity: .55; }
+.pub { display: inline-block; font-size: 11px; font-weight: 600; color: #fff; border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
+.meta { color: var(--faint); font-size: 12px; }
+.fact .top { display: flex; justify-content: space-between; gap: 8px; }
+.fact .id { font-weight: 650; color: var(--muted); font-size: 12px; }
+.fact .stmt { margin: 2px 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.chip { font-size: 11px; border-radius: 10px; padding: 1px 8px; border: 1px solid var(--line); color: var(--muted); background: #fafbfc; }
+.chip.pass { color: var(--pass); background: var(--pass-bg); border-color: #b9dcc6; }
+.chip.fail { color: var(--fail); background: var(--fail-bg); border-color: #f0c2bc; }
+.chip.warn { color: var(--warn); background: var(--warn-bg); border-color: #efd5a6; }
+.chip.wait { color: var(--faint); border-style: dashed; }
+.votes { display: inline-flex; gap: 2px; margin-left: 2px; }
+.vote { width: 18px; height: 18px; border-radius: 4px; font-size: 10px; font-weight: 700; color: #fff; display: inline-flex; align-items: center; justify-content: center; background: var(--none); }
+.vote.y { background: var(--pass); } .vote.n { background: var(--fail); }
+.vote.pair { outline: 2px solid var(--ink); outline-offset: 1px; }
+.badge { font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 7px; white-space: nowrap; height: fit-content; }
+.badge.pass { color: #fff; background: var(--pass); } .badge.fail { color: #fff; background: var(--fail); } .badge.wait { color: var(--faint); border: 1px dashed var(--line); }
+.reason { color: var(--fail); font-size: 12px; margin-top: 4px; }
+.mis .wrong { color: var(--fail); } .mis .right { color: var(--pass); font-size: 13px; }
+code, .pat { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pat { color: var(--muted); background: var(--bg); padding: 2px 4px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 12px; align-items: center; }
+/* week */
+.wk-top { display: grid; grid-template-columns: 1.1fr 2fr; gap: 12px; align-items: start; }
+.summary .big { font-size: 18px; font-weight: 700; }
+.summary .big.ok { color: var(--pass); } .summary .big.bad { color: var(--fail); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin-top: 8px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
+.timeline li { position: relative; padding: 0 0 12px 26px; }
+.timeline .dot { position: absolute; left: 0; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--none); border: 3px solid var(--card); }
+.timeline .dot.ok { background: var(--pass); } .timeline .dot.bad { background: var(--fail); } .timeline .dot.info { background: var(--accent); }
+.timeline .t { color: var(--faint); font-size: 12px; margin-left: 6px; }
+.timeline .d { color: var(--muted); font-size: 13px; }
+details summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+details .fb { font-size: 12px; color: var(--muted); white-space: pre-wrap; max-height: 260px; overflow: auto; background: var(--bg); padding: 8px; border-radius: 6px; margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; background: var(--card); }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 13px; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fafbfc; position: sticky; top: 0; }
+.tablewrap { max-height: 560px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+td.c { text-align: center; white-space: nowrap; }
+.mark { font-weight: 700; } .mark.pass { color: var(--pass); } .mark.fail { color: var(--fail); } .mark.skip { color: var(--none); }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; align-items: center; }
+.filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* provenance */
+.prov-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 12px; align-items: start; }
+.prov { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.prov svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.pcols { display: grid; grid-template-columns: 1fr 1.25fr 1.5fr; gap: 56px; position: relative; }
+.pcol h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.node { position: relative; z-index: 1; background: #fbfcfd; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; margin-bottom: 6px; font-size: 12px; cursor: pointer; }
+.node:hover { border-color: var(--accent); }
+.node.dim { opacity: .28; }
+.node.sel { border-color: var(--ink); box-shadow: 0 0 0 2px var(--hl); }
+.node.bad { border-left: 3px solid var(--fail); } .node.good { border-left: 3px solid var(--pass); }
+.group { font-size: 11px; font-weight: 650; color: var(--muted); margin: 10px 0 4px; }
+.group:first-of-type { margin-top: 0; }
+path.edge { fill: none; stroke: #b9c2cd; stroke-width: 1.2; }
+path.edge.hl { stroke: var(--accent); stroke-width: 2.4; }
+path.edge.dim { stroke-opacity: .12; }
+.panel { position: sticky; top: 12px; }
+.panel .q { font-style: italic; background: var(--bg); border-left: 3px solid var(--accent); padding: 6px 8px; margin: 6px 0; font-size: 13px; }
+.panel a { color: var(--accent); word-break: break-all; }
+.retro-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
+.yes { color: var(--pass); font-weight: 700; } .no { color: var(--fail); font-weight: 700; }
+.agree td.num { font-variant-numeric: tabular-nums; text-align: right; }
+.heat { display: inline-block; min-width: 46px; text-align: right; padding: 1px 6px; border-radius: 4px; }
+.small { font-size: 12px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .replay { grid-template-columns: 1fr; } .pcols { gap: 16px; } }
+@media (max-width: 1100px) {
+  .replay { grid-template-columns: 1fr 1.6fr; }
+  .replay .col.mis-col { grid-column: 1 / -1; }
+  .prov-wrap { grid-template-columns: 1fr; }
+  .panel { position: static; }
+}
+@media (max-width: 860px) {
+  main { padding: 14px 12px 32px; } header { padding: 12px 12px 0; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .replay { grid-template-columns: 1fr 1.7fr; gap: 10px; }
+  .wk-top, .two { grid-template-columns: 1fr; }
+  .pcols { gap: 28px; grid-template-columns: .9fr 1.1fr 1.3fr; }
+  .node { font-size: 11px; padding: 4px 6px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Every factual sentence traced to a quote: a proof of concept</h1>
+  <p id="intro"></p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-view="v-bank">1. Building the fact bank</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="v-week">2. Writing the week</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="v-prov">3. Where each fact came from</button>
+  </div>
+</header>
+<main>
+  <section class="view on" id="v-bank">
+    <p class="note">A replay of the bank's event log. The author model names pages from allowlisted publishers; code fetches them and stores each page whole. One call drafts facts with exact quotes. Code checks each quote is in its page, each number is in a quote and the quotes come from two publishers; then small models vote on whether the quotes support the statement. The pair with the dark outline decides.</p>
+    <div class="controls">
+      <select id="bankSel" aria-label="Topic"></select>
+      <button class="ctl" id="bReset" title="Back to the start">Reset</button>
+      <button class="ctl" id="bBack" title="One event back">Step back</button>
+      <button class="ctl primary" id="bPlay">Play</button>
+      <button class="ctl" id="bStep" title="One event on">Step</button>
+      <button class="ctl" id="bEnd" title="Jump to the end">End</button>
+      <select id="bSpeed" aria-label="Speed"><option value="600">Slow</option><option value="220" selected>Normal</option><option value="60">Fast</option></select>
+      <div class="progress"><div id="bProg"></div></div>
+      <span class="small" id="bCount"></span>
+    </div>
+    <div class="caption" id="bCaption"></div>
+    <div class="stats" id="bStats"></div>
+    <div class="legend" id="bLegend"></div>
+    <div class="replay">
+      <div class="col"><h3>Sources <span id="nSrc"></span></h3><div id="bSources"></div></div>
+      <div class="col"><h3>Facts <span id="nFacts"></span></h3><div id="bFacts"></div></div>
+      <div class="col mis-col"><h3>Known-mistake patterns <span id="nMis"></span></h3><div id="bMis"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-week">
+    <p class="note">One grade 2 Frogs week through the real author pipeline, with the bank in its prompt and the fact checks wired in after the completeness gate. Each failed check goes back to the author as repair feedback naming the sentence, the fact and the quote. A week that still fails is not saved.</p>
+    <div class="wk-top">
+      <div class="card summary" id="wSummary"></div>
+      <div class="card"><h3>Timeline</h3><ul class="timeline" id="wTimeline"></ul></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Every checked sentence</h3>
+      <p class="note">C1 the tag names a verified fact; C2 the sentence is where the tag says; C3 its numbers fit the fact; C4 no known mistake; M1 an untagged sentence is not a real-world claim; M2 the fact's quotes support it. Untagged sentences appear only when they fail.</p>
+      <div class="filters" id="wFilters"></div>
+      <div class="tablewrap"><table id="wTable"></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-prov">
+    <p class="note">Sources on the left, the bank facts the week used in the middle, and the week's tagged sentences by day and page on the right. Click any box to light up its path and see the exact quote, link and revision.</p>
+    <div class="prov-wrap">
+      <div><div class="filters" id="provFilters"></div><div class="prov" id="prov"><svg id="provSvg"></svg><div class="pcols" id="pcols"></div></div></div>
+      <div class="card panel" id="provPanel"><h3>Details</h3><p class="small">Click a source, fact or sentence.</p></div>
+    </div>
+    <div class="retro-grid">
+      <div class="card" id="retro"></div>
+      <div class="card" id="agree"></div>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const L = D.labels || {};
+const SMALL = D.small || [];
+const short = id => (L[id] || id).split(" ")[0];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const usd = x => "$" + (x || 0).toFixed(x < 0.1 ? 4 : 2);
+const pubName = {wikipedia: "Wikipedia", adw: "ADW", nasa: "NASA", noaa: "NOAA", usgs: "USGS"};
+const pubBadge = p => `<span class="pub" style="background:var(--${esc(p)},#777)">${esc(pubName[p] || p)}</span>`;
+
+// ── tabs ───────────────────────────────────────────────────────────────
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t ? "true" : "false"));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === t.dataset.view));
+  if (t.dataset.view === "v-prov") drawEdges();
+}));
+
+const total = D.spend ? D.spend.total_usd : 0;
+document.getElementById("intro").textContent =
+  "Built " + (D.banks[0] ? D.banks[0].bank.built_at.slice(0, 10) : "") + ". Sources: Wikipedia and Simple English Wikipedia (one publisher), plus specialist sites. " +
+  "Small models: " + SMALL.map(m => L[m] || m).join(", ") + "; deciding pair " + ((D.banks[0] && D.banks[0].bank.pair) || []).map(m => L[m] || m).join(" + ") +
+  ", Claude Haiku 5.5 when they split. Total spend for the proof of concept: " + usd(total) + ".";
+
+// ── view 1: bank replay ────────────────────────────────────────────────
+const bankSel = document.getElementById("bankSel");
+D.banks.forEach((b, i) => bankSel.appendChild(new Option(b.topic + " (" + b.grade + ")", i)));
+const STEP_TYPES = new Set(["bank_start", "llm_call", "source_plan", "source_fetched", "source_failed", "source_duplicate", "draft", "fact_drafted", "fact_check", "fact_votes", "fact_verified", "fact_rejected", "misconception_kept", "misconception_rejected", "bank_done"]);
+let B = null, steps = [], pos = 0, timer = null;
+
+function pickBank(i) {
+  B = D.banks[i];
+  steps = B ? B.events.filter(e => STEP_TYPES.has(e.type)) : [];
+  stop(); pos = 0; renderBank();
+}
+bankSel.addEventListener("change", () => pickBank(+bankSel.value));
+
+function bankState(n) {
+  const st = { sources: [], failed: [], facts: new Map(), mis: [], spend: 0, last: null, phase: "" };
+  for (let i = 0; i < n; i++) {
+    const e = steps[i]; st.last = e;
+    if (e.type === "llm_call") { st.spend += e.cost_usd || 0; st.phase = e.step; }
+    else if (e.type === "fact_votes" && !st.voted) { st.voted = true; st.spend += B.vote_cost || 0; }
+    else if (e.type === "source_fetched") st.sources.push(e);
+    else if (e.type === "source_failed") st.failed.push(e);
+    else if (e.type === "fact_drafted") st.facts.set(e.fact, { id: e.fact, statement: e.statement, quotes: e.quotes, checks: {}, votes: null, status: null, reasons: [] });
+    else if (e.type === "fact_check") { const f = st.facts.get(e.fact); if (f) { (f.checks[e.check] = f.checks[e.check] || []).push(e); } }
+    else if (e.type === "fact_votes") { const f = st.facts.get(e.fact); if (f) { f.votes = e.votes; f.pair = e.pair; f.voteOk = e.ok; } }
+    else if (e.type === "fact_verified" || e.type === "fact_rejected") { const f = st.facts.get(e.fact); if (f) { f.status = e.type === "fact_verified" ? "verified" : "rejected"; f.reasons = e.reasons || []; } }
+    else if (e.type.startsWith("misconception_")) st.mis.push(e);
+  }
+  return st;
+}
+
+function caption(e) {
+  if (!e) return "Press <b>Play</b> to replay how the bank was built.";
+  switch (e.type) {
+    case "bank_start": return `Start: <b>${esc(e.topic)}</b>, ${esc(e.grade)}. Only the topic leaves the machine.`;
+    case "llm_call": return `Model call <b>${esc(e.step)}</b> on ${esc(L[e.model] || e.model)}: ${e.prompt_tokens.toLocaleString()} tokens in, ${e.completion_tokens.toLocaleString()} out, ${usd(e.cost_usd)}.`;
+    case "source_plan": return `The author model named ${e.wikipedia.length} Wikipedia, ${e.simple_wikipedia.length} Simple English and ${e.urls.length} specialist pages.`;
+    case "source_fetched": return `Fetched <b>${esc(e.title)}</b> (${esc(e.publisher_name)}), ${e.chars.toLocaleString()} characters${e.revision ? ", revision " + esc(e.revision) : ""}.`;
+    case "source_failed": return `Could not use ${esc(JSON.stringify(e.ref))}: ${esc(e.error)}.`;
+    case "source_duplicate": return `Skipped a duplicate page: ${esc(e.url)}.`;
+    case "draft": return `One call drafted <b>${e.facts}</b> facts and <b>${e.misconceptions}</b> common mistakes.`;
+    case "fact_drafted": return `Drafted <b>${esc(e.fact)}</b>: ${esc(e.statement)}`;
+    case "fact_check": return `${esc(e.fact)}: code check <b>${esc(e.check.replace("_", " "))}</b> ${e.ok ? "passed" : "failed"} (${esc(e.detail)}).`;
+    case "fact_votes": return `${esc(e.fact)}: small models vote on "do the quotes support it?" ${Object.entries(e.votes).map(([m, v]) => short(m) + " " + (v || "no answer")).join(", ")}.`;
+    case "fact_verified": return `<b>${esc(e.fact)} verified.</b> ${esc(e.statement)}`;
+    case "fact_rejected": return `<b>${esc(e.fact)} rejected:</b> ${esc((e.reasons || []).join("; "))}`;
+    case "misconception_kept": return `Mistake pattern <b>${esc(e.misconception)}</b> kept: "${esc(e.wrong)}"`;
+    case "misconception_rejected": return `Mistake pattern ${esc(e.misconception)} dropped: ${esc((e.reasons || []).join("; "))}`;
+    case "bank_done": return `<b>Done.</b> ${e.verified} of ${e.drafted} facts verified, ${e.misconceptions_kept} mistake patterns kept.`;
+  }
+  return esc(e.type);
+}
+
+function voteBoxes(votes, pair) {
+  if (!votes) return "";
+  return `<span class="votes">` + SMALL.map(m => {
+    const v = votes[m]; const c = v == null ? "" : (String(v).startsWith("yes") ? "y" : "n");
+    return `<span class="vote ${c} ${pair && pair.includes(m) ? "pair" : ""}" title="${esc((L[m] || m) + ": " + (v == null ? "no answer" : v))}">${esc(short(m)[0])}</span>`;
+  }).join("") + `</span>`;
+}
+
+function renderBank() {
+  const st = bankState(pos);
+  document.getElementById("bProg").style.width = (steps.length ? 100 * pos / steps.length : 0) + "%";
+  document.getElementById("bCount").textContent = `event ${pos} of ${steps.length}`;
+  document.getElementById("bCaption").innerHTML = caption(st.last);
+  const facts = [...st.facts.values()];
+  const ver = facts.filter(f => f.status === "verified").length, rej = facts.filter(f => f.status === "rejected").length;
+  const stats = [[st.sources.length, "sources stored"], [facts.length, "facts drafted"], [ver, "verified"], [rej, "rejected"], [st.mis.filter(m => m.type === "misconception_kept").length, "mistake patterns"], [usd(st.spend), "spent on this bank"]];
+  document.getElementById("bStats").innerHTML = stats.map(([n, l]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  document.getElementById("nSrc").textContent = st.sources.length + (st.failed.length ? ` (+${st.failed.length} failed)` : "");
+  document.getElementById("nFacts").textContent = facts.length ? `${ver} verified, ${rej} rejected` : "";
+  document.getElementById("nMis").textContent = st.mis.length || "";
+  const S = document.getElementById("bSources"); S.innerHTML = "";
+  st.sources.forEach(s => S.appendChild(el("div", "src", `${pubBadge(s.publisher)}<b>${esc(s.title.replace(/ \| .*$/, ""))}</b><div class="meta">${esc(s.site)} · ${s.revision ? "revision " + esc(s.revision) : "fetched " + esc(s.fetched_at.slice(0, 10))} · ${s.chars.toLocaleString()} chars · sha256 ${esc(s.sha256.slice(0, 10))}…</div>`)));
+  st.failed.forEach(s => S.appendChild(el("div", "src failed", `<b>Not used</b><div class="meta">${esc(JSON.stringify(s.ref))}: ${esc(s.error)}</div>`)));
+  const F = document.getElementById("bFacts"); F.innerHTML = "";
+  facts.slice().reverse().forEach(f => {
+    const chip = (name, list) => {
+      if (!list) return `<span class="chip wait">${name}</span>`;
+      const ok = list.every(x => x.ok);
+      return `<span class="chip ${ok ? "pass" : "fail"}" title="${esc(list.map(x => x.detail).join("; "))}">${name} ${ok ? "✓" : "✗"}</span>`;
+    };
+    const qn = f.checks.quote_found ? `quotes ${f.checks.quote_found.filter(x => x.ok).length}/${f.checks.quote_found.length}` : "quotes";
+    const badge = f.status ? `<span class="badge ${f.status === "verified" ? "pass" : "fail"}">${f.status}</span>` : `<span class="badge wait">checking</span>`;
+    const card = el("div", "fact", `<div class="top"><div><span class="id">${esc(f.id)}</span><div class="stmt">${esc(f.statement)}</div></div>${badge}</div>
+      <div class="chips">${chip(qn, f.checks.quote_found)}${chip("numbers", f.checks.numbers)}${chip("2 publishers", f.checks.publishers)}
+      ${f.votes ? `<span class="chip ${f.voteOk ? "pass" : "fail"}">models ${f.voteOk ? "✓" : "✗"}</span>${voteBoxes(f.votes, f.pair)}` : `<span class="chip wait">models</span>`}</div>
+      ${f.status === "rejected" ? `<div class="reason">${esc(f.reasons.join("; "))}</div>` : ""}`);
+    F.appendChild(card);
+  });
+  const M = document.getElementById("bMis"); M.innerHTML = "";
+  st.mis.forEach(m => M.appendChild(el("div", "mis", `<div class="top"><b>${esc(m.misconception)}</b> <span class="badge ${m.type === "misconception_kept" ? "pass" : "fail"}">${m.type === "misconception_kept" ? "kept" : "dropped"}</span></div>
+    <div class="wrong">✗ ${esc(m.wrong)}</div><div class="right">✓ ${esc(m.right)}</div>
+    <div class="pat">all of: ${esc((m.pattern.all || []).map(g => "[" + g.join(" | ") + "]").join(" + "))}${(m.pattern.none || []).length ? "<br>unless: " + esc(m.pattern.none.map(g => "[" + g.join(" | ") + "]").join(" ")) : ""}</div>
+    ${(m.reasons || []).length ? `<div class="reason">${esc(m.reasons.join("; "))}</div>` : ""}`)));
+  document.getElementById("bPlay").textContent = timer ? "Pause" : (pos >= steps.length ? "Replay" : "Play");
+}
+function stop() { if (timer) { clearInterval(timer); timer = null; } }
+function play() {
+  if (timer) { stop(); renderBank(); return; }
+  if (pos >= steps.length) pos = 0;
+  timer = setInterval(() => { if (pos >= steps.length) { stop(); } else { pos++; } renderBank(); }, +document.getElementById("bSpeed").value);
+  renderBank();
+}
+document.getElementById("bPlay").onclick = play;
+document.getElementById("bStep").onclick = () => { stop(); pos = Math.min(steps.length, pos + 1); renderBank(); };
+document.getElementById("bBack").onclick = () => { stop(); pos = Math.max(0, pos - 1); renderBank(); };
+document.getElementById("bReset").onclick = () => { stop(); pos = 0; renderBank(); };
+document.getElementById("bEnd").onclick = () => { stop(); pos = steps.length; renderBank(); };
+document.getElementById("bSpeed").onchange = () => { if (timer) { stop(); play(); } };
+document.getElementById("bLegend").innerHTML = `Model votes: ${SMALL.map(m => `<span><span class="vote" style="background:var(--ink)">${esc(short(m)[0])}</span> ${esc(L[m] || m)}</span>`).join(" ")} <span><span class="vote y">✓</span> yes</span> <span><span class="vote n">✗</span> no</span> <span><span class="vote">·</span> no answer</span> <span><span class="vote pair">P</span> deciding pair</span>`;
+pickBank(0);
+
+// ── view 2: the week ───────────────────────────────────────────────────
+const W = D.week;
+const CHECKS = ["C1", "C2", "C3", "C4", "M1", "M2"];
+function renderWeek() {
+  const S = document.getElementById("wSummary");
+  if (!W) { S.innerHTML = "<p>No week run found.</p>"; return; }
+  const run = W.run || {};
+  const ok = W.status === "success";
+  const authorCost = (run.steps || []).reduce((a, s) => a + (s.cost_usd || 0), 0);
+  const reps = W.fact_reports || [];
+  const why = W.status === "budget_exceeded" ? `The run's spend cap stopped it after ${reps.length - 1} repair(s). Failed sentences per attempt: ${reps.map(r => r.failed).join(" → ")}.` : "";
+  S.innerHTML = `<div class="big ${ok ? "ok" : "bad"}">${ok ? "Passed every check" : "Did not pass: " + esc(W.status.replace("_", " "))}</div>
+    <p class="small">${ok ? "Every tagged sentence traces to a verified quote, and no untagged sentence states a real-world fact." : "The week is not saved. " + why + " Use the Failed filter below to see what was left."}</p>
+    <dl class="kv">
+      <dt>Author model</dt><dd>${esc(run.model || "")}</dd>
+      <dt>Prompt</dt><dd>${esc(run.prompt_version || "")} (${esc(run.prompt_hash || "")})</dd>
+      <dt>Calls / repairs</dt><dd>${(run.steps || []).map(s => `${esc(s.name)} ${s.calls} / ${s.repairs}`).join(", ")}</dd>
+      <dt>Fact checks</dt><dd>${reps.length} attempt(s): ${reps.map(r => `${r.failed} failed of ${r.claims} tagged + ${r.untagged_checked} untagged`).join("; ")}</dd>
+      <dt>Writing cost</dt><dd>${usd(authorCost)}</dd>
+      <dt>Checking cost</dt><dd>${usd(W.check_cost)} (${W.check_calls} small-model calls)</dd>
+      <dt>Wall time</dt><dd>${Math.round((run.wall_s || 0) / 60)} min</dd>
+      <dt>Page check</dt><dd>${esc(run.page_check || "")}</dd>
+    </dl>`;
+  const T = document.getElementById("wTimeline"); T.innerHTML = "";
+  const item = (cls, title, t, detail, more) => {
+    const li = el("li", "", `<span class="dot ${cls}"></span><b>${title}</b><span class="t">${t != null ? fmtT(t) : ""}</span>${detail ? `<div class="d">${detail}</div>` : ""}`);
+    if (more) { const d = el("details", "", `<summary>Feedback sent to the author</summary><div class="fb">${esc(more)}</div>`); li.appendChild(d); }
+    T.appendChild(li);
+  };
+  let attempt = 0;
+  (W.events || []).forEach(e => {
+    if (e.type === "week_start") item("info", "Start", e.s, `Topic: ${esc(e.topic)}. Bank: ${esc(e.bank)}.`);
+    else if (e.type === "plan_check") item(e.ok ? "ok" : "bad", "Plan: fact ids", e.s, e.ok ? `${e.facts.length} bank facts picked: ${esc(e.facts.join(", "))}` : esc(e.detail));
+    else if (e.type === "week_gate") { attempt++; item(e.ok ? "ok" : "bad", `Week draft ${attempt}: completeness gate`, e.s, e.ok ? "passed" : "failed", e.ok ? null : e.detail); }
+    else if (e.type === "week_fact_check") item(e.ok ? "ok" : "bad", `Draft ${attempt}: fact check`, e.s, e.counts ? `${e.counts.claims} tagged, ${e.counts.untagged_checked} untagged sentences checked; ${e.counts.failed} failed (${CHECKS.filter(c => e.counts[c]).map(c => c + " " + e.counts[c]).join(", ") || "none"})` : "", e.ok ? null : e.detail);
+    else if (e.type === "week_page_check") item(e.ok ? "ok" : "bad", `Draft ${attempt}: page check`, e.s, e.ok ? "every sheet fits one page" : "", e.ok ? null : e.detail);
+    else if (e.type === "spend") item("info", `Author step "${esc(e.step.split(":")[1] || e.step)}" record`, e.s, `${e.calls} call(s), ${e.repairs} repair(s), ${(e.prompt_tokens || 0).toLocaleString()} tokens in, ${(e.completion_tokens || 0).toLocaleString()} out, ${usd(e.cost_usd)}${e.errors && e.errors.length ? `; ${e.errors.length} rejected attempt(s)` : ""}`, e.errors && e.errors.length ? e.errors.map((x, i) => (i + 1) + ". " + x).join("\n\n") : null);
+    else if (e.type === "week_done") item(e.status === "success" ? "ok" : "bad", "Result", e.s, e.status === "success" ? "passed; not saved (proof of concept, save=False)" : esc(e.status));
+  });
+  // sentence table
+  const sents = (W.events || []).filter(e => e.type === "sentence_check");
+  const attempts = [...new Set(sents.map(e => e.attempt))];
+  const F = document.getElementById("wFilters");
+  let curA = attempts[attempts.length - 1], curF = "all";
+  const draw = () => {
+    F.innerHTML = "";
+    if (attempts.length > 1) {
+      F.appendChild(el("span", "small", "Attempt:"));
+      attempts.forEach(a => { const b = el("button", "ctl" + (a === curA ? " on" : ""), "" + a); b.onclick = () => { curA = a; draw(); }; F.appendChild(b); });
+    }
+    F.appendChild(el("span", "small", "&nbsp;Show:"));
+    [["all", "All"], ["fail", "Failed"], ["pass", "Passed"]].forEach(([k, n]) => { const b = el("button", "ctl" + (k === curF ? " on" : ""), n); b.onclick = () => { curF = k; draw(); }; F.appendChild(b); });
+    const rows = sents.filter(e => e.attempt === curA && (curF === "all" || (curF === "fail" ? !e.ok : e.ok)));
+    const mark = v => v === "pass" ? `<span class="mark pass">✓</span>` : v === "fail" ? `<span class="mark fail">✗</span>` : v ? `<span class="mark skip" title="${esc(v)}">${v === "skip" ? "–" : "·"}</span>` : `<span class="mark skip">·</span>`;
+    document.getElementById("wTable").innerHTML = `<thead><tr><th>Day and page</th><th>Sentence</th><th>Fact</th>${CHECKS.map(c => `<th class="c">${c}</th>`).join("")}<th>Result</th></tr></thead><tbody>` +
+      rows.map(e => `<tr><td>${esc(e.label || e.where)}</td><td>${esc(e.sentence)}${e.reason ? `<div class="reason">${esc(e.reason)}</div>` : ""}${e.note ? `<div class="small">${esc(e.note)}</div>` : ""}</td><td>${esc(e.fact || "")}</td>${CHECKS.map(c => `<td class="c">${mark(e.checks[c])}</td>`).join("")}<td>${e.ok ? `<span class="badge pass">pass</span>` : `<span class="badge fail">${esc(e.check)}</span>`}</td></tr>`).join("") + `</tbody>`;
+    if (!rows.length) document.getElementById("wTable").innerHTML += `<tr><td colspan="10" class="small">No sentences in this view.</td></tr>`;
+  };
+  draw();
+}
+function fmtT(s) { const m = Math.floor(s / 60), x = Math.round(s % 60); return m ? `${m}m ${x}s` : `${x}s`; }
+renderWeek();
+
+// ── view 3: provenance ─────────────────────────────────────────────────
+const pBank = W ? (D.banks.find(b => b.name === W.bank) || D.banks[0]) : D.banks[0];
+const claims = W && W.last_report ? W.last_report.results.filter(r => r.fact && r.claim_index != null) : [];
+let usedFacts = [...new Set(claims.map(r => r.fact))];
+const dayOf = r => { const l = r.label || ""; if (l.startsWith("guide")) return "Guide"; if (l.startsWith("prep")) return "Prep checks"; const d = l.split(" · ")[0]; return ["Monday","Tuesday","Wednesday","Thursday","Friday"].includes(d) ? d : "Other"; };
+const DAYS = [...new Set(claims.map(dayOf))];
+let provDay = DAYS[0] || "All";
+const factById = new Map((pBank ? pBank.bank.facts : []).map(f => [f.id, f]));
+const srcById = new Map((pBank ? pBank.bank.sources : []).map(s => [s.id, s]));
+const edges = [];
+let selected = null;
+function buildProv() {
+  const PF = document.getElementById("provFilters"); PF.innerHTML = "";
+  PF.appendChild(el("span", "small", "Sentences from:"));
+  [...DAYS, "All"].forEach(d => { const b = el("button", "ctl" + (d === provDay ? " on" : ""), esc(d) + (d === "All" ? "" : ` (${claims.filter(r => dayOf(r) === d).length})`)); b.onclick = () => { provDay = d; selected = null; edges.length = 0; buildProv(); drawEdges(); panel(null); }; PF.appendChild(b); });
+  const shown = claims.map((r, i) => [r, i]).filter(([r]) => provDay === "All" || dayOf(r) === provDay);
+  usedFacts = [...new Set(shown.map(([r]) => r.fact))];
+  const C = document.getElementById("pcols"); C.innerHTML = "";
+  const cs = el("div", "pcol", "<h3>Sources</h3>"), cf = el("div", "pcol", "<h3>Facts used</h3>"), cw = el("div", "pcol", "<h3>Sentences in the week</h3>");
+  C.append(cs, cf, cw);
+  const facts = usedFacts.map(id => factById.get(id)).filter(Boolean);
+  const srcIds = [...new Set(facts.flatMap(f => f.quotes.filter(q => q.found).map(q => q.source)))];
+  srcIds.sort((a, b) => (srcById.get(a).publisher + a).localeCompare(srcById.get(b).publisher + b, undefined, {numeric: true}));
+  srcIds.forEach(id => { const s = srcById.get(id); const n = el("div", "node", `${pubBadge(s.publisher)}${esc(s.title.replace(/ \| .*$/, ""))}`); n.dataset.k = "s:" + id; cs.appendChild(n); });
+  facts.forEach(f => {
+    const n = el("div", "node " + (f.status === "verified" ? "good" : "bad"), `<b>${esc(f.id)}</b> ${esc(f.statement)}`); n.dataset.k = "f:" + f.id; cf.appendChild(n);
+    f.quotes.filter(q => q.found).forEach(q => edges.push(["s:" + q.source, "f:" + f.id]));
+  });
+  let group = null;
+  shown.forEach(([r, i]) => {
+    const g = r.label || r.where;
+    if (g !== group) { group = g; cw.appendChild(el("div", "group", esc(g))); }
+    const n = el("div", "node " + (r.ok ? "good" : "bad"), esc(r.sentence)); n.dataset.k = "w:" + i; cw.appendChild(n);
+    edges.push(["f:" + r.fact, "w:" + i]);
+  });
+  if (!claims.length) cw.appendChild(el("p", "small", "The week has no tagged sentences."));
+  C.querySelectorAll(".node").forEach(n => n.addEventListener("click", () => select(n.dataset.k)));
+}
+function nodeOf(k) { return document.querySelector(`#pcols .node[data-k="${CSS.escape(k)}"]`); }
+function drawEdges() {
+  const svg = document.getElementById("provSvg"), box = document.getElementById("prov");
+  if (!box.offsetWidth) return;
+  const r0 = box.getBoundingClientRect();
+  svg.setAttribute("width", box.offsetWidth); svg.setAttribute("height", box.offsetHeight);
+  const lit = selected ? pathSet(selected) : null;
+  svg.innerHTML = edges.map(([a, b]) => {
+    const na = nodeOf(a), nb = nodeOf(b); if (!na || !nb) return "";
+    const ra = na.getBoundingClientRect(), rb = nb.getBoundingClientRect();
+    const x1 = ra.right - r0.left, y1 = ra.top + ra.height / 2 - r0.top, x2 = rb.left - r0.left, y2 = rb.top + rb.height / 2 - r0.top;
+    const mx = (x1 + x2) / 2;
+    const cls = lit ? (lit.has(a) && lit.has(b) ? "hl" : "dim") : "";
+    return `<path class="edge ${cls}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`;
+  }).join("");
+}
+function pathSet(k) {
+  const set = new Set([k]);
+  const up = x => edges.forEach(([a, b]) => { if (b === x && !set.has(a)) { set.add(a); up(a); } });
+  const down = x => edges.forEach(([a, b]) => { if (a === x && !set.has(b)) { set.add(b); down(b); } });
+  up(k); down(k);
+  // a source lights only its own facts' sentences, not every source of those facts
+  return set;
+}
+function select(k) {
+  selected = selected === k ? null : k;
+  const lit = selected ? pathSet(selected) : null;
+  document.querySelectorAll("#pcols .node").forEach(n => { n.classList.toggle("dim", !!lit && !lit.has(n.dataset.k)); n.classList.toggle("sel", n.dataset.k === selected); });
+  drawEdges(); panel(selected);
+}
+function quoteBlock(f) {
+  return f.quotes.map(q => { const s = srcById.get(q.source) || {}; return `<div class="q">"${esc(q.text)}"</div><div class="small">${pubBadge(s.publisher || "")}${esc(s.title || q.source)} · ${s.revision ? "revision " + esc(s.revision) : "fetched " + esc((s.fetched_at || "").slice(0, 10))}${q.found ? "" : ` · <span class="no">not found in the page</span>`}<br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></div>`; }).join("");
+}
+function panel(k) {
+  const P = document.getElementById("provPanel");
+  if (!k) { P.innerHTML = `<h3>Details</h3><p class="small">Click a source, fact or sentence.</p>`; return; }
+  const [t, id] = [k[0], k.slice(2)];
+  if (t === "s") {
+    const s = srcById.get(id);
+    const fs = usedFacts.filter(f => (factById.get(f) || {quotes: []}).quotes.some(q => q.source === id));
+    P.innerHTML = `<h3>${pubBadge(s.publisher)}${esc(s.title)}</h3><p class="small">${esc(s.publisher_name)} · ${s.revision ? "revision " + esc(s.revision) : "fetched " + esc(s.fetched_at)} · ${s.chars.toLocaleString()} characters<br>sha256 <code>${esc(s.sha256)}</code><br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></p><p class="small">Quoted by ${fs.length} fact(s) the week used: ${esc(fs.join(", "))}.</p>`;
+  } else if (t === "f") {
+    const f = factById.get(id);
+    const uses = claims.filter(r => r.fact === id).length;
+    P.innerHTML = `<h3>${esc(f.id)}: ${esc(f.statement)}</h3><p class="small">${esc(f.status)} · publishers: ${esc(f.publishers.join(", "))} · used in ${uses} sentence(s)</p>${quoteBlock(f)}`;
+  } else {
+    const r = claims[+id]; const f = factById.get(r.fact);
+    P.innerHTML = `<h3>${esc(r.label || r.where)}</h3><p>"${esc(r.sentence)}"</p><p class="small">Pointer <code>${esc(r.where)}</code><br>Checks: ${Object.entries(r.checks).map(([c, v]) => `${c} <span class="${v === "pass" ? "yes" : "no"}">${esc(v)}</span>`).join(", ")}${r.reason ? `<br><span class="no">${esc(r.reason)}</span>` : ""}</p>${f ? `<p class="small">States <b>${esc(f.id)}</b>: ${esc(f.statement)}</p>${quoteBlock(f)}` : ""}`;
+  }
+}
+buildProv();
+window.addEventListener("resize", () => { if (document.getElementById("v-prov").classList.contains("on")) drawEdges(); });
+
+// ── retro panel ────────────────────────────────────────────────────────
+function renderRetro() {
+  const R = D.retro, box = document.getElementById("retro");
+  if (!R) { box.innerHTML = "<h2>Retro check</h2><p class='small'>No retro run found.</p>"; return; }
+  let html = `<h2>Retro check: past sample weeks, as the model wrote them</h2><p class="note">These weeks have no tags, so M1 finds the claim sentences, a small model matches each to a bank fact (or none), then C3, C4 and M2 run. "Unsourced" means a real-world claim with no fact in the bank: the week would fail until it is tagged or rewritten. Logged errors come from each sample's EDITS.md.</p>`;
+  R.cases.forEach(c => {
+    const u = c.versions.unedited, ed = c.versions.edited;
+    if (!u) return;
+    const caught = u.errors.filter(e => e.caught).length;
+    html += `<h3 style="margin-top:14px">${esc(c.name)}: ${caught} of ${u.errors.length} logged errors caught</h3>
+      <div class="tablewrap" style="max-height:none"><table><thead><tr><th>Logged error</th><th>Caught</th><th>By</th><th>Sentences flagged</th><th>Example and reason</th></tr></thead><tbody>` +
+      u.errors.map(e => `<tr><td>${esc(e.label)}</td><td>${e.caught ? `<span class="yes">caught</span>` : `<span class="no">missed</span>`}</td><td>${esc(e.by.join(", "))}</td><td>${e.flagged} of ${e.occurrences}</td><td>${e.examples.slice(0, 2).map(x => `"${esc(x.sentence)}"<div class="reason">${esc(x.check)}: ${esc(x.reason)}</div>`).join("")}${e.missed.length ? `<div class="small">Not flagged: ${e.missed.slice(0, 2).map(m => `"${esc(m)}"`).join("; ")}</div>` : ""}</td></tr>`).join("") + `</tbody></table></div>`;
+    if (ed) {
+      const by = {}; ed.flags.forEach(f => { by[f.check] = (by[f.check] || 0) + 1; });
+      const byU = {}; u.flags.forEach(f => { byU[f.check] = (byU[f.check] || 0) + 1; });
+      html += `<p class="small" style="margin-top:8px">Unedited: ${u.sentences} sentences, ${u.claims} read as claims, ${u.flags.length} flagged (${Object.entries(byU).map(([k, v]) => k + " " + v).join(", ")}). Corrected version: ${ed.flags.length} flagged (${Object.entries(by).map(([k, v]) => k + " " + v).join(", ") || "none"}); every one of those is a false alarm or a real problem the person did not log.</p>
+        <details><summary>Flags on the corrected version (${ed.flags.length})</summary><div class="tablewrap" style="max-height:340px"><table><thead><tr><th>Where</th><th>Sentence</th><th>Check</th><th>Reason</th></tr></thead><tbody>${ed.flags.map(f => `<tr><td>${esc(f.where)}</td><td>${esc(f.sentence)}</td><td>${esc(f.check)}</td><td class="small">${esc(f.reason)}</td></tr>`).join("")}</tbody></table></div></details>`;
+    }
+  });
+  box.innerHTML = html;
+}
+renderRetro();
+
+// ── agreement ──────────────────────────────────────────────────────────
+function renderAgree() {
+  const A = D.agreement || {}, box = document.getElementById("agree");
+  const names = {support: "M2 and bank: do the quotes support it?", claim: "M1: is it a real-world claim?", match: "Retro match: which fact is it about?"};
+  const pct = (a, n) => n ? Math.round(100 * a / n) + "%" : "–";
+  const heat = (a, n) => { if (!n) return `<span class="heat">–</span>`; const p = a / n; const g = Math.round(235 - 90 * p); return `<span class="heat" style="background:rgb(${g + 10},${235},${g + 20})">${pct(a, n)}</span>`; };
+  let html = `<h2>Model agreement</h2><p class="note">All four small models voted on both banks; the week used three (Gemma, Mistral, GLM Flash) and the retro check only the deciding pair, to save money, so some pairs have no shared items (–). The deciding pair's splits went to Claude Haiku 5.5. Decisions: ${D.decisions.agree_yes} both yes, ${D.decisions.agree_no} both no, ${D.decisions.escalated} split and escalated.</p><div class="two">`;
+  Object.entries(A).forEach(([q, a]) => {
+    html += `<div><h3>${esc(names[q] || q)} (${a.items} items)</h3><table class="agree"><thead><tr><th></th>${SMALL.map(m => `<th>${esc(short(m))}</th>`).join("")}</tr></thead><tbody>`;
+    SMALL.forEach(m => {
+      html += `<tr><th>${esc(L[m] || m)}</th>` + SMALL.map(o => {
+        if (o === m) { const s = a.models[m]; return `<td class="num small">${pct(s.answered, s.asked)} answered<br>${pct(s.positive, s.answered)} ${q === "support" ? "yes" : q === "claim" ? "claim" : "matched"}</td>`; }
+        const p = a.pairs[`${m}|${o}`] || a.pairs[`${o}|${m}`]; return `<td class="num">${heat(p.agree, p.n)}</td>`;
+      }).join("") + `</tr>`;
+    });
+    html += `</tbody></table></div>`;
+  });
+  html += `</div>`;
+  if (D.spend) html += `<h3 style="margin-top:14px">Spend by step</h3><table><tbody>${Object.entries(D.spend.steps).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${usd(v)}</td></tr>`).join("")}<tr><th>Total</th><th class="num">${usd(D.spend.total_usd)}</th></tr></tbody></table>`;
+  box.innerHTML = html;
+}
+renderAgree();
+})();
+</script>
+</body>
+</html>

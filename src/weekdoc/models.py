@@ -138,6 +138,17 @@ class TeacherGuide(_Strict):
     summary: GuideSummary | None = None
 
 
+class Claim(_Strict):
+    """One factual sentence and the fact-bank fact it states (an optional sidecar; the renderer
+    ignores it). ``where`` is a JSON pointer to the text field holding the sentence."""
+
+    where: Text = Field(
+        description="JSON pointer to the text field, e.g. '/days/0/worksheets/0/data/passage'."
+    )
+    sentence: Text = Field(description="The sentence exactly as it appears in that field.")
+    fact: Text = Field(description="The fact-bank id it states, e.g. 'f03'.")
+
+
 class WeekDoc(_Strict):
     schema_version: Literal[1] = Field(default=SCHEMA_VERSION)
     title: Text
@@ -154,6 +165,10 @@ class WeekDoc(_Strict):
     days: Annotated[list[Day], Field(min_length=1, max_length=7)]
     prep_checks: Annotated[list[PrepCheck], Field(min_length=1)]
     teacher_guide: TeacherGuide
+    claims: list[Claim] = Field(
+        default_factory=list,
+        description="Optional: each real-world factual sentence and the fact-bank id it states.",
+    )
 
     @model_validator(mode="after")
     def _cross_checks(self) -> "WeekDoc":
