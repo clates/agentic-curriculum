@@ -8,7 +8,7 @@
  "narrator": "Mira, a Crater Base engineer who snaps blocks together and taps her boot twice when a stubborn part finally fits.",
  "arc": "Mira wants to open the Sky Room at Crater Base with a live call to the shore team on Earth. She fixes the sky display, helps the team plan a boat landing, lays out the room with fractions, and schedules a radio test. When the test starts late, she checks the time, the floor plan, and the Moon-and-tide notes before opening the room.",
  "materials": [
-  "8 equal-size building blocks",
+  "12 equal-size building blocks",
   "3 balls of different sizes, with the smallest a light color"
  ],
  "days": [
@@ -377,19 +377,19 @@
       "tasks": [
        {
         "prompt": "Draw one bar in halves and one in sixths. Shade 1/2 on the first bar and the same amount on the second. Label both fractions.",
-        "response_lines": 3
+        "response_lines": 4
        },
        {
         "prompt": "Draw three bars in eighths. Shade 5/8, 1/8, and 3/8, one fraction on each bar. Write the fractions from least to greatest.",
-        "response_lines": 3
+        "response_lines": 6
        },
        {
         "prompt": "Draw bars in fourths to show 1 3/4, 2 1/4, and 1 1/4. Write the mixed numbers from least to greatest.",
-        "response_lines": 3
+        "response_lines": 6
        },
        {
         "prompt": "Draw two tape rolls as bars. Cut each bar into fourths on paper and show how four teams share the rolls equally. Write a division statement with a fraction for one team’s share.",
-        "response_lines": 3
+        "response_lines": 5
        }
       ]
      },
