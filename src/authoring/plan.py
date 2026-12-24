@@ -64,6 +64,8 @@ class WeekPlan(BaseModel):
     # Pinned before any page is written, so later pages agree and repeated mistakes are named.
     story_facts: list[StoryFact] = Field(max_length=30)
     watch_facts: list[WatchFact] = Field(min_length=3, max_length=5)
+    # With a fact bank (src/facts): the ids of the bank facts the week will teach.
+    facts: list[str] = Field(default_factory=list, max_length=40)
 
     @model_validator(mode="after")
     def _shape(self) -> "WeekPlan":

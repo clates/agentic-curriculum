@@ -181,3 +181,34 @@ def test_provider_error_is_typed(env):
 def test_without_student_id_nothing_is_saved(env):
     res = go(ScriptedProvider(text(good_plan()), text(good_week())), env, student_id=None)
     assert res.ok and not res.saved and res.packet_id is None
+
+
+class _StubFactHook:
+    """Stands in for facts.hook.WeekFactHook: fails the first week, passes the second."""
+
+    def __init__(self):
+        self.weeks, self.observed = 0, []
+
+    def prompt_block(self):
+        return "FACT BANK (stub)\n- f01: Clouds are made of tiny drops of water."
+
+    def check_plan(self, plan):
+        return None
+
+    def observe(self, step, ok, detail=""):
+        self.observed.append((step, ok))
+
+    def check_week(self, week):
+        self.weeks += 1
+        return 'fact check failed: "Clouds are cotton." has no claims entry' if self.weeks == 1 else None
+
+
+def test_a_fact_hook_puts_the_bank_in_the_brief_and_its_failures_are_repaired(env):
+    hook = _StubFactHook()
+    provider = ScriptedProvider(text(good_plan()), text(good_week()), text(good_week()))
+    res = go(provider, env, fact_hook=hook, page_check="off", review="off")
+    assert res.ok and res.run.fact_check == "ran" and hook.weeks == 2
+    assert "FACT BANK (stub)" in provider.requests[0].messages[1]["content"]
+    repair = provider.requests[2].messages[-1]["content"]
+    assert '"Clouds are cotton." has no claims entry' in repair
+    assert hook.observed == [("gate", True), ("gate", True)]
