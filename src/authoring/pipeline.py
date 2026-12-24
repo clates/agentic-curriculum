@@ -390,14 +390,16 @@ def author_week(
         plan_check = lambda p: weak_check(p) or strong(p)  # noqa: E731
     else:
         plan_check = weak_check
-    asked: list[str] = []  # too few picture pages is said once: a plain week beats no week
+    # A plan that lacks only picture pages goes back once. It is kept, and used if nothing better
+    # comes back: a plain week beats no week.
+    plain: list[WeekPlan] = []
 
     def check_plan(p: WeekPlan) -> str | None:
         why = plan_check(p)
-        if why or asked:
+        if why or plain:
             return why
         if fault := picture_fault(p, student.grade):
-            asked.append(fault)
+            plain.append(p)
         return fault
 
     plan, fail = run_step(
@@ -408,6 +410,8 @@ def author_week(
         task="plan",
         rungs=("plan", "plan-repair"),
     )
+    if plan is None and plain:
+        plan, run.final_errors = plain[0], []
     if plan is None and by_day and fail == "validation" and failed_raw:
         # The plan never met the day writer's needs, but may still do for the whole week.
         fallback_plan, _why = parse_structured(failed_raw[0], WeekPlan, weak_check)
