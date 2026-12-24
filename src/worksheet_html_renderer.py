@@ -1471,23 +1471,84 @@ def _render_frayer_model(data: dict, primary: str, light: str) -> str:
 """
 
 
+_CUT_WORDS = r"(?:cut|cutting|glue|paste|snip)"
+_CUTS = re.compile(rf"\b{_CUT_WORDS}\b", re.I)
+_NOT_ONLY_CUT = re.compile(
+    rf"\b(?:don['’]t|do not|never|no|without)\s+(?:\w+\s+)?{_CUT_WORDS}\b"
+    rf"|\b{_CUT_WORDS}\s+or\s+write\b|\bwrite\s+or\s+{_CUT_WORDS}\b",
+    re.I,
+)
+
+
+def _asks_to_cut(instructions: Any) -> bool:
+    """Whether a page's own instructions have the child cut its pieces out (and not "cut or
+    write", or "don't cut")."""
+    text = str(instructions or "")
+    return bool(_CUTS.search(text)) and not _NOT_ONLY_CUT.search(text)
+
+
+# Cut-out tiles: big enough for a small child's scissors; phrases print smaller than words.
+_TILE_W_IN, _TILE_H_IN, _TILE_GAP_IN = 1.5, 0.6, 0.12
+
+
+def _cut_sort_sizes(texts: list[str], n_boxes: int, columns: int) -> tuple[float, float, int]:
+    """For a sort the child cuts out: how tall each box is, how wide a tile may be, and the
+    tiles' font size in points. A tile is never wider than its box, and a box has room for its
+    share of the tiles and one more, while boxes, uncut tiles and page head stay on one sheet."""
+    columns, n_boxes = max(columns, 1), max(n_boxes, 1)
+    font = 14 if max((len(t) for t in texts), default=0) <= 16 else 11
+    box_w = 7.5 / columns - 0.4
+    widest = round(max(_TILE_W_IN, min(3.2, box_w)), 2)
+    widths = [min(widest, max(_TILE_W_IN, len(t) * font * 0.0075 + 0.25)) for t in texts]
+
+    row_h = _TILE_H_IN + _TILE_GAP_IN
+    per_row = max(1, int((box_w + _TILE_GAP_IN) / (max(widths, default=1) + _TILE_GAP_IN)))
+    box_rows = math.ceil((math.ceil(len(texts) / n_boxes) + 1) / per_row)
+    bank_rows, used = 1, 0.0
+    for w in widths:
+        if used and used + w > 7.2:
+            bank_rows, used = bank_rows + 1, 0.0
+        used += w + _TILE_GAP_IN
+    room = (8.2 - 0.5 - bank_rows * row_h) / math.ceil(n_boxes / columns) - 0.1
+    return round(max(0.75, min(0.45 + box_rows * row_h, room)), 2), widest, font
+
+
 def _render_word_sort(data: dict, primary: str, light: str) -> str:
     title = data.get("title", "Word Sort")
     categories = data.get("categories", [])
     tiles = data.get("tiles", [])
     col_count = data.get("columns", len(categories) or 1)
 
+    cut = _asks_to_cut(data.get("instructions"))
+    box_cls, box_style = "ws-category", f"border-color:{primary};"
+    tile_cls, tile_style = "ws-tile", ""
+    caption = "Word Bank — write each word in the correct box above:"
+    if cut:
+        texts = [str(x if isinstance(x, str) else x.get("word", "")) for x in tiles]
+        box_h, tile_max, tile_pt = _cut_sort_sizes(texts, len(categories), col_count)
+        box_cls += " ws-category-cut"
+        box_style += f"min-height:{box_h}in;"
+        tile_cls += " ws-tile-cut"
+        tile_style = (
+            f' style="min-width:{_TILE_W_IN}in;min-height:{_TILE_H_IN}in;max-width:{tile_max}in;'
+            f"margin-right:{_TILE_GAP_IN}in;margin-bottom:{_TILE_GAP_IN}in;border:1.5px dashed #555;"
+            "display:inline-flex;align-items:center;justify-content:center;text-align:center;"
+            f'white-space:normal;font-size:{tile_pt}pt;"'
+        )
+        caption = "Cut out each piece and put it in its box above:"
+
     cats_html = ""
     for cat in categories:
         label = cat.get("label", cat) if isinstance(cat, dict) else str(cat)
         cats_html += (
-            f'<div class="ws-category" style="border-color:{primary};">'
+            f'<div class="{box_cls}" style="{box_style}">'
             f'<div class="ws-category-label" style="color:{primary};">{_h(label)}</div>'
             f"</div>"
         )
 
     tiles_html = "".join(
-        f'<span class="ws-tile">{_h(t if isinstance(t, str) else t.get("word", ""))}</span>'
+        f'<span class="{tile_cls}"{tile_style}>'
+        f'{_h(t if isinstance(t, str) else t.get("word", ""))}</span>'
         for t in tiles
     )
 
@@ -1500,7 +1561,7 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
 {cats_html}
 </div>
 <div class="ws-tile-bank">
-  <div class="ws-tile-bank-label">Word Bank — write each word in the correct box above:</div>
+  <div class="ws-tile-bank-label">{caption}</div>
   <div class="ws-tiles">{tiles_html}</div>
 </div>
 """
@@ -1787,7 +1848,8 @@ def _render_cut_line(data: dict, primary: str, light: str) -> str:
 
 
 def _render_task_list(data: dict, primary: str, light: str) -> str:
-    """Numbered tasks. Each task may embed a figure block via ``figure``."""
+    """Numbered tasks. Each task may embed a figure block via ``figure`` and, with
+    ``drawing_height_in``, a blank box to draw in above its answer lines."""
     tasks = data.get("tasks", [])
     start = int(data.get("start_number", 1))
     out = []
@@ -1802,8 +1864,13 @@ def _render_task_list(data: dict, primary: str, light: str) -> str:
             fig_html = _render_block(figure.get("kind", ""), figure.get("data", {}), primary, light)
 
         answer = ""
+        if task.get("drawing_height_in"):
+            answer = (
+                f'<div class="fx-draw" style="height:{float(task["drawing_height_in"]):g}in;'
+                'border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div>'
+            )
         if task.get("response_lines"):
-            answer = _answer_lines(int(task["response_lines"]))
+            answer += _answer_lines(int(task["response_lines"]))
 
         out.append(
             f'<div class="fx-task">'
@@ -3234,6 +3301,16 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
         )
     )
 
+    # The page's own instructions say whether the cards are cut out or only numbered; without
+    # any, the default above has the child cut them.
+    cut = not data.get("instructions") or _asks_to_cut(data["instructions"])
+    scissors = (
+        '<div class="seq-scissors">&#9986; - - - - - - Cut here '
+        "- - - - - - - - - - - - - - - - - - - -</div>"
+    )
+    card_cls, card_line = ("seq-card", "") if cut else ("seq-card seq-card-number", "solid")
+    card_style = f"border-color:{primary}44;" + (f"border-style:{card_line};" if card_line else "")
+
     cards_html = ""
     for step in steps:
         if not isinstance(step, dict):
@@ -3256,7 +3333,7 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
             img_html = f'<img class="seq-image" src="{_h(image_path)}" alt="">'
 
         cards_html += (
-            f'<div class="seq-card" style="border-color:{primary}44;">'
+            f'<div class="{card_cls}" style="{card_style}">'
             f"{num_box}{img_html}"
             f'<div class="seq-text">{text}</div>'
             f"</div>"
@@ -3271,7 +3348,7 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
 <div class="ws-name-date">Name: ______________________ &nbsp;&nbsp; Date: ____________</div>
 <div class="ws-instructions">{instructions}</div>
 <div class="seq-activity" style="color:{primary};">Activity: {_h(activity_name)}</div>
-<div class="seq-scissors">&#9986; - - - - - - Cut here - - - - - - - - - - - - - - - - - - - -</div>
+{scissors if cut else ""}
 {cards}
 """
 

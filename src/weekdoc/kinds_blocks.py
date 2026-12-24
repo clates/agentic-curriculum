@@ -177,6 +177,8 @@ class Task(KindData):
     detail: str = ""
     figure: Figure | None = None
     response_lines: Annotated[int, Field(ge=0, le=10)] = 0
+    # A blank box to draw in, printed above the answer lines (a page has about 8 inches).
+    drawing_height_in: Annotated[float, Field(ge=0.5, le=8)] | None = None
 
 
 class TaskListData(PageHead):
