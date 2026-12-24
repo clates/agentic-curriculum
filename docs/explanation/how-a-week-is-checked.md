@@ -71,8 +71,8 @@ turns the day repair off without a deploy.
 
 ## Why a week can be written one day at a time
 
-Repairing one day at a time still starts from a week written in one long call: about 11,000
-output tokens and two minutes with the default author (about 75,000 and five with
+Repairing one day at a time still starts from a week written in one long call: about 12,000
+output tokens and two and a half minutes with the default author (about 75,000 and five with
 `z-ai/glm-5.3`, the author when this was built) before the first check can run. With `AUTHOR_PIPELINE=days` the
 week is written coarse to fine instead, each step finished before the next starts.
 

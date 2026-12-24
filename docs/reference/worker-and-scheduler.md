@@ -102,7 +102,7 @@ for any plan in `outlining` or `authoring`; the shared key makes that a no-op if
 
 ## Authoring
 
-One attempt typically takes 2 to 4 minutes and costs about $0.14 to $0.21, capped by
+One attempt typically takes 3 to 5 minutes and costs about $0.18 to $0.30, capped by
 `AUTHOR_MAX_RUN_USD`. One written by the fallback model takes longer. An author job gets 3 attempts. Each run writes a record to
 `authoring_runs/<packet_id>.json` next to the database (`/data/authoring_runs/` on the server;
 override with `AUTHORING_RUNS_DIR`): status, model, cost, time, rewrites and the skills left out.

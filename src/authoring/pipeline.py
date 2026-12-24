@@ -46,7 +46,7 @@ PAGE_CHECK_MODES = ("auto", "off")
 # problem is on a day (day_repair.py), else the whole week; "week" always sends back the whole
 # week. Env: AUTHOR_REPAIR_SCOPE.
 REPAIR_SCOPES = ("day", "week")
-DEFAULT_MAX_RUN_USD = 1.5  # a week costs about $0.14-0.21; override with AUTHOR_MAX_RUN_USD
+DEFAULT_MAX_RUN_USD = 1.5  # a week costs about $0.18-0.30; override with AUTHOR_MAX_RUN_USD
 
 SUCCESS = "success"
 INVALID_INPUT = "invalid_input"
