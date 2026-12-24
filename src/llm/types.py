@@ -12,6 +12,7 @@ class Usage:
     completion_tokens: int = 0
     total_tokens: int = 0
     cost_usd: float | None = None  # None = provider did not report a cost
+    cached_tokens: int = 0  # prompt tokens the provider served from its cache, when reported
 
 
 @dataclass(frozen=True)

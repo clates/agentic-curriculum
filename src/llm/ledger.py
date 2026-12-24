@@ -25,7 +25,8 @@ logger = logging.getLogger(__name__)
 
 class RunBudget:
     """A per-run spend cap and meter. Checked before every call (a call can overshoot it by its
-    own cost); every completed call is added, so the run record has exact totals."""
+    own cost, and calls running side by side each by theirs); every completed call is added, so
+    the run record has exact totals. Safe to share between threads."""
 
     def __init__(self, limit_usd: float | None = None) -> None:
         self.limit_usd = limit_usd
@@ -34,25 +35,38 @@ class RunBudget:
         self._lock = threading.Lock()
 
     def check(self, model: str | None = None) -> None:
-        if self.limit_usd is not None and self.spent_usd >= self.limit_usd:
+        with self._lock:
+            spent = self.spent_usd
+        if self.limit_usd is not None and spent >= self.limit_usd:
             raise CostCapExceeded(
-                f"run budget reached (${self.spent_usd:.4f} of ${self.limit_usd:.2f})",
+                f"run budget reached (${spent:.4f} of ${self.limit_usd:.2f})",
                 family_id=None,
-                spent=self.spent_usd,
+                spent=spent,
                 cap=self.limit_usd,
                 model=model,
                 attempts=0,
             )
 
-    def add(self, task: str, model: str, usage: Usage, latency_s: float | None = None) -> None:
+    def add(
+        self,
+        task: str,
+        model: str,
+        usage: Usage,
+        latency_s: float | None = None,
+        rung: str | None = None,
+    ) -> None:
+        """Count one completed call. ``rung`` names where in a run it was made ("plan",
+        "day-2", "repair-week"...); it defaults to the task."""
         with self._lock:
             self.spent_usd += usage.cost_usd or 0.0
             self.calls.append(
                 {
                     "task": task,
+                    "rung": rung or task,
                     "model": model,
                     "prompt_tokens": usage.prompt_tokens,
                     "completion_tokens": usage.completion_tokens,
+                    "cached_tokens": usage.cached_tokens,
                     "cost_usd": usage.cost_usd,
                     "latency_s": latency_s,
                 }
@@ -66,6 +80,7 @@ class UsageContext:
     family_id: str | None = None
     student_id: str | None = None
     budget: RunBudget | None = field(default=None, compare=False, repr=False)
+    rung: str | None = field(default=None, compare=False)  # the run budget's label for a call
 
 
 @dataclass(frozen=True)

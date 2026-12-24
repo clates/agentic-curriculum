@@ -35,11 +35,13 @@ def parse_usage(usage: dict[str, Any] | None) -> Usage:
     prompt = int(usage.get("prompt_tokens") or 0)
     completion = int(usage.get("completion_tokens") or 0)
     cost = usage.get("cost")
+    details = usage.get("prompt_tokens_details") or {}
     return Usage(
         prompt_tokens=prompt,
         completion_tokens=completion,
         total_tokens=int(usage.get("total_tokens") or prompt + completion),
         cost_usd=float(cost) if isinstance(cost, (int, float)) else None,
+        cached_tokens=int(details.get("cached_tokens") or 0),
     )
 
 

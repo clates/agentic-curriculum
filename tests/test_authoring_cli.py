@@ -32,6 +32,8 @@ def test_cli_end_to_end(env, monkeypatch, capsys):  # noqa: F811
     assert code == 0 and "status:        success" in text_out and "saved packet:" in text_out
     assert json.loads((out / "week.json").read_text())["title"] == "Weather Week"
     assert json.loads((out / "run.json").read_text())["status"] == "success"
+    assert json.loads((out / "plan.json").read_text())["narrator"] == "Nova the Night Owl"
+    assert "pipeline:      week" in text_out
 
 
 def test_cli_find_standards(env, capsys):  # noqa: F811

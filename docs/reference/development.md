@@ -94,7 +94,7 @@ Every variable is listed in `.env.example`.
 |---|---|---|
 | `OPENROUTER_API_KEY` | required | model API key. `OPENAI_API_KEY` also works |
 | `LLM_BASE_URL` | OpenRouter | `OPENAI_BASE_URL` also works |
-| `LLM_MODEL`, `LLM_MODEL_<TASK>` | `src/llm/models.json` | model for every task, or one task (scaffold, lesson, outline, author, judge, repair) |
+| `LLM_MODEL`, `LLM_MODEL_<TASK>` | `src/llm/models.json` | model for every task, or one task (scaffold, lesson, outline, plan, author, review, judge, repair). `plan` writes a week's plan and `author` its pages, so `LLM_MODEL_AUTHOR` and `LLM_MAX_TOKENS_AUTHOR` do not change the plan step |
 | `LLM_PRIVACY_ROUTING` | `strict` if `AGENTIC_HOSTED=1`, else `off` | `strict`: zero-retention, no-training endpoints only. `no-training`: no training only. `off`: provider default |
 | `AGENTIC_HOSTED` | unset | `1` on the hosted deployment |
 | `LLM_CAP_FAMILY_MONTH_USD` | unlimited | a family's monthly spend cap, checked before each call |

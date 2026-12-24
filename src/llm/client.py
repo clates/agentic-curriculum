@@ -95,7 +95,7 @@ class LLMClient:
             self._record(ctx, task, exc.model or cfg.model, Usage(), 0.0, "error")
             raise
         if ctx.budget is not None:
-            ctx.budget.add(task, result.model, result.usage, result.latency_s)
+            ctx.budget.add(task, result.model, result.usage, result.latency_s, rung=ctx.rung)
         self._record(ctx, task, result.model, result.usage, result.latency_s, "ok")
         return result
 

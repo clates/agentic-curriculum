@@ -2,7 +2,9 @@
 
     cd src && ../venv/bin/python -m authoring --student-json child.json \\
         --topic "Weather and seasons" --standards VA.SCIENCE.2.2.6.a,VA.SCIENCE.2.2.6.b \\
-        [--model z-ai/glm-5.3] [--out-dir DIR] [--no-save]
+        [--model z-ai/glm-5.3] [--pipeline week|days] [--out-dir DIR] [--no-save]
+
+``--out-dir`` gets week.json, plan.json and run.json.
     cd src && ../venv/bin/python -m authoring --find-standards --grade 2 --subject Science
 
 ``child.json`` holds the allowlisted fields only: first_name, grade, reading_level, interests,
@@ -31,7 +33,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--student-json")
     ap.add_argument("--topic")
     ap.add_argument("--standards", help="comma-separated standard ids from the standards DB")
-    ap.add_argument("--model", help="override the author model (also LLM_MODEL_AUTHOR)")
+    ap.add_argument(
+        "--model",
+        help="override the author model (also LLM_MODEL_AUTHOR); the plan step keeps its own "
+        "model (LLM_MODEL_PLAN)",
+    )
+    ap.add_argument(
+        "--pipeline", choices=("week", "days"), help="week or days (also AUTHOR_PIPELINE)"
+    )
     ap.add_argument("--family-id", default="fam_local")
     ap.add_argument("--student-id", default="stu_author_cli")
     ap.add_argument("--week-of")
@@ -65,10 +74,14 @@ def main(argv: list[str] | None = None) -> int:
         week_of=a.week_of,
         max_repairs=a.max_repairs,
         max_cost_usd=a.max_cost,
+        pipeline=a.pipeline,
     )
     r = result.run
     print(f"status:        {result.status}")
     print(f"model:         {r.model}   prompts: {r.prompt_version} ({r.prompt_hash})")
+    print(f"pipeline:      {r.pipeline}   plan model: {r.plan_model}")
+    if r.fallback:
+        print(f"fell back:     {r.fallback}")
     for s in r.steps:
         print(
             f"  step {s.name:<5} ok={s.ok} calls={s.calls} repairs={s.repairs} "
@@ -77,7 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         for call in s.attempts:
             print(
                 f"    {call['scope']:<13} tokens={call['prompt_tokens']}/"
-                f"{call['completion_tokens']} cost=${call['cost_usd'] or 0:.4f} wall={call['wall_s']}s"
+                f"{call['completion_tokens']} cached={call.get('cached_tokens', 0)} "
+                f"cost=${call['cost_usd'] or 0:.4f} wall={call['wall_s']}s"
             )
     print(f"total:         repairs={r.repairs} cost=${r.cost_usd:.4f} wall={r.wall_s}s")
     if result.week:
@@ -104,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
         (out / "run.json").write_text(json.dumps(r.to_dict(), indent=1, ensure_ascii=False))
         if result.week:
             (out / "week.json").write_text(result.week.model_dump_json(indent=1))
+        if result.plan:
+            (out / "plan.json").write_text(result.plan.model_dump_json(indent=1))
     return 0 if result.ok else 1
 
 
