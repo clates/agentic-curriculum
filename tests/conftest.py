@@ -57,6 +57,9 @@ def _hermetic_network(monkeypatch):
     # provider only answers the calls a test expects and no test launches a browser by accident.
     monkeypatch.setenv("AUTHOR_PAGE_CHECK", "off")
     monkeypatch.setenv("AUTHOR_REVIEW", "off")
+    # Day-scoped repair is the production default; tests that exercise it turn it on, so the
+    # older pipeline tests keep pinning today's whole-week repair.
+    monkeypatch.setenv("AUTHOR_REPAIR_SCOPE", "week")
     for name in list(os.environ):
         if name.startswith(("LLM_MODEL_", "LLM_CAP_", "LLM_FALLBACK_")):
             monkeypatch.delenv(name)

@@ -18,11 +18,13 @@ content stops above ``NEAR_BLANK_SHARE`` of the height is mostly empty paper.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
 from weekdoc import WeekDoc
-from weekdoc.render import packet_sheet_labels, render_packet
+from weekdoc.render import packet_sheet_days, render_packet
+
+from .gate import Problem
 
 PX_PER_IN = 96
 PRINT_WIDTH_PX = int(7.5 * PX_PER_IN)  # 8.5 in less 0.5 in each side
@@ -117,22 +119,28 @@ def chromium_screenshotter() -> Callable[[str], list[bytes]] | None:
 
 @dataclass
 class PageReport:
-    """Problems send the week back for a rewrite; warnings go on the run record."""
+    """Problems send the week back for a rewrite; warnings go on the run record. ``located`` is
+    ``problems`` with the day each is on (see ``gate.Problem``)."""
 
     problems: list[str]
     warnings: list[str]
     sheets: list[dict]
+    located: list[Problem] = field(default_factory=list)
 
 
 def check_pages(week: WeekDoc, measurer: Measurer) -> PageReport:
-    labels = packet_sheet_labels(week)
+    printed = packet_sheet_days(week)
+    labels = [label for _day, _html, label in printed]
+    day_index = {d.day: i for i, d in enumerate(week.days)}
     measures = measurer(render_packet(week, None))
     if len(measures) != len(labels):
         raise RuntimeError(f"measured {len(measures)} sheets but the packet has {len(labels)}")
     problems: list[str] = []
+    located: list[Problem] = []
     warnings: list[str] = []
     sheets: list[dict] = []
-    for label, m in zip(labels, measures, strict=True):
+    for (day, _html, label), m in zip(printed, measures, strict=True):
+        found = len(problems)
         share = m.content_px / PRINT_HEIGHT_PX
         sheets.append({"sheet": label, "filled": round(share, 2)})
         over_in = (m.content_px - PRINT_HEIGHT_PX) / PX_PER_IN
@@ -151,7 +159,8 @@ def check_pages(week: WeekDoc, measurer: Measurer) -> PageReport:
                 f"{label} fills only {share:.0%} of its sheet; give the child more to do there, "
                 "or join it to another page"
             )
-    return PageReport(problems, warnings, sheets)
+        located += [Problem(text, day_index.get(day)) for text in problems[found:]]
+    return PageReport(problems, warnings, sheets, located)
 
 
 def make_page_check(measurer: Measurer) -> Callable[[WeekDoc], str | None]:

@@ -28,7 +28,8 @@ from llm.structured import generate_structured
 from weekdoc import WeekDoc
 
 from .context import ModelStudentContext, Tenant
-from .gate import completeness_warnings, make_week_check
+from .day_repair import write_week
+from .gate import Problem, completeness_warnings, located_problems, make_week_check
 from .page_check import PageReport, check_pages, chromium_measurer, chromium_screenshotter
 from .review import review_mode, review_week
 from .plan import WeekPlan, make_plan_check
@@ -39,6 +40,10 @@ MAX_REPAIRS = 4  # per step
 # Render-and-measure check (page_check.py): "auto" runs it when Playwright and Chromium are
 # installed and records "unavailable" otherwise; "off" skips it. Env: AUTHOR_PAGE_CHECK.
 PAGE_CHECK_MODES = ("auto", "off")
+# How a rejected week is repaired: "day" sends back only the days with problems when every
+# problem is on a day (day_repair.py), else the whole week; "week" always sends back the whole
+# week. Env: AUTHOR_REPAIR_SCOPE.
+REPAIR_SCOPES = ("day", "week")
 DEFAULT_MAX_RUN_USD = 1.5  # a week costs about $0.10-0.30; override with AUTHOR_MAX_RUN_USD
 
 SUCCESS = "success"
@@ -63,6 +68,9 @@ class StepRecord:
     models: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)  # what each rejected attempt was told
     finish_reasons: list[str | None] = field(default_factory=list)
+    # One entry per call: its scope ("draft", "repair-day-<index into days>", "repair-week"),
+    # tokens, cost and seconds. Only the week step has scopes.
+    attempts: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -81,6 +89,7 @@ class RunRecord:
     uncovered_standards: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)  # gate warnings; never fail the week
     page_check: str = ""  # "ran", "unavailable" or "off" (see PAGE_CHECK_MODES)
+    repair_scope: str = ""  # "day" or "week" (see REPAIR_SCOPES)
     review: str = ""  # second-model review: "ran", "partial", "failed" or "off" (review.py)
     review_errors: list[str] = field(default_factory=list)
     sheets: list[dict] = field(default_factory=list)  # per printed sheet: label and share filled
@@ -150,6 +159,31 @@ def _step_from_budget(name: str, budget: RunBudget, start: int, wall: float) -> 
     )
 
 
+def repair_scope_mode(value: str | None) -> str:
+    """``value``, else AUTHOR_REPAIR_SCOPE, as one of REPAIR_SCOPES; anything else is "day"."""
+    mode = (value or os.environ.get("AUTHOR_REPAIR_SCOPE") or "day").strip().lower()
+    return mode if mode in REPAIR_SCOPES else "day"
+
+
+def _attempts(budget: RunBudget, start: int, scopes: list[str]) -> list[dict]:
+    """Each call of a step with its scope. Calls ``scopes`` does not name are the draft and
+    then whole-week repairs (what ``generate_structured`` makes)."""
+    calls = budget.calls[start:]
+    labels = scopes + ["repair-week"] * len(calls)
+    if not scopes:
+        labels[0:0] = ["draft"]
+    return [
+        {
+            "scope": scope,
+            "prompt_tokens": c["prompt_tokens"],
+            "completion_tokens": c["completion_tokens"],
+            "cost_usd": c["cost_usd"],
+            "wall_s": round(c["latency_s"] or 0.0, 2),
+        }
+        for scope, c in zip(labels, calls, strict=False)
+    ]
+
+
 def author_week(
     tenant: Tenant,
     student_context: ModelStudentContext | dict[str, Any],
@@ -170,6 +204,7 @@ def author_week(
     page_measurer: Any = None,
     review: str | None = None,
     review_screenshotter: Any = None,
+    repair_scope: str | None = None,
 ) -> AuthorResult:
     """Author, validate and (given a ``student_id``) save one week. Never raises for model or
     validation failures; those come back as ``AuthorResult(status=..., errors=[...])``.
@@ -177,7 +212,9 @@ def author_week(
     ``page_check`` ("auto" or "off", default from AUTHOR_PAGE_CHECK) controls the
     render-and-measure check; ``page_measurer`` replaces Chromium (tests). ``review`` ("flag",
     "facts" or "off", default from AUTHOR_REVIEW) controls the second-model review, whose
-    findings are warnings only; ``review_screenshotter`` replaces Chromium's page pictures."""
+    findings are warnings only; ``review_screenshotter`` replaces Chromium's page pictures.
+    ``repair_scope`` ("day" or "week", default from AUTHOR_REPAIR_SCOPE) says whether a rejected
+    week is repaired day by day where it can, or always as a whole."""
     started = time.monotonic()
     run = RunRecord(
         run_id="run_" + uuid.uuid4().hex[:12],
@@ -228,20 +265,27 @@ def author_week(
     )
     usage = UsageContext(family_id=tenant.family_id, student_id=student_id, budget=budget)
 
-    def run_step(name, messages, model_cls, check):
+    def run_step(name, messages, model_cls, check, write=None, scopes=None):
+        """One step. ``write`` replaces generate_structured; ``scopes`` (one label per call)
+        puts each call on the step's ``attempts``."""
         start, t0 = len(budget.calls), time.monotonic()
         try:
-            res = generate_structured(
-                "author",
-                messages,
-                model_cls,
-                client=client,
-                max_repairs=max_repairs,
-                usage=usage,
-                check=check,
-            )
+            if write is not None:
+                res = write()
+            else:
+                res = generate_structured(
+                    "author",
+                    messages,
+                    model_cls,
+                    client=client,
+                    max_repairs=max_repairs,
+                    usage=usage,
+                    check=check,
+                )
         except LLMError as exc:
             step = _step_from_budget(name, budget, start, time.monotonic() - t0)
+            if scopes is not None:
+                step.attempts = _attempts(budget, start, scopes)
             run.steps.append(step)
             if isinstance(exc, StructuredOutputError):
                 step.errors = list(exc.errors)
@@ -256,6 +300,8 @@ def author_week(
         step.ok = True
         step.errors = list(res.errors)
         step.finish_reasons = [c.finish_reason for c in res.completions]
+        if scopes is not None:
+            step.attempts = _attempts(budget, start, scopes)
         run.steps.append(step)
         return res.parsed, None
 
@@ -286,7 +332,30 @@ def author_week(
         last_report[:] = [report]
         return "; ".join(report.problems) or None
 
-    week, fail = run_step("week", week_msgs, WeekDoc, week_check)
+    def week_problems(candidate: WeekDoc) -> list[Problem]:
+        """The same checks as ``week_check``, each problem with the day it is on."""
+        problems = located_problems(candidate, allowed_standards=allowed)
+        if problems or measurer is None:
+            return problems
+        report = check_pages(candidate, measurer)
+        last_report[:] = [report]
+        return report.located
+
+    run.repair_scope = repair_scope_mode(repair_scope)
+    scopes: list[str] = []
+    if run.repair_scope == "day":
+        write = lambda: write_week(  # noqa: E731
+            week_msgs,
+            plan,
+            week_problems,
+            client=client,
+            usage=usage,
+            max_repairs=max_repairs,
+            scopes=scopes,
+        )
+    else:
+        write = None  # generate_structured: every repair is the whole week
+    week, fail = run_step("week", week_msgs, WeekDoc, week_check, write=write, scopes=scopes)
     if week is None:
         return finish({"validation": WEEK_FAILED}.get(fail, fail), plan=plan)
 

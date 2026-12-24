@@ -44,7 +44,7 @@ class RunBudget:
                 attempts=0,
             )
 
-    def add(self, task: str, model: str, usage: Usage) -> None:
+    def add(self, task: str, model: str, usage: Usage, latency_s: float | None = None) -> None:
         with self._lock:
             self.spent_usd += usage.cost_usd or 0.0
             self.calls.append(
@@ -54,6 +54,7 @@ class RunBudget:
                     "prompt_tokens": usage.prompt_tokens,
                     "completion_tokens": usage.completion_tokens,
                     "cost_usd": usage.cost_usd,
+                    "latency_s": latency_s,
                 }
             )
 
