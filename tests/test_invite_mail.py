@@ -515,7 +515,7 @@ def test_the_public_answer_never_waits_for_mail(mail):
 def test_the_sender_outlives_a_broken_database(monkeypatch, caplog):
     calls = threading.Semaphore(0)
 
-    def broken():
+    def broken(_stopping=None):
         calls.release()
         raise sqlite3.OperationalError(f"locked {EMAIL}")
 
@@ -525,6 +525,24 @@ def test_the_sender_outlives_a_broken_database(monkeypatch, caplog):
     assert calls.acquire(timeout=5) and calls.acquire(timeout=5)
     stop()
     assert "OperationalError" in caplog.text and EMAIL not in caplog.text
+
+
+def test_a_stop_leaves_the_rest_queued_for_the_next_start(mail):
+    """A restart sends what is in hand and starts nothing new, so nothing is cut off."""
+    for i in range(3):
+        ask(f"family{i}@example.com")
+    stopping = threading.Event()
+    send = mail.send
+
+    def then_stop(*args, **kwargs):
+        stopping.set()
+        return send(*args, **kwargs)
+
+    mailer.send = then_stop  # the `mail` fixture puts the real one back
+    invite_mail.drain(stopping)
+    assert len(mail.accepted) == 1
+    invite_mail.drain()
+    assert len(mail.accepted) == 3
 
 
 # --- the migration ---------------------------------------------------------------------------

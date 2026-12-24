@@ -235,9 +235,9 @@ def _audit_time(seconds: float) -> str:  # the same text as admin_api's audit ro
 # --- sending -------------------------------------------------------------------------------
 
 
-def drain() -> None:
-    """Send everything that is due now."""
-    while mail := _claim():
+def drain(stopping: threading.Event | None = None) -> None:
+    """Send everything that is due now. Once ``stopping`` is set the rest stays queued."""
+    while not (stopping and stopping.is_set()) and (mail := _claim()):
         try:
             if mail.kind == "notice":
                 _send_notice(mail)
@@ -333,7 +333,7 @@ def start() -> Callable[[], None]:
         while not stopping.is_set():
             _wake.clear()  # before looking, so a wake during the look is not lost
             try:
-                drain()
+                drain(stopping)
             except Exception as exc:  # noqa: BLE001 - a locked database must not end the thread
                 logger.warning("invite emails not looked at: %s", type(exc).__name__)
             if not stopping.is_set():

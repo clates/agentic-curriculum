@@ -175,11 +175,11 @@ export function InviteRequestsCard() {
                     : copy.admin.requestNoGrades}
                 </p>
                 <p className="text-sm text-neutral-700">
-                  {!r.invited_at
-                    ? copy.admin.requestAsked(day(r.requested_at), r.times_asked)
-                    : r.mail === 'unknown'
+                  {r.invited_at && r.mail === 'sent'
+                    ? copy.admin.requestInvited(day(r.invited_at))
+                    : r.invited_at && r.mail === 'unknown'
                       ? copy.admin.requestUnknown(day(r.invited_at))
-                      : copy.admin.requestInvited(day(r.invited_at))}
+                      : copy.admin.requestAsked(day(r.requested_at), r.times_asked)}
                 </p>
                 {mailLine(r) ? <p className="font-medium text-neutral-900">{mailLine(r)}</p> : null}
               </div>
