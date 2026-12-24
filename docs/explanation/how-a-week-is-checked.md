@@ -16,7 +16,7 @@ send it back to the model with feedback; the fourth only flags.
 |---|---|---|
 | `AUTHOR_PAGE_CHECK` | `auto` (runs when Playwright and Chromium are installed, records `unavailable` otherwise), `off` | `auto` |
 | `AUTHOR_REVIEW` | `flag` (facts and page pictures), `facts` (text only), `off` | `flag` |
-| `LLM_MODEL_REVIEW` | any OpenRouter model id that reads images | `anthropic/claude-haiku-4.5` (`src/llm/models.json`) |
+| `LLM_MODEL_REVIEW` | any OpenRouter model id that reads images | `anthropic/claude-haiku-5.5` (`src/llm/models.json`) |
 
 The page check and the page pictures need Playwright with Chromium on the machine that writes
 weeks: `pip install playwright && playwright install --with-deps chromium`. Neither is in the
