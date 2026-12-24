@@ -177,9 +177,7 @@ def _clock_week(*answers: str) -> dict:
                 "title": "What Time Is It?",
                 "clocks": [{"hour": 12, "minute": 30}, {"hour": 3, "minute": 5}],
             },
-            "answers": [
-                {"item_ref": f"clocks.{i}", "answer": a} for i, a in enumerate(answers)
-            ],
+            "answers": [{"item_ref": f"clocks.{i}", "answer": a} for i, a in enumerate(answers)],
         }
     )
     return week
@@ -196,7 +194,9 @@ def test_a_clock_answer_that_does_not_match_the_drawn_clock_fails(wrong):
 
 
 def test_a_clock_without_an_answer_fails():
-    assert any("answers missing for item_refs clocks.1" in p for p in problems(_clock_week("12:30")))
+    assert any(
+        "answers missing for item_refs clocks.1" in p for p in problems(_clock_week("12:30"))
+    )
 
 
 def _hands_on(w, materials=None):
@@ -219,9 +219,7 @@ def warnings(week: dict):
 def test_a_hands_on_day_without_materials_warns_but_does_not_fail():
     week = mutate(lambda w: (_hands_on(w), _with_say(w)))
     assert problems(week) == []
-    assert warnings(week) == [
-        "Tuesday has a hands-on card (“Try it”) but nothing to gather for it"
-    ]
+    assert warnings(week) == ["Tuesday has a hands-on card (“Try it”) but nothing to gather for it"]
     week = mutate(lambda w: (_hands_on(w, ["A cup of water"]), _with_say(w)))
     assert warnings(week) == []
     # a week-wide list counts: the things may be gathered once for the week
@@ -242,7 +240,9 @@ def test_a_word_to_know_the_passage_never_uses_is_a_warning():
 
     page = {
         "passage": "Equal parts of one whole. The ponies orbited, and three gills moved.",
-        "vocabulary": [{"term": t, "definition": "x"} for t in ("Orbit", "gill", "pony", "shelter")],
+        "vocabulary": [
+            {"term": t, "definition": "x"} for t in ("Orbit", "gill", "pony", "shelter")
+        ],
     }
     assert _unused_vocabulary(page) == ["shelter"]
 
