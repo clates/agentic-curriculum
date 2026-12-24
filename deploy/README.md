@@ -29,8 +29,9 @@ push to main -> CI (tests) -> build + push image -> ssh deploy@server <sha> -> d
 
 The app listens on `127.0.0.1:3000` only (deploy.sh's health probe and SSH tunnels use it:
 `ssh -L 3000:127.0.0.1:3000 deploy@<server>`). The public entrance is the `caddy` service in the
-same compose file: it terminates HTTPS on ports 80/443 and forwards to `app:3000` over the compose
-network. Its Caddyfile is inline in `docker-compose.yml` (deploy.sh downloads only that file), and
+same compose file: it terminates HTTPS on ports 80/443 and forwards to `curriculum-app:3000` over the
+compose network. It also serves any other site with a file in `/srv/caddy/sites`
+([Host another site](../docs/how-to/host-another-site.md)). Its Caddyfile is inline in `docker-compose.yml` (deploy.sh downloads only that file), and
 certificates live in the `caddy_data` named volume so they survive redeploys.
 
 Requires Docker Compose >= 2.24.0 (inline `configs: content:`, `env_file` with `required: false`). Preflight:

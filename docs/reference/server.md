@@ -16,10 +16,31 @@ Layout, deploy steps and GitHub secrets: [`deploy/README.md`](../../deploy/READM
 `deploy/docker-compose.yml`: `app`, `worker` and `caddy`. `app` and `worker` run the same image
 as `appuser` on the same data volume. Requires Docker Compose 2.24.0 or newer.
 
+## Networks
+
+| Network | Members | Reaches |
+|---|---|---|
+| `curriculum_default` | `app` (also named `curriculum-app`), `worker`, `caddy` | each other |
+| `edge` | `caddy`, plus the web container of each other site | each other, not `app` or `worker` |
+
+The curriculum stack creates `edge`. Other compose projects join it with `external: true`.
+
+## Site files
+
+| Property | Value |
+|---|---|
+| Directory | `/srv/caddy/sites`, mounted read-only at `/etc/caddy/sites` in the `caddy` container |
+| Loaded | every `*.caddy` file, at Caddy start and on `caddy reload` |
+| Permissions | readable by everyone (644): the container's root has no permission override |
+| Errors | `caddy reload` rejects an invalid file and keeps the running config |
+
+An invalid file left in place stops Caddy from starting, which takes every site down.
+
 ## Access log
 
 | Property | Value |
 |---|---|
+| Covers | the curriculum site; other sites log only if their site file says so |
 | File | `/data/access.log` in the `caddy` container (`caddy_data` volume, survives redeploys) |
 | Format | one JSON object per request |
 | Fields | time, `request.remote_ip`, method, path, status, size, duration |

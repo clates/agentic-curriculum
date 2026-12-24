@@ -26,6 +26,7 @@ Writing weeks:
 Running the hosted app:
 
 - [Set up a new server with HTTPS](how-to/set-up-a-server.md)
+- [Host another site on the same server](how-to/host-another-site.md)
 - [Turn on the login](how-to/turn-on-login.md)
 - [Manage accounts and lockouts](how-to/manage-accounts.md)
 - [Invite a family](how-to/invite-a-family.md)
