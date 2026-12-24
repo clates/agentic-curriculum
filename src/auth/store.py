@@ -117,13 +117,24 @@ def create_invite(
 ) -> tuple[str, float]:
     """Make a single-use invite code. Returns the plain code (only its hash is stored) and when it
     expires, in unix seconds."""
+    code, expires_at = new_invite_code(days)
+    save_invite(conn, code, expires_at, created_by)
+    return code, expires_at
+
+
+def new_invite_code(days: int = INVITE_DAYS) -> tuple[str, float]:
+    """A code that does not work yet (``save_invite`` turns it on), and when it will expire."""
     code = "".join(secrets.choice(INVITE_ALPHABET) for _ in range(INVITE_LENGTH))
-    now = clock.now()
+    return code, clock.now() + days * 86400
+
+
+def save_invite(
+    conn: sqlite3.Connection, code: str, expires_at: float, created_by: str | None
+) -> None:
     conn.execute(
         "INSERT INTO invite (code_hash, created_by, created_at, expires_at) VALUES (?,?,?,?)",
-        (token_hash(code), created_by, now, expires_at := now + days * 86400),
+        (token_hash(code), created_by, clock.now(), expires_at),
     )
-    return code, expires_at
 
 
 def consume_invite(conn: sqlite3.Connection, code: str, user_id: str | None) -> bool:

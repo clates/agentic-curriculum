@@ -41,6 +41,7 @@ from feedback_models import FeedbackResponse, SubmitFeedbackRequest
 from feedback_service import FeedbackError, apply_feedback
 from curriculum_graph import load_from_db
 from migrations import apply_migrations
+from auth import invite_mail
 from auth.web import (
     AuthBodyLimit,
     auth_gate,
@@ -95,9 +96,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
-    """Run pending schema migrations before serving requests."""
+    """Run pending schema migrations before serving requests, and send invite emails while up."""
     apply_migrations(get_db_path())
+    if auth_required():
+        invite_mail.warn_if_off()
+    stop_sending = invite_mail.start()
     yield
+    stop_sending()
 
 
 # Login (see docs/how-to/turn-on-login.md). The gate protects every route except auth.web.PUBLIC_PATHS and

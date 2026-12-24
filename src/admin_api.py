@@ -3,7 +3,8 @@
 The invite-request routes show and act on strangers' email addresses, so like the loop console's
 looks at another family they write ``audit_log`` rows (ids and counts only, never an email):
 ``invite_requests.list`` at most once per admin per ``LIST_AUDIT_EVERY_S`` (the admin page refetches
-the list), ``invite_requests.invite`` and ``invite_requests.remove`` once per action done.
+the list), ``invite_requests.invite``, ``invite_requests.remove`` and
+``invite_requests.test_email`` once per action done.
 """
 
 from __future__ import annotations
@@ -15,7 +16,8 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from auth import signup, store
+import mailer
+from auth import invite_mail, signup, store
 from auth.web import current_family, require_permission, site_origin
 
 router = APIRouter(
@@ -51,6 +53,7 @@ def _audit(
     action: str,
     target: str | None,
     detail: dict[str, Any] | None = None,
+    at: str | None = None,
 ) -> None:
     """One ``audit_log`` row for an admin action on invite requests. Ids and counts only."""
     user = getattr(request.state, "user", None)
@@ -62,7 +65,7 @@ def _audit(
             action,
             target,
             json.dumps(detail) if detail is not None else None,
-            _now_iso(),
+            at or _now_iso(),
         ),
     )
 
@@ -82,13 +85,23 @@ def _list_audited_lately(conn: sqlite3.Connection, request: Request) -> bool:
 
 @router.get("/invite-requests")
 def invite_requests(request: Request, _family: str = Depends(current_family)):
-    """Families who asked for an invite on the landing page: waiting ones first."""
+    """Families who asked for an invite on the landing page: waiting ones first. ``notices`` and
+    ``mail_missing`` name the settings that keep the operator's notices and the invites from going
+    out."""
     conn = store.connect()
     try:
         requests = signup.list_requests(conn)
         if requests and not _list_audited_lately(conn, request):
             _audit(conn, request, "invite_requests.list", None, {"requests": len(requests)})
-        return {"mode": signup.signup_mode(), "requests": requests}
+        return {
+            "mode": signup.signup_mode(),
+            "requests": requests,
+            "notices": {
+                "missing": invite_mail.notices_missing(),
+                "unsent": invite_mail.unsent_notices(conn),
+            },
+            "mail_missing": mailer.missing(),
+        }
     finally:
         conn.close()
 
@@ -97,26 +110,26 @@ def invite_requests(request: Request, _family: str = Depends(current_family)):
 def send_requested_invite(
     request_id: str, request: Request, _family: str = Depends(current_family)
 ):
-    """Make a code for the request and email it. The code itself is never in the response.
+    """Queue an email with a new code for the request. The code itself is never in the response;
+    the request's ``mail`` in the list says when the mail server has accepted the email.
     409 ``has_account`` when the email already has an account: nothing is made or mailed."""
     user = getattr(request.state, "user", None)
     conn = store.connect()
     try:
-        made = signup.send_invite(
+        email = signup.send_invite(
             conn,
             request_id,
             user.id if user else None,
+            f"{site_origin(request)}/signup",
             audit=lambda c: _audit(c, request, "invite_requests.invite", request_id),
         )
     except signup.HasAccount:
         raise HTTPException(409, "has_account") from None
     finally:
         conn.close()
-    if made is None:
+    if email is None:
         raise HTTPException(404, "Not Found")
-    email, code, expires = made
-    signup.mail_invite_later(email, code, expires, f"{site_origin(request)}/signup")
-    return {"email": email, "expires_at": datetime.fromtimestamp(expires, UTC).isoformat()}
+    return {"email": email}
 
 
 @router.delete("/invite-requests/{request_id}")
@@ -133,3 +146,17 @@ def remove_invite_request(
     if not removed:
         raise HTTPException(404, "Not Found")
     return {"ok": True}
+
+
+@router.post("/test-email")
+def send_test_email(request: Request, _family: str = Depends(current_family)):
+    """Mail ``ADMIN_NOTIFY_EMAIL`` now and say whether the mail server accepted it. 409
+    ``notices_off`` when a setting is missing, 429 ``too_many`` past the limit."""
+    if invite_mail.notices_missing():
+        raise HTTPException(409, "notices_off")
+    if not invite_mail.claim_test(
+        lambda c, at: _audit(c, request, invite_mail.TEST_ACTION, None, at=at)
+    ):
+        raise HTTPException(429, "too_many")
+    problem = invite_mail.send_test()
+    return {"accepted": problem is None, "problem": problem, "to": invite_mail.operators()}

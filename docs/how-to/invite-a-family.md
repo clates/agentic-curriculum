@@ -13,7 +13,9 @@ To get a mail when a new request comes in, set `ADMIN_NOTIFY_EMAIL` to your addr
 docker compose --env-file .deploy.env up -d --force-recreate   # a restart does not re-read .env
 ```
 
-Without it, check the admin panel.
+Then open "Admin" and press "Send me a test email" on the "Invite requests" card. The card says
+whether the mail server accepted it. If the card names a setting instead, add that setting the same
+way.
 
 1. Sign in as an admin. Open "Admin" in the header. "Invite requests" shows how many families are
    waiting, and each family's note on why they'd like to try homeschooling, in quotes. The mail to
@@ -21,7 +23,10 @@ Without it, check the admin panel.
 2. Press "Send an invite" next to the email. The code goes to them by email, with a link to the
    sign-up page. You don't see the code. If the card says the email already has an account,
    nothing was sent.
-3. Press "Remove" for a request you won't answer.
+3. Wait for "Invite sent" and the date. If the card says "Not sent", fix what it names and press
+   "Send it again". If it says there's no record of whether the email was sent, press "Send a new
+   invite".
+4. Press "Remove" for a request you won't answer.
 
 The request disappears once that family has created its account.
 

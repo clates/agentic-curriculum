@@ -339,6 +339,10 @@ test.describe('From request to account', () => {
       );
       await expectNoViolations(visitor);
 
+      // The owner hears of it, without the family's email.
+      await expect.poll(() => mailTo('ops@example.org').length).toBeGreaterThan(0);
+      expect(JSON.stringify(mailTo('ops@example.org'))).not.toContain(email);
+
       // The admin sends it.
       grant(account.username, 'admin');
       await page.goto('/login');
@@ -364,7 +368,10 @@ test.describe('From request to account', () => {
         page.getByText('That email already has an account, so no invite was sent.')
       ).toBeVisible();
       await send.click();
+      // "Sent" shows only once the email is out.
       await expect(page.getByText(`Invite sent to ${email}.`)).toBeVisible();
+      expect(mailTo(email)).toHaveLength(1);
+      await expect(row).toContainText(/Invite sent \d/);
       // The list has refreshed: the row now offers a new invite (axe runs on the settled card).
       const again = row.getByRole('button', { name: 'Send a new invite' });
       await expect(again).toBeEnabled();
@@ -403,4 +410,115 @@ test.describe('From request to account', () => {
       await expect(page.getByText(email)).toHaveCount(0);
     }
   );
+
+  familyTest('the card shows where each invite’s email is', async ({ page, account }) => {
+    grant(account.username, 'admin');
+    await page.goto('/login');
+    await signIn(page, account);
+    await expect(page).toHaveURL(/\/week$/);
+
+    // The mail server's troubles are stubbed in the list's answer; pytest covers the real ones.
+    const at = '2026-12-24T16:00:00+00:00';
+    const request = (email: string, mail: string, problem: string | null, invited = false) => ({
+      id: email,
+      email,
+      grades: ['2'],
+      reason: 'More time together.',
+      requested_at: at,
+      last_requested_at: at,
+      times_asked: 1,
+      invited_at: invited ? at : null,
+      mail,
+      problem,
+    });
+    let answer: object = {};
+    await page.route('**/admin-api/invite-requests', (route) => route.fulfill({ json: answer }));
+    const on = { missing: [], unsent: 0 };
+    const card = page.locator('section, div').filter({
+      has: page.getByRole('heading', { name: 'Invite requests' }),
+    });
+    const row = (name: string) =>
+      page.getByTestId('invite-requests').getByRole('listitem').filter({ hasText: name });
+    const shot = (name: string) =>
+      process.env.E2E_SHOTS
+        ? card.last().screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` })
+        : null;
+
+    answer = {
+      mode: 'invite',
+      notices: { missing: [], unsent: 2 },
+      mail_missing: [],
+      requests: [
+        request('new@example.com', 'none', null),
+        request('sending@example.com', 'sending', null),
+        request('waiting@example.com', 'retrying', 'connect'),
+        request('refused@example.com', 'failed', 'recipient'),
+        request('sent@example.com', 'sent', null, true),
+        request('before@example.com', 'unknown', null, true),
+      ],
+    };
+    await page.goto('/admin');
+    await expect(row('new@').getByRole('button', { name: 'Send an invite' })).toBeEnabled();
+    await expect(row('sending@').getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    await expect(row('waiting@')).toContainText(
+      'Not sent yet. The app couldn’t reach the mail server. Check SMTP_HOST and SMTP_PORT. The app will try again.'
+    );
+    await expect(row('waiting@').getByRole('button', { name: 'Try again now' })).toBeEnabled();
+    await expect(row('refused@')).toContainText('Not sent. The mail server refused the address.');
+    await expect(row('refused@').getByRole('button', { name: 'Send it again' })).toBeEnabled();
+    await expect(row('sent@')).toContainText(/Invite sent \d/);
+    await expect(row('before@')).toContainText('no record of whether the email was sent');
+    await expect(page.getByText('about 2 waiting families weren’t sent')).toBeVisible();
+    await expectNoViolations(page);
+    await expectNoBannedWords(page);
+    await shot('states');
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expectNoHorizontalScroll(page, 'admin with every invite state');
+    await shot('states-360');
+    await page.setViewportSize({ width: 412, height: 839 });
+
+    // The settings are missing: the card names them and offers no test email.
+    answer = {
+      mode: 'invite',
+      notices: { missing: ['ADMIN_NOTIFY_EMAIL', 'SMTP_HOST'], unsent: 0 },
+      mail_missing: ['SMTP_HOST'],
+      requests: [],
+    };
+    await page.reload();
+    await expect(page.getByText('You won’t get an email when a family asks.')).toContainText(
+      'add ADMIN_NOTIFY_EMAIL and SMTP_HOST to .env'
+    );
+    await expect(page.getByText('Invites can’t be emailed.')).toContainText('add SMTP_HOST');
+    await expect(page.getByRole('button', { name: 'Send me a test email' })).toHaveCount(0);
+    await expectNoViolations(page);
+    await shot('settings-missing');
+
+    // The settings are there: a real test email, then a refused one, then the limit.
+    answer = { mode: 'invite', notices: on, mail_missing: [], requests: [] };
+    await page.reload();
+    const test = page.getByRole('button', { name: 'Send me a test email' });
+    const tests = () =>
+      mailTo('ops@example.org').filter((m) => m.body.includes('This is the test email')).length;
+    const before = tests();
+    await test.click();
+    await expect(
+      page.getByText('The mail server accepted the email to ops@example.org.')
+    ).toBeVisible();
+    expect(tests()).toBe(before + 1);
+    await shot('test-accepted');
+    const stub = (status: number, json: object) =>
+      page.route('**/admin-api/test-email', (route) => route.fulfill({ status, json }), {
+        times: 1,
+      });
+    await stub(200, { accepted: false, problem: 'login', to: ['ops@example.org'] });
+    await test.click();
+    await expect(page.getByText('The test email wasn’t sent.')).toContainText(
+      'Check SMTP_USER and SMTP_PASSWORD.'
+    );
+    await expectNoViolations(page);
+    await shot('test-refused');
+    await stub(429, { detail: 'too_many' });
+    await test.click();
+    await expect(page.getByText('That’s enough test emails for now.')).toBeVisible();
+  });
 });
