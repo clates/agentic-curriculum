@@ -249,3 +249,86 @@ def test_day_is_the_default_and_unknown_values_fall_back_to_it(monkeypatch):
     assert repair_scope_mode(None) == "day"
     assert repair_scope_mode("WEEK") == "week"
     assert repair_scope_mode("sideways") == "day"
+
+
+# ── a counting clash is worth a repair, but never the week ──
+
+
+def clash(w):
+    """Monday counts owls beside birds. The page already prints the owls as word cards."""
+    w["days"][0]["worksheets"].append(
+        {
+            "id": "mon-9",
+            "kind": "sceneCountWorksheet",
+            "data": {
+                "title": "Count the Birds",
+                "place": "garden",
+                "things": [
+                    {"picture": "bird", "name": "birds", "count": 4},
+                    {"picture": "owl", "name": "owls", "count": 2},
+                ],
+                "questions": [{"ask": "most"}],
+            },
+        }
+    )
+
+
+def test_a_clash_is_softer_than_other_problems():
+    week = WeekDoc.model_validate(mutate(clash))
+    found = located_problems(week, allowed_standards=set(STANDARDS))
+    assert [(p.scope, p.soft) for p in found] == [(0, True)]
+
+
+def test_a_clash_the_author_never_fixes_ends_as_a_warning(env, day_mode):  # noqa: F811
+    bad = mutate(clash)
+    again = unit_json(0, bad)
+    p = ScriptedProvider(text(good_plan()), text(bad), again, again, again, again)
+    res = go(p, env)
+    assert res.status == SUCCESS
+    assert res.week.days[0].worksheets[-1].id == "mon-9"
+    assert [s for s in scopes(res) if s == "repair-week"] == []  # never the whole week for this
+    assert scopes(res).count("repair-day-0") >= 1
+    assert any("Count the Birds" in w and "owl" in w for w in res.run.warnings)
+
+
+def test_a_clash_the_author_fixes_leaves_no_warning(env, day_mode):  # noqa: F811
+    p = ScriptedProvider(text(good_plan()), text(mutate(clash)), unit_json(0))
+    res = go(p, env)
+    assert res.status == SUCCESS and len(res.week.days[0].worksheets) == 2
+    assert not any("Count the Birds" in w for w in res.run.warnings)
+
+
+def test_a_repair_that_makes_things_worse_falls_back_to_the_week_with_the_clash(
+    env, day_mode
+):  # noqa: F811
+    bad = mutate(clash)
+
+    def wrong(unit):
+        unit["day"]["worksheets"][1]["answers"][0]["answer"] = "8"
+
+    worse = unit_json(0, bad, wrong)
+    whole = text(mutate(wrong_answer(FRI)))
+    p = ScriptedProvider(text(good_plan()), text(bad), worse, worse, whole, whole, whole)
+    res = go(p, env)
+    assert res.status == SUCCESS
+    assert res.week.days[0].worksheets[1].answers[0].answer == "7"
+    assert res.errors == []
+
+
+def test_a_clash_never_fails_a_week_that_is_repaired_as_a_whole(env, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("AUTHOR_REPAIR_SCOPE", "week")
+    bad = text(mutate(clash))
+    res = go(ScriptedProvider(text(good_plan()), *[bad] * 6), env)
+    assert res.status == SUCCESS and any("Count the Birds" in w for w in res.run.warnings)
+
+
+def test_other_problems_still_fail_the_week(env, day_mode):  # noqa: F811
+    def both(w):
+        clash(w)
+        wrong_answer(0)(w)
+
+    again = unit_json(0, mutate(both))
+    p = ScriptedProvider(
+        text(good_plan()), text(mutate(both)), again, again, *[text(mutate(both))] * 4
+    )
+    assert go(p, env).status == WEEK_FAILED

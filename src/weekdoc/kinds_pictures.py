@@ -71,6 +71,8 @@ def spoils(name: str, picture: art.Picture | None, other: art.Picture) -> bool:
         if other.id == picture.id or (other.alike and other.alike == picture.alike):
             return True
         asked = asked | {picture.id}
+        if not art.familiar(name):  # go by what the drawing is instead
+            asked |= {"-".join(k.split()) for k in picture.kinds}
     return bool(asked & art.counts_as(other))
 
 

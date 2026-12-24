@@ -31,6 +31,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from llm import LLMClient
 from llm.config import structured_mode
+from llm.errors import LLMError
 from llm.ledger import UsageContext
 from llm.structured import (
     StructuredResult,
@@ -44,7 +45,7 @@ from llm.types import Completion, Usage
 from weekdoc import WeekDoc
 from weekdoc.models import Day, GuideDay, PrepCheck
 
-from .gate import Problem, describe
+from .gate import Problem, describe, hard
 from .plan import WeekPlan
 
 MAX_DAY_ATTEMPTS = 2  # repairs of one day before the week goes to a whole-week repair
@@ -165,7 +166,7 @@ def _labelled(usage: UsageContext | None, rung: str) -> UsageContext:
     return replace(usage or UsageContext(), rung=rung)
 
 
-def repair_week(
+def _repair(
     week: WeekDoc | None,
     error: str | None,
     previous: str,
@@ -177,13 +178,14 @@ def repair_week(
     client: LLMClient,
     usage: UsageContext | None,
     max_repairs: int,
-    completions: list[Completion] | None = None,
+    completions: list[Completion],
     cut_off: bool = False,
     unit_schema_in_prefix: bool = False,
     max_day_attempts: int = MAX_DAY_ATTEMPTS,
     workers: int = 1,
     by_day: bool = True,
     whole_week: bool = True,
+    keep: list[WeekDoc],
 ) -> StructuredResult[WeekDoc]:
     """Repair a week that exists (or a draft that did not parse: ``week`` None and ``error``),
     day by day where it can, else as a whole. Every call's ``rung`` on the run budget is
@@ -206,7 +208,7 @@ def repair_week(
         and not unit_schema_in_prefix
     ):
         hint = json.dumps(DayUnit.model_json_schema())
-    calls: list[Completion] = list(completions or [])
+    calls = completions
     made = 0  # repair calls made here
     errors: list[str] = []
     tries: Counter[int] = Counter()
@@ -234,9 +236,14 @@ def repair_week(
             located = find_problems(week)
             if not located:
                 return StructuredResult(parsed=week, completions=calls, errors=errors)
+            if not hard(located):
+                keep[:] = [week]  # good enough to hand over if nothing better comes
             error = f"incomplete: {describe(located)}"
         errors.append(error or "unknown")
         left = max_repairs - made
+        only_soft = week is not None and not hard(located)
+        if only_soft and left <= 0:
+            return StructuredResult(parsed=week, completions=calls, errors=errors)
         if left <= 0:
             raise exhausted(task, WeekDoc, calls or [_EMPTY], errors)
         days = sorted({p.scope for p in located if p.scope is not None})
@@ -282,6 +289,8 @@ def repair_week(
             previous = json.dumps(week.model_dump(mode="json"), ensure_ascii=False)
             cut_off = False
             continue
+        if only_soft and by_day:  # not worth writing the whole week again
+            return StructuredResult(parsed=week, completions=calls, errors=errors)
         if not whole_week:
             raise exhausted(task, WeekDoc, calls or [_EMPTY], errors)
         comp = counted(
@@ -294,6 +303,27 @@ def repair_week(
         week, error = parse_structured(comp.text, WeekDoc)
         previous = comp.text
         cut_off = comp.finish_reason == "length"
+
+
+def repair_week(
+    week: WeekDoc | None,
+    error: str | None,
+    previous: str,
+    *,
+    completions: list[Completion] | None = None,
+    **how: Any,
+) -> StructuredResult[WeekDoc]:
+    """``_repair``, which says what each argument is, without ever losing a week over a soft
+    problem (``gate.Problem.soft``): when the repairs run out, or a call fails, the last week
+    that had only soft problems left is the result."""
+    calls, keep = list(completions or []), []
+    try:
+        return _repair(week, error, previous, completions=calls, keep=keep, **how)
+    except LLMError as exc:
+        if not keep:
+            raise
+        errors = list(getattr(exc, "errors", None) or [str(exc)])
+        return StructuredResult(parsed=keep[0], completions=calls, errors=errors)
 
 
 _EMPTY = Completion(text="", model="", usage=Usage(), latency_s=0.0)

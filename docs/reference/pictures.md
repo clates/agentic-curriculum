@@ -14,7 +14,8 @@ The drawings a hosted week may print, and the worksheet kinds made of them. Code
 | animals | 41 |
 | birds | 17 |
 | sea | 11 |
-| bugs | 13 |
+| bugs | 12 |
+| body | 16 |
 | plants | 25 |
 | food | 42 |
 | weather | 18 |
@@ -23,7 +24,6 @@ The drawings a hosted week may print, and the worksheet kinds made of them. Code
 | vehicles | 18 |
 | people | 17 |
 | places | 24 |
-| body | 15 |
 | things | 42 |
 | history | 14 |
 | stages | 7 |
@@ -129,7 +129,7 @@ the room left on the sheet.
 | Check | On failure |
 |---|---|
 | Two of the same or too-alike pictures where the child must tell them apart | Back to the author |
-| A counted picture that shows several things, or two counted things of which one is an example of the other (scenes, count parts, pictographs) | Back to the author |
+| A counted picture that shows several things, or two counted things of which one is an example of the other (scenes, count parts, pictographs) | Back to the author; a warning if the repairs run out, since the page prints a word card or a plain symbol instead |
 | A page that can't be drawn | Back to the author |
 | An eight-Moon page with more than 2 answer lines | Back to the author |
 | A name the library lacks | Warning |

@@ -74,6 +74,14 @@ class Problem:
 
     text: str
     scope: int | None = None
+    # Worth asking the author to fix, but never worth losing the week: the page already prints
+    # something right. What is left when the repairs run out is a warning (``day_repair``).
+    soft: bool = False
+
+
+def hard(problems: list[Problem]) -> list[Problem]:
+    """The problems a week can't be handed over with."""
+    return [p for p in problems if not p.soft]
 
 
 def describe(problems: list[Problem]) -> str:
@@ -166,6 +174,25 @@ def _size_problems(where: str, kind: str, data: dict[str, Any]) -> list[str]:
     return out
 
 
+def _alike_problems(where: str, ws: Any) -> list[str]:
+    return [
+        f"{where}: a child can't tell these pictures apart on one page: {clash}; use a "
+        "different picture for each thing"
+        for clash in too_alike(ws.kind, ws.data)
+    ]
+
+
+def _counting_problems(day: str, ws: Any) -> list[str]:
+    """Counted things whose drawings would not agree with the key. The page prints a word card
+    (or a plain symbol) for them, so its count is right either way: these are soft problems."""
+    where = f"{day} worksheet {ws.id} ({ws.kind})"
+    out = [
+        f"{where}: {why}; use a drawing of one thing that is only itself"
+        for why in miscounted(ws.kind, ws.data)
+    ]
+    return out + (_alike_problems(where, ws) if ws.kind == "sceneCountWorksheet" else [])
+
+
 def _worksheet_problems(day: str, ws: Any) -> list[str]:
     out: list[str] = []
     where = f"{day} worksheet {ws.id} ({ws.kind})"
@@ -183,18 +210,13 @@ def _worksheet_problems(day: str, ws: Any) -> list[str]:
     if ws.kind == "readClockWorksheet":
         out += _clock_problems(where, ws.data, answers)
     out += _size_problems(where, ws.kind, ws.data)
-    for why in miscounted(ws.kind, ws.data):
-        out.append(f"{where}: {why}; use a drawing of one thing that is only itself")
     if ws.kind in PICTURE_KINDS:
         try:
             draw_worksheet(ws.kind, ws.data, day, ws.id)
         except Exception as exc:  # the author can change the data; a crash would lose the week
             out.append(f"{where}: the page can't be drawn ({type(exc).__name__}); use fewer things")
-    for clash in too_alike(ws.kind, ws.data):
-        out.append(
-            f"{where}: a child can't tell these pictures apart on one page: {clash}; use a "
-            "different picture for each thing"
-        )
+    if ws.kind != "sceneCountWorksheet":  # a scene's are in _counting_problems
+        out += _alike_problems(where, ws)
     if ws.kind == "labeledDiagramWorksheet":
         bare = [str(lb.get("number")) for lb in ws.data.get("labels", []) if not lb.get("hint")]
         if bare:
@@ -307,6 +329,7 @@ def located_problems(
         for ws in d.worksheets:
             for text in _worksheet_problems(d.day, ws):
                 add(text, i)
+            problems += [Problem(text, i, soft=True) for text in _counting_problems(d.day, ws)]
     if len(week.prep_checks) < MIN_PREP_CHECKS:
         add(f"only {len(week.prep_checks)} prep checks; need at least {MIN_PREP_CHECKS} (about 10)")
     checked_days = {c.day for c in week.prep_checks}
@@ -386,6 +409,11 @@ def picture_warnings(week: WeekDoc) -> list[str]:
             where = f"{d.day} “{ws.data.get('title') or 'card'}”"
             if ws.picture and ws.picture not in known:
                 missing(where, ws.picture, art.find(ws.picture))
+            whys = miscounted(ws.kind, ws.data)
+            if ws.kind == "sceneCountWorksheet":
+                whys += [f"{c} look too alike" for c in too_alike(ws.kind, ws.data)]
+            instead = "symbol" if ws.kind == "pictographWorksheet" else "word on a card"
+            out += [f"{where}: {why}. A {instead} is printed instead" for why in whys]
             printed = {}
             for group in told_apart(ws.kind, ws.data):
                 printed |= dict(zip(group, settle(group), strict=True))

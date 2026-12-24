@@ -390,6 +390,26 @@ def test_a_count_that_would_not_match_the_drawings_goes_back(things, why):
     assert len(problems) == 1 and why in problems[0]
 
 
+def test_insects_and_spiders_can_be_counted_on_one_page():
+    things = [pic("ant", "insects", count=4), pic("spider", "spiders", count=3)]
+    data = scene(things=things, questions=[{"ask": "most"}], also=[])
+    week = WeekDoc.model_validate(_week("sceneCountWorksheet", data))
+    assert completeness_problems(week, allowed_standards=set(STANDARDS)) == []
+    assert [p.id for p in countable([("insects", "ant"), ("spiders", "spider")])] == [
+        "ant",
+        "spider",
+    ]
+
+
+def test_an_unfamiliar_name_goes_by_what_its_picture_is():
+    """ "Guppies" says nothing to the library, but the drawing is a fish, and so is the other."""
+    from weekdoc.kinds_pictures import spoils
+
+    known = art.pictures()
+    assert spoils("guppies", known["fish"], known["tropical-fish"])
+    assert not spoils("guppies", known["fish"], known["duck"])
+
+
 def test_a_picture_graph_never_uses_a_drawing_of_several_things():
     data = {"title": "G", "rows": [{"label": "pairs", "symbols": 3, "picture": "socks"}], "questions": [{"prompt": "How many?"}]}  # fmt: skip
     answers = [{"item_ref": "questions.0", "answer": "3"}]

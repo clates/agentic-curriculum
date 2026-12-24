@@ -49,18 +49,23 @@ _IRREGULAR = {
     "teeth": "tooth",
     "feet": "foot",
     "knives": "knife",
+    "men": "man",
+    "women": "woman",
+    "cacti": "cactus",
+    "dice": "die",
 }
 # What everything in a category is, by any of these names.
 _CATEGORY_KINDS = {
-    "animals": ("animal",),
-    "birds": ("animal", "bird"),
-    "sea": ("animal", "sea animal", "sea creature"),
-    "bugs": ("animal", "bug", "insect"),
+    # Their eyes, legs and so on can be counted too, beside a drawing of one eye or leg.
+    "animals": ("animal", "eye", "ear", "nose", "leg", "foot"),
+    "birds": ("animal", "bird", "eye", "leg", "foot"),
+    "sea": ("animal", "sea animal", "sea creature", "eye"),
+    "bugs": ("animal", "bug", "eye", "leg"),  # which of them are insects is in their kinds
     "plants": ("plant",),
     "food": ("food",),
     "tools": ("tool",),
     "vehicles": ("vehicle",),
-    "people": ("person",),
+    "people": ("person", "man", "woman", "eye", "ear", "nose", "mouth"),
     "places": ("place",),
 }
 
@@ -146,6 +151,16 @@ def names(text: str) -> set[str]:
     ("small birds": small-bird, bird). In "nests with eggs" that is the nests."""
     slug = re.split(r"-(?:with|of|on|in|from)-", _slug(text))[0]
     return {f for part in {slug, slug.rsplit("-", 1)[-1]} for f in _forms(part) if f}
+
+
+@cache
+def _familiar() -> frozenset[str]:
+    return frozenset(n for p in pictures().values() for n in counts_as(p))
+
+
+def familiar(name: str) -> bool:
+    """Whether the library knows what a counted thing's name takes in ("guppies": no)."""
+    return bool(names(name) & _familiar())
 
 
 def counts_as(picture: Picture) -> set[str]:
