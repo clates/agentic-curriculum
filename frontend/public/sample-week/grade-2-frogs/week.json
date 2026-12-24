@@ -1,382 +1,20 @@
 {
  "schema_version": 1,
- "title": "Wood Frogs: From Egg to Tadpole to Frog",
- "packet_title": "{{student_name}}’s Fern Pool Journal",
- "theme": "Follow the wood frog life cycle through sketches from Fern Pool.",
- "subject": "Science, Math, and English",
+ "title": "Frogs: From Egg to Adult",
+ "packet_title": "{{student_name}}’s Frog Life Cycle Week",
+ "theme": "Look for clues at Ripple Pond",
+ "subject": "Science, Math, Reading, and Writing",
  "grade_band": "2",
- "narrator": "Mara loves to sketch pond life. She talks in quick bursts and calls a detail worth drawing a “pencil clue.”",
- "arc": "Mara and Aunt Jo visit Fern Pool in spring. Mara uses one field journal to follow wood frogs from eggs to tadpoles to young frogs. In a later spring, a new clump of eggs helps her see how the cycle starts again.",
+ "narrator": "Nell, a pond watcher who loves to draw what she sees and calls a quick splash a plip",
+ "arc": "From spring into summer, Nell and Aunt Jo watch from the dry bank of Ripple Pond. Nell wants to see a frog catch a bug. Along the way, she sketches frog eggs, a tadpole, a tadpole with back legs, and a froglet. On the last visit, she sits still long enough to see an adult frog catch a fly. Her sketches show stages of a pond frog’s life, not the life of one frog she tracked.",
+ "picture": "frog",
  "materials": [
-  "plain paper",
-  "colored pencils",
-  "a small notebook to use as a field journal and to measure on Wednesday"
+  "crayons"
  ],
  "days": [
   {
    "day": "Monday",
-   "title": "Eggs in the Jelly",
-   "standards": [
-    "VA.SCIENCE.2.2.4.a",
-    "VA.ENGLISH.2.2.ri.1.a"
-   ],
-   "materials": [
-    "6 small paper circles cut out by a grown-up"
-   ],
-   "worksheets": [
-    {
-     "id": "mon-1",
-     "kind": "readingWorksheet",
-     "data": {
-      "title": "Eggs in the Jelly",
-      "passage_title": "A Clump at Fern Pool",
-      "instructions": "Before you read, slide six paper circles together to make a model of an egg clump. Stay indoors for this model, and only go near pond water with a grown-up.",
-      "passage": "Meet Mara. That’s me! I like to draw things that wiggle. Today I have a blank field journal. It’s a book for notes and pictures of what I find outdoors.\n\nIt’s spring. Aunt Jo and I stop on dry ground beside Fern Pool. Plip! A drop falls from a fern. Just under the water is a soft-looking lump. I almost miss it. It looks like one big blob until the light hits it.\n\n“Pencil clue!” I whisper. The blob is a clump, a group of little round shapes stuck together. Each round shape has a dark dot inside. The clear stuff around each dot looks like jelly.\n\nAunt Jo opens her frog book. She finds a page about wood frogs. I see a drawing of round eggs packed together. The words say a wood frog starts growing inside the jelly of an egg. I look back and forth. The book and the pool seem to tell the same story.\n\nI make one sketch of the whole clump. Then I make one circle big enough to show the dot and the jelly around it. I leave room for what comes next.",
-      "vocabulary": [
-       {
-        "term": "journal",
-        "definition": "a book for notes and pictures"
-       },
-       {
-        "term": "clump",
-        "definition": "a group of things stuck close together"
-       },
-       {
-        "term": "jelly",
-        "definition": "the clear, soft layer around the growing frog"
-       }
-      ],
-      "questions": [
-       {
-        "prompt": "Who helps Mara check what she sees, and what does that person use?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "What is probably growing at each dark dot? Give one clue from the pool or the book.",
-        "response_lines": 2
-       },
-       {
-        "prompt": "Why does Mara make one circle much bigger in her second sketch?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "LET'S DISCUSS: The egg clump is hard to see from where you and your grown-up stand. How could you look without moving the eggs or stepping into the water?",
-        "response_lines": 0
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "questions.0",
-       "answer": "Aunt Jo helps. She uses a frog book."
-      },
-      {
-       "item_ref": "questions.1",
-       "answer": "A tiny wood frog is growing inside each egg. The round shapes are packed together like the eggs in the book, or the book says wood frogs start growing inside egg jelly."
-      },
-      {
-       "item_ref": "questions.2",
-       "answer": "Making it bigger lets her show small details, like the dark dot and the jelly around it."
-      },
-      {
-       "item_ref": "questions.3",
-       "answer": "Stay on dry ground with your grown-up. Wait for a clearer view, or ask your grown-up if there is a safe spot on the bank with less glare. Leave the eggs in place."
-      }
-     ]
-    },
-    {
-     "id": "mon-2",
-     "kind": "taskList",
-     "data": {
-      "title": "Sketch the Eggs Three Ways",
-      "instructions": "Use Mara’s story to draw what she sees in each box, then write a few words about each sketch.",
-      "tasks": [
-       {
-        "prompt": "Draw the edge of Fern Pool and the clump just under the water.",
-        "detail": "Write where the clump is.",
-        "drawing_height_in": 2,
-        "response_lines": 1
-       },
-       {
-        "prompt": "Zoom in: Draw several eggs as one clump.",
-        "detail": "Write how the eggs sit together.",
-        "drawing_height_in": 2,
-        "response_lines": 1
-       },
-       {
-        "prompt": "Zoom in again: Draw just one egg with its dark dot and jelly.",
-        "detail": "Write what you see inside the jelly.",
-        "drawing_height_in": 2,
-        "response_lines": 1
-       }
-      ]
-     },
-     "answers": []
-    }
-   ]
-  },
-  {
-   "day": "Tuesday",
-   "title": "Out of the Egg",
-   "standards": [
-    "VA.SCIENCE.2.2.4.a",
-    "VA.ENGLISH.2.2.ri.1.a"
-   ],
-   "materials": [
-    "a tadpole shape cut from paper by a grown-up",
-    "a short piece of yarn",
-    "child-safe scissors"
-   ],
-   "worksheets": [
-    {
-     "id": "tue-1",
-     "kind": "readingWorksheet",
-     "data": {
-      "title": "Out of the Egg",
-      "passage_title": "A Tail Slips Free",
-      "instructions": "Before you read, make a loop of yarn on the table and slide a paper tadpole out of it. Keep the model for later.",
-      "passage": "Aunt Jo and I are back at Fern Pool. I open my journal to my big drawing of one egg. A dark dot sits inside a ring of jelly in the picture. Today I can still see dark dots in some eggs. In others, the dark shape looks curved, like a tiny comma.\n\nThen one curved shape wiggles. I hold still. A dark head slips out of the jelly. A thin tail follows it. Flick! The little swimmer wiggles free and rests beside the clump. I put a quick mark in my journal so I won’t forget what I saw.\n\nI’ve just watched a wood frog hatch. To hatch is to come out of an egg. At this stage, or part of its life, the frog is called a tadpole. Its tail sweeps from side to side as it swims.\n\nA tadpole has gills. Gills take in oxygen from the water. It needs oxygen to live, just as I do. I take a big breath and look back down. More tails flick near the clump. Pencil clue! My egg sketch needs a page beside it.",
-      "vocabulary": [
-       {
-        "term": "hatch",
-        "definition": "to come out of an egg"
-       },
-       {
-        "term": "stage",
-        "definition": "one part of a living thing’s life"
-       },
-       {
-        "term": "tadpole",
-        "definition": "a young frog that lives in water before it changes into a frog with legs"
-       },
-       {
-        "term": "gills",
-        "definition": "body parts that take in oxygen from water"
-       }
-      ],
-      "questions": [
-       {
-        "prompt": "What two body parts does Mara see slip out of the jelly?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "How does Mara know that this swimmer came from the clump, not from somewhere else in the pool?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "Why would Mara need a new sketch to show what the swimmer does with its tail?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "LET'S DISCUSS: You see a tiny swimmer near the clump, but you did not see it come out. Is being near the eggs enough to tell what it is? What else could you look for from shore with your grown-up?",
-        "response_lines": 0
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "questions.0",
-       "answer": "A head and a tail."
-      },
-      {
-       "item_ref": "questions.1",
-       "answer": "She sees the same little animal wiggle inside the jelly, slip out, and rest beside the clump."
-      },
-      {
-       "item_ref": "questions.2",
-       "answer": "The old sketch shows a dot in jelly. A new sketch could show the tail out in the water and how it moves the swimmer."
-      },
-      {
-       "item_ref": "questions.3",
-       "answer": "No. Other small animals swim near eggs too. Look for a rounded head and a tail that sweeps side to side, or watch for one to hatch. Those clues tell you more than where it swims."
-      }
-     ]
-    },
-    {
-     "id": "tue-2",
-     "kind": "wordSortWorksheet",
-     "data": {
-      "title": "Sort the Egg and Tadpole Clues",
-      "instructions": "With a grown-up, cut out the clues and place each one under Eggs in a Clump or Free-Swimming Tadpoles.",
-      "categories": [
-       {
-        "label": "Eggs in a Clump"
-       },
-       {
-        "label": "Free-Swimming Tadpoles"
-       }
-      ],
-      "tiles": [
-       "Swim away from the clump",
-       "Have a clear jelly coat",
-       "Dark dots sit inside jelly",
-       "Sweep tails to swim",
-       "Use gills to get oxygen as they swim",
-       "Round shapes stick together",
-       "Have hatched and left the jelly",
-       "Have young frogs growing inside before they hatch"
-      ],
-      "columns": 2
-     },
-     "answers": [
-      {
-       "item_ref": "tiles.0",
-       "answer": "Free-Swimming Tadpoles"
-      },
-      {
-       "item_ref": "tiles.1",
-       "answer": "Eggs in a Clump"
-      },
-      {
-       "item_ref": "tiles.2",
-       "answer": "Eggs in a Clump"
-      },
-      {
-       "item_ref": "tiles.3",
-       "answer": "Free-Swimming Tadpoles"
-      },
-      {
-       "item_ref": "tiles.4",
-       "answer": "Free-Swimming Tadpoles"
-      },
-      {
-       "item_ref": "tiles.5",
-       "answer": "Eggs in a Clump"
-      },
-      {
-       "item_ref": "tiles.6",
-       "answer": "Free-Swimming Tadpoles"
-      },
-      {
-       "item_ref": "tiles.7",
-       "answer": "Eggs in a Clump"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "day": "Wednesday",
-   "title": "Back Legs and a Field Bag",
-   "standards": [
-    "VA.SCIENCE.2.2.4.a",
-    "VA.MATH.2.2.8",
-    "VA.ENGLISH.2.2.ri.1.a"
-   ],
-   "materials": [
-    "2 small paper back legs cut out by a grown-up",
-    "a ruler marked in inches",
-    "2 field bags with different amounts of room",
-    "a tabletop scale that can weigh both bags in pounds and show parts of a pound",
-    "a few small books to pack as weights"
-   ],
-   "worksheets": [
-    {
-     "id": "wed-1",
-     "kind": "readingWorksheet",
-     "data": {
-      "title": "Back Legs and a Field Bag",
-      "passage_title": "Two Little Bends",
-      "instructions": "Before you read, add two paper back legs to your paper tadpole and slide it across the table.",
-      "passage": "On a later visit, Aunt Jo and I spot a tadpole in a clear patch of Fern Pool. Its tail flicks, just like the tails I drew before. But two little bends stick out near the base of its tail. I wait for the tadpole to turn. Now I can see a bend on each side.\n\n“Pencil clue!” I sketch the bends. They are back legs. I look near the head, too. I don’t see any front legs yet. In wood frogs, back legs show up first. This tadpole still swims with its tail. It has more changes ahead before it’s a young frog.\n\nI want to keep coming back to see what changes next. On the walk home, my hands are full. My journal starts to slip. Aunt Jo catches it just in time.\n\nAt home I set out two bags. I make an estimate, or a close guess, about how long my journal is in inches. Then I measure it. I want room for my book, but I don’t want a heavy load. There’s room in my journal for a bag test, too.",
-      "vocabulary": [
-       {
-        "term": "base",
-        "definition": "the place where the tail joins the body"
-       },
-       {
-        "term": "estimate",
-        "definition": "a close guess"
-       },
-       {
-        "term": "inches",
-        "definition": "units used to measure length"
-       }
-      ],
-      "questions": [
-       {
-        "prompt": "Where on the tadpole does Mara spot the two little bends?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "How does Mara’s new sketch show that the tadpole has changed but still has more growing to do?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "What problem on the walk home makes a bag useful to Mara?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "LET'S DISCUSS: A friend sees a swimmer with a long tail and two back legs and calls it a grown frog. What would you say, and what change might you look for on a later visit with a grown-up?",
-        "response_lines": 0
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "questions.0",
-       "answer": "She spots one on each side near the base of the tail."
-      },
-      {
-       "item_ref": "questions.1",
-       "answer": "The new sketch shows back legs, which the earlier tadpoles did not have. It still has a tail for swimming and no front legs that Mara can see."
-      },
-      {
-       "item_ref": "questions.2",
-       "answer": "Her hands are full and the journal nearly falls. A bag can hold it and free her hands."
-      },
-      {
-       "item_ref": "questions.3",
-       "answer": "It is still a tadpole. Its back legs are just one step in the change. Look later for front legs or for the tail to get shorter."
-      }
-     ]
-    },
-    {
-     "id": "wed-2",
-     "kind": "taskList",
-     "data": {
-      "title": "Measure Two Field Bags",
-      "instructions": "Name your bags A and B, write each guess before you measure, and use your results to pick a bag for the journal.",
-      "tasks": [
-       {
-        "prompt": "Guess the length of the journal in inches. Measure its long side.",
-        "detail": "Start at zero on the ruler. Write your guess and the nearest whole inch.",
-        "response_lines": 2
-       },
-       {
-        "prompt": "Guess how much room Bag A has across the inside. Then measure it.",
-        "detail": "Lay the bag flat. Measure across the space where the journal’s long side would go. Write your guess and the nearest whole inch.",
-        "response_lines": 2
-       },
-       {
-        "prompt": "Put some small books in Bag A. Guess its packed weight in pounds, then weigh it.",
-        "detail": "Check that the empty scale reads zero first. Write your guess and the nearest whole pound.",
-        "response_lines": 2
-       },
-       {
-        "prompt": "Put the same books in Bag B. Guess its packed weight in pounds, then weigh it.",
-        "detail": "Check zero again. Write your guess and the nearest whole pound.",
-        "response_lines": 2
-       },
-       {
-        "prompt": "Use your inch numbers to guess if the journal will fit in Bag A. Then try it in both bags.",
-        "detail": "Write which bag or bags the journal fits in without bending.",
-        "response_lines": 2
-       },
-       {
-        "prompt": "Which bag is lighter to the nearest pound, or do they round to the same weight?",
-        "detail": "Use the fit test and weight results to pick a bag and tell why.",
-        "response_lines": 2
-       }
-      ]
-     },
-     "answers": []
-    }
-   ]
-  },
-  {
-   "day": "Thursday",
-   "title": "From Swimming to Hopping",
+   "title": "Find Frog Eggs in the Pond",
    "standards": [
     "VA.SCIENCE.2.2.4.a",
     "VA.ENGLISH.2.2.ri.1.a"
@@ -384,106 +22,680 @@
    "materials": [],
    "worksheets": [
     {
-     "id": "thu-1",
+     "id": "mon-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "From Swimming to Hopping",
-      "passage_title": "A Hop into the Leaves",
-      "instructions": "Before you read, wiggle one finger like a swimming tail, then make two fingers hop across the table.",
-      "passage": "My journal fits in the bag I picked. I bring it when Aunt Jo and I go back to Fern Pool. I flip to my sketch of two back legs and a long tail. What changed?\n\nA tadpole rests in the shallows, where the water is not deep. This one has front legs as well as back legs. There’s still a tail, so I draw it. Aunt Jo holds the bag while I finish my sketch.\n\nOn another visit, I see four legs and just a little tail stub. A stub is a short bit that is left. The tail does not snap off. It shrinks. The frog’s body breaks down the tail and uses what it is made of as the frog grows.\n\nThen, near the edge of the pool, I see a young wood frog with no tail at all. It pushes with its back legs. Hop! It lands in damp leaves. The leaves are a little wet, not dry and crisp.\n\nBack legs. Four legs. A stub. No tail. I turn my pages in order. There’s a whole change in my hand!",
+      "title": "Find Frog Eggs in the Pond",
+      "passage_title": "Dots in the Jelly",
+      "instructions": "Before you read, tap one finger on the table, then bring your fingertips together to make a clump of pretend eggs.",
+      "passage": "Meet Nell! That’s me. I draw what I see at Ripple Pond. Today is my first pond visit this spring. I want to see a frog catch a bug. I bring my notebook. Aunt Jo and I stop on the dry bank.\n\nPlip! I turn my head. A ring spreads on the water, but the frog I hoped to see is nowhere in sight. Then Aunt Jo points near some tall pond plants. I see a dark dot. Look again. There’s a whole clump of dots!\n\nClear jelly coats the frog eggs. I can see a dark spot inside each egg I look at. I draw the clump and leave room on my page. What will hatch? To hatch means to come out of an egg.\n\nMany kinds of frogs lay eggs in water. For these pond frogs, the egg is the first stage, or step, of the life cycle. I close my notebook. I want to come back.",
+      "picture": "frog-eggs",
       "vocabulary": [
        {
-        "term": "shallows",
-        "definition": "places where the water is not deep"
+        "term": "clump",
+        "definition": "a group close together"
        },
        {
-        "term": "stub",
-        "definition": "a short bit that is left"
+        "term": "jelly",
+        "definition": "a soft, slippery coating here"
        },
        {
-        "term": "shrinks",
-        "definition": "gets smaller"
+        "term": "hatch",
+        "definition": "to come out of an egg"
        },
        {
-        "term": "damp",
-        "definition": "a little wet"
+        "term": "life cycle",
+        "definition": "the stages a living thing goes through, from its beginning to an adult that can have young"
        }
       ],
       "questions": [
        {
-        "prompt": "What new pair of legs does Mara sketch after she looks at her back-leg page?",
+        "prompt": "Who points out the eggs, and where does she point?",
         "response_lines": 2
        },
        {
-        "prompt": "Why would looking for a whole tail on the pool bottom not help Mara tell what happened to it?",
+        "prompt": "What two details could you add to a sketch to show what the clump looks like?",
         "response_lines": 2
        },
        {
-        "prompt": "Which two details in Mara’s last sighting show a move from swimming to life on land?",
-        "response_lines": 2
+        "prompt": "Why might Nell leave room on her notebook page?",
+        "response_lines": 1
        },
        {
-        "prompt": "LET'S DISCUSS: You and your grown-up spot a frog with four legs and a little tail stub. A friend says it must be a grown frog. What does the stub tell you that counting legs does not?",
+        "prompt": "LET'S DISCUSS: You see clear jelly in a pond but can’t see any dark spots. Is the jelly alone enough to tell what it is? What could you do next?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "frog-eggs",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "She sketches front legs."
+       "answer": "Aunt Jo points near the tall pond plants."
       },
       {
        "item_ref": "questions.1",
-       "answer": "The tail gets smaller as the frog’s body breaks it down and uses the material. A whole tail does not fall off."
+       "answer": "Show dark dots close together with clear jelly around them."
       },
       {
        "item_ref": "questions.2",
-       "answer": "The frog hops with its back legs and lands in the damp leaves on land."
+       "answer": "She might want room to draw what hatches or to add a sketch on a later visit."
       },
       {
        "item_ref": "questions.3",
-       "answer": "The stub shows that the tail is still shrinking, so the frog is near the end of its change from a tadpole. Four legs alone do not show that it is grown."
+       "answer": "No. Jelly alone is not enough to tell. Look for more clues without touching it, or ask a grown-up to help you check a pond guide."
+      }
+     ]
+    },
+    {
+     "id": "mon-2",
+     "kind": "pictureStagesWorksheet",
+     "data": {
+      "title": "Name the Stages of a Pond Frog",
+      "instructions": "Use the word box to name each stage, then follow the cycle from the eggs back to new eggs.",
+      "shape": "cycle",
+      "stages": [
+       {
+        "picture": "frog-eggs",
+        "name": "frog eggs"
+       },
+       {
+        "picture": "tadpole",
+        "name": "tadpole"
+       },
+       {
+        "picture": "tadpole-back-legs",
+        "name": "tadpole with back legs"
+       },
+       {
+        "picture": "froglet",
+        "name": "froglet"
+       },
+       {
+        "picture": "frog",
+        "name": "adult frog"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Which stage shows what hatches from a frog egg?",
+        "lines": 1
+       },
+       {
+        "prompt": "Which legs do you see first as you follow the cycle?",
+        "lines": 1
+       },
+       {
+        "prompt": "How can an adult frog start the cycle again?",
+        "lines": 2
+       }
+      ]
+     },
+     "picture": "frog",
+     "answers": [
+      {
+       "item_ref": "stages.0",
+       "answer": "frog eggs"
+      },
+      {
+       "item_ref": "stages.1",
+       "answer": "tadpole"
+      },
+      {
+       "item_ref": "stages.2",
+       "answer": "tadpole with back legs"
+      },
+      {
+       "item_ref": "stages.3",
+       "answer": "froglet"
+      },
+      {
+       "item_ref": "stages.4",
+       "answer": "adult frog"
+      },
+      {
+       "item_ref": "questions.0",
+       "answer": "A tadpole."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "The back legs."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "An adult female frog can lay eggs. The new eggs begin another cycle."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "title": "Spot a Tadpole",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "materials": [],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Spot a Tadpole",
+      "passage_title": "A Flick in the Water",
+      "instructions": "Before you read, slide your hand along the table and flick one finger like a tail moving side to side.",
+      "passage": "I’m back at Ripple Pond with Aunt Jo. Some time has passed. I open my notebook to the dots in jelly. What can hatch from a frog egg? I watch the water from the dry bank.\n\nSomething dark slips past a stem. Plip! Was that it? The rings on top fade. There it is again. A tail gives a quick flick. That means it makes a fast, small move. A little fish swims by, too. It moves its tail. I almost point to the wrong one.\n\nLook again. The first swimmer has a round body that tapers into a thin tail. That means its body gets narrower toward the tail. I can see fins on the fish. Fins help a fish swim and steer.\n\nAunt Jo helps me name the round swimmer. It’s a tadpole! A tadpole is a young frog that lives in water. I sketch its round body and tail next to my sketch of eggs.",
+      "picture": "tadpole",
+      "vocabulary": [
+       {
+        "term": "flick",
+        "definition": "a fast, small move"
+       },
+       {
+        "term": "tapers",
+        "definition": "gets narrower toward one end"
+       },
+       {
+        "term": "fins",
+        "definition": "parts that help a fish swim and steer"
+       },
+       {
+        "term": "tadpole",
+        "definition": "a young frog that lives in water"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What does Nell add to her notebook, and what does she put it next to?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Why isn’t a moving tail enough to tell Nell which swimmer is the tadpole?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "What body clue helps Nell tell the tadpole from the fish?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "LET'S DISCUSS: A pond swimmer hides behind a leaf. You can see only its tail. What would you wait to see before you call it a tadpole?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "picture": "tadpole",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "She adds a sketch of the tadpole next to her sketch of the eggs."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Both the fish and the tadpole move their tails, so a moving tail could belong to either one."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "The tadpole has a round body that narrows into a thin tail, while the fish in the story has visible fins on its body."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "Wait to see the rest of the swimmer. Look for the round body leading into a thin tail, and compare its body shape with a fish’s."
+      }
+     ]
+    },
+    {
+     "id": "tue-2",
+     "kind": "matchingWorksheet",
+     "data": {
+      "title": "Match Each Pond Find to Its Clue",
+      "instructions": "Draw a line from each picture and name to the clue that fits best.",
+      "left_items": [
+       "frog eggs",
+       "tadpole",
+       "fish",
+       "snail",
+       "turtle",
+       "cattails",
+       "lily pad",
+       "adult frog",
+       "fly"
+      ],
+      "right_items": [
+       "a green leaf that floats",
+       "a slow crawler with a coiled shell",
+       "can hop on land and has no tail",
+       "eggs in a clump of clear jelly",
+       "an insect that buzzes as it flies",
+       "a swimmer with fins and scales",
+       "a young frog with a round body and a swimming tail",
+       "has a hard shell and four legs",
+       "tall pond plants with brown tops"
+      ],
+      "left_pictures": [
+       "frog-eggs",
+       "tadpole",
+       "fish",
+       "snail",
+       "turtle",
+       "cattails",
+       "lily-pad",
+       "frog",
+       "fly"
+      ]
+     },
+     "picture": "lily-pad",
+     "answers": [
+      {
+       "item_ref": "left_items.0",
+       "answer": "eggs in a clump of clear jelly"
+      },
+      {
+       "item_ref": "left_items.1",
+       "answer": "a young frog with a round body and a swimming tail"
+      },
+      {
+       "item_ref": "left_items.2",
+       "answer": "a swimmer with fins and scales"
+      },
+      {
+       "item_ref": "left_items.3",
+       "answer": "a slow crawler with a coiled shell"
+      },
+      {
+       "item_ref": "left_items.4",
+       "answer": "has a hard shell and four legs"
+      },
+      {
+       "item_ref": "left_items.5",
+       "answer": "tall pond plants with brown tops"
+      },
+      {
+       "item_ref": "left_items.6",
+       "answer": "a green leaf that floats"
+      },
+      {
+       "item_ref": "left_items.7",
+       "answer": "can hop on land and has no tail"
+      },
+      {
+       "item_ref": "left_items.8",
+       "answer": "an insect that buzzes as it flies"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "Look for Back Legs",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.MATH.2.2.8",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "materials": [
+    "an inch ruler at least 12 inches long with half-inch marks",
+    "1 notebook shorter than 12 inches",
+    "1 capped marker",
+    "2 small bags",
+    "a few small books",
+    "a scale that can weigh small bags and shows parts of a pound"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Look for Back Legs",
+      "passage_title": "Two Little Legs",
+      "instructions": "Before you read, wiggle one finger like a tail and then bend two fingers like a pair of back legs.",
+      "passage": "Aunt Jo and I are back on the dry bank at Ripple Pond. I look for a tail flick like the one I saw last time. A tadpole slips out from the shade. Its tail swishes side to side. It shoots past a leaf. Then it stops. Look again. What are those two bumps?\n\nThe bumps bend. They are back legs! I open my notebook. The tadpole in my last sketch has no legs I can see. This one does. I don’t know if it is the same tadpole. I do know what to add to my new sketch.\n\nIn these pond frogs, the first legs you can see are the back legs. The front legs show later. A tadpole does not turn into a hopping frog all at once. Its body changes a little at a time.\n\nI hold still. The legs tuck close to its body. One more swish, and off it goes. I add a line to show how the tail moves.",
+      "picture": "tadpole-back-legs",
+      "vocabulary": [
+       {
+        "term": "shade",
+        "definition": "a place out of direct sunlight"
+       },
+       {
+        "term": "swishes",
+        "definition": "moves quickly from side to side here"
+       },
+       {
+        "term": "sketch",
+        "definition": "a quick drawing"
+       },
+       {
+        "term": "tuck",
+        "definition": "pull in close"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How does Nell tell that the bumps are legs?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "How will Nell’s two tadpole sketches look different?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "What clue shows that the tail still helps this tadpole swim?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: You spot a swimmer with a long tail and two back legs. A friend says it must be an adult because it has legs. How could you use both clues to help your friend?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "picture": "tadpole-back-legs",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "She sees the bumps bend like legs."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "The first has no legs she can see. The new sketch adds two back legs."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "The tadpole darts away as its tail swishes, even with its legs pulled in close."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "It fits the tadpole-with-back-legs stage. It still has a long tail and only two visible legs. An adult frog has four legs and no tail."
+      }
+     ]
+    },
+    {
+     "id": "wed-2",
+     "kind": "pictureStagesWorksheet",
+     "data": {
+      "title": "Trace the Changes from Tadpole to Frog",
+      "instructions": "Name the stages from the word box, then use the pictures to compare legs and tails.",
+      "shape": "line",
+      "stages": [
+       {
+        "picture": "tadpole",
+        "name": "tadpole"
+       },
+       {
+        "picture": "tadpole-back-legs",
+        "name": "tadpole with back legs"
+       },
+       {
+        "picture": "froglet",
+        "name": "froglet"
+       },
+       {
+        "picture": "frog",
+        "name": "adult frog"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What is new on the tadpole in the second stage?",
+        "lines": 1
+       },
+       {
+        "prompt": "How is the froglet’s tail different from the tail of the tadpole with back legs?",
+        "lines": 2
+       },
+       {
+        "prompt": "How many legs does the adult frog have, and does it still have a tail?",
+        "lines": 2
+       }
+      ]
+     },
+     "picture": "tadpole-back-legs",
+     "answers": [
+      {
+       "item_ref": "stages.0",
+       "answer": "tadpole"
+      },
+      {
+       "item_ref": "stages.1",
+       "answer": "tadpole with back legs"
+      },
+      {
+       "item_ref": "stages.2",
+       "answer": "froglet"
+      },
+      {
+       "item_ref": "stages.3",
+       "answer": "adult frog"
+      },
+      {
+       "item_ref": "questions.0",
+       "answer": "It has two visible back legs."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "The froglet’s tail is shorter."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "It has four legs and no tail."
+      }
+     ]
+    },
+    {
+     "id": "wed-3",
+     "kind": "taskList",
+     "data": {
+      "title": "Estimate and Measure Pond Gear",
+      "instructions": "Make your best guess first, then use a ruler or scale to find the nearest whole inch or pound.",
+      "tasks": [
+       {
+        "prompt": "Guess the length of the notebook in whole inches.",
+        "detail": "Line up one end of its long side with zero. Write your guess and the length to the nearest inch.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Guess the length of the capped marker in whole inches.",
+        "detail": "Start at zero and measure from end to end. Write your guess and the length to the nearest inch.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Guess the weight of the first bag of books in whole pounds.",
+        "detail": "Check that the empty scale reads zero. Write your guess and the weight to the nearest pound.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Guess the weight of the second bag of books in whole pounds.",
+        "detail": "Take the first bag off and check for zero again. Write your guess and the weight to the nearest pound.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Check the marker again. Which whole inch mark is closest to its end?",
+        "detail": "Write the mark and tell how you know. If the end is halfway, use the higher mark.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Check the second bag again. Which whole pound is closest to the scale reading?",
+        "detail": "Write the pound and tell how you know. If the reading is halfway, use the higher pound.",
+        "response_lines": 2
+       }
+      ]
+     },
+     "picture": "ruler",
+     "answers": [
+      {
+       "item_ref": "tasks.0",
+       "answer": "Answers vary. Record a whole-inch estimate and the notebook’s long edge measured from zero, rounded to the nearest inch."
+      },
+      {
+       "item_ref": "tasks.1",
+       "answer": "Answers vary. Record a whole-inch estimate and the capped marker’s length measured from zero, rounded to the nearest inch."
+      },
+      {
+       "item_ref": "tasks.2",
+       "answer": "Answers vary. Record a whole-pound estimate and the first bag’s weight on the zeroed scale, rounded to the nearest pound."
+      },
+      {
+       "item_ref": "tasks.3",
+       "answer": "Answers vary. Record a whole-pound estimate and the second bag’s weight on the zeroed scale, rounded to the nearest pound."
+      },
+      {
+       "item_ref": "tasks.4",
+       "answer": "Answers vary. Name the whole-inch mark that the marker’s end lands on or is closest to. Choose the higher mark if exactly halfway."
+      },
+      {
+       "item_ref": "tasks.5",
+       "answer": "Answers vary. Name the whole pound the scale shows or that is closest to its reading. Choose the higher pound if exactly halfway."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Thursday",
+   "title": "Watch a Froglet at the Water's Edge",
+   "standards": [
+    "VA.SCIENCE.2.2.4.a",
+    "VA.ENGLISH.2.2.ri.1.a"
+   ],
+   "materials": [
+    "child-safe scissors"
+   ],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Watch a Froglet at the Water's Edge",
+      "passage_title": "Four Feet and One Tail",
+      "instructions": "Before you read, walk two fingers across the table and then use four to show a young frog with all its legs.",
+      "passage": "Summer is here. Aunt Jo and I sit on the dry bank of Ripple Pond. Last time I saw a tadpole with back legs. Today I look for front legs, too. A little face pokes up at the water’s edge.\n\nLook again. Two front feet press on a wet leaf. I see two back feet, too. There is still a bit of tail. This young frog is a froglet. A froglet’s tail gets shorter as its body breaks it down. The body can use that material again.\n\nA fly lands close by. A fly is an insect. Insects have six legs. I see a larger frog just past the fly. It has no tail. Is it about to eat? I look down to put my notebook beside me.\n\nPlip! I look up. The larger frog is gone. I can still see the fly on the leaf. I draw the froglet’s short tail before I forget what it looks like.",
+      "picture": "froglet",
+      "vocabulary": [
+       {
+        "term": "edge",
+        "definition": "the place where something ends"
+       },
+       {
+        "term": "froglet",
+        "definition": "a young frog with four legs that may still have a bit of tail"
+       },
+       {
+        "term": "material",
+        "definition": "the stuff something is made of"
+       },
+       {
+        "term": "insect",
+        "definition": "a kind of animal with six legs when grown"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What two body clues tell Nell that the little animal on the leaf is a froglet?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Why does Nell miss what the larger frog does?",
+        "response_lines": 1
+       },
+       {
+        "prompt": "What clue suggests the larger frog did not catch the fly Nell saw?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: Two frogs look the same size and both have four legs. One still has a short tail. Which one is still changing from a tadpole, and how can you tell?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "picture": "froglet",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "It has four legs and still has a short tail."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "She looks down to set her notebook beside her."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "She can still see the fly on the leaf after the larger frog is gone."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "The one with the short tail is a froglet still changing from a tadpole. The bit of tail is a better clue than size."
       }
      ]
     },
     {
      "id": "thu-2",
-     "kind": "labeledDiagramWorksheet",
+     "kind": "wordSortWorksheet",
      "data": {
-      "title": "Draw and Label a Changing Wood Frog",
-      "instructions": "Draw a wood frog with four legs and a short tail stub, then use the clues to write each part’s name on its line and put its number on your drawing.",
-      "word_bank": false,
-      "labels": [
+      "title": "Sort Insects and Other Pond Finds",
+      "instructions": "Cut out the tiles with a grown-up, then sort them into two groups.",
+      "categories": [
        {
-        "number": 1,
-        "answer": "front legs",
-        "hint": "the pair near the head that shows up after the other pair"
+        "label": "Insects"
        },
        {
-        "number": 2,
-        "answer": "tail stub",
-        "hint": "the short bit left after the long swimmer’s tail has shrunk"
-       },
-       {
-        "number": 3,
-        "answer": "back legs",
-        "hint": "the pair near the tail that shows up first"
+        "label": "Other pond finds"
        }
-      ]
+      ],
+      "tiles": [
+       "snail",
+       "grasshopper",
+       "fly",
+       "leaf",
+       "ant",
+       "worm",
+       "spider",
+       "beetle"
+      ],
+      "tile_pictures": [
+       "snail",
+       "grasshopper",
+       "fly",
+       "leaf",
+       "ant",
+       "worm",
+       "spider",
+       "beetle"
+      ],
+      "columns": 3
      },
+     "picture": "fly",
      "answers": [
       {
-       "item_ref": "labels.0",
-       "answer": "front legs"
+       "item_ref": "tiles.0",
+       "answer": "Other pond finds"
       },
       {
-       "item_ref": "labels.1",
-       "answer": "tail stub"
+       "item_ref": "tiles.1",
+       "answer": "Insects"
       },
       {
-       "item_ref": "labels.2",
-       "answer": "back legs"
+       "item_ref": "tiles.2",
+       "answer": "Insects"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "Other pond finds"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "Insects"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "Other pond finds"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "Other pond finds"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "Insects"
       }
      ]
     }
@@ -491,7 +703,7 @@
   },
   {
    "day": "Friday",
-   "title": "Eggs Again at Fern Pool",
+   "title": "See the Frog Catch a Fly",
    "standards": [
     "VA.SCIENCE.2.2.4.a",
     "VA.ENGLISH.2.2.ri.1.a",
@@ -503,169 +715,162 @@
      "id": "fri-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Eggs Again at Fern Pool",
-      "passage_title": "A New Page That Looks Like the First",
-      "instructions": "Before you read, flip through your egg sketches, then place your paper tadpole and frog drawing in the order that shows how the frog changes.",
-      "passage": "It’s spring again, much later than the day I drew my first clump. Aunt Jo and I hear little quacks at Fern Pool. Not ducks this time. Wood frogs! Along the edge, I spot round eggs with dark dots in clear jelly.\n\n“Pencil clue!” I open my journal. The first page has a clump that looks like this one. Then I turn to the page with the little frog that hopped into the damp leaves. It had finished its change from a tadpole, but it was still young.\n\nA young wood frog needs time to grow into an adult, or a fully grown frog. When adult wood frogs come to pools to breed, the females lay eggs. I don’t know which frogs left these eggs. I do know the little frog I drew in the leaves was not ready to breed then.\n\nI start a fresh sketch of the eggs. I set it beside my very first drawing. Two clumps, two different springs. I draw an arrow from my frog page to the new egg page. My journal has a spot for the next turn of the cycle.",
+      "title": "See the Frog Catch a Fly",
+      "passage_title": "This Time I See It",
+      "instructions": "Before you read, rest both hands on the table and watch one spot quietly for three slow breaths.",
+      "passage": "I’m back at Ripple Pond with Aunt Jo. We sit on the dry bank. Last time I looked down and missed what happened. This time I rest my closed notebook beside me. I pick one spot at the edge of the water and keep my eyes there.\n\nPlip! A ring spreads past the spot. I almost turn my head. Look again. An adult frog sits by a leaf. Its back legs are folded up. It holds so still that I almost miss it. A fly lands on the leaf near the frog.\n\nSnap! The frog’s tongue darts out. The fly is gone. I see the frog swallow. My mouth drops open. Aunt Jo grins at me. Now I can sketch what I came to see!\n\nI open to my first sketch, the clump of eggs. A frog begins life as an egg. An adult female frog can lay eggs, and the cycle can start again. I turn to a new page and draw.",
+      "picture": "fly",
       "vocabulary": [
        {
         "term": "adult",
-        "definition": "a fully grown animal"
+        "definition": "fully grown"
        },
        {
-        "term": "breed",
-        "definition": "make young of the same kind"
+        "term": "folded",
+        "definition": "bent and tucked close"
        },
        {
-        "term": "cycle",
-        "definition": "a set of stages that starts again"
+        "term": "darts",
+        "definition": "moves very fast"
+       },
+       {
+        "term": "swallow",
+        "definition": "move food from the mouth down the throat"
        }
       ],
       "questions": [
        {
-        "prompt": "What two details make the new eggs look like the ones on Mara’s first page?",
+        "prompt": "What two choices help Nell keep her eyes on the pond this time?",
         "response_lines": 2
        },
        {
-        "prompt": "Why does Mara’s arrow go from a frog page to a new egg page?",
+        "prompt": "What does Nell see just before and just after the frog’s tongue shoots out?",
         "response_lines": 2
        },
        {
-        "prompt": "Write a how or why question about the frog in the leaves. Then answer it using a clue from the story.",
-        "response_lines": 2
+        "prompt": "How can you tell Nell is surprised?",
+        "response_lines": 1
        },
        {
-        "prompt": "LET'S DISCUSS: You and your grown-up see wood frog eggs and wood frog tadpoles at one pool on the same day. How can both stages be there if eggs come first?",
+        "prompt": "LET'S DISCUSS: You see a frog and a fly just before you look away. When you look back, the fly has vanished. Can you be sure the frog ate it? What would make you more sure?",
         "response_lines": 0
        }
       ]
      },
+     "picture": "fly",
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Both have dark dots and clear jelly. Round eggs or eggs grouped in a clump are also valid details."
+       "answer": "She sets the closed notebook beside her and keeps watching one spot at the water’s edge."
       },
       {
        "item_ref": "questions.1",
-       "answer": "A young frog can grow into an adult. Adults breed, and females lay new eggs. Those eggs start the stages again for new frogs."
+       "answer": "Just before, the fly lands on a leaf near the frog. Just after, the fly is gone and Nell sees the frog swallow."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Answers vary. Example: Why wasn’t the frog in the leaves ready to breed? It had just changed from a tadpole and still needed time to grow into an adult."
+       "answer": "Her mouth drops open."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Some eggs hatched earlier, and others have not hatched yet. The two stages can overlap at the pool even though each frog starts in an egg."
+       "answer": "No. The fly might have flown away. Seeing the frog snap at the fly and take it into its mouth would make you more sure."
       }
      ]
     },
     {
      "id": "fri-2",
-     "kind": "sequencingWorksheet",
+     "kind": "pictureSequenceWorksheet",
      "data": {
-      "title": "Put the Wood Frog Stages in Order",
-      "instructions": "Write the numbers 1 through 8 to show what happens, starting with the first egg clump and ending with a new clump.",
-      "activity_name": "From One Egg Clump to the Next",
+      "title": "Put the Frog Life Cycle in Order",
+      "instructions": "Number the pictures from 1 to 5, starting with frog eggs, then tell how the last stage can lead to new eggs.",
       "steps": [
        {
-        "text": "Front legs appear. The wood frog has four legs and still has a tail.",
-        "correct_order": 6
+        "picture": "froglet",
+        "text": "Four legs and a short tail"
        },
        {
-        "text": "A tiny wood frog grows inside the jelly of one egg.",
-        "correct_order": 2
+        "picture": "frog-eggs",
+        "text": "A clump in clear jelly"
        },
        {
-        "text": "The young frog grows up. In a later spring, a female from this group lays a new clump of eggs.",
-        "correct_order": 8
+        "picture": "frog",
+        "text": "An adult with no tail"
        },
        {
-        "text": "The tadpole swims away from the clump, sweeping its tail from side to side.",
-        "correct_order": 4
+        "picture": "tadpole-back-legs",
+        "text": "New back legs and a long tail"
        },
        {
-        "text": "An adult wood frog lays the first clump of eggs in the pool.",
-        "correct_order": 1
-       },
-       {
-        "text": "The tail finishes shrinking. A young frog with no tail hops into damp leaves.",
-        "correct_order": 7
-       },
-       {
-        "text": "The tadpole hatches and slips out of the jelly.",
-        "correct_order": 3
-       },
-       {
-        "text": "Back legs appear on the tadpole. It still swims with its long tail.",
-        "correct_order": 5
+        "picture": "tadpole",
+        "text": "A swimming tail and no legs you can see"
        }
       ]
      },
+     "picture": "frog",
      "answers": [
       {
        "item_ref": "steps.0",
-       "answer": "6"
-      },
-      {
-       "item_ref": "steps.1",
-       "answer": "2"
-      },
-      {
-       "item_ref": "steps.2",
-       "answer": "8"
-      },
-      {
-       "item_ref": "steps.3",
        "answer": "4"
       },
       {
-       "item_ref": "steps.4",
+       "item_ref": "steps.1",
        "answer": "1"
       },
       {
-       "item_ref": "steps.5",
-       "answer": "7"
+       "item_ref": "steps.2",
+       "answer": "5"
       },
       {
-       "item_ref": "steps.6",
+       "item_ref": "steps.3",
        "answer": "3"
       },
       {
-       "item_ref": "steps.7",
-       "answer": "5"
+       "item_ref": "steps.4",
+       "answer": "2"
       }
      ]
     },
     {
      "id": "fri-3",
+     "kind": "doingCard",
+     "data": {
+      "label": "Act Out the Frog Life Cycle",
+      "text": "Curl your hands into an egg. Open them and wiggle one finger like a tadpole tail. Keep it wiggling and bend two fingers on your other hand for back legs. Add two more fingers for a froglet’s front legs and show just the tip of the tail. Hide the tail and hop the four fingers like an adult frog. Tell your grown-up where the next eggs can come from."
+     },
+     "picture": "frog",
+     "answers": []
+    },
+    {
+     "id": "fri-4",
      "kind": "writingScaffoldWorksheet",
      "data": {
-      "title": "Write a Pond Discovery Story",
-      "instructions": "Tell your story aloud first, then use the starters to write one short sentence in each part. In your story, the child goes to the pool with a grown-up, just as you would.",
-      "topic": "A child and a grown-up find a clue about a wood frog.",
+      "title": "Tell the Story of Nell’s Quiet Wait",
+      "instructions": "Tell the story aloud first, then finish each starter and add a detail about what Nell saw or did.",
+      "topic": "How Nell saw a frog catch a fly",
       "sections": [
        {
-        "label": "First: Who goes to the pool?",
-        "starter": "First,",
+        "label": "Arrive at the pond",
+        "starter": "First, Nell and Aunt Jo",
         "lines": 2
        },
        {
-        "label": "Next: What frog clue do they see?",
-        "starter": "Next,",
+        "label": "Choose how to watch",
+        "starter": "Next, Nell kept still and",
         "lines": 2
        },
        {
-        "label": "Then: What does someone do to look more closely or make sense of the clue?",
-        "starter": "Then,",
+        "label": "See the frog snap",
+        "starter": "Then, when the fly landed,",
         "lines": 2
        },
        {
-        "label": "Last: What do they learn, and how does the visit end?",
-        "starter": "Last,",
+        "label": "Show Nell’s reaction",
+        "starter": "At last, Nell",
         "lines": 2
        }
       ]
      },
+     "picture": "fly",
      "answers": []
     }
    ]
@@ -677,84 +882,84 @@
    "day": "Monday",
    "standard_id": "VA.SCIENCE.2.2.4.a",
    "kind": "oral",
-   "prompt": "Point to your one-egg sketch. What is growing, and what is around it?",
-   "pass_criteria": "Says that a tiny wood frog is growing inside the egg and points out the jelly around it."
+   "prompt": "Point to the frog eggs. Ask: “What might hatch from one of these eggs? What could it grow into?”",
+   "pass_criteria": "Says a tadpole can hatch and later grow into a frog."
   },
   {
    "id": "chk-2",
    "day": "Monday",
    "standard_id": "VA.ENGLISH.2.2.ri.1.a",
-   "kind": "review",
-   "prompt": "What detail makes Mara think the clump in the water is wood frog eggs? Show me the part of the story that helps.",
-   "pass_criteria": "Connects the pool clump to the round, packed eggs in the frog book or connects the jelly in the clump to the book’s description."
+   "kind": "oral",
+   "prompt": "Ask: “Where does Aunt Jo point? What does Nell see there?”",
+   "pass_criteria": "Says Aunt Jo points near tall pond plants and Nell sees a clump of frog eggs in jelly."
   },
   {
    "id": "chk-3",
    "day": "Tuesday",
    "standard_id": "VA.SCIENCE.2.2.4.a",
-   "kind": "activity",
-   "prompt": "Use the yarn and paper tadpole to show me what hatch means. What does the tadpole use to swim once it is out?",
-   "pass_criteria": "Moves the tadpole out of the model egg and names its tail as the part that helps it swim."
+   "kind": "oral",
+   "prompt": "Ask: “What kind of animal will a tadpole become? What body part helps it swim now?”",
+   "pass_criteria": "Says it will become a frog and uses its tail to swim."
   },
   {
    "id": "chk-4",
    "day": "Tuesday",
    "standard_id": "VA.ENGLISH.2.2.ri.1.a",
    "kind": "oral",
-   "prompt": "Which clue is stronger: Mara sees a swimmer near the clump, or she sees the swimmer slip out of the jelly? Why?",
-   "pass_criteria": "Chooses seeing it slip out and explains that this shows it came from an egg, rather than just passing by."
+   "prompt": "Ask: “Make up a how or why question about the two swimmers. Now answer it with a clue from the story.”",
+   "pass_criteria": "Asks a question about the swimmers and answers with a story clue, such as both moving their tails or the tadpole having a round body."
   },
   {
    "id": "chk-5",
    "day": "Wednesday",
    "standard_id": "VA.MATH.2.2.8",
-   "kind": "observation",
-   "prompt": "Give me a guess in inches for the journal’s long side. Show me how you measure it to the nearest inch.",
-   "pass_criteria": "Gives an estimate before measuring, lines up one end at zero, and reports the nearest whole inch."
+   "kind": "activity",
+   "prompt": "Hand your child the capped marker and inch ruler. Ask: “About how many inches long is it? Now measure it to the nearest inch.”",
+   "pass_criteria": "Guesses first, starts at zero, and reports the closest whole inch, using the higher mark if halfway."
   },
   {
    "id": "chk-6",
    "day": "Wednesday",
    "standard_id": "VA.MATH.2.2.8",
-   "kind": "observation",
-   "prompt": "Guess the weight of one packed bag in pounds. Show me how you weigh it and tell me its weight to the nearest pound.",
-   "pass_criteria": "Guesses first, checks zero before weighing, and reports the scale reading rounded to the nearest whole pound."
+   "kind": "activity",
+   "prompt": "Set out one bag of books and the scale. Ask: “About how many pounds does this weigh? Now check it to the nearest pound.”",
+   "pass_criteria": "Guesses first, checks that the scale starts at zero, and reports the closest whole pound, using the higher pound if halfway."
   },
   {
    "id": "chk-7",
    "day": "Thursday",
    "standard_id": "VA.SCIENCE.2.2.4.a",
    "kind": "oral",
-   "prompt": "Point to the legs that show up first on your drawing. What happens to the tail as the frog keeps changing?",
-   "pass_criteria": "Points to the back legs and explains that the tail gets shorter until it is gone."
+   "prompt": "Ask: “The froglet and adult frog both have four legs. What tail clue can help you tell them apart?”",
+   "pass_criteria": "Says a froglet can still have a short tail, but an adult frog has no tail."
   },
   {
    "id": "chk-8",
    "day": "Thursday",
    "standard_id": "VA.ENGLISH.2.2.ri.1.a",
-   "kind": "review",
-   "prompt": "In Mara’s last sighting, what does the frog do, and where does it land? Find both details.",
-   "pass_criteria": "Finds that the frog pushes off or hops and lands in damp leaves."
+   "kind": "oral",
+   "prompt": "Ask: “What does Nell notice after the splash that makes you think the larger frog didn’t get that fly?”",
+   "pass_criteria": "Points to the detail that Nell can still see the fly on the leaf."
   },
   {
    "id": "chk-9",
    "day": "Friday",
    "standard_id": "VA.SCIENCE.2.2.4.a",
-   "kind": "oral",
-   "prompt": "Start with an egg and tell me how the wood frog story gets back to eggs. Is it the same frog turning into an egg?",
-   "pass_criteria": "Orders egg, tadpole, young frog, and adult. Explains that adult females lay new eggs and that the eggs are new frogs, not the old frog changing back."
+   "kind": "review",
+   "prompt": "Ask your child to point to the five frog pictures in life cycle order and tell what can happen after the adult stage.",
+   "pass_criteria": "Points in order from frog eggs to tadpole, tadpole with back legs, froglet, and adult frog. Says an adult female can lay new eggs."
   },
   {
    "id": "chk-10",
    "day": "Friday",
    "standard_id": "VA.ENGLISH.2.2.w.1.a",
    "kind": "review",
-   "prompt": "Read me your pond story. Point to your time words and show me a detail about what a character saw or did.",
-   "pass_criteria": "The written story follows a clear order, uses time words, includes a child and a grown-up, and gives specific details about the discovery and what someone does."
+   "prompt": "Ask your child to read the story back. Listen for time words and ask: “Which detail helps me picture what happened?”",
+   "pass_criteria": "The writing tells in order how Nell arrives, waits, sees the frog catch the fly, and reacts. It uses time words and includes a detail about what a character does or notices."
   }
  ],
  "teacher_guide": {
-  "title": "Parent Guide: Wood Frogs at Fern Pool",
+  "title": "Teach the Frog Life Cycle",
   "html_title": null,
   "meta": [
    [
@@ -762,19 +967,19 @@
     "2"
    ],
    [
-    "Time",
-    "45–50 minutes a day"
+    "Setting",
+    "Ripple Pond, from spring into summer"
    ],
    [
-    "Focus",
-    "Life cycles, measurement, reading clues, and narrative writing"
+    "Characters",
+    "Nell and Aunt Jo"
    ]
   ],
-  "arc": "Track changes across visits rather than treating the five lessons as five days in a frog’s life. Use Mara’s last journal entry to connect the adult stage to a new group of eggs. All activities can be done indoors.",
+  "arc": "Nell wants to see a frog catch a bug. Her visits with Aunt Jo take her from an egg clump in spring to a frog catching a fly in summer. The story is imagined; the sketches show real stages for the kind of pond frog in the lesson. All activities can be done at home without live animals.",
   "days": [
    {
     "day": "Monday",
-    "title": "Eggs in the Jelly",
+    "title": "Find Frog Eggs in the Pond",
     "page_break_before": false,
     "blocks": [
      {
@@ -786,9 +991,9 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “We’ll visit Fern Pool in a story today. We only go near real pond water together. Slide your paper circles together and look at the group.”",
-       "Before reading: “Listen for what makes Mara stop and look again.”",
-       "Before sketching: “What can you show in a close-up that is hard to show in a view of the whole pool?”"
+       "Start: “Today we’ll meet Nell at Ripple Pond. If we ever go to a pond, we’ll go together and watch from the dry bank.”",
+       "Before reading: “Show me one dot with your finger. Now show me how you’d make a whole clump.”",
+       "Before the stage page: “Trace the path with your finger. What do you notice when you get to the last picture?”"
       ]
      },
      {
@@ -798,9 +1003,9 @@
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Make the paper clump (5 minutes), read and revisit clues (15), sketch the three views (17), then discuss and run the two checks (8). Let your child say each written answer first, then jot a phrase or one short sentence."
+       "Finger warm-up (4 minutes); reading, coloring, and short answers (16); naming and tracing the pictured stages (17); discussion and checks (8)."
       ]
      },
      {
@@ -812,8 +1017,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Eggs in the Jelly: 1. Aunt Jo helps Mara use a frog book. 2. A tiny wood frog is developing in each egg. The round shapes match the book’s drawing, and the book describes young frogs growing in egg jelly. 3. The larger circle gives Mara room to show the dot and the jelly separately. 4. Stay on dry ground together and wait for a clearer view or find a safe spot with less glare; leave the eggs where they are.",
-       "Sketch the Eggs Three Ways: Look for a clump just under the water, then several eggs grouped together, then one dark dot within its jelly coat. Short notes such as “under the water,” “close together,” and “dark dot” are enough."
+       "Find Frog Eggs in the Pond: 1. Aunt Jo points near the tall pond plants. 2. Nell could draw dark dots close together and clear jelly around them. 3. She may be saving space for a drawing of whatever hatches or for a later visit. The notebook gives a clue to her plan.",
+       "Name the Stages of a Pond Frog: Frog eggs → tadpole → tadpole with back legs → froglet → adult frog. 1. A tadpole hatches. 2. Back legs are visible first in this cycle. 3. An adult female frog can lay eggs that begin a new cycle."
       ]
      },
      {
@@ -825,19 +1030,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Separate one egg from the whole clump in the model. Each egg has its own jelly coat around a developing frog. The clump holds many eggs."
-      ]
-     },
-     {
-      "heading": "Talk about it",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "discuss",
-      "paragraphs": [
-       "Ask which sketch would help Aunt Jo find the clump again and which would help her study one egg. The wide view shows the spot; the close-up shows the small details."
+       "Many frogs lay eggs in water, but not all do. This cycle shows one common pond pattern. The eggs at the start of the next cycle are new eggs, not the adult changing back into an egg."
       ]
      },
      {
@@ -849,14 +1042,26 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Spread the paper circles apart, then bring them back together. Have your child explain what changed about the group and what stayed the same about each circle."
+       "Have your child close a hand around a crayon to stand for an egg. Open the hand and slide the crayon out to act out hatching. Then trace the cycle to find when new eggs appear."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Clear jelly alone is not enough to identify what your child sees. Have your child name one more clue to look for or suggest asking a grown-up to help check a pond guide. There is no need to touch or collect anything."
       ]
      }
     ]
    },
    {
     "day": "Tuesday",
-    "title": "Out of the Egg",
+    "title": "Spot a Tadpole",
     "page_break_before": true,
     "blocks": [
      {
@@ -868,9 +1073,9 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Today we’ll watch from the table. Use the yarn loop and paper tadpole to act out a change.”",
-       "Before reading: “Look back at your close-up egg sketch. What should Mara look for today?”",
-       "Before the sort: “Use your scissors with me. Read me a clue and tell me what makes you choose its group.”"
+       "Start: “Think back to the dots Nell drew. What are you hoping she sees today?”",
+       "After reading: “Show me the words that made you look again with Nell.”",
+       "Before the match: “Read the whole clue before you draw a line. Which words helped you choose?”"
       ]
      },
      {
@@ -880,9 +1085,9 @@
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Act out hatching and revisit the egg sketch (5 minutes), read and work through the written questions (15), cut and sort the clues (17), then discuss and run the checks (8). Save the paper tadpole for Wednesday."
+       "Finger-swimming warm-up and egg recap (5 minutes); reading, coloring, and short answers (16); picture match with clue talk (16); discussion and checks (8)."
       ]
      },
      {
@@ -894,8 +1099,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Out of the Egg: 1. A head and tail come out. 2. Mara watches the same animal wiggle in the jelly, come out, and rest beside the clump. 3. The old sketch shows a dot in jelly, not a tail moving in open water. 4. Being near eggs is not enough. From dry ground with a grown-up, look for body shape and tail movement or watch for hatching.",
-       "Sort the Egg and Tadpole Clues: Eggs in a Clump — Have a clear jelly coat; Dark dots sit inside jelly; Round shapes stick together; Have young frogs growing inside before they hatch. Free-Swimming Tadpoles — Swim away from the clump; Sweep tails to swim; Use gills to get oxygen as they swim; Have hatched and left the jelly. The egg clues describe what is still inside the jelly; the swimmer clues describe what happens once the tadpole is out."
+       "Spot a Tadpole: 1. Nell sketches the tadpole next to the eggs. 2. Both swimmers move their tails. 3. The tadpole’s round body narrows into its tail. Nell also sees fins on the fish. These clues work together better than the tail flick alone.",
+       "Match Each Pond Find to Its Clue: Frog eggs—eggs in a clump of clear jelly; tadpole—a young frog with a round body and a swimming tail; fish—a swimmer with fins and scales; snail—a slow crawler with a coiled shell; turtle—has a hard shell and four legs; cattails—tall pond plants with brown tops; lily pad—a green leaf that floats; adult frog—can hop on land and has no tail; fly—an insect that buzzes as it flies."
       ]
      },
      {
@@ -907,19 +1112,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "When you explain gills, say that oxygen is mixed into the water and the gills take it in. Compare the need for oxygen, not the way a child and a tadpole get it."
-      ]
-     },
-     {
-      "heading": "Talk about it",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "discuss",
-      "paragraphs": [
-       "Ask whether a wiggle alone proves that a tadpole has hatched. Have your child use the model to show a wiggle inside the loop and a swim outside it."
+       "A tadpole is a young frog at a different stage of life, not a baby fish. Tadpoles can have fins along their tails, so don’t teach that only fish have fins. Here, Nell uses the whole body shape as well as the movement."
       ]
      },
      {
@@ -931,14 +1124,26 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Take turns giving a new oral clue for one group. Have the listener explain why it fits before pointing to the group."
+       "Take turns giving two clues for one picture on Match Each Pond Find to Its Clue. Give a broad clue first, then a clue that narrows the choices."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "If the swimmer’s body is hidden, it is fine to say you don’t know yet. Ask what could come into view that would help your child make a better guess."
       ]
      }
     ]
    },
    {
     "day": "Wednesday",
-    "title": "Back Legs and a Field Bag",
+    "title": "Look for Back Legs",
     "page_break_before": true,
     "blocks": [
      {
@@ -950,174 +1155,9 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “At our table, let’s change yesterday’s paper swimmer and see what we notice.”",
-       "Before measuring: “Tell me your best guess first. Then show me where you’ll line up the ruler and what zero looks like on the scale.”",
-       "Before choosing: “What do you know now that you didn’t know when you looked at the bags?”"
-      ]
-     },
-     {
-      "heading": "Today (about 48 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Change the paper model (5 minutes), read and answer questions (15), measure and compare bags (21), then discuss and run the checks (7). Before the lesson, choose a Bag A whose usable inside span fits the ruler and a Bag B that will hold the journal. Test the packed bags on the scale. If both weights round to the same pound, keep that result; it makes a useful comparison."
-      ]
-     },
-     {
-      "heading": "Answers",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Back Legs and a Field Bag: 1. The bends are on either side near the base of the tail. 2. The back legs are new, but the tadpole still has a swimming tail and no visible front legs. 3. Mara’s hands are full and her journal nearly slips. 4. A long-tailed swimmer with just back legs is still a tadpole. Look for front legs or a shorter tail later.",
-       "Measure Two Field Bags: 1–2. Each task needs an inch estimate and a measurement to the nearest whole inch. 3–4. Each task needs a pound estimate and a measured weight to the nearest whole pound. Exact values depend on your supplies. 5. A good fit prediction uses the measurements; the actual fit test settles the question. 6. Name the bag with the lower rounded weight or call it a tie. A good choice fits the journal and explains how weight affected the choice."
-      ]
-     },
-     {
-      "heading": "Watch for",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "misconception",
-      "paragraphs": [
-       "For length, use the zero mark, not the end of the ruler. For weight, put the whole bag on the scale without holding it up. At exactly halfway between two whole inches or pounds, round up. An estimate can differ from the measurement.",
-       "Back legs are evidence of a change in progress. Compare the legs and the tail together before naming the stage."
-      ]
-     },
-     {
-      "heading": "Talk about it",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "discuss",
-      "paragraphs": [
-       "What if the journal and Bag A both measure the same number of inches after rounding, but the journal does not fit? The rounded numbers can hide a small difference, and the bag opening or shape can matter."
-      ]
-     },
-     {
-      "heading": "If there’s time",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "extension",
-      "paragraphs": [
-       "Take one book out of the chosen bag. Predict whether its weight to the nearest pound will change, then check. Talk about how the scale reading can change without changing the rounded number."
-      ]
-     }
-    ]
-   },
-   {
-    "day": "Thursday",
-    "title": "From Swimming to Hopping",
-    "page_break_before": true,
-    "blocks": [
-     {
-      "heading": "What to say",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "say",
-      "paragraphs": [
-       "Start: “Mara goes to Fern Pool with Aunt Jo. Show me a swim and a hop with just your fingers.”",
-       "Before reading: “Listen for what Mara sees on different visits. Which details would you want to sketch so you could compare them later?”",
-       "Before drawing: “Read a clue, say the part’s name, then show where that clue belongs on your frog.”"
-      ]
-     },
-     {
-      "heading": "Today (about 45 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Act out the two ways of moving (5 minutes), read and answer questions (15), draw and label the changing frog (17), then discuss and run the checks (8). Have your child trace each number to the part it names on the drawing."
-      ]
-     },
-     {
-      "heading": "Answers",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "From Swimming to Hopping: 1. Front legs. 2. The body breaks down and reuses the tail tissue, so the tail shrinks rather than falling off whole. 3. The frog hops with its back legs and lands in damp leaves. 4. A tail stub shows that the change from tadpole to frog is not quite finished; four legs alone do not show adulthood.",
-       "Draw and Label a Changing Wood Frog: 1. front legs, numbered by the pair near the head; 2. tail stub, numbered by the short tail; 3. back legs, numbered by the pair near the tail. Look for all four legs and a short tail stub. The drawing need not be lifelike."
-      ]
-     },
-     {
-      "heading": "Watch for",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "misconception",
-      "paragraphs": [
-       "Use “gets shorter” to explain what the child can observe. Use “the body breaks down and reuses the tail tissue” to explain why. A tailless young frog still needs time to mature."
-      ]
-     },
-     {
-      "heading": "Talk about it",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "discuss",
-      "paragraphs": [
-       "Hold up the paper tadpole with back legs and the new drawing. Ask your child to point to two details that show which one is later in the change."
-      ]
-     },
-     {
-      "heading": "If there’s time",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "extension",
-      "paragraphs": [
-       "Use your hands to show a long tail, a short stub, and no tail. Have your child narrate the three changes in order without looking at the reading."
-      ]
-     }
-    ]
-   },
-   {
-    "day": "Friday",
-    "title": "Eggs Again at Fern Pool",
-    "page_break_before": true,
-    "blocks": [
-     {
-      "heading": "What to say",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "say",
-      "paragraphs": [
-       "Start: “Let’s spread out our sketches and see what one picture tells us about the next.”",
-       "Before numbering: “Find the first clump, then look for the smallest change that could happen next.”",
-       "Before writing: “Tell me your story once before you write it. Who goes together, what do they notice, and what do they do when they see it?”"
+       "Start: “Nell spotted a tail flick last time. What will she look for when she goes back?”",
+       "Before the stage page: “Trace the pictures with your finger. Stop each time you notice a change.”",
+       "Before measuring: “Make a guess before you look at the marks. Then show me where you start and which whole number is closest.”"
       ]
      },
      {
@@ -1127,9 +1167,9 @@
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Revisit the week’s sketches (5 minutes), read and work with questions (14), number the stages (8), tell and write the discovery story (16), then discuss and run the checks (7). Keep writing to one short sentence per section; ask for specific details during the oral retell first."
+       "Hand-motion warm-up (4 minutes); reading, coloring, and short answers (13); stage pictures and discussion (11); estimating and measuring (18); checks (4). Before the lesson, load the two bags with different amounts of books. Keep both bags light, within the scale’s range, and able to sit fully on it."
       ]
      },
      {
@@ -1141,9 +1181,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Eggs Again at Fern Pool: 1. Both clumps have dark dots and clear jelly; also accept round eggs or grouping in a clump. 2. Young frogs grow into adults; when adults breed, females lay new eggs that begin another turn of the cycle. 3. Accept a how or why question about the frog in the leaves with a text-based answer. Example: “Why wasn’t it ready to breed? It was still young and needed time to grow.” 4. Some eggs may have hatched before others. The order holds for each frog even when stages overlap at one pool.",
-       "Put the Wood Frog Stages in Order: The numbers as printed are 6, 2, 8, 4, 1, 7, 3, 5. Check in order: eggs are laid; a tiny frog grows inside an egg; the tadpole hatches; it swims away; back legs appear; front legs appear; the young frog loses the last of its tail as it shrinks; then a female from that group grows up and lays new eggs.",
-       "Write a Pond Discovery Story: Look for a child and a grown-up in a short sequence with time words, a specific frog clue, an action or reaction, and an ending that follows the discovery. For example, the child might notice a flicking tail, ask the grown-up to look, and remember a sketch that helps them name the stage. Accept the child’s own words and plausible details."
+       "Look for Back Legs: 1. The bumps bend like legs. 2. The first sketch has no visible legs; the new one shows back legs. 3. The tadpole shoots off as its tail swishes, even with its legs tucked in.",
+       "Trace the Changes from Tadpole to Frog: Tadpole → tadpole with back legs → froglet → adult frog. 1. The tadpole has two visible back legs. 2. The froglet’s tail is shorter. 3. The adult has four legs and no tail.",
+       "Estimate and Measure Pond Gear: 1–2. Each object gets a whole-inch guess and a measurement from zero to the nearest inch. 3–4. Each bag gets a whole-pound guess and a weight from the zeroed scale to the nearest pound. 5–6. Your child names the nearer whole inch for the marker and the nearer whole pound for the second bag. Accept a spoken reason. If the reading is exactly halfway, use the higher whole mark. Estimates need not match the measurements."
       ]
      },
      {
@@ -1155,19 +1195,7 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Point to the young frog and the new clump as two different sets of animals. The cycle repeats because grown females lay eggs. Mara cannot tell which frogs laid the new clump just by looking at it."
-      ]
-     },
-     {
-      "heading": "Talk about it",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "discuss",
-      "paragraphs": [
-       "Ask how the story would change if Mara’s journal ended with the young frog in the leaves. It would show how one frog changes, but not how new eggs begin another turn of the cycle."
+       "The first visible legs in this cycle are the back legs. A tadpole can still swim with its tail after those legs appear. For measuring, line up the object with the zero mark, not the end of the ruler if those are different. Keep inches with length and pounds with weight."
       ]
      },
      {
@@ -1179,23 +1207,200 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Read the discovery story aloud once more. Have your child choose one vague word to sharpen, such as replacing “moved” with “wiggled,” “darted,” or “hopped.”"
+       "Move one book from one bag to the other. Have your child predict which bag will get heavier, then weigh both again. The scale reading can change even when the nearest whole pound stays the same."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "A tail and two visible back legs fit the stage between a tadpole with no visible legs and a froglet with four. Ask your child to point to the pictures that show what came before and what comes next."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Watch a Froglet at the Water's Edge",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Nell has seen back legs. What else could she look for today?”",
+       "After reading: “Which clue helps you tell the two frogs apart, even if you don’t know how big they are?”",
+       "Before the sort: “We’ll cut the tiles together. Think about what makes an animal an insect before you place each card.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Finger warm-up (4 minutes); reading, coloring, and short answers (16); cutting and sorting (17); discussion and checks (8). Sort the loose tiles on the table. Use the category labels at the top of the page to name the two groups."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Watch a Froglet at the Water’s Edge: 1. The little animal has four legs and a short tail. 2. Nell looks down to put her notebook beside her. 3. She sees the fly still on the leaf after the larger frog is gone, so the splash is not enough to show it caught that fly.",
+       "Sort Insects and Other Pond Finds: Insects—grasshopper, fly, ant, beetle. Other pond finds—snail, leaf, worm, spider. The four insects have six legs as adults. A spider has eight, and the leaf is part of a plant."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "A froglet’s body gradually breaks down the tail and reuses the material. For the sort, don’t ask your child to count tiny legs in the drawings. If a tile is unfamiliar, tell your child how many legs that animal has as an adult."
+      ]
+     },
+     {
+      "heading": "If there’s time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Spread out only the insect tiles. Ask your child to pick one besides the fly that a frog might catch. Talk about why size matters: an insect can be too big for a particular frog."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "When both frogs have four legs and look the same size, use the tail clue rather than size. A froglet can still have a bit of tail; an adult frog has none."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "See the Frog Catch a Fly",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Last time Nell heard a plip and missed what happened. What could she try today?”",
+       "Before ordering the pictures: “Find the picture that matches Nell’s first sketch. What changes will you look for after that?”",
+       "Before writing: “Tell me the story first. Which detail will help me picture the moment you want me to see?”"
+      ]
+     },
+     {
+      "heading": "Today (about 50 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Quiet-watching warm-up (3 minutes); reading, coloring, short answers, and discussion (15); sequencing and acting out the cycle (12); oral retell and writing (16); checks (4). Let your child say an idea before writing it. One short sentence per section is enough."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "See the Frog Catch a Fly: 1. Nell puts the closed notebook beside her and watches one spot. 2. The fly lands near the frog; then the fly is gone and Nell sees the frog swallow. 3. Nell’s mouth drops open, a clue that she is surprised.",
+       "Put the Frog Life Cycle in Order: 1. Frog eggs. 2. Tadpole. 3. Tadpole with back legs. 4. Froglet. 5. Adult frog. For Act Out the Frog Life Cycle, look for a tail before visible legs, back legs before front legs, and no tail on the adult. An adult female frog can lay new eggs.",
+       "Tell the Story of Nell’s Quiet Wait: Look for an arrival with Aunt Jo, a choice that helps Nell watch, the frog catching the fly, and Nell’s reaction. Time words should make the order clear. Accept a detail such as the notebook set aside, the fly landing on the leaf, or Nell’s mouth dropping open."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Nell’s visits do not show the same animal growing on a fixed schedule. The time it takes to develop varies with the kind of frog and conditions such as water temperature. For the writing, keep the focus on the last visit, not a list of life stages."
+      ]
+     },
+     {
+      "heading": "If there’s time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Ask your child to act out Nell’s reaction without words. Then have your child read the last sentence aloud and see if it helps you picture the same reaction."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "A missing fly is not proof by itself: it could have flown away. Talk about the difference between guessing what happened and seeing the tongue dart out just as the fly disappears."
       ]
      }
     ]
    }
   ],
   "summary": {
-   "heading": "By Friday, check what your child can do",
-   "intro": "Use the short checks and the week’s work. A sketch, a demonstration, or a spoken explanation can show understanding when a written answer is brief.",
+   "heading": "By Friday, your child can",
+   "intro": "Use the quick checks and the last day’s pages to see which skills are ready to use again.",
    "items": [
-    "Put wood frog stages in order and explain how adult females laying eggs begins the cycle for new frogs.",
-    "Use body clues such as back legs, front legs, and a shrinking tail to tell stages apart.",
-    "Estimate first, then measure a length to the nearest inch and a weight to the nearest pound.",
-    "Ask a how or why question and answer it using a detail from the reading.",
-    "Write a short discovery story with characters, specific details, and time words."
+    "Put frog eggs, tadpole, tadpole with back legs, froglet, and adult frog in order and tell how new eggs can start another cycle.",
+    "Compare stages using visible clues such as legs and tails.",
+    "Estimate and measure length to the nearest inch and weight to the nearest pound.",
+    "Ask a question about a reading and use story details to answer questions and explain a guess.",
+    "Write a short account of Nell’s quiet wait using time words and details about what happened."
    ],
-   "closing": "If a check is still shaky, revisit one sketch or repeat one measurement before asking your child to explain it again."
+   "closing": "If a stage is still mixed up, put it beside the stage just before or after it and ask your child to name one change."
   }
  }
 }
