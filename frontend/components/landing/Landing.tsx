@@ -32,10 +32,15 @@ const paper = 'block h-auto w-full rounded-sm border border-neutral-300 bg-white
 const sheetLink =
   'group focus-visible:outline-accent-600 rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4';
 
-/** The three sheets beside the headline: two fanned behind, one upright in front. */
+/** A link inside the footer's small print. */
+const quietLink =
+  'focus-visible:outline-accent-600 underline focus-visible:outline-2 focus-visible:outline-offset-2';
+
+/** The three sheets beside the headline: two fanned behind, one upright in front. The tilt takes
+ * each outer corner 3% past its box; the inset and the page's gutter hold that. */
 const fan = [
-  { place: 'top-[9%] left-0 w-[47%] -rotate-6', sizes: '(min-width: 1152px) 277px, 44vw' },
-  { place: 'top-[9%] right-0 w-[47%] rotate-6', sizes: '(min-width: 1152px) 277px, 44vw' },
+  { place: 'top-[9%] left-[1.5%] w-[46%] -rotate-6', sizes: '(min-width: 1152px) 277px, 44vw' },
+  { place: 'top-[9%] right-[1.5%] w-[46%] rotate-6', sizes: '(min-width: 1152px) 277px, 44vw' },
   { place: 'top-0 left-[23%] w-[54%]', sizes: '(min-width: 1152px) 318px, 50vw' },
 ];
 
@@ -268,6 +273,17 @@ export function Landing() {
             <a href={`mailto:${t.contactEmail}`} className={linkClass}>
               {t.contactEmail}
             </a>
+          </p>
+          <p className="basis-full text-sm text-neutral-600">
+            {t.pictureCredit.map((part) =>
+              'href' in part ? (
+                <a key={part.text} href={part.href} className={quietLink}>
+                  {part.text}
+                </a>
+              ) : (
+                part.text
+              )
+            )}
           </p>
         </div>
       </footer>

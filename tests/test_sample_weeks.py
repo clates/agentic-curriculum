@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -25,7 +26,7 @@ pictures = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pictures)
 
 from authoring.gate import completeness_problems  # noqa: E402
-from weekdoc import WeekDoc  # noqa: E402
+from weekdoc import WeekDoc, art  # noqa: E402
 
 FOLDERS = samples.sample_dirs()
 IDS = [f.name for f in FOLDERS]
@@ -85,3 +86,9 @@ def test_no_picture_is_left_over_from_an_earlier_week():
 def test_the_four_narrators_have_four_names():
     names = [json.loads((f / "week.json").read_text())["narrator"].split(",")[0] for f in FOLDERS]
     assert len(set(names)) == len(FOLDERS)
+
+
+def test_the_front_page_credits_the_drawings_in_the_line_the_packets_print():
+    copy = (ROOT / "frontend" / "lib" / "copy.ts").read_text()
+    block = copy.split("pictureCredit: [", 1)[1].split("],", 1)[0]
+    assert "".join(re.findall(r"text: '([^']*)'", block)) == art.CREDIT

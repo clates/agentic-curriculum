@@ -34,6 +34,19 @@ _LETTER = f"""
            padding: 0.45in 0.5in !important; overflow: hidden; box-shadow: none !important; }}
 """
 
+# A guide's day can run past one sheet. Its picture ends where a printer would break the page: after
+# the last block that fits, and never on a heading.
+_BREAK = """
+(page, foot) => {
+  const end = page.getBoundingClientRect().top + foot;
+  const blocks = [...page.children].filter((e) => e.tagName !== 'STYLE');
+  let keep = blocks.findIndex((e) => e.getBoundingClientRect().bottom > end);
+  if (keep < 0) return;
+  while (keep > 0 && /^H[1-6]$/.test(blocks[keep - 1].tagName)) keep--;
+  blocks.slice(keep).forEach((e) => (e.style.display = 'none'));
+}
+"""
+
 
 def listed_sheets() -> list[dict[str, str]]:
     places = json.loads(SHEETS_LIST.read_text())
@@ -69,6 +82,7 @@ def main() -> int:
             if found.count() == 0:
                 print(f"no sheet titled {sheet['title']!r} in {sheet['slug']}")
                 return 1
+            found.first.evaluate(_BREAK, HEIGHT - 43)
             box = found.first.bounding_box()
             clip = {"x": 0, "y": box["y"], "width": WIDTH, "height": HEIGHT, "scale": 1}
             shot = devtools.send(

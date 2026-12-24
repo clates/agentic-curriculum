@@ -90,6 +90,14 @@ export const copy = {
     sheetAlt: (sample: string, title: string) =>
       `A child\u2019s page from the ${sample.replace(':', '')} sample week: ${title}`,
     guideAlt: 'Your teacher guide, from the Grade 2 Frogs sample week',
+    // The line every packet prints (CREDIT in src/weekdoc/art); a test keeps the two the same.
+    pictureCredit: [
+      { text: 'Pictures: OpenMoji (' },
+      { text: 'openmoji.org', href: 'https://openmoji.org' },
+      { text: ') and drawings made to match, some changed. License: ' },
+      { text: 'CC BY-SA 4.0', href: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+      { text: '.' },
+    ],
     sampleTitle: 'Sample weeks',
     sampleBody:
       'Each sample is a week the app wrote for a made-up child, so feel free to open the pages to read or print them.',

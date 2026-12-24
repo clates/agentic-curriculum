@@ -85,6 +85,16 @@ test.describe('The front page', () => {
     });
   }
 
+  test('nothing scrolls sideways at any width, though two sheets are tilted', async ({ page }) => {
+    await page.goto('/');
+    for (const width of [
+      320, 390, 480, 560, 580, 608, 640, 700, 768, 900, 1024, 1100, 1128, 1200,
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expectNoHorizontalScroll(page, `front page at ${width}px`);
+    }
+  });
+
   test('only the three sheets beside the headline load early', async ({ page }) => {
     await page.goto('/');
     const pictures = page.getByRole('main').getByRole('img');
@@ -165,6 +175,24 @@ test.describe('The front page', () => {
       expect(res.status(), href).toBe(200);
       expect(await res.text()).not.toContain('window.print()');
     }
+  });
+
+  test('the footer credits the drawings, with links to the project and the license', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toContainText(
+      'Pictures: OpenMoji (openmoji.org) and drawings made to match, some changed. License: CC BY-SA 4.0.'
+    );
+    await expect(footer.getByRole('link', { name: 'openmoji.org' })).toHaveAttribute(
+      'href',
+      'https://openmoji.org'
+    );
+    await expect(footer.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by-sa/4.0/'
+    );
   });
 
   test('a visitor sees what it costs and how much of their day it takes', async ({ page }) => {
