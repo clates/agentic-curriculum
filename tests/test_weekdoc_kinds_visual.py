@@ -167,10 +167,21 @@ def test_no_image_paths_or_answer_mode_in_hosted_data(kind, patch):
         parse_data(kind, data)
 
 
-def test_labeled_diagram_prints_the_placeholder_box_with_no_img_tag():
+def test_labeled_diagram_prints_an_empty_drawing_box_and_clued_lines():
     marker, data = CASES["labeledDiagramWorksheet"]
     html = render_packet(_week("labeledDiagramWorksheet", marker, data))
-    assert "ld-diagram-placeholder" in html and "<img" not in html
+    body = html.split("<body>", 1)[1]
+    assert 'class="ld-diagram ld-draw"></div>' in body and "<img" not in body
+    # No number sits at a fixed spot in the box: it would point at nothing.
+    assert 'class="ld-callout"' not in body
+    # Each number is defined by its clue, so the key holds whichever way the child draws.
+    assert (
+        '<span class="ld-label-number">1.</span><span class="ld-label-clue">underground:</span>'
+        in body
+    )
+    assert "Write each number on your drawing" in body
+    # The word bank shows the words alone; a tile with its clue would give the answer away.
+    assert 'class="ld-word-tile-hint"' not in body
 
 
 def _winning_declarations(html: str, selector: str) -> dict[str, str]:

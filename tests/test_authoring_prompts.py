@@ -16,7 +16,10 @@ from weekdoc import HOSTED_KINDS, WeekDoc, item_refs
 ROOT = Path(__file__).resolve().parents[1]
 
 STUDENT = ModelStudentContext(
-    first_name="Ada", grade=2, reading_level="on grade level", interests=["space"],
+    first_name="Ada",
+    grade=2,
+    reading_level="on grade level",
+    interests=["space"],
     parent_notes="likes hands-on",
 )
 
@@ -33,8 +36,18 @@ def _all_samples():
     from tests.test_weekdoc_kinds_ordered import CASES as ORDERED
     from tests.test_weekdoc_kinds_visual import SAMPLES as VISUAL
 
-    samples = {**COMPREHENSION, **CLASSIFICATION, **ORDERED, **MATH, **BLOCKS, **FRACTIONS,
-               **HANDWRITING, **GRAPHS, **VISUAL, **CRAFTS}
+    samples = {
+        **COMPREHENSION,
+        **CLASSIFICATION,
+        **ORDERED,
+        **MATH,
+        **BLOCKS,
+        **FRACTIONS,
+        **HANDWRITING,
+        **GRAPHS,
+        **VISUAL,
+        **CRAFTS,
+    }
     samples["storyPanel"] = {"who": "Zara", "text": "A beat."}
     return samples
 
@@ -60,12 +73,25 @@ def db(tmp_path):
     return str(path)
 
 
-def test_every_registered_kind_has_a_menu_line():
+def test_every_offered_kind_has_a_menu_line_and_hidden_kinds_have_none():
     menu = catalog.kind_menu().splitlines()
-    assert len(menu) == len(HOSTED_KINDS)
+    assert len(menu) == len(HOSTED_KINDS) - len(catalog.MENU_HIDDEN)
     for kind in HOSTED_KINDS:
-        assert any(line.startswith(f"- {kind} [") for line in menu), kind
-        assert catalog.purpose(kind)
+        offered = any(line.startswith(f"- {kind} [") for line in menu)
+        assert offered == (kind not in catalog.MENU_HIDDEN), kind
+        assert catalog.purpose(kind)  # hidden kinds keep a purpose for stored weeks
+
+
+def test_the_menu_hides_blocks_that_are_never_a_page_but_keeps_doing_cards():
+    assert catalog.MENU_HIDDEN == {
+        "noteBox",
+        "storyPanel",
+        "heartBar",
+        "colorKey",
+        "logoBadge",
+        "calibrationRuler",
+    }
+    assert "- doingCard [" in catalog.kind_menu()
 
 
 def test_purposes_file_has_no_stale_kinds():
@@ -142,9 +168,16 @@ def test_reference_block_shows_an_excerpt_of_the_reference_week():
 
 def test_prompts_carry_only_allowlisted_student_fields(db):
     profile = {
-        "first_name": "Ada", "grade": "2", "reading_level": "grade 2", "interests": ["space"],
-        "parent_notes": "likes hands-on", "last_name": "Lovelace-Quux", "email": "a@secret.example",
-        "birthday": "2019-03-04", "student_id": "stu_abc123", "family_id": "fam_zzz",
+        "first_name": "Ada",
+        "grade": "2",
+        "reading_level": "grade 2",
+        "interests": ["space"],
+        "parent_notes": "likes hands-on",
+        "last_name": "Lovelace-Quux",
+        "email": "a@secret.example",
+        "birthday": "2019-03-04",
+        "student_id": "stu_abc123",
+        "family_id": "fam_zzz",
     }
     student = ModelStudentContext.from_profile(profile)
     stds = load_standards(["VA.SCIENCE.2.2.6.a"], db)
@@ -174,6 +207,7 @@ def test_standards_load_from_db_and_unknown_ids_raise(db):
 
 def test_search_standards_filters(db):
     assert [s.standard_id for s in search_standards(grade=2, subject="science", db_path=db)] == [
-        "VA.SCIENCE.2.2.6.a", "VA.SCIENCE.2.2.6.b",
+        "VA.SCIENCE.2.2.6.a",
+        "VA.SCIENCE.2.2.6.b",
     ]
     assert len(search_standards(grade=2, keyword="count", db_path=db)) == 1

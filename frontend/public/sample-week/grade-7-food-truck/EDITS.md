@@ -1,26 +1,11 @@
 # Edits to the Run a Food Truck sample
 
-Changes made to `week.json` after the author model (`z-ai/glm-5.3`) wrote it, so the samples can
-be described truthfully. The unedited week is the first version of `week.json` in this folder's
-git history.
+Changes made to `week.json` after the author model (`openai/gpt-6.2-sol`) wrote it, so the samples
+can be described truthfully. The unedited week is the version of `week.json` committed just before
+the edits (`chore(samples): grade 7 food truck week as gpt-6.2-sol wrote it (prompt 2026-12-24.3)`).
 
-Five edits. Edit 4 is layout only and covers five sheets.
+One edit. It changes no fact and no answer.
 
-1. **Monday's reading says the numbers are made up.** Added "(Bea, her truck and her numbers are
-   made up.)" to the first paragraph, so no price reads as real data.
-2. **One lemonade price.** Wednesday's problems said a cup of lemonade earns Bea $0.50, and
-   Thursday's bar graph said $2. Thursday now says $0.50 too, and its answer (in the answer key
-   and the guide) changes from $40 to $10.
-3. **Friday's reading no longer gives away its answers.** A paragraph after Bea's pitch named
-   her claim, listed her evidence and pointed out her reasoning words, which are exactly what the
-   three questions after it ask the child to find. It was removed. This also helped the page fit.
-4. **Five sheets printed past one Letter page.** Trimmed without changing any fact or answer:
-   - Tuesday's reading: the warm-up instructions shortened to one sentence.
-   - Wednesday's reading: shorter warm-up instructions; two answer boxes cut from three lines to
-     two; the duplicate cost summary and "Algebra time," says Bea cut from the passage; three
-     short paragraphs merged.
-   - Thursday's reading: shorter warm-up instructions; two answer boxes cut from two lines to one.
-   - Friday's reading: shorter warm-up instructions; two answer boxes cut by one line.
-   - Friday's "My Truck, My Pitch" frame: each box one line shorter.
-5. **No standard codes in the guide header.** The teacher guide's header printed
-   "Standards: VA.MATH.7.7.3, …". That row was removed; the other three samples had none.
+1. **Five lines cut from the guide.** Each day's "What to say" had a line such as "If we visit a food
+   truck or a court, we'll go together." The prompt that wrote the week asks for that when a page
+   could send a child somewhere, and nothing in this week does, so the lines were only in the way.

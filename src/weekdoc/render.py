@@ -27,6 +27,7 @@ except ImportError:  # scripts put src/ on sys.path
     import worksheet_html_renderer as _r  # type: ignore
     from print_fonts import font_face_css, font_stack  # type: ignore
 
+from .kinds import HEADLESS_PAGE_KINDS, is_page
 from .models import WeekDoc
 
 DEFAULT_NAME = "your child"
@@ -111,11 +112,79 @@ def _prepared(week: WeekDoc, name: str | None) -> dict[str, Any]:
 # ── Student packet ──────────────────────────────────────────────────────────
 
 
+# What a headless page says to do when the week gives no instructions (weeks stored before the
+# gate asked for them). A comparison grid with no instruction never says to write <, > or =.
+_DEFAULT_INSTRUCTIONS = {"comparePairs": "Write <, > or = in each box."}
+
+
+# T-chart rows: what they always were, and tall enough for a kindergartner's writing.
+_ROW_IN, _TALL_ROW_IN = 0.25, 0.5
+_SHEET_IN = 10.1  # a Letter sheet less its top and bottom margins
+
+
+def _lines(text: Any, per_line: int) -> int:
+    return -(-len(str(text or "")) // per_line)
+
+
+def _room_in(data: dict[str, Any], foot: list[dict[str, Any]]) -> float | None:
+    """The inches a page has under its head and above the day's attached blocks, estimated from
+    their words on the generous side; None when a block isn't words (a ruler, a picture)."""
+    if any(b["kind"] not in ("doingCard", "noteBox") for b in foot):
+        return None
+    head = 1.7 + 0.22 * _lines(data.get("instructions"), 90)  # and half an inch to spare
+    return _SHEET_IN - head - sum(0.6 + 0.22 * _lines(b["data"].get("text"), 85) for b in foot)
+
+
+def _t_chart_row_in(data: dict[str, Any], foot: list[dict[str, Any]]) -> float | None:
+    """How tall a T-chart's rows can be without a second sheet, or None to leave them as they
+    were. ``foot`` is the day's attached blocks."""
+    room = _room_in(data, foot)
+    if room is None:
+        return None
+    columns = data["columns"]
+    used = 0.15 + 0.22 * max(_lines(c, 80 // len(columns)) for c in columns)
+    if data.get("word_bank"):
+        used += 0.35
+        line = 0.0
+        for word in data["word_bank"]:  # tiles, wrapped at the width of the page
+            width = 0.35 + 0.085 * len(word)
+            if not line or line + width > 7.3:
+                used, line = used + 0.3, 0.0
+            line += width
+    row = min(_TALL_ROW_IN, (room - used) / data.get("row_count", 8))
+    return round(row, 2) if row >= _ROW_IN + 0.02 else None
+
+
+_WRITE_FRACTION = re.compile(r"\bwrite\b[^.;]*\bfractions?\b", re.I)
+
+
+def _writes_fractions(data: dict[str, Any], foot: list[dict[str, Any]]) -> bool:
+    """Whether a fraction-area page prints blanks: it asks the child to write the fractions, and
+    the blanks still leave it on one sheet."""
+    room = _room_in(data, foot)
+    if room is None or not _WRITE_FRACTION.search(data.get("instructions") or ""):
+        return False
+    size = float(data.get("size_in", 1.9))
+    per_row = max(1, int((7.5 + 0.18) / (size + 0.22)))
+    return -(-len(data["grids"]) // per_row) * (size + 0.62) <= room
+
+
 def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> str:
     state = random.getstate()
     random.seed(zlib.crc32(ws_id.encode()))
     try:
-        fragment = _r.render_worksheet_html(kind, data, day)
+        if kind in HEADLESS_PAGE_KINDS:
+            # The head (day bar, title, name line, instructions) comes from the packet; the
+            # block itself prints only its body. speedMath would print its own title box, so
+            # it gets the body-only form too.
+            body = {k: v for k, v in data.items() if k not in ("title", "instructions")}
+            fragment = _r.render_worksheet_html(kind, body, day)
+            if fragment and fragment.strip():
+                instructions = data.get("instructions") or _DEFAULT_INSTRUCTIONS.get(kind)
+                head = _r.page_head_html(day, data.get("title"), instructions)
+                fragment = f"{head}\n{fragment}"
+        else:
+            fragment = _r.render_worksheet_html(kind, data, day)
     finally:
         random.setstate(state)
     if not fragment or not fragment.strip():
@@ -123,14 +192,67 @@ def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> 
     return fragment
 
 
+def packet_sheets(doc: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """The printed sheets of a prepared week, as (day, html, label) in order.
+
+    A page kind is one sheet. An attached block (a hands-on card, a note) is not a sheet: it
+    prints at the foot of the day's previous page, or of the day's next page when it comes
+    first. A day with no page at all prints its blocks together on one sheet with a page head.
+    ``label`` names the sheet for people and for repair feedback: its title in quotes, else its
+    place in the day ("Monday page 2").
+    """
+    sheets: list[tuple[str, str, str]] = []
+    for day in doc["days"]:
+        name = day["day"]
+        pages: list[list[str]] = []
+        labels: list[str] = []
+        waiting: list[str] = []  # blocks that came before the day's first page
+        foot = [ws for ws in day["worksheets"] if not is_page(ws["kind"])]
+        for ws in day["worksheets"]:
+            data = ws["data"]
+            if ws["kind"] == "tChartWorksheet":
+                data = {**data, "row_height_in": _t_chart_row_in(data, foot)}
+            elif ws["kind"] == "fractionArea":
+                data = {**data, "write_in": _writes_fractions(data, foot)}
+            fragment = _render_worksheet(ws["kind"], data, name, ws["id"])
+            if is_page(ws["kind"]):
+                pages.append([fragment] + [_r.attached_html(b) for b in waiting])
+                waiting = []
+                title = ws["data"].get("title")
+                title = title.strip() if isinstance(title, str) else ""
+                labels.append(f"{name} “{title}”" if title else f"{name} page {len(pages)}")
+            elif pages:
+                pages[-1].append(_r.attached_html(fragment))
+            else:
+                waiting.append(fragment)
+        if waiting:  # no page that day to hold them
+            head = _r.page_head_html(name, day.get("title"), None)
+            pages.append([head] + [_r.attached_html(b) for b in waiting])
+            labels.append(f"{name} page {len(pages)}")
+        sheets += [
+            (name, "\n".join(parts), label) for parts, label in zip(pages, labels, strict=True)
+        ]
+    return sheets
+
+
+def packet_pages(doc: dict[str, Any]) -> list[tuple[str, str]]:
+    """The printed sheets of a prepared week, as (day, html) pairs in order."""
+    return [(day, html) for day, html, _label in packet_sheets(doc)]
+
+
+def packet_sheet_labels(week: WeekDoc) -> list[str]:
+    """What each printed sheet is called, in print order (see ``packet_sheets``)."""
+    return [label for _day, _html, label in packet_sheet_days(week)]
+
+
+def packet_sheet_days(week: WeekDoc) -> list[tuple[str, str, str]]:
+    """Each printed sheet as (day, html, label), in print order (see ``packet_sheets``)."""
+    return packet_sheets(_prepared(week, None))
+
+
 def render_packet(week: WeekDoc, student_name: str | None = None) -> str:
     doc = _prepared(week, student_name)
-    pages = [
-        (day["day"], _render_worksheet(ws["kind"], ws["data"], day["day"], ws["id"]))
-        for day in doc["days"]
-        for ws in day["worksheets"]
-    ]
-    return _r.build_print_packet_html(pages, packet_title=doc["packet_title"])
+    return _r.build_print_packet_html(packet_pages(doc), packet_title=doc["packet_title"])
 
 
 # ── Parent prep sheet ───────────────────────────────────────────────────────
@@ -206,12 +328,14 @@ def _name_pages(value: Any, days: list[dict[str, Any]]) -> Any:
     names: dict[str, str] = {}
     patterns = []
     for day in days:
-        for n, ws in enumerate(day["worksheets"], 1):
+        n = 0
+        for ws in day["worksheets"]:
+            n += 1 if is_page(ws["kind"]) else 0
             if not _DAY_ID_RE.match(ws["id"]):
                 continue
             title = ws["data"].get("title") or ws["data"].get("label")
             title = title.strip() if isinstance(title, str) else ""
-            names[ws["id"]] = f"“{title}”" if title else f"{day['day']} page {n}"
+            names[ws["id"]] = f"“{title}”" if title else f"{day['day']} page {max(n, 1)}"
             wid = rf"(?<![\w-]){re.escape(ws['id'])}(?![\w-])"
             said = re.escape(title or names[ws["id"]])
             # Swallow a title or kind written next to the id, so the page is named once.

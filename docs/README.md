@@ -66,6 +66,7 @@ Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [The weekly loop](explanation/the-weekly-loop.md)
 - [Why the login needs HTTPS and a proxy, and why invites](explanation/login-and-https.md)
 - [Why hosted weeks are data](explanation/hosted-weeks-are-data.md)
+- [How a written week is checked: plan, gate, page check, review](explanation/how-a-week-is-checked.md)
 - [Dependencies and test isolation](explanation/dependencies-and-test-isolation.md)
 - [Worksheet pedagogy: what each type is good and bad at](explanation/worksheet-pedagogy.md)
 - [Plain copy: what the parent reads and why](explanation/plain-copy.md)

@@ -1,0 +1,61 @@
+{
+ "id": "mon-2",
+ "kind": "wordSortWorksheet",
+ "data": {
+  "title": "Living or Not Living",
+  "instructions": "Cut out the words. Sort each one under Living or Not Living, then glue it down.",
+  "categories": [
+   {
+    "label": "Living"
+   },
+   {
+    "label": "Not Living"
+   }
+  ],
+  "tiles": [
+   "pebble",
+   "ant",
+   "oak tree",
+   "spoon",
+   "grass",
+   "puddle",
+   "robin",
+   "sock"
+  ],
+  "columns": 2
+ },
+ "answers": [
+  {
+   "item_ref": "tiles.0",
+   "answer": "Not Living"
+  },
+  {
+   "item_ref": "tiles.1",
+   "answer": "Living"
+  },
+  {
+   "item_ref": "tiles.2",
+   "answer": "Living"
+  },
+  {
+   "item_ref": "tiles.3",
+   "answer": "Not Living"
+  },
+  {
+   "item_ref": "tiles.4",
+   "answer": "Living"
+  },
+  {
+   "item_ref": "tiles.5",
+   "answer": "Not Living"
+  },
+  {
+   "item_ref": "tiles.6",
+   "answer": "Living"
+  },
+  {
+   "item_ref": "tiles.7",
+   "answer": "Not Living"
+  }
+ ]
+}

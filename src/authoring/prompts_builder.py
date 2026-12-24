@@ -15,12 +15,16 @@ from . import catalog
 from .catalog import PROMPTS_DIR
 from .context import ModelStudentContext
 from .standards import Standard
+from weekdoc import is_page
 
 ASSET_FILES = (
     "system.md",
     "rules.md",
     "plan_task.md",
     "week_task.md",
+    "plan_ladder_task.md",
+    "day_task.md",
+    "week_parts_task.md",
     "reference_intro.md",
     "reference_example.json",
     "kind_purposes.json",
@@ -41,6 +45,9 @@ def prompt_hash() -> str:
     for name in ASSET_FILES:
         digest.update(name.encode())
         digest.update((PROMPTS_DIR / name).read_bytes())
+    for path in sorted((PROMPTS_DIR / "kind_examples").glob("*.json")):
+        digest.update(f"kind_examples/{path.name}".encode())
+        digest.update(path.read_bytes())
     return digest.hexdigest()[:16]
 
 
@@ -60,9 +67,14 @@ def reference_block() -> str:
     The file is a whole WeekDoc so it can be read, validated and rendered like any other week.
     """
     ref = json.loads(_read("reference_example.json"))
+
+    def shown(w: dict) -> str:
+        page = w["id"] + "=" + w["kind"]
+        return page if is_page(w["kind"]) else f"{page} (card at the foot of a page)"
+
     lines = [
         f"  {d['day']}: {d['title']}  "
-        f"[{', '.join(w['id'] + '=' + w['kind'] for w in d['worksheets'])}]"
+        f"[{', '.join(shown(w) for w in d['worksheets'])}]"
         f"  standards={d['standards']}"
         for d in ref["days"]
     ]
@@ -71,9 +83,11 @@ def reference_block() -> str:
         _read("reference_intro.md")
         + "\n"
         + "\n".join(lines)
-        + "\nEach day: one readingWorksheet (the daily lesson) plus one or two activity pages; "
-        "Friday is a capstone. A Parent Prep Sheet of about 10 quick checks; a teacher guide "
-        "with answer keys.\n\nExample readingWorksheet (grade 2 level, for shape and quality only):\n"
+        + "\nEach day prints 2 or 3 pages: one readingWorksheet (the daily lesson) and one or two "
+        "activity pages chosen for what that day teaches; a doingCard is not a page. Friday is a "
+        "capstone. A Parent Prep Sheet of about 10 quick checks; a teacher guide with answer keys. "
+        "Pick each day's kinds for its skill, not this outline: the SCHEMAS step shows an example "
+        "page for many kinds.\n\nExample readingWorksheet (grade 2 level, for shape and quality only):\n"
         + json.dumps(ref["days"][0]["worksheets"][0], ensure_ascii=False)
         + "\n\nExample week materials (what to gather for the whole week):\n"
         + json.dumps(ref["materials"], ensure_ascii=False)
@@ -93,10 +107,26 @@ class Prompts:
     version: str
     hash: str
 
-    def plan_messages(self) -> list[dict[str, str]]:
+    def plan_messages(self, by_day: bool = False) -> list[dict[str, str]]:
+        """The plan brief. ``by_day`` adds what a week written one day at a time needs from
+        its plan: the style sheet, the callbacks, and every standard placed on a day."""
+        extra = f"\n\n{_read('plan_ladder_task.md')}" if by_day else ""
         user = (
             f"{self.common}\n\nKIND MENU (the only kinds that exist; one line each):\n"
-            f"{catalog.kind_menu()}\n\n{_read('plan_task.md')}"
+            f"{catalog.kind_menu()}\n\n{_read('plan_task.md')}{extra}"
+        )
+        return [{"role": "system", "content": self.system}, {"role": "user", "content": user}]
+
+    def day_messages(
+        self, plan_json: str, kinds: list[str], student: ModelStudentContext
+    ) -> list[dict[str, str]]:
+        """The brief every day of a day-by-day week shares, word for word: system, student,
+        standards, reference, rules, the plan (with its style sheet) and the kinds' schemas.
+        Each day's call adds only ``day_ask`` after it, so a provider can cache all of this."""
+        task = _read("day_task.md").replace("<<grade_label>>", student.grade_label)
+        user = (
+            f"{self.common}\n\nYOUR PLAN FROM STEP 1 (follow it):\n{plan_json}\n\n"
+            f"SCHEMAS for the kinds in your plan:\n{catalog.kind_blocks(kinds)}\n\n{task}"
         )
         return [{"role": "system", "content": self.system}, {"role": "user", "content": user}]
 
@@ -109,6 +139,22 @@ class Prompts:
             f"SCHEMAS for the kinds in your plan:\n{catalog.kind_blocks(kinds)}\n\n{task}"
         )
         return [{"role": "system", "content": self.system}, {"role": "user", "content": user}]
+
+
+def day_ask(day: str, note: str | None = None) -> dict[str, str]:
+    """The one message that differs between the days' calls: which day to write."""
+    text = f"Write {day} now: the day, its guide day and its two prep checks, for {day} only."
+    if note:
+        text += f"\n\nYour last reply for {day} was rejected: {note}. Write {day} again."
+    return {"role": "user", "content": text}
+
+
+def week_parts_ask(schema_hint: str | None = None) -> dict[str, str]:
+    """The message that asks for the week's own parts (title, guide summary...)."""
+    text = _read("week_parts_task.md")
+    if schema_hint:
+        text += f"\n\nThe reply matches this JSON Schema:\n{schema_hint}"
+    return {"role": "user", "content": text}
 
 
 def build_prompts(student: ModelStudentContext, topic: str, standards: list[Standard]) -> Prompts:

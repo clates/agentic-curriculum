@@ -49,6 +49,17 @@ export interface LoopWeek {
   status: string;
   picked_title: string | null;
   packet_id: string | null;
+  /** Written, but the fact check left a wrong statement: an admin must release it. */
+  held: boolean;
+  /** Written, but its fact check did not run. */
+  facts_unchecked: boolean;
+}
+
+export interface HeldWeek {
+  plan_id: string;
+  week_start: string;
+  /** A newer week has replaced it, so it can be dropped instead of released. */
+  can_dismiss: boolean;
 }
 
 export interface ReviewFlag {
@@ -97,6 +108,8 @@ export interface LoopPlan {
   status: string;
   picked_option: string | null;
   packet_id: string | null;
+  held: boolean;
+  facts_unchecked: boolean;
   outlines: LoopIdea[];
   jobs: LoopJob[];
 }
@@ -108,6 +121,7 @@ export interface LoopChild {
   demo: boolean;
   plan: LoopPlan | null;
   weeks: LoopWeek[];
+  held_weeks: HeldWeek[];
   steps: LoopStep[];
   actions: LoopAction[];
 }
@@ -173,10 +187,11 @@ function useLoopMutation<V = void>(mutationFn: (v: V) => Promise<unknown>) {
 const post = async (url: string, body?: object) => (await apiClient.post(url, body)).data;
 
 export const useLoopAction = (studentId: string) =>
-  useLoopMutation((v: { action: string; option?: string; week?: string }) =>
+  useLoopMutation((v: { action: string; option?: string; week?: string; plan_id?: string }) =>
     post(`/loop-admin/students/${studentId}/actions/${v.action}`, {
       option: v.option,
       week: v.week || undefined,
+      plan_id: v.plan_id,
     })
   );
 

@@ -1,15 +1,10 @@
 # Edits to the Moon Base sample
 
-Changes made to `week.json` after the author model (`z-ai/glm-5.3`) wrote it, so the samples can
-be described truthfully. The unedited week is the first version of `week.json` in this folder's
-git history.
+Changes made to `week.json` after the author model (`openai/gpt-6.2-sol`) wrote it, so the samples
+can be described truthfully. The unedited week is the version of `week.json` committed just before
+the edits (`chore(samples): grade 4 moon base week as gpt-6.2-sol wrote it (prompt 2026-12-24.3)`).
 
-One edit.
+One edit. It changes no fact and no answer.
 
-1. **The Moon is watched from Earth, not from the Moon base.** You can't watch the Moon's phases,
-   or want "a bright Moon in the sky", from a base on the Moon. Now the watcher is on Earth:
-   Tuesday's Mission Log opens with "a trainee at Mission Control on Earth called me in a panic"
-   (it said the trainee "ran up to me", which can't happen with Nova on the Moon), the "Name That Phase"
-   instructions say "from a Mission Control window on Earth", and Friday's launch-night task reads
-   "A rocket leaves Earth for Bright Bay tonight. Mission Control wants a bright Moon in the night
-   sky over the launch pad." The answer (full moon) is unchanged.
+1. **Enough blocks.** Wednesday's "Talk about it" in the guide lays a row of 4 blocks beside a row of 8,
+   but the week's gather list asked for 8 blocks in all. Now 12.

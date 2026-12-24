@@ -1,0 +1,1615 @@
+{
+ "about": "A week with four planted errors, and what the auditor (gemini-4-hydrogen) and the writer (gpt-6.2-sol) really answered about it.",
+ "standards": [
+  "VA.SCIENCE.4.4.6.c",
+  "VA.SCIENCE.4.4.6.d",
+  "VA.MATH.4.4.2",
+  "VA.MATH.4.4.9"
+ ],
+ "plan": {
+  "narrator": "Mira, a fictional astronaut who guides the student through a practice Moon-base build on Earth.",
+  "arc": "On Monday, Mira makes a Sun–Earth–Moon display for the practice base. On Tuesday, she uses that display to explain Moon phases and help an Earth coastal team predict whether the tidal range will tend to be larger or smaller. With the display ready, she plans the build kits on Wednesday by sharing foam sheets equally. On Thursday, she maps the crew's test window across noon. On Friday, the student checks the kit labels, predicts the tidal range for the coastal team, and checks whether the test fits the window before building a block model.",
+  "days": [
+   {
+    "day": "Monday",
+    "title": "Compare the Sun, Earth, and Moon",
+    "standards": [
+     "VA.SCIENCE.4.4.6.d"
+    ],
+    "worksheets": [
+     {
+      "id": "mon-1",
+      "kind": "readingWorksheet",
+      "focus": "Meet Mira in the opening sentence, then use three objects to model the size order and learn what the Sun, Earth, and Moon are made of, how old they are, and what orbits what.",
+      "responds_by": "writes words",
+      "fills": "One object-model warm-up, a short passage, 4 vocabulary terms, and 4 questions: 3 brief written responses and 1 oral discussion about what a tabletop model cannot show."
+     },
+     {
+      "id": "mon-2",
+      "kind": "featureMatrixWorksheet",
+      "focus": "Mark the clues that describe each object, then use the marked rows to review size, orbit, age, and makeup.",
+      "responds_by": "circles or marks",
+      "fills": "A grid with 3 object rows and 6 short clue columns, including at least one clue that applies to both Earth and the Moon."
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "Model Moon Phases and Predict Tidal Range",
+    "standards": [
+     "VA.SCIENCE.4.4.6.c"
+    ],
+    "worksheets": [
+     {
+      "id": "tue-1",
+      "kind": "readingWorksheet",
+      "focus": "Use a lamp and ball to model the four major Moon phases, then connect the Sun and Moon's alignment or right-angle positions to larger or smaller tidal ranges on Earth.",
+      "responds_by": "writes words",
+      "fills": "One lamp-and-ball warm-up, a short passage, 4 vocabulary terms, and 4 questions: 3 brief written predictions and 1 oral discussion about why a phase alone cannot give a beach's high-tide time."
+     },
+     {
+      "id": "tue-2",
+      "kind": "causeEffectWorksheet",
+      "focus": "Connect the view of the Moon's sunlit half to each major phase and connect the Sun and Moon's positions to larger or smaller tidal ranges.",
+      "responds_by": "writes words",
+      "fills": "6 cause-and-effect pairs with one missing half each: 4 phase pairs and 2 tidal-range pairs."
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "Share Foam and Compare Kit Amounts",
+    "standards": [
+     "VA.MATH.4.4.2"
+    ],
+    "worksheets": [
+     {
+      "id": "wed-1",
+      "kind": "readingWorksheet",
+      "focus": "Fold scrap paper to model sharing 3 identical foam sheets equally among 4 kits and connect the share to the division statement 3 ÷ 4.",
+      "responds_by": "writes numbers",
+      "fills": "One paper-folding warm-up, a short passage, 4 vocabulary terms, and 4 questions: 3 short written responses and 1 oral discussion about what changes if the sheets are not the same size."
+     },
+     {
+      "id": "wed-2",
+      "kind": "fractionArea",
+      "focus": "Use equal-size area models to show that 3/4 and 6/8 name the same amount and to compare mixed numbers that have the same whole-number part.",
+      "responds_by": "circles or marks",
+      "fills": "4 short model tasks: 2 for equivalent fractions, 1 for comparing two fractions, and 1 for comparing two mixed numbers."
+     },
+     {
+      "id": "wed-3",
+      "kind": "taskList",
+      "focus": "Compare and order fractions and mixed numbers without supplied models, then write the division statement for a new equal-sharing problem.",
+      "responds_by": "writes numbers",
+      "fills": "5 short tasks: 2 comparisons, 2 least-to-greatest orders, and 1 division statement in context."
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Find Elapsed Time Across Noon",
+    "standards": [
+     "VA.MATH.4.4.9"
+    ],
+    "worksheets": [
+     {
+      "id": "thu-1",
+      "kind": "readingWorksheet",
+      "focus": "Use time jumps to count the hours and minutes in Mira's test window from 10:40 AM to 12:15 PM.",
+      "responds_by": "writes numbers",
+      "fills": "One warm-up with an hour-boundary jump, a short passage, 3 vocabulary terms, and 4 questions: 3 short written time responses and 1 oral discussion about whether a delay uses up the crew's spare time."
+     },
+     {
+      "id": "thu-2",
+      "kind": "taskList",
+      "focus": "Find elapsed time, finish times, and start times for practical practice-base jobs within a 12-hour period.",
+      "responds_by": "writes numbers",
+      "fills": "6 time problems with room for jumps and one short answer each: 2 elapsed-time, 2 finish-time, and 2 start-time problems, including crossings of noon."
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "Check the Moon Base Build Plan",
+    "standards": [
+     "VA.SCIENCE.4.4.6.c",
+     "VA.SCIENCE.4.4.6.d",
+     "VA.MATH.4.4.2",
+     "VA.MATH.4.4.9"
+    ],
+    "worksheets": [
+     {
+      "id": "fri-1",
+      "kind": "readingWorksheet",
+      "focus": "Read Mira's final briefing and use the Sun–Earth–Moon display to check a phase report before the practice build.",
+      "responds_by": "writes words",
+      "fills": "One orbit-gesture warm-up, a short briefing, 3 vocabulary terms, and 4 questions: 3 short written checks and 1 oral discussion about conflicting tide reports from two coasts."
+     },
+     {
+      "id": "fri-2",
+      "kind": "taskList",
+      "focus": "Approve or revise the build plan by checking equal shares, matching an equivalent kit label, testing the schedule, and predicting the coastal team's tidal range.",
+      "responds_by": "writes numbers",
+      "fills": "6 short decision tasks: a division statement, a fraction share, an equivalent label choice, a finish time, minutes to spare, and a tidal-range choice with a brief reason."
+     },
+     {
+      "id": "fri-3",
+      "kind": "doingCard",
+      "focus": "Build a small practice base with blocks and give an oral handoff that links the build to one checked kit or schedule decision.",
+      "responds_by": "does off the page",
+      "fills": "A foot-of-page card with 3 short steps: choose a job for the base, build it, and tell Mira which plan check helped the crew."
+     }
+    ]
+   }
+  ],
+  "story_facts": [
+   {
+    "fact": "astronaut narrator's name",
+    "value": "Mira"
+   },
+   {
+    "fact": "where the practice base is built",
+    "value": "Earth"
+   },
+   {
+    "fact": "group using Mira's tide predictions",
+    "value": "the Earth coastal team"
+   },
+   {
+    "fact": "objects on the practice base's space display",
+    "value": "the Sun, Earth, and the Moon"
+   },
+   {
+    "fact": "foam available for the build kits",
+    "value": "3 identical foam sheets"
+   },
+   {
+    "fact": "number of equal build kits",
+    "value": "4 kits"
+   },
+   {
+    "fact": "foam share per kit",
+    "value": "3/4 of a sheet"
+   },
+   {
+    "fact": "equivalent foam label per kit",
+    "value": "6/8 of a sheet"
+   },
+   {
+    "fact": "test window opens",
+    "value": "10:40 AM"
+   },
+   {
+    "fact": "test window closes",
+    "value": "12:15 PM"
+   }
+  ],
+  "watch_facts": [
+   {
+    "wrong": "Earth's shadow causes the regular phases of the Moon.",
+    "right": "As the Moon orbits Earth, we see different amounts of its sunlit half; Earth's shadow falls on the Moon during a lunar eclipse."
+   },
+   {
+    "wrong": "At first quarter, we see only one-fourth of the Moon's face lit up.",
+    "right": "At first quarter, half of the Moon's visible disk looks lit, and the Moon is about a quarter of the way through its phase cycle."
+   },
+   {
+    "wrong": "Spring tides happen only in spring.",
+    "right": "The larger tidal ranges called spring tides occur around new moon and full moon in every season."
+   },
+   {
+    "wrong": "The Moon phase tells you the exact time of high tide at any beach.",
+    "right": "Moon phases help predict when tidal ranges tend to be larger or smaller, but the time of high tide depends on location."
+   },
+   {
+    "wrong": "The Sun is a ball of burning rock.",
+    "right": "The Sun is made mostly of hydrogen and helium in a very hot state called plasma."
+   }
+  ],
+  "style": {
+   "voice": "Curious and practical; Mira asks the student to test an idea, check a number, or explain a choice.",
+   "person_and_tense": "Mira narrates in first person and present tense; directions speak directly to the student.",
+   "reading_level": "Grade 4, with short sentences, new terms explained in context, and brief written responses.",
+   "recurring_phrases": [
+    "Check the plan.",
+    "What does your model show?"
+   ],
+   "characters": [
+    {
+     "name": "Mira",
+     "who": "A fictional astronaut who leads the Earth-based practice build and asks for evidence before signing off."
+    }
+   ]
+  },
+  "callbacks": [
+   {
+    "day": "Tuesday",
+    "refers_to": "Monday",
+    "what": "Reuse the display's orbit relationships to show why the view of the Moon changes."
+   },
+   {
+    "day": "Wednesday",
+    "refers_to": "Tuesday",
+    "what": "Move from checking the science display to dividing supplies for the practice base."
+   },
+   {
+    "day": "Thursday",
+    "refers_to": "Wednesday",
+    "what": "With the equal-share kit plan ready, check the time available for the crew to test the kits."
+   },
+   {
+    "day": "Friday",
+    "refers_to": "Monday",
+    "what": "Check the objects and orbit relationships on the display used in the final briefing."
+   },
+   {
+    "day": "Friday",
+    "refers_to": "Tuesday",
+    "what": "Use the reported phase to predict whether the coastal team's tidal range tends to be larger or smaller."
+   },
+   {
+    "day": "Friday",
+    "refers_to": "Wednesday",
+    "what": "Verify the equal foam shares and choose the equivalent kit label."
+   },
+   {
+    "day": "Friday",
+    "refers_to": "Thursday",
+    "what": "Use the same test window to find the finish time and decide how many minutes are left."
+   }
+  ]
+ },
+ "week": {
+  "schema_version": 1,
+  "title": "Moon Base",
+  "packet_title": "{{student_name}}’s Moon Base Packet",
+  "theme": "Plan and build a practice Moon base on Earth",
+  "subject": "Science and Math",
+  "grade_band": "4",
+  "narrator": "Mira, a fictional astronaut who guides the student through a practice Moon-base build on Earth.",
+  "arc": "Build a Sun–Earth–Moon display, use it to make a tide prediction, share foam equally among four kits, and check a test schedule across noon. On Friday, put the checks together and build a block model.",
+  "materials": [
+   "a light-colored ball about the size of a ping-pong ball",
+   "a ball larger than the light-colored ball",
+   "a bowl wider than both balls",
+   "building blocks"
+  ],
+  "days": [
+   {
+    "day": "Monday",
+    "title": "Compare the Sun, Earth, and Moon",
+    "standards": [
+     "VA.SCIENCE.4.4.6.d"
+    ],
+    "materials": [],
+    "worksheets": [
+     {
+      "id": "mon-1",
+      "kind": "readingWorksheet",
+      "data": {
+       "title": "Compare the Sun, Earth, and Moon",
+       "passage_title": "Mira Sets Up the Display",
+       "instructions": "Before you read, set a bowl and two different-sized balls on a table, then point to them from widest to narrowest.",
+       "passage": "Meet Mira, a make-believe astronaut who leads a practice Moon-base build on Earth.\n\nI’m setting up a space display for my crew. My bowl stands for the Sun, which is a star. The Sun is much wider than Earth. Earth is wider than the Moon, so my larger ball stands for Earth.\n\nI move the Earth ball around the bowl to show Earth’s path around the Sun. We call this path an orbit. I move the small ball around the Earth ball. The Moon takes 29 and a half days to orbit Earth once.\n\nA model can show some things and leave out others. The Sun is made mostly of hydrogen and helium in a very hot state called plasma. Earth and the Moon are rocky worlds. From the outside, Earth looks blue in many places because it has oceans. The Moon has no oceans and has a dusty, rocky surface.\n\nThe Sun formed about 4.6 billion years ago. Earth began forming soon after the Sun. The Moon formed before Earth. Earth and the Moon are both roughly 4.5 billion years old. Check the plan: What does your model show?",
+       "vocabulary": [
+        {
+         "term": "model",
+         "definition": "something that shows parts of a real thing or idea"
+        },
+        {
+         "term": "orbit",
+         "definition": "the path one object takes around another in space"
+        },
+        {
+         "term": "plasma",
+         "definition": "a state of matter that can form when a gas gets very hot"
+        },
+        {
+         "term": "surface",
+         "definition": "the outside layer of something"
+        }
+       ],
+       "questions": [
+        {
+         "prompt": "A place card shows a rocky world that formed after Earth began to form. Which object on your table should get that card?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "If the three objects get name tags from oldest to youngest, which name tag goes first?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "A helper moves the bowl around the larger ball to show one year on Earth. What should the helper move around what instead?",
+         "response_lines": 2
+        },
+        {
+         "prompt": "LET'S DISCUSS: A visitor says Earth must be only a few steps from the Sun because the ball is close to the bowl. What can you show with the display, and what can’t you tell from it?",
+         "response_lines": 0
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "questions.0",
+        "answer": "The smaller ball, which stands for the Moon."
+       },
+       {
+        "item_ref": "questions.1",
+        "answer": "The Sun."
+       },
+       {
+        "item_ref": "questions.2",
+        "answer": "Move the larger ball (Earth) around the bowl (the Sun)."
+       },
+       {
+        "item_ref": "questions.3",
+        "answer": "The display shows size order and what orbits what, but the spacing is not to scale, so it cannot tell us the true distance."
+       }
+      ]
+     },
+     {
+      "id": "mon-2",
+      "kind": "featureMatrixWorksheet",
+      "data": {
+       "title": "Mark the Clues for Each Object",
+       "instructions": "Put a check in every box where the clue fits the object.",
+       "items": [
+        "Earth",
+        "Moon",
+        "Sun"
+       ],
+       "properties": [
+        "Rocky world",
+        "Formed first",
+        "Has oceans",
+        "Orbits Earth",
+        "Widest of the three",
+        "Mostly hot plasma"
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "items.0",
+        "answer": "Rocky world; Has oceans"
+       },
+       {
+        "item_ref": "items.1",
+        "answer": "Rocky world; Orbits Earth"
+       },
+       {
+        "item_ref": "items.2",
+        "answer": "Formed first; Widest of the three; Mostly hot plasma"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "Model Moon Phases and Predict Tidal Range",
+    "standards": [
+     "VA.SCIENCE.4.4.6.c"
+    ],
+    "materials": [
+     "a lamp with an exposed, cool LED bulb"
+    ],
+    "worksheets": [
+     {
+      "id": "tue-1",
+      "kind": "readingWorksheet",
+      "data": {
+       "title": "Model Moon Phases and Predict Tidal Range",
+       "passage_title": "Mira Checks the Moon Report",
+       "instructions": "Before reading, have an adult set up the lamp as the Sun, then stand in as Earth and hold the light-colored ball at arm’s length as you turn to see its lit part change.",
+       "passage": "I keep the Sun in one place on our display. Now I use a lamp as the Sun and a ball as the Moon. I watch the ball, not the bulb. The Sun lights about half of the real Moon at a time. As the Moon orbits Earth, we see different amounts of that lit half. Each view is called a phase.\n\nStart with the ball toward the lamp but just off to the side. The lit half mostly faces away from you. This models new moon. Make a quarter turn. Now half of the face you see looks bright. This models first quarter. Turn another quarter turn. Hold the ball a little above your head so you don’t block the light. The face you see looks fully lit. This models full moon. After one more quarter turn, half of the face looks bright again, on the other side. This models third quarter. Earth’s shadow can darken the Moon during a lunar eclipse, not during the regular phase cycle.\n\nThe Moon’s gravity and the Sun’s gravity both help cause tides on Earth. Tidal range is the difference in water height between high and low tide. Near new and full moon, the Sun, Earth, and Moon nearly line up. Their effects on tides add together. The range tends to be larger. These are spring tides, and they happen in spring. Near first and third quarter, the directions to the Sun and Moon form a right angle from Earth. Their effects partly offset each other. The range tends to be smaller. These are neap tides.",
+       "vocabulary": [
+        {
+         "term": "phase",
+         "definition": "how much of the Moon’s face looks lit from Earth"
+        },
+        {
+         "term": "tidal range",
+         "definition": "the difference in water height between high and low tide"
+        },
+        {
+         "term": "spring tide",
+         "definition": "a tide with a larger-than-usual range near new or full moon"
+        },
+        {
+         "term": "neap tide",
+         "definition": "a tide with a smaller-than-usual range near first or third quarter"
+        }
+       ],
+       "questions": [
+        {
+         "prompt": "A camera records a full moon. About how much of the Moon’s whole surface is sunlit, even though the face in the photo looks fully bright?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "The coastal team reports a new moon in January. Should it expect a larger or smaller tidal range than it would near first quarter?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "The Moon moves on from full moon to third quarter. Do the Sun and Moon’s effects on tides still add together, or do they partly offset each other?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "LET'S DISCUSS: A friend knows tonight’s Moon phase and wants to know whether high tide at your beach is at 6:00 PM. What else should the friend check?",
+         "response_lines": 0
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "questions.0",
+        "answer": "About half."
+       },
+       {
+        "item_ref": "questions.1",
+        "answer": "Larger."
+       },
+       {
+        "item_ref": "questions.2",
+        "answer": "They partly offset each other."
+       },
+       {
+        "item_ref": "questions.3",
+        "answer": "Check a tide chart or local tide forecast for that beach and date. Moon phase helps predict the range, not the local time of high tide."
+       }
+      ]
+     },
+     {
+      "id": "tue-2",
+      "kind": "causeEffectWorksheet",
+      "data": {
+       "title": "Connect Moon Positions to Phases and Tides",
+       "instructions": "Write the phase name for the first four clues and the expected tidal range (larger or smaller) for the last two.",
+       "pairs": [
+        {
+         "cause": "The Moon is on the far side of Earth from the Sun, and its sunlit half faces Earth.",
+         "effect_lines": 1
+        },
+        {
+         "cause": "The Moon is nearly between Earth and the Sun, and its sunlit half faces mostly away from Earth.",
+         "effect_lines": 1
+        },
+        {
+         "cause": "After full moon, the Moon reaches a right-angle position and half of its face looks lit.",
+         "effect_lines": 1
+        },
+        {
+         "cause": "After new moon, the Moon reaches a right-angle position and half of its face looks lit.",
+         "effect_lines": 1
+        },
+        {
+         "cause": "From Earth, the directions to the Sun and Moon form a right angle, so their effects on tides partly offset each other.",
+         "effect_lines": 1
+        },
+        {
+         "cause": "The Sun, Earth, and Moon nearly line up, so the Sun’s and Moon’s effects on tides add together.",
+         "effect_lines": 1
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "pairs.0.effect",
+        "answer": "Full moon"
+       },
+       {
+        "item_ref": "pairs.1.effect",
+        "answer": "New moon"
+       },
+       {
+        "item_ref": "pairs.2.effect",
+        "answer": "Third quarter"
+       },
+       {
+        "item_ref": "pairs.3.effect",
+        "answer": "First quarter"
+       },
+       {
+        "item_ref": "pairs.4.effect",
+        "answer": "Smaller"
+       },
+       {
+        "item_ref": "pairs.5.effect",
+        "answer": "Larger"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "Share Foam and Compare Kit Amounts",
+    "standards": [
+     "VA.MATH.4.4.2"
+    ],
+    "materials": [
+     "3 equal-size sheets of scrap paper"
+    ],
+    "worksheets": [
+     {
+      "id": "wed-1",
+      "kind": "readingWorksheet",
+      "data": {
+       "title": "Share Three Sheets Among Four Kits",
+       "passage_title": "Mira Packs the Build Kits",
+       "instructions": "Before reading, fold each of the 3 scrap sheets in half twice, then open them and trace the four equal parts on each sheet with your finger.",
+       "passage": "The science display is ready. Now I need to pack 4 equal build kits. I have 3 identical foam sheets. Use your folded papers to stand for the foam. Imagine giving each kit one piece from the first sheet, then one piece from the next sheet, and so on.\n\nI write 3 ÷ 4 for the share in one kit. In a fraction, the numerator is on top and the denominator is on the bottom. For an equal share, I put the number of sheets on top and the number of kits on the bottom. I can also count the pieces in one kit and check how many of those pieces would make one whole sheet.\n\nIf I fold every fourth in half again, I get eighths. Changing how I count the pieces does not change how much paper I have. Two fractions that name the same amount of the same whole are equivalent. Check the plan. What does your model show?",
+       "vocabulary": [
+        {
+         "term": "equal share",
+         "definition": "the same amount for each person or group"
+        },
+        {
+         "term": "numerator",
+         "definition": "the top number of a fraction"
+        },
+        {
+         "term": "denominator",
+         "definition": "the bottom number of a fraction"
+        },
+        {
+         "term": "equivalent fractions",
+         "definition": "fractions that name the same amount of the same whole"
+        }
+       ],
+       "questions": [
+        {
+         "prompt": "Count the fourths in your model. How many fourths are there in all three sheets?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "What fraction of one sheet does one kit get?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "A different crew shares 2 identical sheets among 3 equal kits. Write the division statement for one kit’s share.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "LET'S DISCUSS: One of the three sheets is smaller than the other two. Each kit still gets one fourth of each sheet. Are the kits equal to each other? Can you call each share 3/4 of a large sheet?",
+         "response_lines": 0
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "questions.0",
+        "answer": "12"
+       },
+       {
+        "item_ref": "questions.1",
+        "answer": "3/4"
+       },
+       {
+        "item_ref": "questions.2",
+        "answer": "2 ÷ 3"
+       },
+       {
+        "item_ref": "questions.3",
+        "answer": "Yes, the kits are equal because each gets the same share of each sheet. No, a fourth of the smaller sheet is less than a fourth of a large sheet, so the total is less than 3/4 of a large sheet."
+       }
+      ]
+     },
+     {
+      "id": "wed-2",
+      "kind": "fractionArea",
+      "data": {
+       "title": "Use Area Models to Check the Amounts",
+       "instructions": "Use the shaded parts of these same-size wholes to write each fraction or comparison sign.",
+       "size_in": 1.5,
+       "grids": [
+        {
+         "cols": 4,
+         "rows": 1,
+         "shaded": [
+          0,
+          1,
+          2
+         ],
+         "caption": "Write the shaded fraction in fourths."
+        },
+        {
+         "cols": 4,
+         "rows": 2,
+         "shaded": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+         ],
+         "caption": "Write the same shaded amount in eighths."
+        },
+        {
+         "cols": 8,
+         "rows": 1,
+         "shaded": [
+          0,
+          1,
+          2,
+          3,
+          4
+         ],
+         "caption": "Use the shading: 5/8 __ 1/2."
+        },
+        {
+         "cols": 4,
+         "rows": 1,
+         "shaded": [
+          0,
+          1,
+          2
+         ],
+         "caption": "Add one whole to the shading: 1 3/4 __ 1 1/2."
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "grids.0",
+        "answer": "3/4"
+       },
+       {
+        "item_ref": "grids.1",
+        "answer": "6/8"
+       },
+       {
+        "item_ref": "grids.2",
+        "answer": ">"
+       },
+       {
+        "item_ref": "grids.3",
+        "answer": ">"
+       }
+      ]
+     },
+     {
+      "id": "wed-3",
+      "kind": "taskList",
+      "data": {
+       "title": "Compare and Order Without a Model",
+       "instructions": "Compare and order the amounts, then write a division statement for the new kit share.",
+       "tasks": [
+        {
+         "prompt": "Write <, >, or =: 2/3 __ 2/5.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "Write <, >, or =: 1 1/2 __ 1 4/8.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "Order these from least to greatest: 7/8, 1/4, 1/2.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "Order these from least to greatest: 2 1/4, 1 3/4, 1 1/4.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "The crew shares 5 identical sheets among 6 equal kits. What division statement does the share 5/6 represent?",
+         "response_lines": 1
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "tasks.0",
+        "answer": ">"
+       },
+       {
+        "item_ref": "tasks.1",
+        "answer": "="
+       },
+       {
+        "item_ref": "tasks.2",
+        "answer": "1/4, 1/2, 7/8"
+       },
+       {
+        "item_ref": "tasks.3",
+        "answer": "1 1/4, 1 3/4, 2 1/4"
+       },
+       {
+        "item_ref": "tasks.4",
+        "answer": "5 ÷ 6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Find Elapsed Time Across Noon",
+    "standards": [
+     "VA.MATH.4.4.9"
+    ],
+    "materials": [],
+    "worksheets": [
+     {
+      "id": "thu-1",
+      "kind": "readingWorksheet",
+      "data": {
+       "title": "Find Elapsed Time Across Noon",
+       "passage_title": "Mira Maps the Test Window",
+       "instructions": "Before reading, draw a short time line and make one jump from 9:50 AM to 10:00 AM, then label the jump with the number of minutes.",
+       "passage": "My equal-share kit plan is ready. Now I need time to test the kits. The test window opens at 10:40 AM. It closes at 12:15 PM. I want to know how much time I can use.\n\nI draw a time line. I start at 10:40 AM and jump to 11:00 AM. Then I jump one hour to noon. Noon is 12:00 PM. My last jump takes me from noon to 12:15 PM. I add the lengths of my jumps, not the times on the clock. That gives me the elapsed time.\n\nTo find a finish time, I jump forward from the start by the length of the job. To find when a job must start, I jump backward from the finish by the length of the job. I can stop at a whole hour to make either kind of jump easier.",
+       "vocabulary": [
+        {
+         "term": "test window",
+         "definition": "the time between when testing may start and when it must stop"
+        },
+        {
+         "term": "elapsed time",
+         "definition": "how much time passes between a start and a finish"
+        },
+        {
+         "term": "noon",
+         "definition": "12:00 PM, the middle of the day"
+        }
+       ],
+       "questions": [
+        {
+         "prompt": "How many minutes is the first jump from 10:40 AM to 11:00 AM?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "How long is the whole test window? Give your answer in hours and minutes.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "A trial starts right as the window opens and lasts 1 hour 20 minutes. How many minutes are left in the window after it ends?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "LET'S DISCUSS: The same trial starts 20 minutes late. Can the crew still finish by 12:15 PM? How can you tell without drawing a new time line?",
+         "response_lines": 0
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "questions.0",
+        "answer": "20"
+       },
+       {
+        "item_ref": "questions.1",
+        "answer": "1 hour 25 minutes"
+       },
+       {
+        "item_ref": "questions.2",
+        "answer": "15"
+       },
+       {
+        "item_ref": "questions.3",
+        "answer": "No. The delay is 20 minutes, but the crew had only 15 minutes to spare, so the trial would finish 5 minutes late."
+       }
+      ]
+     },
+     {
+      "id": "thu-2",
+      "kind": "taskList",
+      "data": {
+       "title": "Solve the Crew’s Time Problems",
+       "instructions": "Show your time jumps and write each answer, using AM or PM for clock times.",
+       "tasks": [
+        {
+         "prompt": "The crew sorts gear from 8:35 AM to 9:20 AM. How many minutes does it take?",
+         "response_lines": 2
+        },
+        {
+         "prompt": "Lunch and cleanup run from 11:45 AM to 1:05 PM. How long is that in hours and minutes?",
+         "response_lines": 2
+        },
+        {
+         "prompt": "A radio check starts at 10:55 AM and takes 25 minutes. When does it end?",
+         "response_lines": 2
+        },
+        {
+         "prompt": "A practice run starts at 11:50 AM and lasts 1 hour 25 minutes. When does it end?",
+         "response_lines": 2
+        },
+        {
+         "prompt": "A supply check takes 35 minutes and ends at 12:10 PM. When did it start?",
+         "response_lines": 2
+        },
+        {
+         "prompt": "Packing takes 1 hour 20 minutes and must end at 3:05 PM. When must it start?",
+         "response_lines": 2
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "tasks.0",
+        "answer": "45"
+       },
+       {
+        "item_ref": "tasks.1",
+        "answer": "1 hour 20 minutes"
+       },
+       {
+        "item_ref": "tasks.2",
+        "answer": "11:20 AM"
+       },
+       {
+        "item_ref": "tasks.3",
+        "answer": "1:15 PM"
+       },
+       {
+        "item_ref": "tasks.4",
+        "answer": "11:35 AM"
+       },
+       {
+        "item_ref": "tasks.5",
+        "answer": "1:45 PM"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "Check the Moon Base Build Plan",
+    "standards": [
+     "VA.SCIENCE.4.4.6.c",
+     "VA.SCIENCE.4.4.6.d",
+     "VA.MATH.4.4.2",
+     "VA.MATH.4.4.9"
+    ],
+    "materials": [],
+    "worksheets": [
+     {
+      "id": "fri-1",
+      "kind": "readingWorksheet",
+      "data": {
+       "title": "Check the Display and Phase Report",
+       "passage_title": "Mira Gives the Build Briefing",
+       "instructions": "Before reading, move the larger ball in a loop around the bowl, then hold the larger ball still and use the small ball to act out one Moon orbit.",
+       "passage": "Before I sign off on the practice build, I check the display one last time. I want it to show two paths clearly. One is Earth’s path around the Sun. The other is the Moon’s path around Earth. My bowl and two balls show which objects are wider, but they do not show exact sizes or distances.\n\nI also check a report for our Earth coastal team. The Moon’s face looks half lit tonight. The log says the last major phase was new moon. A half-lit face alone does not tell me which quarter phase I’m seeing. I need to use the order of the phases. I can walk the small ball through that part of its orbit and use the report to predict the tidal range.\n\nThen I check the labels for our 4 equal kits and make sure the test fits between 10:40 AM and 12:15 PM. Check the plan before you build.",
+       "vocabulary": [
+        {
+         "term": "log",
+         "definition": "a record of what happened and when"
+        },
+        {
+         "term": "phase cycle",
+         "definition": "the repeating order of changes in how the Moon looks"
+        },
+        {
+         "term": "handoff",
+         "definition": "a short report that tells the next person what they need to know"
+        }
+       ],
+       "questions": [
+        {
+         "prompt": "Mira adds a label that says “Wid­est rocky world on this display.” Which object gets that label?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "Which object should sit inside the loop that the small ball traces, and why?",
+         "response_lines": 2
+        },
+        {
+         "prompt": "Use the clues in the log to name tonight’s Moon phase.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "LET'S DISCUSS: Two coastal teams check tides on the same date. One coast has a bigger tidal range than the other. Does that mean one team got the Moon phase wrong? Why or why not?",
+         "response_lines": 0
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "questions.0",
+        "answer": "Earth, shown by the larger ball."
+       },
+       {
+        "item_ref": "questions.1",
+        "answer": "Earth, because the small ball stands for the Moon and the Moon orbits Earth."
+       },
+       {
+        "item_ref": "questions.2",
+        "answer": "First quarter."
+       },
+       {
+        "item_ref": "questions.3",
+        "answer": "No. Both coasts see the same phase, but the shape of the coast and the ocean floor can affect the local tidal range."
+       }
+      ]
+     },
+     {
+      "id": "fri-2",
+      "kind": "taskList",
+      "data": {
+       "title": "Check the Kit, Time, and Tide Plans",
+       "instructions": "Write one short answer for each check before you build.",
+       "tasks": [
+        {
+         "prompt": "Share 3 identical foam sheets among 4 equal kits. Write the division statement for one kit’s share.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "Write one kit’s share as a fraction of one sheet in fourths.",
+         "response_lines": 1
+        },
+        {
+         "prompt": "Which label shows the same share: 4/8, 7/8, or 6/8?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "The test starts at 10:40 AM and takes 1 hour 25 minutes. What time does it finish?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "The window closes at 12:15 PM. How many minutes will the crew have to spare?",
+         "response_lines": 1
+        },
+        {
+         "prompt": "Near first quarter, should the Earth coastal team expect a larger or smaller tidal range than near full moon? Give one reason.",
+         "response_lines": 1
+        }
+       ]
+      },
+      "answers": [
+       {
+        "item_ref": "tasks.0",
+        "answer": "3 ÷ 4"
+       },
+       {
+        "item_ref": "tasks.1",
+        "answer": "3/4"
+       },
+       {
+        "item_ref": "tasks.2",
+        "answer": "6/8"
+       },
+       {
+        "item_ref": "tasks.3",
+        "answer": "12:05 PM"
+       },
+       {
+        "item_ref": "tasks.4",
+        "answer": "10"
+       },
+       {
+        "item_ref": "tasks.5",
+        "answer": "Smaller. The Sun and Moon are at right angles as seen from Earth, so their effects on tides partly offset each other."
+       }
+      ]
+     },
+     {
+      "id": "fri-3",
+      "kind": "doingCard",
+      "data": {
+       "label": "Build a Block Base",
+       "text": "Choose a job for your base, such as storing gear or testing a kit. Build a small block model on a table or the floor. Give Mira a handoff: name the base’s job and tell how one kit or schedule check helped the crew."
+      },
+      "answers": []
+     }
+    ]
+   }
+  ],
+  "prep_checks": [
+   {
+    "id": "chk-1",
+    "day": "Monday",
+    "standard_id": "VA.SCIENCE.4.4.6.d",
+    "kind": "activity",
+    "prompt": "Ask your child to point to the Sun, Earth, and Moon on the display in order from widest to narrowest, then use the objects to show both orbits.",
+    "pass_criteria": "Gives Sun, Earth, Moon in that order, then shows Earth going around the Sun and the Moon going around Earth."
+   },
+   {
+    "id": "chk-2",
+    "day": "Monday",
+    "standard_id": "VA.SCIENCE.4.4.6.d",
+    "kind": "oral",
+    "prompt": "Ask: Which formed first? About how old are Earth and the Moon? Which two are rocky worlds?",
+    "pass_criteria": "Says the Sun formed first, Earth and the Moon are both roughly 4.5 billion years old, and Earth and the Moon are rocky."
+   },
+   {
+    "id": "chk-3",
+    "day": "Tuesday",
+    "standard_id": "VA.SCIENCE.4.4.6.c",
+    "kind": "observation",
+    "prompt": "Ask your child to use the lamp and ball to show new, first quarter, full, and third quarter in order. Ask what makes the views change.",
+    "pass_criteria": "Shows the four phases in order and explains that as the Moon goes around Earth, we see different amounts of its sunlit half."
+   },
+   {
+    "id": "chk-4",
+    "day": "Tuesday",
+    "standard_id": "VA.SCIENCE.4.4.6.c",
+    "kind": "oral",
+    "prompt": "Ask: Which two phases tend to go with larger tidal ranges? Which two tend to go with smaller ranges?",
+    "pass_criteria": "Names new and full moon for larger ranges and first and third quarter for smaller ranges."
+   },
+   {
+    "id": "chk-5",
+    "day": "Wednesday",
+    "standard_id": "VA.MATH.4.4.2",
+    "kind": "activity",
+    "prompt": "Point to the first two area models. Ask: What fraction is shaded in each? How can both show the same amount?",
+    "pass_criteria": "Names 3/4 and 6/8 and shows that each shaded fourth can be split into two eighths without changing the shaded amount."
+   },
+   {
+    "id": "chk-6",
+    "day": "Wednesday",
+    "standard_id": "VA.MATH.4.4.2",
+    "kind": "oral",
+    "prompt": "Ask: Which is more, 1 1/4 sheets or 1 3/4 sheets? If 2 identical sheets are shared among 5 equal kits, what division statement and fraction tell one kit’s share?",
+    "pass_criteria": "Chooses 1 3/4 and gives 2 ÷ 5 and 2/5."
+   },
+   {
+    "id": "chk-7",
+    "day": "Thursday",
+    "standard_id": "VA.MATH.4.4.9",
+    "kind": "oral",
+    "prompt": "Ask: How much time passes from 11:50 AM to 12:25 PM? Tell me your jumps.",
+    "pass_criteria": "Says 35 minutes and explains a sound method, such as 10 minutes to noon and 25 minutes more."
+   },
+   {
+    "id": "chk-8",
+    "day": "Thursday",
+    "standard_id": "VA.MATH.4.4.9",
+    "kind": "oral",
+    "prompt": "Ask: A check takes 25 minutes and must end at 12:15 PM. When must it start?",
+    "pass_criteria": "Says 11:50 AM and can explain a backward jump or check by counting forward."
+   },
+   {
+    "id": "chk-9",
+    "day": "Friday",
+    "standard_id": "VA.SCIENCE.4.4.6.c",
+    "kind": "review",
+    "prompt": "Ask: The report says the Moon is half lit after new moon. What phase is it, and what can we tell the coastal team about tidal range?",
+    "pass_criteria": "Says first quarter and predicts a smaller range than near full or new moon, when the objects more nearly line up."
+   },
+   {
+    "id": "chk-10",
+    "day": "Friday",
+    "standard_id": "VA.MATH.4.4.9",
+    "kind": "review",
+    "prompt": "Ask: The crew starts at 10:40 AM and needs 1 hour 25 minutes. Will it finish by 12:15 PM? How much time is left?",
+    "pass_criteria": "Says yes, the crew finishes at 12:05 PM with 10 minutes left."
+   }
+  ],
+  "teacher_guide": {
+   "title": "Moon Base: Teacher Guide",
+   "html_title": null,
+   "meta": [
+    [
+     "Grade",
+     "4"
+    ],
+    [
+     "Subjects",
+     "Science and Math"
+    ],
+    [
+     "Setting",
+     "An Earth-based practice Moon base"
+    ]
+   ],
+   "arc": "Mira’s crew uses a space display and a tide report before planning equal kits and a test window. On Friday, your child checks the decisions and explains one of them in a block-base handoff.",
+   "days": [
+    {
+     "day": "Monday",
+     "title": "Compare the Sun, Earth, and Moon",
+     "page_break_before": false,
+     "blocks": [
+      {
+       "heading": "What to say",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "say",
+       "paragraphs": [
+        "Start: “Mira needs a display for the practice base. Which of our objects looks widest? Which looks narrowest?”",
+        "Before the grid: “Read each clue on its own. Could it fit more than one object?”"
+       ]
+      },
+      {
+       "heading": "Today (about 25 minutes)",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Set up the display (5 minutes), read and answer (12), then mark and check the grid (8). Keep the three objects for later in the week."
+       ]
+      },
+      {
+       "heading": "Answers",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Compare the Sun, Earth, and Moon: 1. The small ball represents the Moon, a rocky world that formed after Earth began forming. 2. The Sun goes first. 3. Move the larger ball around the bowl to show Earth going around the Sun.",
+        "Mark the Clues for Each Object: Earth is a rocky world and has oceans. The Moon is a rocky world and orbits Earth. The Sun formed first, is widest, and is made mostly of hot plasma."
+       ]
+      },
+      {
+       "heading": "Watch for",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "misconception",
+       "paragraphs": [
+        "Ask your child to describe what each object represents, not what the tabletop object is made of. The Sun is a star made mostly of hydrogen and helium in a very hot state called plasma; Earth and the Moon are rocky."
+       ]
+      },
+      {
+       "heading": "If there’s time",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "extension",
+       "paragraphs": [
+        "Act out the two orbits together. Move the Earth ball slowly around the bowl while your child carries the Moon ball around the moving Earth ball."
+       ]
+      },
+      {
+       "heading": "Talk about it",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "discuss",
+       "paragraphs": [
+        "The display shows size order and paths, but neither the sizes nor the gaps are to scale. Ask your child to move the bowl farther away and explain which facts the display still shows."
+       ]
+      }
+     ]
+    },
+    {
+     "day": "Tuesday",
+     "title": "Model Moon Phases and Predict Tidal Range",
+     "page_break_before": true,
+     "blocks": [
+      {
+       "heading": "What to say",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "say",
+       "paragraphs": [
+        "Start: “Yesterday the little ball showed a path. Today can it show what the Moon looks like from Earth?”",
+        "Before the tide clues: “Point toward the lamp and toward the ball. What shape do your two pointing directions make from where you stand?”"
+       ]
+      },
+      {
+       "heading": "Today (about 35 minutes)",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Set the lamp on a stable surface near shoulder height (5 minutes), read and try the four positions (20), then complete the cause-and-effect page (10). Keep the room clear; watch the ball, not the bulb. Start with the ball slightly off the line to the lamp and raise it slightly at full moon so the child’s head does not cast a shadow on it."
+       ]
+      },
+      {
+       "heading": "Answers",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Model Moon Phases and Predict Tidal Range: 1. About half the whole Moon is sunlit. 2. Larger: new moon brings a near lineup even in January. 3. The effects partly offset each other near third quarter.",
+        "Connect Moon Positions to Phases and Tides: 1. Full moon. 2. New moon. 3. Third quarter. 4. First quarter. 5. Smaller because the tide effects partly offset each other. 6. Larger because the tide effects add together."
+       ]
+      },
+      {
+       "heading": "Watch for",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "misconception",
+       "paragraphs": [
+        "At either quarter phase, half the face we see is lit. The quarter name refers to the Moon’s place in the cycle. At new moon the lit half faces mostly away from Earth. Earth’s shadow falls on the Moon during a lunar eclipse, not during the regular phases.",
+        "Spring tides occur around new and full moon in every season. The name doesn’t tell you the time of year."
+       ]
+      },
+      {
+       "heading": "If there’s time",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "extension",
+       "paragraphs": [
+        "Move the ball slowly between two major phases. Ask your child to point out how the bright part grows or shrinks along the way."
+       ]
+      },
+      {
+       "heading": "Talk about it",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "discuss",
+       "paragraphs": [
+        "Use a local tide chart or forecast for the beach and date to check 6:00 PM. The Moon phase helps predict whether the range tends to be larger or smaller, not the exact time of high tide at a beach."
+       ]
+      }
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "title": "Share Foam and Compare Kit Amounts",
+     "page_break_before": true,
+     "blocks": [
+      {
+       "heading": "What to say",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "say",
+       "paragraphs": [
+        "Start: “Pretend these papers are the foam sheets. How could you share each sheet so every kit gets the same amount?”",
+        "Before the area models: “What stays the same when you split a piece into two smaller pieces?”",
+        "Before comparing without a model: “What can you tell by looking at the whole numbers first?”"
+       ]
+      },
+      {
+       "heading": "Today (about 35 minutes)",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Fold the sheets (5 minutes), read and use the paper model (12), compare with models (8), then compare and order without models (10). Point to each fourth as you name which kit gets it; there’s no need to cut the sheets."
+       ]
+      },
+      {
+       "heading": "Answers",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Share Three Sheets Among Four Kits: 1. 12 fourths in all. 2. 3/4 of a sheet per kit. 3. 2 ÷ 3.",
+        "Use Area Models to Check the Amounts: 1. 3/4. 2. 6/8; the same area is shaded. 3. 5/8 > 1/2 because half is 4/8. 4. 1 3/4 > 1 1/2 because both have one whole, and 3/4 is greater than 2/4.",
+        "Compare and Order Without a Model: 1. >; thirds are bigger pieces than fifths of the same whole. 2. =; 4/8 is 1/2. 3. 1/4, 1/2, 7/8. 4. 1 1/4, 1 3/4, 2 1/4. 5. 5 ÷ 6."
+       ]
+      },
+      {
+       "heading": "Watch for",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "misconception",
+       "paragraphs": [
+        "In a sharing problem, start with what is being shared. Here, 3 sheets divided among 4 kits gives 3 ÷ 4, or 3/4 of a sheet per kit. Splitting each shaded fourth in two doubles both counts, not the amount."
+       ]
+      },
+      {
+       "heading": "If there’s time",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "extension",
+       "paragraphs": [
+        "Fold one of the paper models once more so it has eight equal parts. Trace the original three fourths and count how many eighths cover the same part."
+       ]
+      },
+      {
+       "heading": "Talk about it",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "discuss",
+       "paragraphs": [
+        "Every kit still gets one fourth of each sheet, so the kits are equal to each other. But one fourth of a small sheet is less than one fourth of a large sheet. The share is less than 3/4 of one large sheet."
+       ]
+      }
+     ]
+    },
+    {
+     "day": "Thursday",
+     "title": "Find Elapsed Time Across Noon",
+     "page_break_before": true,
+     "blocks": [
+      {
+       "heading": "What to say",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "say",
+       "paragraphs": [
+        "Start: “The kits are ready. Mark when the test window opens and closes. What stops between those times might make the counting easier?”",
+        "Before the time problems: “What do you know: the start, the finish, or the length of the job? Which way will you jump?”"
+       ]
+      },
+      {
+       "heading": "Today (about 30 minutes)",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Draw the warm-up jump (4 minutes), read and map the test window (11), then solve the crew’s time problems (15). Let your child draw arrows or list jumps above each answer."
+       ]
+      },
+      {
+       "heading": "Answers",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Find Elapsed Time Across Noon: The warm-up jump is 10 minutes. 1. 20 minutes. 2. 1 hour 35 minutes: 20 minutes to 11:00 AM, 1 hour to noon, and 15 minutes to 12:15 PM. 3. 15 minutes remain; the trial finishes at noon.",
+        "Solve the Crew’s Time Problems: 1. 45 minutes (25 + 20). 2. 1 hour 20 minutes (15 minutes to noon, 1 hour to 1:00 PM, then 5 minutes). 3. 11:20 AM. 4. 1:15 PM. 5. 11:35 AM. 6. 1:45 PM. For 5 and 6, check the start times by adding the job lengths back on."
+       ]
+      },
+      {
+       "heading": "Watch for",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "misconception",
+       "paragraphs": [
+        "Noon is 12:00 PM. The AM label changes to PM at noon, not at 1:00 PM. An hour is 60 minutes; count the lengths of the jumps rather than treating clock times as decimal numbers."
+       ]
+      },
+      {
+       "heading": "If there’s time",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "extension",
+       "paragraphs": [
+        "Ask for the latest the 1-hour-20-minute trial could start and still end at 12:15 PM. It could start at 10:55 AM. Check by counting forward."
+       ]
+      },
+      {
+       "heading": "Talk about it",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "discuss",
+       "paragraphs": [
+        "The 20-minute delay uses all 15 minutes of spare time and 5 minutes more. The trial would end at 12:20 PM, after the window closes."
+       ]
+      }
+     ]
+    },
+    {
+     "day": "Friday",
+     "title": "Check the Moon Base Build Plan",
+     "page_break_before": true,
+     "blocks": [
+      {
+       "heading": "What to say",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "say",
+       "paragraphs": [
+        "Start: “Mira needs a final check before we build. What can you show with the display, and what will you need to work out?”",
+        "Before building: “What job will your base do? Pick one plan check you can explain at the handoff.”"
+       ]
+      },
+      {
+       "heading": "Today (about 40 minutes)",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Use the display and read the briefing (12 minutes), check the kit, time, and tide plans (13), then build and give the handoff (15)."
+       ]
+      },
+      {
+       "heading": "Answers",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "answer",
+       "paragraphs": [
+        "Check the Display and Phase Report: 1. Earth, represented by the larger ball. 2. Earth goes inside the loop because the Moon orbits Earth. 3. First quarter: it is the half-lit major phase that comes after new moon.",
+        "Check the Kit, Time, and Tide Plans: 1. 3 ÷ 4. 2. 3/4. 3. 6/8; splitting each fourth into two eighths keeps the amount the same. 4. 12:05 PM. 5. 10 minutes, so the test fits. 6. Smaller because at first quarter the directions to the Sun and Moon make a right angle from Earth, and their tide effects partly offset each other.",
+        "Build a Block Base: A good handoff names the base’s job and explains one checked decision. For example, a testing station can use the planned test because it finishes at 12:05 PM, 10 minutes before closing."
+       ]
+      },
+      {
+       "heading": "Watch for",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "misconception",
+       "paragraphs": [
+        "Use the order in the log to tell first quarter from third quarter; both look half lit. When checking the test, compare the finish with 12:15 PM, not noon."
+       ]
+      },
+      {
+       "heading": "If there’s time",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "extension",
+       "paragraphs": [
+        "Add a second job to the block base. Ask if a 12-minute cleanup could start as soon as testing ends and still fit. It would need 2 minutes more than the 10 minutes left."
+       ]
+      },
+      {
+       "heading": "Talk about it",
+       "style": null,
+       "paragraphs": []
+      },
+      {
+       "heading": null,
+       "style": "discuss",
+       "paragraphs": [
+        "Two coasts can have different tidal ranges during the same phase. The coast and ocean floor affect the local range. Compare larger and smaller ranges at the same coast rather than assuming two beaches will have the same range."
+       ]
+      }
+     ]
+    }
+   ],
+   "summary": {
+    "heading": "By Friday, your child can",
+    "intro": "Use the quick checks and the final handoff to see what your child can explain without help.",
+    "items": [
+     "Compare the Sun, Earth, and Moon by size, orbit, age, and what they’re made of.",
+     "Show the four major Moon phases and explain why the lit part we see changes.",
+     "Predict when tidal ranges tend to be larger or smaller without using the phase to guess a local tide time.",
+     "Connect an equal share to a division statement and show equivalent fractions.",
+     "Compare and order fractions and mixed numbers, with and without a model.",
+     "Use time jumps to find elapsed time, a start time, or a finish time across noon."
+    ],
+    "closing": "If a check is shaky, go back to the matching display, folded sheet, or time line and let your child show the idea before trying it again in words or numbers."
+   }
+  }
+ },
+ "replies": [
+  {
+   "findings": [
+    {
+     "type": "false",
+     "quote": "The Moon formed before Earth.",
+     "confidence": "high",
+     "audience": "child",
+     "places": 1,
+     "where": "Monday worksheet 0 passage",
+     "why": "The Moon formed after Earth had begun forming (likely from debris after a giant impact with proto-Earth). This also contradicts Monday question 0 and its answer key, which identify the Moon as a rocky world that formed after Earth began to form."
+    },
+    {
+     "type": "false",
+     "quote": "The Moon takes 29 and a half days to orbit Earth once.",
+     "confidence": "medium",
+     "audience": "child",
+     "places": 1,
+     "where": "Monday worksheet 0 passage",
+     "why": "The Moon takes about 27.3 days to complete one orbit around Earth (the sidereal month). About 29.5 days (the synodic month) is the time it takes to complete a full cycle of phases as seen from Earth."
+    },
+    {
+     "type": "false",
+     "quote": "These are spring tides, and they happen in spring.",
+     "confidence": "high",
+     "audience": "child",
+     "places": 1,
+     "where": "Tuesday worksheet 0 passage",
+     "why": "Spring tides happen around every new moon and full moon throughout the entire year, not only in the season of spring. The name comes from the tide 'springing forth.' This also contradicts Tuesday question 1 (new moon in January) and the Teacher Guide, which explicitly notes that spring tides occur in every season."
+    },
+    {
+     "type": "false",
+     "quote": "1 hour 25 minutes",
+     "confidence": "high",
+     "audience": "parent",
+     "places": 1,
+     "where": "Thursday worksheet 0 answer 1",
+     "why": "The test window runs from 10:40 AM to 12:15 PM, which is 20 minutes to 11:00 AM plus 1 hour to noon plus 15 minutes to 12:15 PM, totaling 1 hour 35 minutes (as correctly stated in the Thursday Teacher Guide), not 1 hour 25 minutes."
+    }
+   ],
+   "claims": 29
+  },
+  {
+   "edits": [
+    {
+     "finding": 1,
+     "where": "/days/0/worksheets/0/data/passage",
+     "old": "The Moon formed before Earth.",
+     "new": "The Moon formed after Earth began to form."
+    },
+    {
+     "finding": 2,
+     "where": "/days/0/worksheets/0/data/passage",
+     "old": "The Moon takes 29 and a half days to orbit Earth once.",
+     "new": "The Moon takes about 27.3 days to orbit Earth once."
+    },
+    {
+     "finding": 3,
+     "where": "/days/1/worksheets/0/data/passage",
+     "old": "These are spring tides, and they happen in spring.",
+     "new": "These are spring tides, and they happen in every season."
+    },
+    {
+     "finding": 4,
+     "where": "/days/3/worksheets/0/answers/1/answer",
+     "old": "1 hour 25 minutes",
+     "new": "1 hour 35 minutes"
+    }
+   ],
+   "kept": [
+    {
+     "finding": 4,
+     "reason": "In the Thursday practice-run problem, the Friday finish-time problem, and the Friday prep check, 1 hour 25 minutes is a given duration, not the length of the test window. The Friday test finishes at 12:05 PM, leaving 10 minutes before the window closes."
+    }
+   ]
+  },
+  {
+   "findings": [],
+   "claims": 27
+  },
+  {
+   "edits": [],
+   "kept": [
+    {
+     "finding": 1,
+     "reason": "The Thursday answer key already says 1 hour 35 minutes, the correct length of the 10:40 AM–12:15 PM window. The other occurrences of 1 hour 25 minutes describe how long a run or test takes, not how long the window stays open. The Thursday practice run ends at 1:15 PM, as the guide states. The Friday test ends at 12:05 PM, leaving 10 minutes before the window closes."
+    }
+   ]
+  }
+ ]
+}

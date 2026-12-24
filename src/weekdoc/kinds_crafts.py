@@ -28,7 +28,7 @@ from typing import Annotated, Literal, Union
 
 from pydantic import Field, StringConstraints, field_validator, model_validator
 
-from .kinds import ItemRef, KindData, register
+from .kinds import ItemRef, KindData, PageHead, register
 from .kinds_comprehension import Text
 
 PIXEL_MIN, PIXEL_MAX = 4, 32
@@ -43,7 +43,7 @@ Denominator = Annotated[int, Field(ge=1, le=24)]
 # ── cutCards ────────────────────────────────────────────────────────────────
 
 
-class CutCardsData(KindData):
+class CutCardsData(PageHead):
     cards: Annotated[
         list[Annotated[Text, StringConstraints(max_length=40)]], Field(min_length=1, max_length=40)
     ]
@@ -196,7 +196,7 @@ class ColorEntry(KindData):
         return v.lower()
 
 
-class ColorTaskData(KindData):
+class ColorTaskData(PageHead):
     figure: Figure
     entries: Annotated[list[ColorEntry], Field(min_length=1, max_length=8)]
 

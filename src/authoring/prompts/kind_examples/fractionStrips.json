@@ -1,0 +1,72 @@
+{
+ "id": "wed-2",
+ "kind": "fractionStrips",
+ "data": {
+  "title": "Cut and Compare Fraction Strips",
+  "instructions": "Cut the first three strips on their lines and lay the pieces side by side. Then write the shaded fraction under each of the last two strips.",
+  "strips": [
+   {
+    "denominator": 1,
+    "label": "one whole",
+    "fill_all": true,
+    "color": "#d9d9d9"
+   },
+   {
+    "denominator": 2,
+    "label": "halves",
+    "fill_all": true,
+    "color": "#ffd166"
+   },
+   {
+    "denominator": 4,
+    "label": "fourths",
+    "fill_all": true,
+    "color": "#5fa8d3"
+   },
+   {
+    "denominator": 4,
+    "label": "What part is shaded?",
+    "shade": [
+     0,
+     1,
+     2
+    ],
+    "color": "#5fa8d3",
+    "piece_label": "",
+    "answer": "3/4"
+   },
+   {
+    "denominator": 2,
+    "label": "What part is shaded?",
+    "shade": [
+     0
+    ],
+    "color": "#ffd166",
+    "piece_label": "",
+    "answer": "1/2"
+   }
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "strips.0",
+   "answer": "1 whole"
+  },
+  {
+   "item_ref": "strips.1",
+   "answer": "each piece is 1/2"
+  },
+  {
+   "item_ref": "strips.2",
+   "answer": "each piece is 1/4"
+  },
+  {
+   "item_ref": "strips.3",
+   "answer": "3/4"
+  },
+  {
+   "item_ref": "strips.4",
+   "answer": "1/2"
+  }
+ ]
+}

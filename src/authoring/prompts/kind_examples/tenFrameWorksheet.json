@@ -1,0 +1,47 @@
+{
+ "id": "thu-2",
+ "kind": "tenFrameWorksheet",
+ "data": {
+  "title": "Make Ten to Add",
+  "instructions": "Move counters from the second frame to fill the first frame to ten. Write the two make-ten steps on the lines.",
+  "mode": "make_ten",
+  "problems": [
+   {
+    "addend_a": 8,
+    "addend_b": 5,
+    "label": "apples in the basket",
+    "fill_a": "#c0392b",
+    "fill_b": "#27ae60"
+   },
+   {
+    "addend_a": 9,
+    "addend_b": 6,
+    "label": "shells in the pail",
+    "fill_a": "#c0392b",
+    "fill_b": "#27ae60"
+   },
+   {
+    "addend_a": 7,
+    "addend_b": 4,
+    "label": "buttons in the jar",
+    "fill_a": "#c0392b",
+    "fill_b": "#27ae60"
+   }
+  ],
+  "equation_lines": 2
+ },
+ "answers": [
+  {
+   "item_ref": "problems.0",
+   "answer": "13"
+  },
+  {
+   "item_ref": "problems.1",
+   "answer": "15"
+  },
+  {
+   "item_ref": "problems.2",
+   "answer": "11"
+  }
+ ]
+}

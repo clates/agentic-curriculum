@@ -1,7 +1,7 @@
 /**
  * The loop console (/loop): see where each child's week is and push it one step.
  *
- * Real API and the static LLM stub; nothing is mocked. There is no worker in this suite, so a
+ * Real API and the static LLM stub; only the held week is a canned reply. There is no worker in this suite, so a
  * queued job stays queued: what is asserted is that the right step happened and the right job was
  * queued, through the same loop code the real loop uses.
  */
@@ -24,6 +24,9 @@ async function open(page: Page, id: string) {
 }
 
 test.describe('Loop console', () => {
+  // The console refreshes itself every few seconds, so a test can end with a canned reply under way.
+  test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
+
   test('a week waiting on its check-in can be skipped past, and the outlines are queued', async ({
     page,
     request,
@@ -62,6 +65,57 @@ test.describe('Loop console', () => {
     expect([plan.status, plan.picked_option]).toEqual(['authoring', 'b']);
     expect(loopEvents(kid.id).some((e) => e.type === 'pick_made')).toBe(true);
     await shot(page, 'loop-console-authoring');
+  });
+
+  test('a held week is released or dismissed by name, after a confirm', async ({
+    page,
+    request,
+  }) => {
+    const kid = await pickChild(request, 'loopheld', { status: 'authoring' });
+    const planId = (await planOf(request, kid.id)).plan_id;
+    const older = { plan_id: 'wp_older', week_start: '2025-12-29', can_dismiss: true };
+    const newest = { plan_id: planId, week_start: '2026-01-05', can_dismiss: false };
+    await page.route('**/api/loop-admin/overview', async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      for (const family of json.families)
+        for (const child of family.children)
+          if (child.student_id === kid.id) {
+            child.held_weeks = [newest, older];
+            child.weeks[0].held = true;
+            child.weeks[0].facts_unchecked = true;
+            child.plan.facts_unchecked = true;
+          }
+      await route.fulfill({ response, json });
+    });
+    const sent: { url: string; body: unknown }[] = [];
+    await page.route('**/api/loop-admin/students/*/actions/*', async (route) => {
+      sent.push({ url: route.request().url(), body: route.request().postDataJSON() });
+      await route.fulfill({ json: {} });
+    });
+    await open(page, kid.id);
+    const kidCard = card(page, kid.id);
+    await expect(kidCard.getByTestId('loop-held')).toHaveCount(2);
+    await expect(kidCard.getByText('held', { exact: true })).toBeVisible();
+    await expect(kidCard.getByTestId('facts-unchecked')).toBeVisible();
+    await expect(kidCard.getByText('facts not checked')).toHaveCount(2); // card and week list
+    await expectNoViolations(page);
+
+    const first = kidCard.getByRole('group', { name: 'Held week of 2026-01-05' });
+    await expect(first.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
+    await first.getByRole('button', { name: 'Release to family' }).click();
+    await first.getByRole('button', { name: 'Cancel' }).click();
+    expect(sent).toEqual([]);
+    await first.getByRole('button', { name: 'Release to family' }).click();
+    await first.getByRole('button', { name: 'Yes, release' }).click();
+    const second = kidCard.getByRole('group', { name: 'Held week of 2025-12-29' });
+    await second.getByRole('button', { name: 'Dismiss' }).click();
+    await second.getByRole('button', { name: 'Yes, dismiss' }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent.map((s) => [s.url.split('/').pop(), s.body])).toEqual([
+      ['release', { plan_id: planId }],
+      ['dismiss', { plan_id: 'wp_older' }],
+    ]);
   });
 
   test('fresh ideas can be asked for past the parent cap', async ({ page, request }) => {

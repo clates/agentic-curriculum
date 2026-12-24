@@ -292,7 +292,12 @@ test.describe('From request to account', () => {
       await send.click();
       await expect(page.getByText(`Invite sent to ${email}.`)).toBeVisible();
       // The list has refreshed: the row now offers a new invite (axe runs on the settled card).
-      await expect(row.getByRole('button', { name: 'Send a new invite' })).toBeEnabled();
+      const again = row.getByRole('button', { name: 'Send a new invite' });
+      await expect(again).toBeEnabled();
+      // Enabled, it still fades in from its disabled colours: check the contrast once it is done.
+      await again.evaluate((button) =>
+        Promise.allSettled(button.getAnimations().map((animation) => animation.finished))
+      );
       await expectNoViolations(page);
       await expectNoHorizontalScroll(page, 'admin with requests');
 

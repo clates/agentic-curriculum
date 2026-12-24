@@ -3,27 +3,29 @@
 A front-page sample: the week the app writes for a fourth grader who loves space and reads on
 her own. It covers the Moon's phases and the tides, and the sizes and makeup of the Sun, Earth
 and Moon (science). It also covers comparing fractions, fractions as division, and elapsed time
-(math). The narrator is Commander Nova. It has no reading or writing skill, because the
+(math). The narrator is Rook, an astronaut at Crater Base. It has no reading or writing skill, because the
 standards data has no Virginia grade 4 English standards yet.
 
 | File | What it is |
 |---|---|
-| `week.json` | The week as data, as the author model wrote it, with the edit in `EDITS.md` |
-| `pages.html` | The child's pages (15 sheets) |
+| `week.json` | The week as data, as the author model wrote it, with the edits in `EDITS.md` |
+| `pages.html` | The child's pages (12 sheets) |
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
 | `EDITS.md` | Every change made after the model wrote the week |
 
 ## How it was made
 
-Written on 21 December 2026 by the app's own author step (`python -m authoring`, prompt version
-`2026-12-21.2`, hash `a8dedb86b06108ea`), with no model override. The run record names the model
-as `z-ai/glm-5.3`, the app's live author model. Then it was reviewed against the checklist in
-the front-page hand-off. Every change after generation is listed in [EDITS.md](EDITS.md); the
-unedited week is the first version of `week.json` in this folder's git history. The three pages
-are printed from `week.json` by the live renderer with
-`venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py` fails if
-they drift from a fresh render.
+Written on 24 December 2026 by the app's own author step (`python -m authoring`, prompt version
+`2026-12-24.3`, hash `9d437d00a87bda5b`), with no model override, the page check on and the
+second-model review off. The run record names the model as `openai/gpt-6.2-sol`, the app's author
+model, for the plan and the week. Two other models then checked every statement and sum of the
+unedited week without being told who wrote it, and the whole week was read against the checklist
+in the front-page hand-off. Every change after generation is listed in
+[EDITS.md](EDITS.md); the unedited week is the version of `week.json` committed just before the
+edits. The three pages are printed from `week.json` by the live renderer with
+`venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py` fails if they
+drift from a fresh render.
 
 ```bash
 cd src
@@ -39,28 +41,26 @@ The child is made up. `child.json` held only the allowlisted fields:
 
 | | |
 |---|---|
-| Runs | Two runs. This is the first. Both were sound; this one needed only one edit (who watches the Moon), and the second ran out of output tokens on its first try and cost $0.98 |
-| This run | $0.16 on OpenRouter, 10 minutes, no repairs |
-| Gate | `completeness_problems`: none, against `standards_data/va_standards.json` |
-| Printed | 15 child's pages, each one Letter sheet in Chromium's print preview; the teacher guide and prep sheet run over several pages |
+| Runs | One run with prompt `2026-12-24.3`. The version before it, from the same model and prompt `2026-12-24.2`, left too much of its sheets empty |
+| Prompt | Written with `2026-12-24.3`, not the app's current `2026-12-24.5`. Three rules have been reworded since: when to say "go with a grown-up" (rule 23), how full a reading page may be and the longest reading in grades 6 to 8, now 270 words (rule 21), and one large drawing box to a page (rule 24) |
+| This run | $0.21 on OpenRouter, 3 minutes 19 seconds, no repairs |
+| Gate | `completeness_problems`: none |
+| Page check | Ran. 12 sheets, each on one Letter page (84% full on average, none under 40%). No warnings |
+| Fact audits | Claude Opus 5.6: 35 claims, no findings. Gemini 4 Hydrogen: 30 claims, no findings |
+| Printed | 12 child's sheets, each one Letter sheet in Chromium's print to PDF; the teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
 
 ## Fact check
 
-Checked on 21 December 2026.
+Checked on 24 December 2026.
 
 | Claim | Status | Source |
 |---|---|---|
-| The Sun is a star, a huge ball of very hot gas that makes its own light and heat; about a million Earths could fit inside it | Correct | NASA Science, "Sun Facts" (about 1.3 million Earths by volume) |
-| The Sun, Earth and Moon all formed about 4.5 billion years ago | Correct | NASA Science: Sun about 4.6 billion years, Moon about 4.5 billion |
-| The Moon is about one-fourth as wide as Earth, made of rock and dust, with craters, no air and no liquid water | Correct | NASA Science, "Moon Facts" (radius 1,740 km against 6,371 km; a thin exosphere) |
-| There is ice in craters near the Moon's poles that never see sunlight | Correct | NASA "Moon Facts": "high concentrations of ice water in the permanently shadowed regions of the lunar poles" |
-| The Moon orbits Earth about once a month; Earth orbits the Sun once a year | Correct | NASA Science |
-| The Moon reflects sunlight; half is always lit; four major phases about a week apart; first quarter lit on the right, third on the left (seen from Virginia) | Correct | NASA Science, "Moon Phases" |
-| The Moon's phases are watched from a window at the base on the Moon | **Was wrong, fixed** (edit 1) | Phases are seen from Earth; the watcher is now at Mission Control on Earth |
-| A day on the Moon lasts about one Earth month: about two weeks of light, two of dark | Correct | NASA Science (a lunar day is about 29.5 Earth days) |
-| In sunlight the ground gets hot enough to boil water; in the dark it is colder than anywhere on Earth | Correct | NASA: about 250 °F in daylight and about -208 °F at night, colder in shadowed polar craters |
-| The Moon's gravity raises two tidal bulges; most shores get two highs and two lows a day | Correct | NOAA Ocean Service, "What causes tides?" and "the lunar day" |
-| Spring tides (extra high) at new and full moon; smaller tides at the quarters | Correct | NOAA Ocean Service, "What is a spring tide?" and neap tides |
-| The Moon has about one-sixth of Earth's gravity (guide) | Correct | NASA |
-| Time, fraction and division answers | Correct | Checked by hand: 7:40 to 9:00 is 1 h 20 min; 9:55 a.m.; 35 min; 3:05 p.m.; 9:30 a.m.; 45 min; 9:20 p.m.; 12:15 p.m.; all twelve comparisons; 1/2, 2/3, 3/4 shaded; 1/2 = 2/4; 3 ÷ 4 = 3/4 |
+| The Sun is by far the largest of the three, and Earth is larger than the Moon | Correct | NASA Sun, Earth and Moon facts |
+| Earth orbits the Sun; the Moon orbits Earth and travels with it | Correct | NASA |
+| Earth and the Moon are rocky; the Sun is mostly hydrogen and helium, mostly as plasma | Correct | NASA Sun facts |
+| The Sun formed first; Earth and the Moon are both about 4.5 billion years old, and the Moon formed early in Earth's history | Correct | NASA Sun, Earth and Moon facts |
+| Phases: sunlight lights about half the Moon, except in a lunar eclipse, and we see different amounts of that half; new, first quarter, full, third quarter | Correct | NASA Moon phases |
+| The Moon's gravity is the main cause of tides and the Sun's affects them too; the range tends to be larger at new and full moon and smaller at the quarters | Correct | NOAA, "What are spring and neap tides?" |
+| The phase doesn't give the time of high tide; each town checks its own tide chart | Correct | NOAA tide predictions are made for each place |
+| Fractions, comparisons and elapsed-time answers | Correct | Worked by hand, with the shaded plans checked on the printed page: 1/2, 2/4, 3/8, 6/16, 3/4, 4/8; 5/8 open; 2/3, 3/4 and 3/5 of a roll; 25 min, 10:30, 12:10; 35 min, 1 h 20 min, 11:33, 12:05, 1 h 5 min, 12:22; 12:19 |

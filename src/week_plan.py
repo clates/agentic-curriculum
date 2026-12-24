@@ -20,6 +20,8 @@ except ImportError:  # Fallback for direct script execution
     sys.path.insert(0, os.path.dirname(__file__))
     from outline_models import OutlineSet  # type: ignore
 
+HELD_BY_FACT_CHECK = "fact_check"  # attention_reason of a written week an admin must release
+
 STATUSES = (
     "awaiting_feedback",
     "outlining",
@@ -55,6 +57,20 @@ class WeekPlan:
     created_at: str
     updated_at: str
 
+    @property
+    def held(self) -> bool:
+        """Written, but waiting for an admin because the fact audit left a false statement."""
+        return (
+            self.status == "authoring"
+            and self.needs_attention
+            and self.attention_reason == HELD_BY_FACT_CHECK
+        )
+
+    @property
+    def written_packet_id(self) -> str | None:
+        """The saved week's packet, a held one included (``packet_id`` is what the family has)."""
+        return self.packet_id or (packet_id_for(self.plan_id) if self.held else None)
+
 
 def utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -62,6 +78,11 @@ def utc_now() -> str:
 
 def new_plan_id() -> str:
     return "wp_" + secrets.token_hex(8)
+
+
+def packet_id_for(plan_id: str) -> str:
+    """The packet a plan's week is saved as: fixed, so writing it again replaces it."""
+    return f"pk_{plan_id}"
 
 
 def row_to_plan(row: sqlite3.Row) -> WeekPlan:
@@ -138,6 +159,19 @@ def latest_plan_for_student(
         (family_id, student_id),
     ).fetchone()
     return row_to_plan(row) if row else None
+
+
+def held_plans_for_student(
+    conn: sqlite3.Connection, family_id: str, student_id: str
+) -> list[WeekPlan]:
+    """Every week the fact check holds for this child, newest first, however old."""
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        "SELECT * FROM week_plan WHERE family_id=? AND student_id=? AND status='authoring' "
+        "AND needs_attention=1 AND attention_reason=? ORDER BY week_start DESC",
+        (family_id, student_id, HELD_BY_FACT_CHECK),
+    ).fetchall()
+    return [row_to_plan(r) for r in rows]
 
 
 def recent_plans_for_student(

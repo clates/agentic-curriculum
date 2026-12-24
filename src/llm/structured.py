@@ -9,12 +9,12 @@ Nothing is ever swallowed: exhausting the repairs raises StructuredOutputError.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from .client import LLMClient, default_client
+from .client import LLMClient, default_client, schema_message
 from .config import max_repairs as configured_max_repairs
 from .config import structured_mode
 from .errors import StructuredOutputError
@@ -96,6 +96,61 @@ def _response_format(model_cls: type[BaseModel], mode: str) -> dict[str, Any]:
     return {"type": "json_object"}
 
 
+def structured_request(
+    task: str, messages: list[dict[str, Any]], model_cls: type[BaseModel], client: LLMClient
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The messages and response format of a first call for ``model_cls``. In json_object mode
+    the schema goes into the prompt, because that mode does not carry it. The form is the task's
+    own model's; the client rewrites it for a fallback model that needs the other one."""
+    mode = structured_mode(client.config(task).model, client._env)
+    msgs = list(messages)
+    if mode == "json_object":
+        msgs.append(schema_message(model_cls.model_json_schema()))
+    return msgs, _response_format(model_cls, mode)
+
+
+def response_format_for(
+    task: str, model_cls: type[BaseModel], client: LLMClient, model: str | None = None
+) -> dict[str, Any]:
+    """The response format a call for ``model_cls`` uses with ``task``'s model, or ``model``."""
+    model = model or client.config(task).model
+    return _response_format(model_cls, structured_mode(model, client._env))
+
+
+def parse_structured(
+    text: str, model_cls: type[T], check: Callable[[T], str | None] | None = None
+) -> tuple[T | None, str | None]:
+    """Parse and validate model output: the object, or None and what was wrong with it."""
+    return _try_parse(text, model_cls, check)
+
+
+def full_repair_messages(
+    msgs: list[dict[str, Any]], previous: str, error: str, cut_off: bool
+) -> list[dict[str, Any]]:
+    """A repair that shows the model its whole previous output and asks for all of it again.
+
+    It keeps the ORIGINAL brief (so the model knows what it was asked for), shows its own
+    previous output, and says what is wrong."""
+    note = (
+        " Your previous output was cut off by the length limit: write the complete object "
+        "again, more compactly if you must, and make sure it closes."
+        if cut_off
+        else ""
+    )
+    return [
+        *msgs,
+        {"role": "assistant", "content": previous},
+        {
+            "role": "user",
+            "content": (
+                f"That output was rejected. Problem: {error}.{note}\n"
+                "Reply with the complete corrected JSON object only, keeping everything "
+                "that was already correct."
+            ),
+        },
+    ]
+
+
 def generate_structured(
     task: str,
     messages: list[dict[str, Any]],
@@ -105,72 +160,57 @@ def generate_structured(
     max_repairs: int | None = None,
     usage: UsageContext | None = None,
     check: Callable[[T], str | None] | None = None,
+    rungs: tuple[str, str] | None = None,
 ) -> StructuredResult[T]:
+    """``rungs`` labels the first call and the repairs on the run budget ("plan",
+    "plan-repair"); without it each call is labelled with its task."""
     client = client or default_client()
+    first_usage = repair_usage = usage
+    if rungs and usage is not None:
+        first_usage, repair_usage = replace(usage, rung=rungs[0]), replace(usage, rung=rungs[1])
     budget = configured_max_repairs(client._env) if max_repairs is None else max_repairs
-    cfg = client.config(task)
-    mode = structured_mode(cfg.model, client._env)
-    schema_hint = json.dumps(model_cls.model_json_schema())
-    msgs = list(messages)
-    if mode == "json_object":
-        # json_object mode does not carry the schema, so put it in the prompt.
-        msgs.append(
-            {
-                "role": "user",
-                "content": f"Respond with a single JSON object matching this JSON Schema:\n{schema_hint}",
-            }
-        )
+    msgs, response_format = structured_request(task, messages, model_cls, client)
 
-    completions = [
-        client.complete(task, msgs, response_format=_response_format(model_cls, mode), usage=usage)
-    ]
+    completions = [client.complete(task, msgs, response_format=response_format, usage=first_usage)]
     parsed, error = _try_parse(completions[0].text, model_cls, check)
     errors: list[str] = []
     while parsed is None:
         errors.append(error or "unknown")
         if len(errors) > budget:
-            truncated = completions[-1].finish_reason == "length"
-            raise StructuredOutputError(
-                f"{task}: model output is not valid {model_cls.__name__} after "
-                f"{len(completions)} call(s){' (output was truncated)' if truncated else ''}: "
-                f"{errors[-1]}",
-                raw=completions[-1].text,
-                errors=errors,
-                model=completions[-1].model,
-                attempts=len(completions),
-            )
-        # The repair call keeps the ORIGINAL brief (so the model knows what it was asked for),
-        # shows its own previous output, and says what is wrong. It gets the author's token
-        # budget (a full week does not fit the small repair default), the author's output mode,
-        # and is billed to the same usage context as the first call.
-        cut_off = completions[-1].finish_reason == "length"
-        note = (
-            " Your previous output was cut off by the length limit: write the complete object "
-            "again, more compactly if you must, and make sure it closes."
-            if cut_off
-            else ""
+            raise exhausted(task, model_cls, completions, errors)
+        # The repair call gets the author's token budget through ``config_task`` (a full week
+        # does not fit the small repair default; a fallback model gets its own budget), the
+        # author's output mode, and is billed to the same usage context as the first call.
+        repair_messages = full_repair_messages(
+            msgs,
+            completions[-1].text,
+            error or "unknown",
+            completions[-1].finish_reason == "length",
         )
-        repair_messages = [
-            *msgs,
-            {"role": "assistant", "content": completions[-1].text},
-            {
-                "role": "user",
-                "content": (
-                    f"That output was rejected. Problem: {error}.{note}\n"
-                    "Reply with the complete corrected JSON object only, keeping everything "
-                    "that was already correct."
-                ),
-            },
-        ]
         completions.append(
             client.complete(
                 "repair",
                 repair_messages,
                 config_task=task,  # same model and sampling as the author call it repairs
-                response_format=_response_format(model_cls, mode),
-                usage=usage,
-                max_tokens=cfg.max_tokens,
+                response_format=response_format,
+                usage=repair_usage,
             )
         )
         parsed, error = _try_parse(completions[-1].text, model_cls, check)
     return StructuredResult(parsed=parsed, completions=completions, errors=errors)
+
+
+def exhausted(
+    task: str, model_cls: type[BaseModel], completions: list[Completion], errors: list[str]
+) -> StructuredOutputError:
+    """The error raised when the repairs run out: it carries every rejection."""
+    truncated = completions[-1].finish_reason == "length"
+    return StructuredOutputError(
+        f"{task}: model output is not valid {model_cls.__name__} after "
+        f"{len(completions)} call(s){' (output was truncated)' if truncated else ''}: "
+        f"{errors[-1]}",
+        raw=completions[-1].text,
+        errors=errors,
+        model=completions[-1].model,
+        attempts=len(completions),
+    )

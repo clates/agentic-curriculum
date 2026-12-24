@@ -16,8 +16,9 @@ unescaped.
 
 Hosted with a limit
     labeledDiagramWorksheet: the renderer's ``image_path`` is NOT a hosted field. The page
-    prints the framed, numbered diagram box with its placeholder, and the child draws or glues
-    the picture. A vetted bundled asset library (resolve an id to an inline SVG before render)
+    prints an empty drawing box and one numbered line per label with the label's hint as its
+    clue. No number is printed in the box: the child draws the picture and writes each number
+    next to the part its clue names, so the answer key holds whichever way the drawing faces. A vetted bundled asset library (resolve an id to an inline SVG before render)
     is the extension point if the product wants pre-drawn diagrams; none ships today.
 
 Not hosted

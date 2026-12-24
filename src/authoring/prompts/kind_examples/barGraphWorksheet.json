@@ -1,0 +1,53 @@
+{
+ "id": "thu-2",
+ "kind": "barGraphWorksheet",
+ "data": {
+  "title": "Library Books Returned",
+  "instructions": "The graph shows how many books came back to the library each day. Read it and answer the questions.",
+  "categories": [
+   "Monday",
+   "Tuesday",
+   "Wednesday",
+   "Thursday",
+   "Friday"
+  ],
+  "values": [
+   12,
+   8,
+   16,
+   6,
+   10
+  ],
+  "y_max": 16,
+  "y_step": 2,
+  "x_label": "Day",
+  "y_label": "Books returned",
+  "height_in": 3,
+  "show_values": false,
+  "questions": [
+   {
+    "prompt": "Which day had the most books returned?"
+   },
+   {
+    "prompt": "How many more books came back on Monday than on Thursday?"
+   },
+   {
+    "prompt": "How many books came back on Monday and Tuesday together?"
+   }
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "questions.0",
+   "answer": "Wednesday"
+  },
+  {
+   "item_ref": "questions.1",
+   "answer": "6"
+  },
+  {
+   "item_ref": "questions.2",
+   "answer": "20"
+  }
+ ]
+}

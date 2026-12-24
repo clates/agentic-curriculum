@@ -889,6 +889,7 @@ _BLOCK_CSS = """\
   .fx-story p:last-child { margin-bottom: 0; }
 
   /* Hands-on card */
+  .fx-attached { margin-top: 14px; break-inside: avoid; page-break-inside: avoid; }
   .fx-doing {
     border: 2px dashed #b9b9b9; border-radius: 6px;
     padding: 8px 11px 8px 34px; position: relative; background: #fafafa;
@@ -975,6 +976,7 @@ _BLOCK_CSS = """\
   .fx-strips { margin-bottom: 10px; }
   .fx-strip-row { display: flex; align-items: center; gap: 8px; margin-bottom: 0.09in; }
   .fx-strip-label { font-size: 8.5pt; color: #555; flex: 0 0 0.85in; text-align: right; }
+  .fx-strip-blank { flex: 0 0 0.55in; height: 0.3in; border-bottom: 1.5px solid #111; }
   .fx-strip { display: flex; border: 1.5px solid #111; break-inside: avoid; }
   .fx-strip > span {
     flex: 1 1 0; border-right: 1px dashed #444;
@@ -1156,6 +1158,24 @@ def _title_block(title: str, primary: str) -> str:
         f'<div class="ws-title" style="color:{primary};border-bottom-color:{primary};">'
         f"{_h(title)}</div>"
     )
+
+
+def page_head_html(day_label: str, title: str | None, instructions: str | None) -> str:
+    """The standard page head for a page whose renderer prints none of its own: the day bar,
+    the title, the name and date line and the instructions (title and instructions optional)."""
+    primary, _light = get_day_palette(day_label)
+    parts = [_day_header(day_label, primary)] if day_label else []
+    if title:
+        parts.append(_title_block(title, primary))
+    parts.append(_name_date())
+    if instructions:
+        parts.append(f'<div class="ws-instructions">{_h(instructions)}</div>')
+    return "\n".join(parts)
+
+
+def attached_html(fragment: str) -> str:
+    """A small block (a hands-on card, a note) printed on a page that belongs to another kind."""
+    return f'<div class="fx-attached">{fragment}</div>'
 
 
 def _opt_day_header(data: dict, title: str, primary: str) -> str:
@@ -1451,23 +1471,84 @@ def _render_frayer_model(data: dict, primary: str, light: str) -> str:
 """
 
 
+_CUT_WORDS = r"(?:cut|cutting|glue|paste|snip)"
+_CUTS = re.compile(rf"\b{_CUT_WORDS}\b", re.I)
+_NOT_ONLY_CUT = re.compile(
+    rf"\b(?:don['’]t|do not|never|no|without)\s+(?:\w+\s+)?{_CUT_WORDS}\b"
+    rf"|\b{_CUT_WORDS}\s+or\s+write\b|\bwrite\s+or\s+{_CUT_WORDS}\b",
+    re.I,
+)
+
+
+def _asks_to_cut(instructions: Any) -> bool:
+    """Whether a page's own instructions have the child cut its pieces out (and not "cut or
+    write", or "don't cut")."""
+    text = str(instructions or "")
+    return bool(_CUTS.search(text)) and not _NOT_ONLY_CUT.search(text)
+
+
+# Cut-out tiles: big enough for a small child's scissors; phrases print smaller than words.
+_TILE_W_IN, _TILE_H_IN, _TILE_GAP_IN = 1.5, 0.6, 0.12
+
+
+def _cut_sort_sizes(texts: list[str], n_boxes: int, columns: int) -> tuple[float, float, int]:
+    """For a sort the child cuts out: how tall each box is, how wide a tile may be, and the
+    tiles' font size in points. A tile is never wider than its box, and a box has room for its
+    share of the tiles and one more, while boxes, uncut tiles and page head stay on one sheet."""
+    columns, n_boxes = max(columns, 1), max(n_boxes, 1)
+    font = 14 if max((len(t) for t in texts), default=0) <= 16 else 11
+    box_w = 7.5 / columns - 0.4
+    widest = round(max(_TILE_W_IN, min(3.2, box_w)), 2)
+    widths = [min(widest, max(_TILE_W_IN, len(t) * font * 0.0075 + 0.25)) for t in texts]
+
+    row_h = _TILE_H_IN + _TILE_GAP_IN
+    per_row = max(1, int((box_w + _TILE_GAP_IN) / (max(widths, default=1) + _TILE_GAP_IN)))
+    box_rows = math.ceil((math.ceil(len(texts) / n_boxes) + 1) / per_row)
+    bank_rows, used = 1, 0.0
+    for w in widths:
+        if used and used + w > 7.2:
+            bank_rows, used = bank_rows + 1, 0.0
+        used += w + _TILE_GAP_IN
+    room = (8.2 - 0.5 - bank_rows * row_h) / math.ceil(n_boxes / columns) - 0.1
+    return round(max(0.75, min(0.45 + box_rows * row_h, room)), 2), widest, font
+
+
 def _render_word_sort(data: dict, primary: str, light: str) -> str:
     title = data.get("title", "Word Sort")
     categories = data.get("categories", [])
     tiles = data.get("tiles", [])
     col_count = data.get("columns", len(categories) or 1)
 
+    cut = _asks_to_cut(data.get("instructions"))
+    box_cls, box_style = "ws-category", f"border-color:{primary};"
+    tile_cls, tile_style = "ws-tile", ""
+    caption = "Word Bank — write each word in the correct box above:"
+    if cut:
+        texts = [str(x if isinstance(x, str) else x.get("word", "")) for x in tiles]
+        box_h, tile_max, tile_pt = _cut_sort_sizes(texts, len(categories), col_count)
+        box_cls += " ws-category-cut"
+        box_style += f"min-height:{box_h}in;"
+        tile_cls += " ws-tile-cut"
+        tile_style = (
+            f' style="min-width:{_TILE_W_IN}in;min-height:{_TILE_H_IN}in;max-width:{tile_max}in;'
+            f"margin-right:{_TILE_GAP_IN}in;margin-bottom:{_TILE_GAP_IN}in;border:1.5px dashed #555;"
+            "display:inline-flex;align-items:center;justify-content:center;text-align:center;"
+            f'white-space:normal;font-size:{tile_pt}pt;"'
+        )
+        caption = "Cut out each piece and put it in its box above:"
+
     cats_html = ""
     for cat in categories:
         label = cat.get("label", cat) if isinstance(cat, dict) else str(cat)
         cats_html += (
-            f'<div class="ws-category" style="border-color:{primary};">'
+            f'<div class="{box_cls}" style="{box_style}">'
             f'<div class="ws-category-label" style="color:{primary};">{_h(label)}</div>'
             f"</div>"
         )
 
     tiles_html = "".join(
-        f'<span class="ws-tile">{_h(t if isinstance(t, str) else t.get("word", ""))}</span>'
+        f'<span class="{tile_cls}"{tile_style}>'
+        f'{_h(t if isinstance(t, str) else t.get("word", ""))}</span>'
         for t in tiles
     )
 
@@ -1480,7 +1561,7 @@ def _render_word_sort(data: dict, primary: str, light: str) -> str:
 {cats_html}
 </div>
 <div class="ws-tile-bank">
-  <div class="ws-tile-bank-label">Word Bank — write each word in the correct box above:</div>
+  <div class="ws-tile-bank-label">{caption}</div>
   <div class="ws-tiles">{tiles_html}</div>
 </div>
 """
@@ -1523,6 +1604,8 @@ def _render_writing_scaffold(data: dict, primary: str, light: str) -> str:
 
 
 def _render_t_chart(data: dict, primary: str, light: str) -> str:
+    """Two or three headed columns of blank rows. ``row_height_in`` makes the rows taller than the
+    default 0.25 in (the packet sets it when the sheet has room)."""
     title = data.get("title", "T-Chart")
     columns = data.get("columns", ["Column A", "Column B"])
     row_count = data.get("row_count", 8)
@@ -1539,9 +1622,9 @@ def _render_t_chart(data: dict, primary: str, light: str) -> str:
         )
 
     col_headers = "".join(f'<th style="background:{primary};">{_h(c)}</th>' for c in columns)
-    rows = "".join(
-        "<tr>" + "".join("<td></td>" for _ in columns) + "</tr>" for _ in range(row_count)
-    )
+    tall = data.get("row_height_in")
+    cell = f'<td style="height:{float(tall):g}in;"></td>' if tall else "<td></td>"
+    rows = "".join("<tr>" + cell * len(columns) + "</tr>" for _ in range(row_count))
 
     instructions = _h(data.get("instructions", "Fill in the T-Chart."))
 
@@ -1638,6 +1721,21 @@ def _render_bar_graph(data: dict, primary: str, light: str) -> str:
 """
 
 
+def _singular(noun: str) -> str:
+    """'birds' -> 'bird', 'puppies' -> 'puppy', 'boxes' -> 'box'. A guess for the common
+    regular plurals; a pictograph can name its own with ``unit_singular``."""
+    words = noun.split(" ")
+    w = words[-1]
+    low = w.lower()
+    if low.endswith("ies") and len(w) > 3:
+        w = w[:-3] + "y"
+    elif low.endswith(("ches", "shes", "xes", "sses", "zes")):
+        w = w[:-2]
+    elif low.endswith("s") and not low.endswith(("ss", "us", "is")):
+        w = w[:-1]
+    return " ".join(words[:-1] + [w])
+
+
 def _render_pictograph(data: dict, primary: str, light: str) -> str:
     """Render a pictograph (picture graph).
 
@@ -1659,9 +1757,14 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
     questions = data.get("questions", [])
 
     per_disp = int(per_symbol) if float(per_symbol).is_integer() else per_symbol
-    key_text = f"Key:  each {symbol} = {per_disp}"
+    row_symbols = {r.get("symbol") for r in rows if isinstance(r, dict) and r.get("symbol")}
+    shown = "picture" if row_symbols else symbol  # rows that draw their own symbol
+    key_text = f"Key:  each {shown} = {per_disp}"
     if unit_label:
-        key_text += f" {unit_label}"
+        unit = unit_label
+        if per_disp == 1:
+            unit = data.get("unit_singular") or _singular(unit_label)
+        key_text += f" {unit}"
     key_html = (
         f'<div class="pg-key" style="background:{light};color:{primary};">{_h(key_text)}</div>'
     )
@@ -1674,7 +1777,8 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
             cells = "".join('<span class="pg-cell"></span>' for _ in range(max_symbols))
             symbols_html = cells
         else:
-            symbols_html = "".join(_h(symbol) for _ in range(int(count)))
+            mark = (row.get("symbol") if isinstance(row, dict) else None) or symbol
+            symbols_html = "".join(_h(mark) for _ in range(int(count)))
         rows_html += (
             f'<div class="pg-row">'
             f'<div class="pg-label">{_h(label)}</div>'
@@ -1746,7 +1850,8 @@ def _render_cut_line(data: dict, primary: str, light: str) -> str:
 
 
 def _render_task_list(data: dict, primary: str, light: str) -> str:
-    """Numbered tasks. Each task may embed a figure block via ``figure``."""
+    """Numbered tasks. Each task may embed a figure block via ``figure`` and, with
+    ``drawing_height_in``, a blank box to draw in above its answer lines."""
     tasks = data.get("tasks", [])
     start = int(data.get("start_number", 1))
     out = []
@@ -1761,8 +1866,13 @@ def _render_task_list(data: dict, primary: str, light: str) -> str:
             fig_html = _render_block(figure.get("kind", ""), figure.get("data", {}), primary, light)
 
         answer = ""
+        if task.get("drawing_height_in"):
+            answer = (
+                f'<div class="fx-draw" style="height:{float(task["drawing_height_in"]):g}in;'
+                'border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div>'
+            )
         if task.get("response_lines"):
-            answer = _answer_lines(int(task["response_lines"]))
+            answer += _answer_lines(int(task["response_lines"]))
 
         out.append(
             f'<div class="fx-task">'
@@ -1834,6 +1944,16 @@ def _render_fraction_strips(data: dict, primary: str, light: str) -> str:
     height_in = float(data.get("height_in", 0.44))
     show_labels = data.get("show_labels", True)
 
+    def asks(strip: dict) -> bool:
+        """A strip that asks the child to name its shaded part: a shaded strip that isn't a
+        cut-out piece (fill_all). The ``answer`` field never changes what prints."""
+        return bool(strip.get("shade") and not strip.get("fill_all"))
+
+    if any(asks(st) for st in strips):
+        # Leave room on the line for the write-in blank; every strip keeps the same length so
+        # the pieces still compare.
+        width_in = min(width_in, 5.8)
+
     rows = []
     for strip in strips:
         denom = int(strip.get("denominator", 1))
@@ -1842,7 +1962,9 @@ def _render_fraction_strips(data: dict, primary: str, light: str) -> str:
         color = strip.get("color", "")
         piece_label = strip.get("piece_label")
         if piece_label is None:
-            piece_label = f"1/{denom}" if show_labels and denom <= 8 else ""
+            # A strip that asks for its fraction prints no piece labels: "1/3 1/3 1/3" over a
+            # shaded strip leaves the child only counting.
+            piece_label = f"1/{denom}" if show_labels and denom <= 8 and not asks(strip) else ""
 
         cells = []
         for idx in range(denom):
@@ -1854,10 +1976,11 @@ def _render_fraction_strips(data: dict, primary: str, light: str) -> str:
             cells.append(f'<span style="{bg}">{_h(piece_label)}</span>')
 
         label_html = f'<div class="fx-strip-label">{_h(label)}</div>' if label else ""
+        blank = '<span class="fx-strip-blank"></span>' if asks(strip) else ""
         rows.append(
             f'<div class="fx-strip-row">{label_html}'
             f'<div class="fx-strip" style="width:{width_in}in;height:{height_in}in;">'
-            f'{"".join(cells)}</div></div>'
+            f'{"".join(cells)}</div>{blank}</div>'
         )
     return f'<div class="fx-strips">{"".join(rows)}</div>'
 
@@ -1900,6 +2023,9 @@ def _render_fraction_area(data: dict, primary: str, light: str) -> str:
     into the right *number* of parts that are deliberately **not** equal — the
     distractors needed to test whether a student is checking for equal parts rather
     than just counting pieces.
+
+    ``write_in`` prints a short blank by the caption of each shaded grid, for a page that asks
+    the child to write its fraction (the packet sets it from the page's instructions).
     """
     grids = data.get("grids", [])
     size_in = float(data.get("size_in", 1.9))
@@ -1931,6 +2057,12 @@ def _render_fraction_area(data: dict, primary: str, light: str) -> str:
             for i in range(cols * rows)
         )
         cap = f'<div class="fx-caption">{_h(caption)}</div>' if caption else ""
+        if data.get("write_in") and shaded and "__" not in str(caption):
+            cap = (
+                '<div class="fx-caption" style="display:flex;align-items:flex-end;gap:6px;">'
+                f'<span>{_h(caption)}</span> <span class="fx-area-blank" style="width:0.8in;'
+                'height:0.32in;border-bottom:1.5px solid #111;"></span></div>'
+            )
         cells.append(
             f"<div>"
             f'<div class="fx-area" style="width:{size_in}in;height:{size_in}in;'
@@ -2366,8 +2498,18 @@ def _render_read_clock(data: dict, primary: str, light: str) -> str:
 
 
 def _render_ten_frame(data: dict, primary: str, light: str) -> str:
-    title = data.get("title", "Make Ten!")
+    mode = data.get("mode")
     problems = data.get("problems", [])
+
+    def makes_ten(prob: dict) -> bool:
+        """Only a sum past ten has a make-ten step (8 + 5 = 8 + 2 + 3). A week stored before
+        ``mode`` existed gets the step only on such sums."""
+        if mode == "add":
+            return False
+        return int(prob.get("addend_a", 0)) + int(prob.get("addend_b", 0)) > 10
+
+    any_ten = any(makes_ten(p) for p in problems)
+    title = data.get("title", "Make Ten!" if any_ten else "Add with Ten Frames")
     show_answers = data.get("show_answers", False)
     equation_lines = int(data.get("equation_lines", 2))
 
@@ -2385,7 +2527,9 @@ def _render_ten_frame(data: dict, primary: str, light: str) -> str:
             + _svg_ten_frame(b, prob.get("fill_b", "black"))
             + "</div>"
         )
-        if show_answers:
+        if not makes_ten(prob):
+            proof = ""  # nothing to make ten from: the sum is the whole task
+        elif show_answers:
             # Single source of truth: the model's make-ten proof logic.
             prob_model = TenFrameProblem.from_mapping(prob)
             key_lines = "".join(
@@ -2403,8 +2547,14 @@ def _render_ten_frame(data: dict, primary: str, light: str) -> str:
     instructions = _h(
         data.get(
             "instructions",
-            "Move counters to fill the first ten-frame to ten. "
-            "Write the make-ten proof on the lines.",
+            (
+                (
+                    "Move counters to fill the first ten-frame to ten. "
+                    "Write the make-ten proof on the lines."
+                )
+                if any_ten
+                else "Count the counters in both frames. Write how many in all."
+            ),
         )
     )
 
@@ -2736,8 +2886,11 @@ _LD_CSS = """\
   .ld-labels { margin-top: 10px; }
   .ld-label-slot { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 10.5pt; }
   .ld-label-number { font-weight: bold; flex: 0 0 18px; text-align: right; }
-  .ld-label-blank { flex: 1; border-bottom: 1.5px solid #777; height: 22px; }
+  .ld-label-blank { flex: 1 0 1.4in; min-width: 1.4in; border-bottom: 1.5px solid #777; height: 22px; }
   .ld-label-answer { color: #c81e1e; font-weight: bold; }
+  .ld-diagram.ld-draw { min-height: 4in; }
+  .ld-draw-how { font-size: 10.5pt; margin: 0 0 4px; }
+  .ld-label-clue { flex: 0 1 auto; color: #555; font-size: 10pt; }
 </style>"""
 
 # Constants
@@ -3159,6 +3312,16 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
         )
     )
 
+    # The page's own instructions say whether the cards are cut out or only numbered; without
+    # any, the default above has the child cut them.
+    cut = not data.get("instructions") or _asks_to_cut(data["instructions"])
+    scissors = (
+        '<div class="seq-scissors">&#9986; - - - - - - Cut here '
+        "- - - - - - - - - - - - - - - - - - - -</div>"
+    )
+    card_cls, card_line = ("seq-card", "") if cut else ("seq-card seq-card-number", "solid")
+    card_style = f"border-color:{primary}44;" + (f"border-style:{card_line};" if card_line else "")
+
     cards_html = ""
     for step in steps:
         if not isinstance(step, dict):
@@ -3181,7 +3344,7 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
             img_html = f'<img class="seq-image" src="{_h(image_path)}" alt="">'
 
         cards_html += (
-            f'<div class="seq-card" style="border-color:{primary}44;">'
+            f'<div class="{card_cls}" style="{card_style}">'
             f"{num_box}{img_html}"
             f'<div class="seq-text">{text}</div>'
             f"</div>"
@@ -3196,7 +3359,7 @@ def _render_sequencing(data: dict, primary: str, light: str) -> str:
 <div class="ws-name-date">Name: ______________________ &nbsp;&nbsp; Date: ____________</div>
 <div class="ws-instructions">{instructions}</div>
 <div class="seq-activity" style="color:{primary};">Activity: {_h(activity_name)}</div>
-<div class="seq-scissors">&#9986; - - - - - - Cut here - - - - - - - - - - - - - - - - - - - -</div>
+{scissors if cut else ""}
 {cards}
 """
 
@@ -3550,9 +3713,15 @@ def _diagram_html(labels: list[dict], image_path: str | None, primary: str) -> s
     return f'<div class="ld-diagram">{inner}{"".join(dots)}' f"</div>"
 
 
-def _word_bank_html(labels: list[dict], primary: str, light: str) -> str:
-    """Shuffled tile bank of the label answers (plus optional hints)."""
-    tiles = [{"answer": lbl.get("answer", ""), "hint": lbl.get("hint")} for lbl in labels]
+def _word_bank_html(labels: list[dict], primary: str, light: str, hints: bool = True) -> str:
+    """Shuffled tile bank of the label answers (plus optional hints).
+
+    ``hints=False`` prints the words alone: on a drawing page the clues sit on the numbered
+    lines, so a tile that carried its own clue would give the answer away."""
+    tiles = [
+        {"answer": lbl.get("answer", ""), "hint": lbl.get("hint") if hints else None}
+        for lbl in labels
+    ]
     random.shuffle(tiles)
 
     tile_html = "".join(
@@ -3571,17 +3740,22 @@ def _word_bank_html(labels: list[dict], primary: str, light: str) -> str:
     )
 
 
-def _label_slot(label: dict, show_answers: bool) -> str:
-    """One numbered slot: '3. ______________' or the answer in answer mode."""
+def _label_slot(label: dict, show_answers: bool, clue: bool = False) -> str:
+    """One numbered slot: '3. ______________' or the answer in answer mode.
+
+    ``clue=True`` prints the label's hint before the blank ('1. wiggles to swim: ______'), so the
+    number means one part whatever way the child drew the picture."""
     number = _h(label.get("number", ""))
     if show_answers:
         body = f'<span class="ld-label-answer">{_h(label.get("answer", ""))}</span>'
     else:
         body = '<span class="ld-label-blank"></span>'
+    hint = label.get("hint")
+    clue_html = f'<span class="ld-label-clue">{_h(hint)}:</span>' if clue and hint else ""
     return (
         f'<div class="ld-label-slot">'
         f'<span class="ld-label-number">{number}.</span>'
-        f"{body}</div>"
+        f"{clue_html}{body}</div>"
     )
 
 
@@ -3595,9 +3769,20 @@ def _render_labeled_diagram(data: dict, primary: str, light: str) -> str:
 
     dh = _opt_day_header(data, title, primary)
 
-    diagram = _diagram_html(labels, image_path, primary)
-    bank = _word_bank_html(labels, primary, light) if word_bank else ""
-    slots = "".join(_label_slot(lbl, show_answers) for lbl in labels)
+    if image_path:
+        diagram = _diagram_html(labels, image_path, primary)
+        how = ""
+    else:
+        # No picture: the child draws it. Numbers printed at fixed spots in an empty box would
+        # point at nothing (and at the wrong part when the drawing faces the other way), so the
+        # box stays empty and each number is defined by its clue on the line below.
+        diagram = '<div class="ld-diagram ld-draw"></div>'
+        how = (
+            '<div class="ld-draw-how">Write each number on your drawing, next to the part '
+            "its clue tells about.</div>"
+        )
+    bank = _word_bank_html(labels, primary, light, hints=bool(image_path)) if word_bank else ""
+    slots = "".join(_label_slot(lbl, show_answers, clue=not image_path) for lbl in labels)
     labels_html = f'<div class="ld-labels">{slots}</div>' if slots else ""
 
     instructions = _h(data.get("instructions", "Label each part of the diagram."))
@@ -3610,6 +3795,7 @@ def _render_labeled_diagram(data: dict, primary: str, light: str) -> str:
   <span>Date:&nbsp;&nbsp;_______________</span>
 </div>
 <div class="ld-instructions">{instructions}</div>
+{how}
 {diagram}
 {bank}
 {labels_html}

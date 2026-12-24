@@ -1,74 +1,67 @@
 {
  "schema_version": 1,
- "title": "Moon Base: A Week at Bright Bay",
- "packet_title": "Bright Bay Moon Base: Mission Packet for Trainee {{student_name}}",
+ "title": "Moon Base: Open the Earth Window",
+ "packet_title": "Moon Base Mission Pages for {{student_name}}",
  "theme": "Moon Base",
  "subject": "Science and Math",
  "grade_band": "4",
- "narrator": "Commander Nova, an astronaut and the chief builder of Bright Bay Moon Base, who writes the crew a mission log every day.",
- "arc": "The child joins Commander Nova's crew as Bright Bay Moon Base opens. Each day builds on the last: first the neighborhood (how the Sun, Earth, and the Moon differ in size, position, age, and makeup), then why the Moon changes shape through its four major phases, then how the Moon's pull drives the ocean's tides, then the crew math of sharing supplies with fractions and running the 12-hour mission clock, and finally designing, building, and reporting on a Moon base of their own.",
+ "narrator": "Rook, a Crater Base astronaut who builds with blocks, speaks in short radio calls, and taps twice when a plan clicks.",
+ "arc": "Rook is getting Crater Base’s Earth window station ready for a live call with a class on Earth. After sorting the space labels, Rook builds a phase-and-tide display to answer the class’s question about its coast. The display needs a fair share of floor space, and setup and a radio check must fit before the 12:20 p.m. call. On Friday, Rook checks all four parts of the plan and opens the station.",
  "materials": [
-  "about 40 building blocks, mixed sizes",
-  "a flashlight",
-  "a small ball, like a tennis ball (for the Moon)",
-  "a big ball, like a basketball (for Earth)",
-  "safety scissors",
-  "a roll of masking tape",
-  "a dark marker or crayon"
+  "12 same-size building blocks"
  ],
  "days": [
   {
    "day": "Monday",
-   "title": "Our Space Neighborhood",
+   "title": "Sort the Earth Window Labels",
    "standards": [
     "VA.SCIENCE.4.4.6.d"
    ],
    "materials": [
-    "3 index cards",
-    "a notebook page for Moon drawings (optional)"
+    "a pair of child-safe scissors"
    ],
    "worksheets": [
     {
      "id": "mon-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Our Space Neighborhood",
-      "passage_title": "Mission Log 1: Meet Commander Nova",
-      "instructions": "Before reading: stack your blocks into the tallest tower you can. That tower is the Sun. Set the big ball next to it; that is Earth. Set the small ball beside the big ball; that is the Moon. Tell your grown-up which one you think is the real giant of the three, then read to find out if you were right.",
-      "passage": "Meet Commander Nova! She is an astronaut. She is also the chief builder of Bright Bay Moon Base, the first home for people on the Moon. Today her crew gets a new trainee. That is you. Your first job: learn your new neighborhood in space.\n\nYour home neighborhood has houses, streets, and parks. Earth's space neighborhood has three big members: the Sun, Earth, and the Moon.\n\nThe Sun is a star. A star is a huge ball of very hot gas. The Sun makes its own light and heat. It is the giant of the neighborhood. About one million Earths could fit inside it. The Sun, Earth, and the Moon all formed long ago, about four and a half billion years. All three are nearly the same age.\n\nEarth is a planet. A planet goes around a star. Earth is much smaller than the Sun, but much bigger than the Moon. Earth is made of rock, with water covering much of it. A blanket of air wraps the rock and the water. People and plants need that air.\n\nThe Moon is Earth's satellite. A satellite goes around a planet. The Moon is about one fourth as wide as Earth. It is made of rock and gray dust. It has no air and no liquid water at all. Round dents called craters cover its surface. The Moon goes around Earth about once each month. Earth goes around the Sun once each year.\n\nNova's mission note: “Trainee, size matters when you build. The Moon looks small from your window, but it is a whole world. Meet me tomorrow — the Moon is going to play a trick on you.”",
+      "title": "Sort the Earth Window Labels",
+      "passage_title": "A Rattle in the Label Tray",
+      "instructions": "Before you read, hold your arms wide for the Sun, make a small circle with your hands for Earth, and bring two fingertips close for the Moon to show size order, not exact size.",
+      "passage": "Meet Rook, an astronaut at Crater Base who likes to build with blocks. Rook here. I slide a tray out from under my new Earth window station. Rattle! My display labels spill out of their slots. The class on Earth is waiting for a preview. I had better check which label goes where.\n\nFirst I check size. The Sun is by far the largest of the three. Earth is much smaller than the Sun but larger than the Moon. I set out three block towers to show the order. The towers tell which is bigger, not how many times bigger.\n\nNext I check where things go. An orbit is the path one object takes around another. Earth orbits the Sun. The Moon orbits Earth and travels along with it around the Sun. From my window on the Moon, I can see Earth hanging against the dark sky.\n\nThen I check what each is made of. Earth and the Moon are rocky. Earth has oceans of liquid water on its surface. The Sun is made mostly of hydrogen and helium. Most of its material is plasma, a very hot state of matter.\n\nMy last label is about age. The Sun formed before Earth and the Moon. Earth and the Moon are both about 4.5 billion years old. The Moon formed early in Earth’s history.\n\nTap, tap. The labels click into place. I send the preview. This time the tray can rattle all it wants.",
       "vocabulary": [
        {
-        "term": "star",
-        "definition": "a huge ball of very hot gas that makes its own light; the Sun is a star"
+        "term": "orbit",
+        "definition": "the path one object takes around another in space"
        },
        {
-        "term": "planet",
-        "definition": "a large space body that goes around a star; Earth is a planet"
+        "term": "surface",
+        "definition": "the outside part of an object"
        },
        {
-        "term": "satellite",
-        "definition": "a space body that goes around a planet; the Moon is Earth's satellite"
+        "term": "plasma",
+        "definition": "a state of matter found in very hot stars like the Sun"
        },
        {
-        "term": "crater",
-        "definition": "a bowl-shaped dent in the Moon's surface, made when a space rock hits it"
+        "term": "age",
+        "definition": "how long something has existed"
        }
       ],
       "questions": [
        {
-        "prompt": "Which is the biggest of the three: the Sun, Earth, or the Moon? Which is the smallest?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "The Moon is made of rock and dust. Write two things the Moon does NOT have that Earth does.",
+        "prompt": "Your display has rings that nest from widest to narrowest. Which name goes on the middle ring? Use size to explain.",
         "response_lines": 2
        },
        {
-        "prompt": "What does the Moon go around, and how long does one trip take?",
-        "response_lines": 1
+        "prompt": "A bead circles a globe. The globe and bead travel together around a lamp. What does each object stand for?",
+        "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Nova must pick one of the three to build on: the Sun, Earth, or the Moon. Which should she pick for the new base, and why? Give two reasons.",
+        "prompt": "One tray holds a card for each rocky body. Which card also gets an ocean sticker? Which label stays out of the rocky tray?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: A builder puts the smallest tower at the very end of a long age chart to show it formed much later. What is wrong with using tower size to place that label?",
         "response_lines": 0
        }
       ]
@@ -76,116 +69,145 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "The Sun is the biggest. The Moon is the smallest."
+       "answer": "Earth. It is smaller than the Sun and larger than the Moon."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Air to breathe and liquid water."
+       "answer": "Bead: Moon. Globe: Earth. Lamp: Sun."
       },
       {
        "item_ref": "questions.2",
-       "answer": "The Moon goes around Earth, and one trip takes about one month."
+       "answer": "Earth gets the ocean sticker. The Sun label stays out; the Sun is not rocky."
       },
       {
        "item_ref": "questions.3",
-       "answer": "The Moon. Any two good reasons count: it has solid, rocky ground to build on; it is close to Earth; the Sun has no solid surface and is far too hot; Earth is already full of people."
+       "answer": "The tower shows size, not age. The Moon is smallest, but it formed early in Earth’s history. Earth and the Moon are both about 4.5 billion years old."
       }
      ]
     },
     {
      "id": "mon-2",
-     "kind": "featureMatrixWorksheet",
+     "kind": "wordSortWorksheet",
      "data": {
-      "title": "Sun, Earth, and Moon: Tick the Facts",
-      "instructions": "Tick a box when the sentence at the top of the column is true for that thing. One sentence can be true for more than one thing. Read your page again if you are not sure.",
-      "items": [
-       "The Sun",
-       "Earth",
-       "The Moon"
+      "title": "Sort Nine Space Clues",
+      "instructions": "With a grown-up beside you, cut out the clues and place each under Sun, Earth, or Moon.",
+      "categories": [
+       {
+        "label": "Sun"
+       },
+       {
+        "label": "Earth"
+       },
+       {
+        "label": "Moon"
+       }
       ],
-      "properties": [
-       "gives off its own light",
-       "has air to breathe",
-       "has liquid water on its surface",
-       "has a solid, rocky surface",
-       "goes around the Sun or a planet",
-       "is bigger than Earth"
-      ]
+      "tiles": [
+       "Formed early in Earth’s history",
+       "Has oceans of liquid water on its surface",
+       "Made mostly of hydrogen and helium",
+       "Is wider than the Moon but narrower than the Sun",
+       "Is the smallest of the three",
+       "Formed before the other two",
+       "Has the Moon in orbit around it",
+       "Is the largest of the three",
+       "Orbits Earth"
+      ],
+      "columns": 3
      },
      "answers": [
       {
-       "item_ref": "items.0",
-       "answer": "Tick: gives off its own light; is bigger than Earth."
+       "item_ref": "tiles.0",
+       "answer": "Moon"
       },
       {
-       "item_ref": "items.1",
-       "answer": "Tick: has air to breathe; has liquid water on its surface; has a solid, rocky surface; goes around the Sun or a planet."
+       "item_ref": "tiles.1",
+       "answer": "Earth"
       },
       {
-       "item_ref": "items.2",
-       "answer": "Tick: has a solid, rocky surface; goes around the Sun or a planet."
+       "item_ref": "tiles.2",
+       "answer": "Sun"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "Earth"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "Moon"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "Sun"
+      },
+      {
+       "item_ref": "tiles.6",
+       "answer": "Earth"
+      },
+      {
+       "item_ref": "tiles.7",
+       "answer": "Sun"
+      },
+      {
+       "item_ref": "tiles.8",
+       "answer": "Moon"
       }
      ]
-    },
-    {
-     "id": "mon-3",
-     "kind": "doingCard",
-     "data": {
-      "label": "Go and do",
-      "text": "Set up your model. Stack blocks into the tallest tower you can manage. Tape an index card that says SUN to it. Set the big ball a few steps away. Tape a card that says EARTH beside it. The small ball is the MOON.\n\nWalk the orbits. Job one: you are the Moon. Carry the small ball in one slow circle around the big ball. Say: “One lap, one month.” Job two: you are Earth. Carry the big ball in one slow circle around the block tower. Say: “One lap, one year.”\n\nHard mode. Ask a grown-up to be Earth and walk slowly around the tower while you, as the Moon, circle the moving Earth at the same time. Keep your Moon laps steady. Each lap you make is one month passing.\n\nLast job: stand back and look at your model. Say which thing goes around which. Then tell your grown-up one way your model is wrong compared to the real sky. Think about size and think about distance."
-     },
-     "answers": []
     }
    ]
   },
   {
    "day": "Tuesday",
-   "title": "Why the Moon Changes Shape",
+   "title": "Show Moon Phases and Tidal Range",
    "standards": [
     "VA.SCIENCE.4.4.6.c"
    ],
    "materials": [
-    "a hand mirror",
-    "a room you can darken (curtains or blinds closed)"
+    "a flashlight",
+    "a light-colored ball"
    ],
    "worksheets": [
     {
      "id": "tue-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Why the Moon Changes Shape",
-      "passage_title": "Mission Log 2: The Moon's Oldest Trick",
-      "instructions": "Before reading: in a dim room, shine your flashlight at a mirror. See the light bounce back at you. The mirror makes no light of its own — it only bounces the flashlight's light. Keep that in your head while you read about the Moon.",
-      "passage": "“Last night a trainee at Mission Control on Earth called me in a panic. ‘The Moon has a bite taken out of it! It is shrinking!’ I laughed. The Moon is just fine. It is playing its oldest trick. Today you learn how the trick works.”\n\nThat is Mission Log 2 from Commander Nova, your crew boss at Bright Bay Moon Base.\n\nThe Moon does not make its own light. It looks bright because sunlight bounces off it. The Moon reflects the Sun's light, the way a mirror reflects a flashlight. Half of the Moon is always lit by the Sun. The other half is always dark.\n\nSo why does the Moon seem to change shape every night? The Moon travels around Earth, about once a month. As it moves, we see different amounts of the lit half. The shape we see is called a phase. The four major phases come about one week apart.\n\nNew moon. The Moon sits between Earth and the Sun. The dark half faces us, so we see no Moon at all.\n\nFirst quarter. About one week later, half of the Moon's face glows, lit on the right. The Moon looks like it is growing.\n\nFull moon. About one week after that, the whole face glows. The Moon is a bright round plate in the sky.\n\nThird quarter. About one week later, half of the face glows again, this time lit on the left. The Moon looks like it is shrinking.\n\nThen the cycle starts over with another new moon.\n\nNova's mission note: “Nothing eats the Moon, crew. The Sun lights it, Earth watches it, and the Moon circles us. Draw the Moon from your window tonight. Bring your drawing to Friday's launch.”",
+      "title": "Show Moon Phases and Tidal Range",
+      "passage_title": "Two Questions from Earth",
+      "instructions": "Before you read, have a grown-up aim a flashlight at a ball and away from eyes while you look at the ball from two spots to see how much of the lit side shows.",
+      "passage": "Rook here. A reply pops up under the label preview. A class on Earth has two questions. Why does the Moon look like it changes shape? Why is there a bigger gap between high and low water at their coast on some days? I pull a fresh panel out of the supply bin.\n\nSunlight lights about half the Moon at a time, except during a lunar eclipse. As the Moon moves in its orbit, people on Earth see different amounts of that bright half. Each view is called a phase. At new moon, almost none of the lit half faces Earth. At first quarter, about half the face we see is lit. More of the bright half comes into view until full moon, when the face looks fully lit. Then we see less of it. At third quarter, the face looks half lit again. The cycle goes back to new moon.\n\nNow for the coast. A tide is a regular rise or fall of ocean water. The Moon’s gravity, or pull, is the main cause of Earth’s tides. The Sun’s gravity affects tides too. At new and full moon, the Sun, Earth, and Moon are nearly in a line. Their pulls tend to make the tidal range, the difference between high and low water levels, larger. At first and third quarter, the directions from Earth to the Sun and Moon form about a right angle. The range tends to be smaller then.\n\nTap, tap. I make room for a line of Moon views and a pair of water marks.",
       "vocabulary": [
        {
-        "term": "reflect",
-        "definition": "to bounce light off something; the Moon reflects sunlight"
-       },
-       {
         "term": "phase",
-        "definition": "the shape of the lit part of the Moon that we see from Earth"
+        "definition": "a shape the Moon’s lit part seems to have when seen from Earth"
        },
        {
-        "term": "cycle",
-        "definition": "events that repeat over and over; the Moon's phases form a cycle"
+        "term": "tide",
+        "definition": "a regular rise or fall in ocean water level"
+       },
+       {
+        "term": "gravity",
+        "definition": "the pull that objects with mass have on one another"
+       },
+       {
+        "term": "tidal range",
+        "definition": "the difference in water level between high and low tide"
        }
       ],
       "questions": [
        {
-        "prompt": "The Moon does not make its own light. So where does moonlight come from?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "On the night of a new moon, we see no Moon. How much of the Moon is lit by the Sun that night?",
+        "prompt": "Two pictures show half-lit faces. One was taken as more of the lit side came into view. The other was taken as less came into view. Name the phases in that order.",
         "response_lines": 2
        },
        {
-        "prompt": "Put the four major phases in order, starting with the new moon.",
-        "response_lines": 1
+        "prompt": "In your ball test, what did changing your viewing spot show about why the Moon seems to change shape?",
+        "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Your cousin says clouds cover half the Moon on first quarter nights. What really makes the Moon look half dark?",
+        "prompt": "One water chart is from near new moon and one is from near first quarter. On which would you expect the high and low marks to be farther apart? Why?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: Two towns see the same full moon. Can you use that phase alone to tell when high tide will reach both towns? What could the towns check instead?",
         "response_lines": 0
        }
       ]
@@ -193,169 +215,99 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "It is sunlight reflected, or bounced, off the Moon."
+       "answer": "First quarter, then third quarter."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Half of the Moon, the same as always. The lit half just faces away from Earth that night."
+       "answer": "From a different angle you see a different amount of the lit half. The ball and the Moon do not change shape; the Moon’s orbit changes our view."
       },
       {
        "item_ref": "questions.2",
-       "answer": "New moon, first quarter, full moon, third quarter."
+       "answer": "Near new moon. The Sun, Earth, and Moon are nearly in a line, so the Moon’s and Sun’s effects on tides tend to make the range larger."
       },
       {
        "item_ref": "questions.3",
-       "answer": "The dark part is the Moon's own night side, the half turned away from the Sun. Clouds are not the cause. As the Moon circles Earth, we see more or less of the lit half."
+       "answer": "No. The full moon gives a clue about tidal range, not the time of local high tide. Each town could check its own tide chart."
       }
      ]
     },
     {
      "id": "tue-2",
-     "kind": "matchingWorksheet",
+     "kind": "taskList",
      "data": {
-      "title": "Name That Phase",
-      "instructions": "Draw a line from each phase name to the words that tell what the Moon looked like from a Mission Control window on Earth. Use each line of Moon words exactly once.",
-      "left_items": [
-       "Full moon",
-       "New moon",
-       "First quarter",
-       "Third quarter"
-      ],
-      "right_items": [
-       "Half lit, on the left side. The Moon is shrinking.",
-       "The whole face is lit, like a round dinner plate.",
-       "No lit part at all. The Moon looks dark.",
-       "Half lit, on the right side. The Moon is growing."
+      "title": "Draw the Four Main Moon Phases",
+      "instructions": "Draw a circle for each Moon view from Earth, shade the part that looks dark, and write the next major phase on each line.",
+      "tasks": [
+       {
+        "prompt": "Draw new moon and name the next major phase.",
+        "drawing_height_in": 1.25,
+        "response_lines": 1
+       },
+       {
+        "prompt": "Draw first quarter and name the next major phase.",
+        "drawing_height_in": 1.25,
+        "response_lines": 1
+       },
+       {
+        "prompt": "Draw full moon and name the next major phase.",
+        "drawing_height_in": 1.25,
+        "response_lines": 1
+       },
+       {
+        "prompt": "Draw third quarter and name the next major phase as the cycle starts again.",
+        "drawing_height_in": 1.25,
+        "response_lines": 1
+       }
       ]
      },
      "answers": [
       {
-       "item_ref": "left_items.0",
-       "answer": "The whole face is lit, like a round dinner plate."
+       "item_ref": "tasks.0",
+       "answer": "The whole circle is shaded or nearly all of it is shaded; first quarter."
       },
       {
-       "item_ref": "left_items.1",
-       "answer": "No lit part at all. The Moon looks dark."
+       "item_ref": "tasks.1",
+       "answer": "About half the circle is shaded; full moon."
       },
       {
-       "item_ref": "left_items.2",
-       "answer": "Half lit, on the right side. The Moon is growing."
+       "item_ref": "tasks.2",
+       "answer": "The circle is unshaded; third quarter."
       },
       {
-       "item_ref": "left_items.3",
-       "answer": "Half lit, on the left side. The Moon is shrinking."
+       "item_ref": "tasks.3",
+       "answer": "About half the circle is shaded; new moon."
       }
      ]
     },
     {
      "id": "tue-3",
-     "kind": "doingCard",
-     "data": {
-      "label": "Go and do",
-      "text": "Set up the theater. You need a dark room, a flashlight, and the small ball. The flashlight is the Sun. The ball is the Moon. Your eyes are on Earth.\n\nShine the flashlight straight at the ball from across the room. Hold the ball out at arm's length, a little higher than the light.\n\nMake a month. Keep the ball in front of you and turn your whole body slowly in a circle. Start with the ball between you and the flashlight. Do you see no lit part? That is a new moon. Keep turning slowly. Watch the lit part grow: a sliver, then half, then the whole ball glowing. That is your full moon. Keep going and watch it shrink back to nothing.\n\nTrade jobs. Let your grown-up turn and make the phases while you hold the Sun steady.\n\nSay it out loud: the ball never changed, and the light never changed. What changed was the view."
-     },
-     "answers": []
-    }
-   ]
-  },
-  {
-   "day": "Wednesday",
-   "title": "The Moon Tugs the Water",
-   "standards": [
-    "VA.SCIENCE.4.4.6.c",
-    "VA.MATH.4.4.2"
-   ],
-   "materials": [
-    "a shallow pan or a wide bowl",
-    "2 cups of water",
-    "a bath towel"
-   ],
-   "worksheets": [
-    {
-     "id": "wed-1",
-     "kind": "readingWorksheet",
-     "data": {
-      "title": "The Moon Tugs the Water",
-      "passage_title": "Mission Log 3: The Bay That Breathes",
-      "instructions": "Before reading: set a towel on the table and put the pan on it. Pour two cups of water into the pan. Slide the pan gently, then stop it all at once. Watch the water slosh: high on one side, low on the other. Read to find out what pushes the ocean's water the same way, twice a day.",
-      "passage": "“Bright Bay was named for a bay on Earth. The water there rolls in and rolls out, twice a day, every day. Today the crew finds out who runs that show. Here is a hint: look up.”\n\nThe Moon pulls on Earth. That pull is called gravity. The Moon's gravity tugs on the land, the air, and you. You cannot feel it. But the ocean can move, so it does.\n\nThe Moon's pull is strongest on the side of Earth facing the Moon. There the ocean bulges up toward the Moon. A bulge means the water is high, and that is a high tide.\n\nHere is the tricky part. The Moon pulls on Earth itself too, and it pulls weakest of all on the ocean far from the Moon. So the far-side water is left behind, and it bulges too. That is a second high tide, on the opposite side of Earth.\n\nBetween the two bulges, the water is lower. A shore there gets a low tide. Earth turns once each day, so every shore passes under both bulges. Most shores get two high tides and two low tides every day.\n\nThe Sun tugs on the ocean too. Its tide tug is weaker than the Moon's, because the Sun is so far away. But the two tugs can team up. When the Moon is new or full, the Sun, Earth, and Moon sit in a line, and the tugs pull together. Then the high tides are extra high. At the first and third quarter moons, the tugs pull in different directions, and the tides are smaller.\n\nNova's mission note: “Tides are the Moon's oldest job, crew. After your work today, go slosh the pan one more time and tell the water why it moved.”",
-      "vocabulary": [
-       {
-        "term": "gravity",
-        "definition": "a pull between things; the Moon's gravity pulls on Earth's ocean"
-       },
-       {
-        "term": "high tide",
-        "definition": "the time when the ocean bulges up and reaches high on the shore"
-       },
-       {
-        "term": "low tide",
-        "definition": "the time when the ocean drops low and leaves the shore wide"
-       }
-      ],
-      "questions": [
-       {
-        "prompt": "What pulls on the ocean to move it?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Why do most shores get two high tides every day?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "At which two phases are the high tides extra high? Why?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "LET'S DISCUSS: A trainee says, “The Moon is full tonight, so the Moon's pull is stronger than it was last week.” Is that right? What is really going on?",
-        "response_lines": 0
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "questions.0",
-       "answer": "The Moon's gravity — its pull."
-      },
-      {
-       "item_ref": "questions.1",
-       "answer": "Water bulges on both sides of Earth, toward the Moon and away from it, and Earth turns once a day, so each shore passes under both bulges."
-      },
-      {
-       "item_ref": "questions.2",
-       "answer": "New moon and full moon, because the Sun, Earth, and Moon sit in a line then and the two tugs pull together."
-      },
-      {
-       "item_ref": "questions.3",
-       "answer": "No. The Moon's pull stays the same all month. At the full moon the Sun's tug lines up with the Moon's tug, so the tides are bigger. The pull did not change; the teamwork did."
-      }
-     ]
-    },
-    {
-     "id": "wed-2",
      "kind": "causeEffectWorksheet",
      "data": {
-      "title": "Tide Causes and Effects",
-      "instructions": "Each cause makes something happen. The result is called the effect. Write the effect for each cause. One sentence each is enough. Your reading page has every idea — use your own words.",
+      "title": "Connect Moon Views and Ocean Tides",
+      "instructions": "For each cause, write the effect on the Moon’s look from Earth or on Earth’s tides.",
       "pairs": [
        {
-        "cause": "The Moon's gravity tugs hardest on the ocean right below it.",
+        "cause": "The Moon moves around Earth, so we see its lit half from a changing angle. How does the Moon’s look change over time?",
         "effect_lines": 2
        },
        {
-        "cause": "A beach sits in the low spot between two water bulges.",
+        "cause": "At full moon, the lit half of the Moon faces Earth. What does the Moon’s face look like?",
         "effect_lines": 2
        },
        {
-        "cause": "Earth turns all the way around once each day.",
+        "cause": "The Moon’s gravity acts on Earth and its oceans. What regular change in the oceans does it mainly cause?",
         "effect_lines": 2
        },
        {
-        "cause": "It is a new moon, so the Sun, Earth, and Moon sit in a line.",
+        "cause": "The Sun’s gravity affects the oceans along with the Moon’s gravity. How can the Sun’s effect change the gap between high and low water?",
         "effect_lines": 2
        },
        {
-        "cause": "It is a first quarter moon, so the Sun's tug and the Moon's tug pull in different directions.",
+        "cause": "At new moon and full moon, the Sun, Earth, and Moon are nearly in a line. What usually happens to the tidal range?",
+        "effect_lines": 2
+       },
+       {
+        "cause": "At first and third quarter, the directions from Earth to the Moon and to the Sun form about a right angle. What usually happens to the tidal range?",
         "effect_lines": 2
        }
       ]
@@ -363,115 +315,261 @@
      "answers": [
       {
        "item_ref": "pairs.0.effect",
-       "answer": "The water bulges up toward the Moon, and that shore gets a high tide."
+       "answer": "We see different amounts of the lit half, so the Moon appears to go through phases."
       },
       {
        "item_ref": "pairs.1.effect",
-       "answer": "The water there is low, so that beach gets a low tide."
+       "answer": "The face looks like a fully lit circle."
       },
       {
        "item_ref": "pairs.2.effect",
-       "answer": "Every shore passes under both bulges, so most shores get two high tides and two low tides a day."
+       "answer": "Ocean water levels rise and fall in a regular pattern called tides."
       },
       {
        "item_ref": "pairs.3.effect",
-       "answer": "The Sun's tug joins the Moon's tug, so the high tide is extra high."
+       "answer": "It can make the gap larger or smaller, depending on the positions of the Sun and Moon."
       },
       {
        "item_ref": "pairs.4.effect",
-       "answer": "The two tugs do not team up, so the tides are smaller than usual."
+       "answer": "It tends to be larger: the high and low water levels are farther apart."
+      },
+      {
+       "item_ref": "pairs.5.effect",
+       "answer": "It tends to be smaller: the high and low water levels are closer together."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "Share Space at the Earth Window",
+   "standards": [
+    "VA.MATH.4.4.2"
+   ],
+   "materials": [],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "Share Space at the Earth Window",
+      "passage_title": "Room for One More Panel",
+      "instructions": "Before you read, arrange 8 same-size blocks in 2 equal groups, then move them into 4 equal groups and tell what stayed the same.",
+      "passage": "Rook here. The new phase-and-tide panel lands on the floor with a soft thump. The label rack fits by the window, but the new panel sticks into the space I planned for visitors. I need to know how much floor each plan takes.\n\nI mark off 8 equal floor sections and set a block on each one. The new display takes up 3 sections. That is a fraction of the floor: 3/8. The denominator, 8, tells how many equal parts make the whole. The numerator, 3, tells how many of those parts I count for the display.\n\nNext I test a practice grid. I cover 1 of its 3 equal strips. I split each strip in two without moving the cover. Now I cover 2 out of 6 equal parts. The covered space stays the same, so 1/3 and 2/6 are equivalent. That means they name the same amount. I can compare plans this way when the whole floors are the same size.\n\nMy radio crackles. Two helpers want strips of tape to mark their work spots. I have 3 equal rolls. I hand each helper one roll and split the last roll in half. Each helper gets 1 and 1/2 rolls. The fraction 3/2 is another name for that share. It also names the answer to 3 ÷ 2.\n\nTap, tap. I slide the display into its 3 sections and roll my chair past it. No bumps this time.",
+      "vocabulary": [
+       {
+        "term": "fraction",
+        "definition": "a number that names a share made from equal parts"
+       },
+       {
+        "term": "denominator",
+        "definition": "the bottom number; it tells how many equal parts make one whole"
+       },
+       {
+        "term": "numerator",
+        "definition": "the top number; it tells how many of those equal parts are counted"
+       },
+       {
+        "term": "equivalent",
+        "definition": "equal in value, even if written in different ways"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Rook leaves all other floor sections open. What fraction is open? What does the top number count?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Split each of the 8 floor sections in half, but keep the display where it is. What fraction does it cover on the new grid? Why does that name the same amount?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Share 2 equal rolls of tape among 3 helpers. Write the division statement and the fraction of one roll each helper gets.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: Two bases each give half a room to a display, but one room is bigger. Do the displays get the same amount of floor space? Why or why not?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "5/8. The 5 counts the five open sections."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "6/16. Each section becomes two pieces, including each of the three covered sections, but the covered area stays the same."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "2 ÷ 3 = 2/3. Each helper gets 2/3 of a roll."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "No. The same fraction of a bigger whole gives more space."
+      }
+     ]
+    },
+    {
+     "id": "wed-2",
+     "kind": "fractionArea",
+     "data": {
+      "title": "Read Six Floor Plans",
+      "instructions": "Write the shaded fraction of each same-size floor, then tell a grown-up which letter pairs show equal shares and which plan in the unequal pair shows more.",
+      "size_in": 2.05,
+      "grids": [
+       {
+        "cols": 2,
+        "rows": 1,
+        "shaded": [
+         0
+        ],
+        "caption": "A1"
+       },
+       {
+        "cols": 2,
+        "rows": 2,
+        "shaded": [
+         0,
+         2
+        ],
+        "caption": "A2"
+       },
+       {
+        "cols": 4,
+        "rows": 2,
+        "shaded": [
+         0,
+         1,
+         2
+        ],
+        "caption": "B1"
+       },
+       {
+        "cols": 4,
+        "rows": 4,
+        "shaded": [
+         0,
+         1,
+         2,
+         4,
+         5,
+         6
+        ],
+        "caption": "B2"
+       },
+       {
+        "cols": 4,
+        "rows": 1,
+        "shaded": [
+         0,
+         1,
+         2
+        ],
+        "caption": "C1"
+       },
+       {
+        "cols": 4,
+        "rows": 2,
+        "shaded": [
+         0,
+         1,
+         4,
+         5
+        ],
+        "caption": "C2"
+       }
+      ]
+     },
+     "answers": [
+      {
+       "item_ref": "grids.0",
+       "answer": "1/2"
+      },
+      {
+       "item_ref": "grids.1",
+       "answer": "2/4"
+      },
+      {
+       "item_ref": "grids.2",
+       "answer": "3/8"
+      },
+      {
+       "item_ref": "grids.3",
+       "answer": "6/16"
+      },
+      {
+       "item_ref": "grids.4",
+       "answer": "3/4"
+      },
+      {
+       "item_ref": "grids.5",
+       "answer": "4/8"
       }
      ]
     },
     {
      "id": "wed-3",
-     "kind": "fractionStrips",
+     "kind": "taskList",
      "data": {
-      "strips": [
+      "title": "Compare Floor Space and Share Tape",
+      "instructions": "Write a comparison, an ordered list, or a number sentence for each job, and use the boxes when a job asks you to draw.",
+      "tasks": [
        {
-        "denominator": 1,
-        "label": "1 whole bar — keep it whole",
-        "fill_all": true,
-        "color": "#c9c9c9"
+        "prompt": "Look at plans C1 and C2 on Read Six Floor Plans. Compare 3/4 and 4/8 using <, >, or =. How does the shading show your answer?",
+        "response_lines": 2
        },
        {
-        "denominator": 2,
-        "label": "halves — cut on the line",
-        "fill_all": true,
-        "color": "#ffd166"
+        "prompt": "Draw two rows of same-size bars to show 1 1/4 and 1 3/4. Shade one whole bar and part of the next in each row, then compare with <, >, or =.",
+        "drawing_height_in": 1,
+        "response_lines": 2
        },
        {
-        "denominator": 3,
-        "label": "thirds — cut on the lines",
-        "fill_all": true,
-        "color": "#9bc53d"
+        "prompt": "Order 5/8, 1/8, and 3/8 from least to greatest. Tell how you know without drawing.",
+        "response_lines": 2
        },
        {
-        "denominator": 4,
-        "label": "fourths — cut on the lines",
-        "fill_all": true,
-        "color": "#5fa8d3"
+        "prompt": "Order 2 1/4, 1 3/4, and 2 3/4 from least to greatest. Compare the whole numbers first.",
+        "response_lines": 2
        },
        {
-        "denominator": 2,
-        "label": "name the shaded fraction",
-        "shade": [
-         0
-        ],
-        "color": "#ffd166"
+        "prompt": "Split each eighth in two. Write a fraction with denominator 16 that equals 3/8, and tell what happened to the numerator.",
+        "response_lines": 2
        },
        {
-        "denominator": 3,
-        "label": "name the shaded fraction",
-        "shade": [
-         0,
-         1
-        ],
-        "color": "#9bc53d"
-       },
-       {
-        "denominator": 4,
-        "label": "name the shaded fraction",
-        "shade": [
-         0,
-         1,
-         2
-        ],
-        "color": "#5fa8d3"
+        "prompt": "Draw 3 equal rolls as bars and split each into 4 equal pieces for 4 helpers. Mark one helper’s share and write a division statement equal to that fraction of a roll.",
+        "drawing_height_in": 1,
+        "response_lines": 2
        }
-      ],
-      "width_in": 6,
-      "height_in": 0.44,
-      "show_labels": true
+      ]
      },
      "answers": [
       {
-       "item_ref": "strips.0",
-       "answer": "One whole bar, kept whole; it equals 1."
+       "item_ref": "tasks.0",
+       "answer": "3/4 > 4/8. C1 has more shaded area than C2."
       },
       {
-       "item_ref": "strips.1",
-       "answer": "Two pieces; each piece is 1/2."
+       "item_ref": "tasks.1",
+       "answer": "1 1/4 < 1 3/4. Each row shows one full bar; the second row has three shaded fourths of its next bar instead of one."
       },
       {
-       "item_ref": "strips.2",
-       "answer": "Three pieces; each piece is 1/3."
+       "item_ref": "tasks.2",
+       "answer": "1/8, 3/8, 5/8. The parts are all eighths, so compare how many are counted."
       },
       {
-       "item_ref": "strips.3",
-       "answer": "Four pieces; each piece is 1/4."
+       "item_ref": "tasks.3",
+       "answer": "1 3/4, 2 1/4, 2 3/4."
       },
       {
-       "item_ref": "strips.4",
-       "answer": "1/2"
+       "item_ref": "tasks.4",
+       "answer": "6/16. The numerator doubles from 3 to 6."
       },
       {
-       "item_ref": "strips.5",
-       "answer": "2/3"
-      },
-      {
-       "item_ref": "strips.6",
-       "answer": "3/4"
+       "item_ref": "tasks.5",
+       "answer": "3 ÷ 4 = 3/4. One helper gets one fourth from each of the three bars."
       }
      ]
     }
@@ -479,52 +577,49 @@
   },
   {
    "day": "Thursday",
-   "title": "Supplies and the Mission Clock",
+   "title": "Schedule the Live Call",
    "standards": [
-    "VA.MATH.4.4.9",
-    "VA.MATH.4.4.2"
+    "VA.MATH.4.4.9"
    ],
-   "materials": [
-    "a clock with hands, or paper for drawing one"
-   ],
+   "materials": [],
    "worksheets": [
     {
      "id": "thu-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Supplies and the Mission Clock",
-      "passage_title": "Mission Log 4: Running on Earth Time",
-      "instructions": "Before reading: stand up and be the minute hand. Turn slowly in place while your grown-up counts by fives to 60. Then play Jump the Hour: your grown-up says a time, like 4:00, and you jump one hour ahead and say the new time. Take five jumps, then trade who asks.",
-      "passage": "“Trainee, the Moon plays tricks with time. Up here, the Sun stays up for about two Earth weeks. Then it is dark for about two Earth weeks. A whole Moon day takes about one Earth month! So Bright Bay runs on Earth time. Our mission clock is just like the one in your kitchen.”\n\nThe mission clock face shows 12 hours. The short hand points to the hour. The long hand points to the minutes. We count minutes by fives around the edge: 5, 10, 15, 20, all the way to 60.\n\nMorning times are a.m. That means after midnight and before noon. Afternoon and evening times are p.m. That means after noon and before midnight. So 7:15 a.m. is oatmeal time, and 7:15 p.m. is almost bedtime.\n\nThe crew uses elapsed time all day. Elapsed time is how much time passes from a start time to an end time. Nova has a trick for it: jump to the next whole hour first, then add what is left.\n\nHere is an example. Gym starts at 8:15 and ends at 10:00. Jump from 8:15 to 9:00. That jump is 45 minutes. Then jump from 9:00 to 10:00. That jump is 1 hour. Gym lasts 1 hour and 45 minutes in all.\n\nNova's mission note: “Trainee, you run the schedule today. The plants will not wait. The rocket will not wait. Get the crew where they need to be, on time.”",
+      "title": "Schedule the Live Call",
+      "passage_title": "A Clock That Wraps Around",
+      "instructions": "Before you read, take small steps in place as a grown-up calls 11:50 a.m., noon, and 12:10 p.m., then tell how many minutes each step stands for.",
+      "passage": "Rook here. The phase-and-tide panel fits in its 3 floor sections. Now it has to fit on my schedule. The class calls at 12:20 p.m. That is my deadline, the time by which setup and the radio check must be done.\n\nI find a note about a test I ran yesterday. It starts at 11:40 a.m. and ends at 12:10 p.m. I want to know its elapsed time, or how much time passed from start to finish. The clock numbers look like they have rolled over the edge of a hill.\n\nI draw a timeline, a line with times marked in order. From 11:40 a.m. to noon is 20 minutes. Noon is 12:00 p.m. From noon to 12:10 p.m. is 10 minutes more. I add my jumps. The test took 30 minutes.\n\nNext I give myself a longer practice case. I can hop from 9:10 a.m. to 10:10 a.m. in one jump of an hour. If my job ends at 10:25 a.m., I add a 15-minute jump. That makes 1 hour and 15 minutes. I do not have to count every minute on the clock.\n\nI hear a burst of radio noise. Time to try the real schedule. I put the jobs in order: set the panel, check the radio, then welcome the class. Tap, tap. I leave an open spot on the schedule for one small surprise.",
       "vocabulary": [
        {
+        "term": "deadline",
+        "definition": "the time by which something must be done"
+       },
+       {
         "term": "elapsed time",
-        "definition": "how much time passes between a start time and an end time"
+        "definition": "the time that passes between a start and a finish"
        },
        {
-        "term": "a.m.",
-        "definition": "the clock hours after midnight and before noon"
-       },
-       {
-        "term": "p.m.",
-        "definition": "the clock hours after noon and before midnight"
+        "term": "timeline",
+        "definition": "a line that shows times in order"
        }
       ],
       "questions": [
        {
-        "prompt": "Why does Bright Bay run on Earth time instead of Moon time?",
+        "prompt": "A test runs from 11:50 a.m. to 12:15 p.m. How many minutes does it take? Show your jumps through noon.",
         "response_lines": 2
        },
        {
-        "prompt": "How many minutes pass while the minute hand goes all the way around the clock once?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Breakfast is at 7:40. A supply ship lands at 9:00. Use the jump trick to find how much time is between.",
+        "prompt": "A job starts at 9:10 a.m. and lasts 1 hour and 20 minutes. At what time does it end?",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: A trainee wants to watch the Sun come up over the base. She sets her alarm for 6:30 tomorrow morning. What would you tell her?",
+        "prompt": "A radio check takes 10 minutes. What is the latest time it can start if it must finish by 12:20 p.m.?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: Rook plans to finish at 12:10 p.m. A small repair takes 15 more minutes. Would the class have to wait? How can you tell?",
         "response_lines": 0
        }
       ]
@@ -532,19 +627,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "A Moon day is about one Earth month long, with about two weeks of sunlight and then two weeks of dark. Earth's 24-hour clock keeps the crew on a normal schedule."
+       "answer": "25"
       },
       {
        "item_ref": "questions.1",
-       "answer": "60"
+       "answer": "10:30 a.m."
       },
       {
        "item_ref": "questions.2",
-       "answer": "1 hour and 20 minutes: jump 7:40 to 8:00 for 20 minutes, then 8:00 to 9:00 for 1 hour."
+       "answer": "12:10 p.m."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Sunrises are rare on the Moon. The Sun comes up only about once a month, so tomorrow at 6:30 the sky will look just like today. She should ask when the next lunar sunrise is."
+       "answer": "Yes. The repair would end at 12:25 p.m., five minutes after the call starts."
       }
      ]
     },
@@ -552,171 +647,59 @@
      "id": "thu-2",
      "kind": "taskList",
      "data": {
+      "title": "Find Times for Station Jobs",
+      "instructions": "Show your jumps or number work and write the time or duration each job asks for.",
       "tasks": [
        {
-        "prompt": "A spacewalk starts at 9:15 a.m. It lasts 40 minutes. Write the time the spacewalk ends.",
-        "detail": "Suit check passed. Air is good.",
-        "response_lines": 1
+        "prompt": "Rook sorts cords from 9:25 a.m. to 10:00 a.m. How many minutes does that take?",
+        "response_lines": 2
        },
        {
-        "prompt": "The rover leaves the base at 10:30 a.m. It reaches Crater Camp at 11:05 a.m. How many minutes did the trip take?",
-        "detail": "Crater Camp is the rock-digging site.",
-        "response_lines": 1
+        "prompt": "A window check runs from 10:45 a.m. to 12:05 p.m. How long does it take? Give your answer in hours and minutes.",
+        "response_lines": 2
        },
        {
-        "prompt": "Greenhouse chores start at 1:20 p.m. They last 1 hour and 45 minutes. Write the time the chores end.",
-        "detail": "Water checks, light checks, and tomato patrol.",
-        "response_lines": 1
+        "prompt": "A 35-minute radio test ends at 12:08 p.m. What time does it start?",
+        "response_lines": 2
        },
        {
-        "prompt": "The crew calls Earth at 8:45 a.m. The call lasts 30 minutes. Then the crew walks 15 minutes to the lab. Write the time they reach the lab.",
-        "detail": "Earth picks up on the first try.",
-        "response_lines": 1
+        "prompt": "A power test starts at 10:35 a.m. and takes 1 hour and 30 minutes. What time does it end?",
+        "response_lines": 2
        },
        {
-        "prompt": "Dinner runs from 6:15 p.m. to 7:00 p.m. How many minutes is dinner?",
-        "detail": "Freeze-dried spaghetti night.",
-        "response_lines": 1
+        "prompt": "Setting up the panel takes 48 minutes. A radio check takes 17 minutes right after that. How long do the two jobs take together in hours and minutes?",
+        "response_lines": 2
        },
        {
-        "prompt": "Lights out is at 9:30 p.m. Gym ends at 8:50 p.m. Shower and snack take 30 minutes. Write the time the crew is ready for sleep.",
-        "detail": "Sleep pods close at 9:30 p.m. sharp.",
-        "response_lines": 1
+        "prompt": "Rook starts a 24-minute sound check at 11:58 a.m. Does it finish by the 12:20 p.m. call? Give the finish time as proof.",
+        "response_lines": 2
        }
-      ],
-      "start_number": 1
+      ]
      },
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "9:55 a.m."
-      },
-      {
-       "item_ref": "tasks.1",
        "answer": "35"
       },
       {
+       "item_ref": "tasks.1",
+       "answer": "1 hour 20 minutes"
+      },
+      {
        "item_ref": "tasks.2",
-       "answer": "3:05 p.m."
+       "answer": "11:33 a.m."
       },
       {
        "item_ref": "tasks.3",
-       "answer": "9:30 a.m."
+       "answer": "12:05 p.m."
       },
       {
        "item_ref": "tasks.4",
-       "answer": "45"
+       "answer": "1 hour 5 minutes"
       },
       {
        "item_ref": "tasks.5",
-       "answer": "9:20 p.m."
-      }
-     ]
-    },
-    {
-     "id": "thu-3",
-     "kind": "comparePairs",
-     "data": {
-      "pairs": [
-       {
-        "left": "1/2 tank",
-        "right": "1/4 tank"
-       },
-       {
-        "left": "2/4 tank",
-        "right": "1/2 tank"
-       },
-       {
-        "left": "3/4 tank",
-        "right": "1/4 tank"
-       },
-       {
-        "left": "1/3 tank",
-        "right": "1/2 tank"
-       },
-       {
-        "left": "1 1/2 tanks",
-        "right": "1 3/4 tanks"
-       },
-       {
-        "left": "2/3 tank",
-        "right": "2/4 tank"
-       },
-       {
-        "left": "4/8 tank",
-        "right": "1/2 tank"
-       },
-       {
-        "left": "1/4 tank",
-        "right": "2/8 tank"
-       },
-       {
-        "left": "4/4 tank",
-        "right": "1 tank"
-       },
-       {
-        "left": "2 1/4 tanks",
-        "right": "2 1/3 tanks"
-       },
-       {
-        "left": "5/6 tank",
-        "right": "1/2 tank"
-       },
-       {
-        "left": "3/4 tank",
-        "right": "3/8 tank"
-       }
-      ],
-      "columns": 3
-     },
-     "answers": [
-      {
-       "item_ref": "pairs.0",
-       "answer": ">"
-      },
-      {
-       "item_ref": "pairs.1",
-       "answer": "="
-      },
-      {
-       "item_ref": "pairs.2",
-       "answer": ">"
-      },
-      {
-       "item_ref": "pairs.3",
-       "answer": "<"
-      },
-      {
-       "item_ref": "pairs.4",
-       "answer": "<"
-      },
-      {
-       "item_ref": "pairs.5",
-       "answer": ">"
-      },
-      {
-       "item_ref": "pairs.6",
-       "answer": "="
-      },
-      {
-       "item_ref": "pairs.7",
-       "answer": "="
-      },
-      {
-       "item_ref": "pairs.8",
-       "answer": "="
-      },
-      {
-       "item_ref": "pairs.9",
-       "answer": "<"
-      },
-      {
-       "item_ref": "pairs.10",
-       "answer": ">"
-      },
-      {
-       "item_ref": "pairs.11",
-       "answer": ">"
+       "answer": "No. It finishes at 12:22 p.m."
       }
      ]
     }
@@ -724,59 +707,56 @@
   },
   {
    "day": "Friday",
-   "title": "Build Your Own Moon Base",
+   "title": "Open the Earth Window Station",
    "standards": [
-    "VA.SCIENCE.4.4.6.d",
     "VA.SCIENCE.4.4.6.c",
+    "VA.SCIENCE.4.4.6.d",
     "VA.MATH.4.4.2",
     "VA.MATH.4.4.9"
    ],
-   "materials": [
-    "4 sticky notes or small paper slips",
-    "a small toy car or truck for the rover"
-   ],
+   "materials": [],
    "worksheets": [
     {
      "id": "fri-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Build Your Own Moon Base",
-      "passage_title": "Mission Log 5: The Builder's Handbook",
-      "instructions": "Before reading: build any Moon base you like with your blocks — two minutes on the clock. Leave it standing. After you read, you get the chance to rebuild it like a real base.",
-      "passage": "“Trainee, you know the neighborhood. You know the Moon's phases and its pull on the tides. You can run the clock and share the food. One job is left: build.”\n\nA Moon base must give its crew everything the Moon does not have.\n\nAir. The Moon has no air. So the habitat is sealed like a jar with a tight lid. Machines clean the air and keep it fresh. Greenhouse plants help too.\n\nWater. The Moon has no liquid water on its surface. The crew brings water from Earth and recycles every drop, even the water in their breath. Robot scouts found ice hiding in craters near the Moon's poles. One day a base might melt that ice for drinking water.\n\nPower. Solar panels turn sunlight into electricity. But the lunar night lasts about two Earth weeks, so big batteries must store power for the dark days.\n\nFood. The first crews bring food from Earth. A greenhouse grows fresh plants for later crews.\n\nWalls. In the sunlight, the ground gets hot enough to boil water. In the dark, it is colder than any place on Earth. The air inside pushes out on the walls. Jagged Moon dust creeps into everything. So the walls must be strong and sealed. The crew even piles bags of Moon soil, called regolith, over the domes for protection.\n\nNova's mission note: “The rest is yours, trainee. Build your base. Share the water. Run the clock. Pick your launch night. Then write Mission Log 5 to Earth — signed by a real crew member.”",
+      "title": "Open the Earth Window Station",
+      "passage_title": "Ready to Go Live",
+      "instructions": "Before you read, line up 8 same-size blocks as equal floor sections, slide 3 forward for the display, and tell what fraction stays open.",
+      "passage": "Rook here. The radio is quiet for now. At 12:20 p.m., a class on Earth will look through our camera at Crater Base’s Earth window station. I roll my chair from one end of the station to the other for a last check.\n\nThe space labels are straight, but one card needs a clip. It has a note about age. Earth and the Moon formed early in the history of the solar system. I press the clip shut. Click! That card is not going anywhere.\n\nThen I check the phase-and-tide panel. One student sent me a note about the coast. The class saw how far the water dropped between high and low tide. They want to know whether the tidal range stays the same all month. I set the Moon views beside the water marks so we can talk through the cycle on the call.\n\nOn the new floor drawing, each of our 8 equal sections is split in half. I trace the edge of the display with my finger. It still fits in 3 of the old sections. The new fraction must name the same space so nobody moves a panel that is already in the right spot.\n\nNow for the clock. I finish the radio check and set the mic beside my blocks. There is time for one last job if I pick it well. Tap, tap. At 12:20 p.m. the call light comes on. I open the station. “Crater Base here. What do you want to look at first?”",
       "vocabulary": [
        {
-        "term": "habitat",
-        "definition": "the sealed part of a base where people live and breathe"
+        "term": "solar system",
+        "definition": "the Sun and the objects that travel around it"
        },
        {
-        "term": "solar panel",
-        "definition": "a flat panel that turns sunlight into electricity"
+        "term": "tidal range",
+        "definition": "the difference in water level between high and low tide"
        },
        {
-        "term": "recycle",
-        "definition": "to clean something and use it again instead of throwing it away"
+        "term": "cycle",
+        "definition": "a pattern that repeats in the same order"
        },
        {
-        "term": "regolith",
-        "definition": "the loose dust and broken rock that covers the Moon"
+        "term": "fraction",
+        "definition": "a number that names a share made from equal parts"
        }
       ],
       "questions": [
        {
-        "prompt": "People need two things every day that the Moon does not have. Name them.",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Give two reasons the base walls must be strong.",
+        "prompt": "A student wants to add a picture of oceans of liquid water to one space card. Which card should Rook use? How is its surface different from the Moon’s?",
         "response_lines": 2
        },
        {
-        "prompt": "Why does the base need batteries as well as solar panels?",
+        "prompt": "The camera is on during third quarter. How much of the Moon’s face looks lit to the class on Earth, and what major phase comes next?",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Nova found ice in a crater near the Moon's south pole, but the crater floor stays dark and freezing all year. What guess would you make about how high the Sun climbs in the sky at the Moon's poles?",
+        "prompt": "A cord needs 6 minutes to fix. If Rook starts at 12:13 p.m., is it done in time? Give the finish time.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "LET'S DISCUSS: A visitor says the display grew because the new plan shades 6 pieces instead of 3. How could you use the blocks from the warm-up to show what really changed?",
         "response_lines": 0
        }
       ]
@@ -784,19 +764,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Air to breathe and liquid water."
+       "answer": "Earth. Earth has oceans of liquid water on its surface; the Moon has a rocky surface with no oceans of liquid water."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Any two: the walls must hold the inside air in, and keep out the boiling heat of the lunar day, the freezing dark of the lunar night, jagged dust, and small space rocks."
+       "answer": "About half of the face looks lit. New moon is the next major phase."
       },
       {
        "item_ref": "questions.2",
-       "answer": "The lunar night lasts about two Earth weeks, so the batteries must store power to carry the base through the dark."
+       "answer": "Yes. It is done at 12:19 p.m., before the 12:20 p.m. call."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Near the poles the Sun never climbs very high in the sky, and the crater walls block its light all year. The floor never warms up, so the ice survives."
+       "answer": "Keep all the blocks where they are. Treat each block as two equal halves. The same three display blocks now count as six halves, and all eight blocks count as sixteen halves. The display still covers the same area."
       }
      ]
     },
@@ -804,99 +784,61 @@
      "id": "fri-2",
      "kind": "taskList",
      "data": {
+      "title": "Check the Station Before the Call",
+      "instructions": "Give Rook a short answer for each check and show a number sentence or a reason where it helps.",
       "tasks": [
        {
-        "prompt": "Build your Moon base with your blocks. Give it four parts: a habitat, a greenhouse, a power room, and an air lock. Put a sticky note on each part. Then point to each part and tell your grown-up its job.",
-        "detail": "The air lock is the small room the crew steps through so no air escapes.",
-        "response_lines": 0
+        "prompt": "The loose label reads “The smallest of the three.” Name the body it belongs to and tell what that body orbits.",
+        "response_lines": 2
        },
        {
-        "prompt": "Tank check. Tank A is 1/2 full. Tank B is 2/4 full. Say which tank holds more water. Then write the missing number: 1/2 = ?/4.",
-        "detail": "Lay your fraction strips side by side if you want proof.",
-        "response_lines": 1
+        "prompt": "At new moon, almost none of the lit half faces us. At first quarter, about half the face looks lit. Explain why the view changes.",
+        "response_lines": 2
        },
        {
-        "prompt": "Ration share. The crew shares 3 ration bars equally among 4 trainees. Write the division fact and its answer as a fraction: 3 ÷ 4 = ___",
-        "detail": "Think of the shaded fourths bar from your strips page.",
-        "response_lines": 1
+        "prompt": "Compare tides near full moon and near third quarter. At which phase would you expect a larger difference between high and low water? Explain.",
+        "response_lines": 2
        },
        {
-        "prompt": "Opening tour. The base tour starts at 10:45 in the morning and lasts 1 hour and 30 minutes. Write the time the tour ends.",
-        "detail": "Remember to change a.m. to p.m. if you pass noon.",
-        "response_lines": 1
+        "prompt": "The display covers 3/8 of the floor. The new drawing shades 6 of 16 equal pieces. Do the two plans give the display the same space? Explain.",
+        "response_lines": 2
        },
        {
-        "prompt": "Launch night. A rocket leaves Earth for Bright Bay tonight. Mission Control wants a bright Moon in the night sky over the launch pad. Write the best phase for launch night, and tell why in one sentence.",
-        "detail": "Your phases page from Tuesday can help.",
+        "prompt": "Rook splits 3 equal rolls of tape among 5 helpers. Write the division statement and the fraction of one roll each helper gets.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "One last check starts at 11:57 a.m. and takes 22 minutes. Will the check finish by the 12:20 p.m. call? Give the finish time and how many minutes early or late it is.",
         "response_lines": 2
        }
-      ],
-      "start_number": 1
+      ]
      },
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "Any block base with a habitat, a greenhouse, a power room, and an air lock, each labeled. The child names each part's job aloud."
+       "answer": "The Moon. It orbits Earth."
       },
       {
        "item_ref": "tasks.1",
-       "answer": "2"
+       "answer": "The Moon moves in its orbit, so from Earth we see a changing amount of the half lit by the Sun."
       },
       {
        "item_ref": "tasks.2",
-       "answer": "3/4"
+       "answer": "Full moon. The Sun, Earth, and Moon are nearly in a line, so the Sun’s and Moon’s effects on tides tend to make the range larger."
       },
       {
        "item_ref": "tasks.3",
-       "answer": "12:15 p.m."
+       "answer": "Yes. Splitting every eighth in half doubles both counts without changing the covered area: 3/8 = 6/16."
       },
       {
        "item_ref": "tasks.4",
-       "answer": "Full moon, because the whole face is lit and the night sky is brightest. A new moon would give a dark night."
+       "answer": "3 ÷ 5 = 3/5. Each helper gets 3/5 of a roll."
+      },
+      {
+       "item_ref": "tasks.5",
+       "answer": "Yes. It ends at 12:19 p.m., 1 minute early."
       }
      ]
-    },
-    {
-     "id": "fri-3",
-     "kind": "writingScaffoldWorksheet",
-     "data": {
-      "title": "Mission Log 5: Report to Earth",
-      "instructions": "Write Mission Log 5, the report Earth has been waiting for. Finish each starter with your own words. One or two sentences per box. When you are done, read your report out loud to your crew.",
-      "topic": "Your Moon base report, sent from Bright Bay to Earth.",
-      "sections": [
-       {
-        "label": "Base name",
-        "starter": "My Moon base is called",
-        "lines": 2
-       },
-       {
-        "label": "The rooms",
-        "starter": "My base has four important rooms:",
-        "lines": 3
-       },
-       {
-        "label": "One fraction fact",
-        "starter": "Here is one fraction fact from my base:",
-        "lines": 3
-       },
-       {
-        "label": "The mission clock",
-        "starter": "Here is one mission clock fact from my base:",
-        "lines": 3
-       },
-       {
-        "label": "One Moon fact",
-        "starter": "One thing I know about the Moon is",
-        "lines": 3
-       },
-       {
-        "label": "Sign-off",
-        "starter": "Over and out from Bright Bay. Signed, Trainee {{student_name}}.",
-        "lines": 2
-       }
-      ]
-     },
-     "answers": []
     }
    ]
   }
@@ -907,114 +849,106 @@
    "day": "Monday",
    "standard_id": "VA.SCIENCE.4.4.6.d",
    "kind": "oral",
-   "prompt": "Ask: “Which is the biggest: the Sun, Earth, or the Moon? Which is the smallest? Where does Earth fit in?”",
-   "pass_criteria": "Says the Sun is the biggest, the Moon is the smallest, and Earth is in between."
+   "prompt": "Name the Sun, Earth, and Moon from largest to smallest. Now tell me what Earth orbits and what the Moon orbits.",
+   "pass_criteria": "Says Sun, Earth, Moon; Earth orbits the Sun, and the Moon orbits Earth."
   },
   {
    "id": "chk-2",
    "day": "Monday",
    "standard_id": "VA.SCIENCE.4.4.6.d",
-   "kind": "activity",
-   "prompt": "Set out the block tower and the two balls. Ask her to show which thing goes around which, and to say how long each lap takes.",
-   "pass_criteria": "Moves or walks the Moon around Earth and Earth around the Sun; says the Moon's lap takes about a month and Earth's takes a year."
+   "kind": "review",
+   "prompt": "Which of the three formed first? Are Earth and the Moon close in age? Tell one way the Sun’s material differs from theirs.",
+   "pass_criteria": "Names the Sun as oldest, says Earth and the Moon are close in age, and contrasts the Sun’s mostly hydrogen and helium material with the rocky Earth and Moon."
   },
   {
    "id": "chk-3",
    "day": "Tuesday",
    "standard_id": "VA.SCIENCE.4.4.6.c",
-   "kind": "oral",
-   "prompt": "Ask her to name the four major Moon phases in order, starting from the new moon.",
-   "pass_criteria": "Says new moon, first quarter, full moon, third quarter, in that order."
+   "kind": "observation",
+   "prompt": "Point to your four Moon drawings in order. Tell me why the bright part we see changes.",
+   "pass_criteria": "Goes from new to first quarter to full to third quarter and back to new. Explains that the orbit changes how much of the sunlit half we see."
   },
   {
    "id": "chk-4",
    "day": "Tuesday",
    "standard_id": "VA.SCIENCE.4.4.6.c",
-   "kind": "quiz",
-   "prompt": "Ask: “Does the Moon make its own light? Where does moonlight come from?”",
-   "pass_criteria": "Says the Moon makes no light of its own; moonlight is sunlight bouncing off, or reflected by, the Moon."
+   "kind": "oral",
+   "prompt": "Which phases tend to bring a larger gap between high and low tides? Which tend to bring a smaller gap? Tell me how the Sun and Moon are lined up in one case.",
+   "pass_criteria": "Names new and full for larger range and first and third quarter for smaller range. Describes either the near-line arrangement or the near-right-angle arrangement as seen from Earth."
   },
   {
    "id": "chk-5",
    "day": "Wednesday",
-   "standard_id": "VA.SCIENCE.4.4.6.c",
-   "kind": "oral",
-   "prompt": "Ask: “What does the Moon's gravity do to the ocean? And when are the highest high tides?”",
-   "pass_criteria": "Says the Moon's pull bulges the water into high tides, and that full and new moons bring the highest tides because the Sun's tug joins in."
+   "standard_id": "VA.MATH.4.4.2",
+   "kind": "review",
+   "prompt": "Use Read Six Floor Plans to show two fractions that are equal. Then, without the page, put 1 3/4, 2 1/4, and 1 1/4 in order from least to greatest.",
+   "pass_criteria": "Shows 1/2 = 2/4 or 3/8 = 6/16 and orders the mixed numbers 1 1/4, 1 3/4, 2 1/4."
   },
   {
    "id": "chk-6",
    "day": "Wednesday",
    "standard_id": "VA.MATH.4.4.2",
    "kind": "activity",
-   "prompt": "With the cut strips in front of her, ask: “Which piece is bigger, one half or one third?” Then ask: “Share 3 ration bars equally among 4 crew. What fraction of a bar does each one get, and what division is that?”",
-   "pass_criteria": "Says the half is bigger because more pieces means smaller pieces, and that each crew member gets 3/4, which is 3 divided by 4."
+   "prompt": "On Compare Floor Space and Share Tape, point to one helper’s share in your drawing. Say the division and name the fraction.",
+   "pass_criteria": "Points to three fourths in the drawing and says that 3 rolls shared by 4 helpers is 3 ÷ 4, or 3/4 of a roll per helper."
   },
   {
    "id": "chk-7",
    "day": "Thursday",
    "standard_id": "VA.MATH.4.4.9",
-   "kind": "quiz",
-   "prompt": "Say: “A spacewalk starts at 10:20 and lasts 35 minutes. What time does it end?”",
-   "pass_criteria": "Says 10:55."
+   "kind": "oral",
+   "prompt": "A battery check starts at 11:42 a.m. and ends at 12:07 p.m. How long does it take? Show or say your jumps.",
+   "pass_criteria": "Gets 25 minutes, for example by adding 18 minutes to noon and 7 minutes after noon."
   },
   {
    "id": "chk-8",
    "day": "Thursday",
-   "standard_id": "VA.MATH.4.4.2",
-   "kind": "review",
-   "prompt": "Ask: “One tank is 1/2 full and another is 2/4 full. Which holds more water?” Then ask her to prove it.",
-   "pass_criteria": "Says they hold the same amount, and shows it with strips, a drawing, or words — two fourths cover one half."
+   "standard_id": "VA.MATH.4.4.9",
+   "kind": "quiz",
+   "prompt": "A power test ends at 12:15 p.m. and takes 1 hour and 10 minutes. When does it start?",
+   "pass_criteria": "Gives 11:05 a.m. and can explain a backward or forward check."
   },
   {
    "id": "chk-9",
    "day": "Friday",
-   "standard_id": "VA.SCIENCE.4.4.6.d",
-   "kind": "review",
-   "prompt": "Ask: “The Moon has no air and no liquid water. What two things must your base give the crew every day because of that?”",
-   "pass_criteria": "Says air to breathe and water to drink, and that the base must bring them, make them, or recycle them."
+   "standard_id": "VA.SCIENCE.4.4.6.c",
+   "kind": "oral",
+   "prompt": "The Moon looks half lit and more of its bright half has been coming into view. Name the phase and tell whether its tidal range is usually larger or smaller than at full moon.",
+   "pass_criteria": "Names first quarter and predicts a smaller difference between high and low tides than at full moon."
   },
   {
    "id": "chk-10",
    "day": "Friday",
-   "standard_id": "VA.MATH.4.4.9",
+   "standard_id": "VA.MATH.4.4.2",
    "kind": "oral",
-   "prompt": "Say: “The crew starts planting in the greenhouse at 1:15 in the afternoon and works for 50 minutes. What time do they finish?”",
-   "pass_criteria": "Says 2:05 in the afternoon."
+   "prompt": "Without drawing, tell me which is greater, 1 3/8 or 1 5/8. Then show how to rename 3/8 with 16 equal parts.",
+   "pass_criteria": "Says 1 5/8 is greater because the whole numbers match and five eighths exceeds three eighths. Renames 3/8 as 6/16 by splitting each eighth in two."
   }
  ],
  "teacher_guide": {
-  "title": "Moon Base: A Week at Bright Bay — Parent and Teacher Guide",
+  "title": "Teach the Moon Base Week",
   "html_title": null,
   "meta": [
    [
-    "Daily time",
-    "About 40 to 55 minutes, plus a quick Moon-watch at night"
+    "Grade",
+    "4"
    ],
    [
-    "Prep",
-    "Read the next day's plan the evening before, and check the week materials list once on Sunday"
+    "Subjects",
+    "Science and Math"
+   ],
+   [
+    "Daily time",
+    "45–48 minutes"
    ]
   ],
-  "arc": "Your child joins Commander Nova's crew as Bright Bay Moon Base opens. The days build on each other: the space neighborhood, then the Moon's phases, then its pull on the tides, then the fraction and clock work, and finally the capstone build-and-report. Keep the block tower, the balls, and any Moon drawings going all week — the story holds the science together.",
+  "arc": "Follow Rook from the spilled space labels to Friday’s call at 12:20 p.m. Each day solves a problem the station needs fixed: labels, the phase-and-tide display, floor space, or timing. On Friday, let your child act as the person who clears the station to open.",
   "days": [
    {
     "day": "Monday",
-    "title": "Our Space Neighborhood",
+    "title": "Sort the Earth Window Labels",
     "page_break_before": false,
     "blocks": [
-     {
-      "heading": "Today (about 45 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Warm-up block build (5 minutes), the reading page (15), Tick the Facts (10), Walk the Orbits (15)."
-      ]
-     },
      {
       "heading": "What to say",
       "style": null,
@@ -1024,11 +958,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “This week you are the newest trainee on Commander Nova's crew at Bright Bay Moon Base. Today she shows you around the space neighborhood: the Sun, Earth, and the Moon.”",
-       "Warm-up: “Stack the tallest tower you can. That tower is the Sun. The big ball is Earth and the small ball is the Moon. Which one do you think is the real giant of the three?”",
-       "After the warm-up: “Keep your tower standing. The reading page says how big each one really is. While you read, hunt for two things the Moon does not have.”",
-       "Before Tick the Facts: “Read the sentence at the top of a column, then look at each thing below it. Tick a box only if that sentence is true for that thing. More than one thing can earn a tick in the same column.”",
-       "Before Walk the Orbits: “Now we make the whole neighborhood move. Your laps stand for real time. Find out how much time each lap is worth.”"
+       "Start: “Rook needs three sets of labels. Use your hands to show how the sizes compare before you read.”",
+       "Before cutting: “I’ll stay beside you while you use the scissors. Read each whole clue before you choose where it goes.”",
+       "After sorting: “Pick one label that tells about age and one that tells what something is made of. Tell me how you placed them.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Warm up with hand gestures (4 minutes), read and answer (15), cut and sort the clues (15), explain the orbit example and discuss the age chart (7), then do the two checks (4)."
       ]
      },
      {
@@ -1040,9 +984,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading page: 1. The Sun is the biggest; the Moon is the smallest. 2. Air to breathe and liquid water. 3. The Moon goes around Earth, and one trip takes about one month. 4. Any two good reasons count: the Moon has solid, rocky ground to build on and sits close to Earth; the Sun has no solid surface and is far too hot; Earth is already home to everyone.",
-       "Tick the Facts. The Sun: gives off its own light; is bigger than Earth. Earth: has air to breathe; has liquid water on its surface; has a solid, rocky surface; goes around the Sun or a planet. The Moon: has a solid, rocky surface; goes around the Sun or a planet. That is two, four, and two ticks — eight in all. Earth counts as solid and rocky because its land and sea floor are rock.",
-       "Walk the Orbits has nothing to write. She should say the Moon circles Earth (about one month a lap) and Earth circles the Sun (one year a lap)."
+       "Sort the Earth Window Labels: 1. Earth goes between the larger Sun and the smaller Moon. 2. Bead = Moon, globe = Earth, lamp = Sun. The bead circles the globe, and both travel around the lamp. 3. Earth gets the ocean sticker. The Sun stays out of the rocky tray.",
+       "Sort Nine Space Clues: Sun—mostly hydrogen and helium, formed first, largest. Earth—surface oceans, middle size, has the Moon in orbit. Moon—formed early in Earth’s history, smallest, orbits Earth."
       ]
      },
      {
@@ -1054,13 +997,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Many children flip the sizes because the Sun looks small in our sky. Point back at the block tower: about a million Earths fit inside the Sun. What looks small can be huge and far away.",
-       "If she calls the Moon a planet, go back to the definitions: a planet circles the Sun, and the Moon circles a planet, so the Moon is Earth's satellite.",
-       "Your model puts everything far too close together, and the block tower makes the Sun look nearly Earth-sized. Say that out loud once so the scale does not stick as fact. (The Sun does drift around the galaxy, but in our neighborhood it is the still point Earth circles.)"
+       "Keep size, age, and makeup separate. Earth and the Moon are both about 4.5 billion years old. The Sun formed first and is made mostly of hydrogen and helium, mostly as plasma. The towers show size order, not scale or age."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -1068,7 +1009,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Walk one slow Earth lap around the tower while she walks Moon laps, and count her laps aloud. She should land near twelve Moon laps per Earth lap — that is why we get about twelve full moons in a year."
+       "Make three block towers of different heights and use them to retell the size order. Then use the cut clues to explain one way that the size towers cannot tell the whole story."
       ]
      },
      {
@@ -1080,29 +1021,16 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Question 4 on the reading page is a real builder's debate. The strongest answers pick the Moon for solid ground and nearness, and can knock out the Sun (no surface, too hot) and Earth (already in use). Praise any well-argued pick.",
-       "Walk the Orbits ends with what is wrong with the model. Listen for: the sizes are wrong, the distances are far too close, and space has room in every direction, not just a flat floor."
+       "The smallest tower can stand for the Moon’s size, but it cannot give the Moon’s age. Ask which two age labels belong close together and why."
       ]
      }
     ]
    },
    {
     "day": "Tuesday",
-    "title": "Why the Moon Changes Shape",
-    "page_break_before": false,
+    "title": "Show Moon Phases and Tidal Range",
+    "page_break_before": true,
     "blocks": [
-     {
-      "heading": "Today (about 40 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Mirror warm-up (5 minutes), the reading page (15), Name That Phase (5), Moon Phase Theater (15)."
-      ]
-     },
      {
       "heading": "What to say",
       "style": null,
@@ -1112,11 +1040,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Yesterday Nova promised the Moon would play a trick on you. Tonight the Moon looks thin, and one trainee thinks it is shrinking. Today you find out what is really going on.”",
-       "Warm-up: “Dim the room and shine the flashlight at the mirror. The mirror gives back plenty of light, but it makes none of its own. Hold on to that thought about the Moon.”",
-       "After the reading: “Half the Moon is always lit. So what changes every night — the Moon, or your view of it?”",
-       "Before Name That Phase: “Draw a line from each phase name to the words that describe what the crew saw. Each description gets used exactly once.”",
-       "Before Moon Phase Theater: “Now you make a whole month happen in your own two hands. I hold the Sun. You hold the Moon and turn slowly. Call out what you see as it changes.”"
+       "Start: “I’ll aim the flashlight at the ball and away from our eyes. Watch the bright part from two spots. What changes?”",
+       "Before drawing: “Think about how much of each face looks bright from Earth. Use the order to tell the two half-lit drawings apart.”",
+       "Before the tide pairs: “Look for the cause first. Then tell me what changes at the coast.”"
+      ]
+     },
+     {
+      "heading": "Today (about 48 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Test the ball and flashlight (5 minutes), read and answer (14), sketch the phases (10), complete the cause-and-effect pairs (11), discuss the coast question (4), and do the two checks (4)."
       ]
      },
      {
@@ -1128,9 +1066,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading page: 1. It is sunlight reflected, or bounced, off the Moon. 2. Half of it, the same as always — the lit half just faces away from Earth that night. 3. New moon, first quarter, full moon, third quarter. 4. The dark part is the Moon's own night side, the half turned away from the Sun. Clouds have nothing to do with it; what changes is how much of the lit half faces us.",
-       "Name That Phase: full moon — the whole face is lit like a round dinner plate; new moon — no lit part at all; first quarter — half lit on the right and growing; third quarter — half lit on the left and shrinking.",
-       "Moon Phase Theater has nothing to write. She should watch the lit part grow from nothing, through half, to full, then shrink again. The ball and the light never change — only her view does."
+       "Show Moon Phases and Tidal Range: 1. First quarter, then third quarter. 2. Changing the viewing angle changes how much of the lit half is visible. The Moon’s orbit changes our view, not the Moon’s shape. 3. Expect a larger gap near new moon, when the three bodies are nearly in a line and the Sun’s and Moon’s effects on tides reinforce each other.",
+       "Draw the Four Main Moon Phases: New moon is dark or nearly dark, followed by first quarter; first quarter is half lit, followed by full; full is fully lit, followed by third quarter; third quarter is half lit, followed by new moon. Accept either side lit on the half-lit drawings. Use the sequence to tell them apart.",
+       "Connect Moon Views and Ocean Tides: 1. We see phases as the visible share of the lit half changes. 2. Full moon looks like a bright circle. 3. The Moon’s gravity mainly causes the regular rise and fall of the oceans. 4. The Sun’s effect can make the range larger or smaller, depending on the positions. 5. Near new and full moon the range tends to be larger. 6. Near the quarter phases it tends to be smaller."
       ]
      },
      {
@@ -1142,12 +1080,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "The most common wrong idea is that clouds or Earth's shadow bite the Moon. Shadows cause eclipses, which are rare and different. Phases happen every night because the Moon circles Earth.",
-       "The half that is lit flips between hemispheres: from Virginia the first quarter is lit on the right and the third quarter on the left. In the southern half of the world the sides swap, but the phases and their order stay the same."
+       "Keep the ball out of anyone’s shadow during the warm-up. In the ordinary phase cycle, about half the Moon is sunlit and we see varying amounts of that half. A lunar eclipse is a separate event. The names first quarter and third quarter mark places in the cycle; both views look about half lit."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -1155,7 +1092,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Start a Moon journal tonight. She draws the Moon at the same evening hour for the rest of the week, dates each sketch, and labels any major phase. If clouds or a new moon hide it, she writes that instead — seeing no Moon is a real observation."
+       "Keep the flashlight fixed. Hold the ball a little above eye level at different spots around your child. Ask your child to find a spot that gives a half-lit view without blocking the beam."
       ]
      },
      {
@@ -1167,17 +1104,113 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Question 4 sorts a shadow from a night side. A shadow needs something blocking the light; the dark part of the quarter moon is simply turned away from the Sun.",
-       "After the theater, ask what someone standing on the far side of the Moon would see during her new moon moment: full daylight, always. The two facts click together nicely."
+       "A full moon hints at a larger tidal range but not a shared high-tide time. Local coast shape and other conditions matter. Each town can use its own tide chart. If you ever go to the shore to observe, go together and stay back from the water."
       ]
      }
     ]
    },
    {
     "day": "Wednesday",
-    "title": "The Moon Tugs the Water",
-    "page_break_before": false,
+    "title": "Share Space at the Earth Window",
+    "page_break_before": true,
     "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Use all eight blocks both times. What changes when you switch from two equal groups to four?”",
+       "Before the floor plans: “Point to one whole floor. Count its equal parts first, then count the shaded parts.”",
+       "Before sharing tape: “Show me one helper’s share, even if it comes from more than one roll.”"
+      ]
+     },
+     {
+      "heading": "Today (about 48 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Group the blocks (4 minutes), read and answer (13), compare the shaded plans (10), complete the floor and tape problems (13), discuss the two rooms (4), and do the two checks (4)."
+      ]
+     },
+     {
+      "heading": "Answers",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Share Space at the Earth Window: 1. 5/8 open; 5 counts the open sections. 2. 6/16; cutting each section in half doubles both counts without moving the display. 3. 2 ÷ 3 = 2/3 of a roll per helper.",
+       "Read Six Floor Plans: A1 = 1/2, A2 = 2/4; B1 = 3/8, B2 = 6/16; C1 = 3/4, C2 = 4/8. A and B each show equal shares within the pair. C1 covers more than C2 because 3/4 is greater than 4/8, or 1/2. Have your child name the fractions as drawn before simplifying.",
+       "Compare Floor Space and Share Tape: 1. 3/4 > 4/8; C1 covers more. 2. 1 1/4 < 1 3/4; look for one full bar in each row and one or three fourths shaded in a second bar. 3. 1/8, 3/8, 5/8; same-size parts, different counts. 4. 1 3/4, 2 1/4, 2 3/4; compare wholes, then fourths. 5. 6/16; the numerator doubles. 6. 3 ÷ 4 = 3/4; look for one fourth from each roll marked for the same helper."
+      ]
+     },
+     {
+      "heading": "Watch for",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "misconception",
+      "paragraphs": [
+       "Compare fractions using the same-size whole. On a fixed whole, more equal parts means smaller pieces. In a sharing statement, the amount shared comes first and the number of helpers comes second."
+      ]
+     },
+     {
+      "heading": "If there’s time",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "extension",
+      "paragraphs": [
+       "Ask your child to explain how to show 3/8 as 9/24 without moving the display. Listen for splitting each eighth into three equal pieces."
+      ]
+     },
+     {
+      "heading": "Talk about it",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Half a larger room gives more actual floor space than half a smaller room. To show this, use a row of four blocks for one room and a row of eight for another. Compare two blocks with four blocks."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Schedule the Live Call",
+    "page_break_before": true,
+    "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Take one small step in place each time I say the next time: 11:50 a.m., noon, 12:10 p.m. How much time does each step stand for?”",
+       "Before the schedule page: “Mark the time you know. Decide whether you need to move forward, move backward, or find the gap.”",
+       "Before the deadline question: “Say the finish time first. Then compare it to the call time.”"
+      ]
+     },
      {
       "heading": "Today (about 45 minutes)",
       "style": null,
@@ -1187,24 +1220,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Water slosh warm-up (5 minutes), the reading page (15), Tide Causes and Effects (10), the fraction strips (15)."
-      ]
-     },
-     {
-      "heading": "What to say",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "say",
-      "paragraphs": [
-       "Start: “Bright Bay was named for a bay back on Earth. Its water rolls in and out twice a day, every single day. Today the crew finds out who runs that show — and why the Moon is in charge.”",
-       "Warm-up: “Slide the pan and stop it hard. High water on one side, low on the other. Now imagine the biggest pan in the world, with the Moon doing the pulling.”",
-       "After the reading: “Tell me why there are two bulges and not just one. Use your hands if it helps.”",
-       "Before Tide Causes and Effects: “Each cause makes something happen. Finish each one with what happens. Your reading page has every idea — use your own words.”",
-       "Cutting the strips: “Cut the four bars apart on the solid lines. Line the halves, thirds, and fourths under the whole bar. Put one piece of each in order, biggest to smallest.”",
-       "After cutting: “Lay two fourth pieces on top of one half piece and see what you notice. Then look at the three shaded bars and name each shaded fraction.”"
+       "Step through noon (4 minutes), read and answer (14), work the station schedule (18), explain the repair decision (5), and do the two checks (4)."
       ]
      },
      {
@@ -1216,9 +1232,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading page: 1. The Moon's gravity — its pull. 2. Water bulges on both sides of Earth, toward the Moon and away from it, and Earth turns once a day, so each shore passes under both bulges. 3. New moon and full moon, because the Sun, Earth, and Moon sit in a line and the tugs pull together. 4. No — the Moon's pull is the same as always. What changes at full moon is that the Sun's tug joins in, so the tides are bigger.",
-       "Tide Causes and Effects — accept close wording: 1. The water bulges toward the Moon and that shore gets a high tide. 2. The water is low there, so that beach gets a low tide. 3. Every shore passes under both bulges, so two high tides and two low tides a day. 4. The tugs team up, so the high tide is extra high. 5. The tugs do not team up, so the tides are smaller than usual.",
-       "Fraction strips: the halves bar is two 1/2 pieces, the thirds bar is three 1/3 pieces, and the fourths bar is four 1/4 pieces. Shaded bars: 1/2, 2/3, 3/4. Laid together, two fourth pieces exactly cover one half piece — that is 1/2 = 2/4 — and a half piece is bigger than a third piece, which is bigger than a fourth piece: more pieces means smaller pieces."
+       "Schedule the Live Call: 1. 25 minutes: 10 to noon and 15 after. 2. 10:30 a.m.: one hour to 10:10 a.m., then 20 minutes. 3. 12:10 p.m.: count back 10 minutes from the deadline.",
+       "Find Times for Station Jobs: 1. 35 minutes. 2. 1 hour 20 minutes: one hour to 11:45 a.m., 15 minutes to noon, and 5 more. 3. 11:33 a.m.: back 8 minutes to noon, then back 27 more. 4. 12:05 p.m. 5. 1 hour 5 minutes: 48 + 17 = 65 minutes. 6. No: 2 minutes to noon and 22 more gives 12:22 p.m., after the call starts."
       ]
      },
      {
@@ -1230,13 +1245,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Children often think the Moon pulls only water. It pulls everything — you, the land, this table — but water is runny enough to slosh into bulges, so the ocean shows the pull best.",
-       "The far-side bulge is not the Moon pushing water away. The Moon's pull is weakest on the far side, so that water is left behind as Earth is tugged harder. Keep the picture of two bulges; the full why can wait a year or two.",
-       "Watch for “the full moon pulls harder.” The Moon's pull is the same all month. Only the Sun-Moon teamwork changes."
+       "A clock hour holds 60 minutes. Noon is 12:00 p.m.; 11:59 a.m. is one minute earlier. An hour jump lands on the same minute number, which helps with cases such as 10:45 a.m. to 12:05 p.m."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -1244,7 +1257,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "If high tide reaches the bay at 6:00 in the morning, have her figure out the next low tide (about six hours later, near noon) and the next high tide (near 6:00 in the evening). Two highs, two lows, one day."
+       "Ask for the latest start time for a 24-minute sound check that must end by 12:20 p.m. Check 11:56 a.m. by counting forward."
       ]
      },
      {
@@ -1256,117 +1269,16 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Question 4 sorts the pull from the teamwork. A good answer says the pull never changes and only the lineup does.",
-       "With the strips, ask why more pieces means smaller pieces. Listen for: the whole bar stays the same size, so cutting it into more pieces makes each piece smaller."
-      ]
-     }
-    ]
-   },
-   {
-    "day": "Thursday",
-    "title": "Supplies and the Mission Clock",
-    "page_break_before": false,
-    "blocks": [
-     {
-      "heading": "Today (about 40 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Clock warm-up (5 minutes), the reading page (15), the Mission Clock tasks (10), the water tank page (10)."
-      ]
-     },
-     {
-      "heading": "What to say",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "say",
-      "paragraphs": [
-       "Start: “The Moon makes days a month long, so Bright Bay runs on Earth time. Today you are the schedule keeper. Nova says the plants will not wait, and neither will rockets.”",
-       "Warm-up: “Be the minute hand. Turn slowly while I count by fives to 60. Now Jump the Hour: I say 3:00, you say 4:00. Five jumps each, then we trade.”",
-       "After the reading: “Show me Nova's jump trick on scratch paper: breakfast at 7:40, a supply ship at 9:00. Jump to the whole hour first, then add what is left.”",
-       "Before the Mission Clock tasks: “Read each task twice. The little details set the scene, but the numbers do the work. Write the time or the number of minutes.”",
-       "Before the water tank page: “Each tank shows how full it is. Write the greater sign, the less sign, or the equals sign between them. Yesterday's strips can be your referee.”"
-      ]
-     },
-     {
-      "heading": "Answers",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Reading page: 1. A Moon day is about one Earth month long — roughly two weeks of sunlight, then two weeks of dark — so the crew keeps Earth's 24-hour day to stay on schedule. 2. 60 minutes. 3. 1 hour and 20 minutes: jump 7:40 to 8:00 (20 minutes), then 8:00 to 9:00 (1 hour).",
-       "Mission Clock tasks: 1. 9:55 a.m. 2. 35 minutes. 3. 3:05 p.m. 4. 9:30 a.m. 5. 45 minutes. 6. 9:20 p.m.",
-       "Water tank page, in order: >, =, >, <, <, >, =, =, =, <, >, >. Four of them are equal pairs: 2/4 = 1/2, 4/8 = 1/2, 1/4 = 2/8, and 4/4 = 1. For the rest, the bigger fraction fills the bigger part of the tank — the strips prove it when the numbers feel tricky."
-      ]
-     },
-     {
-      "heading": "Watch for",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "misconception",
-      "paragraphs": [
-       "The classic slip is clock math as plain math: 1:20 plus 1 hour and 45 minutes landing on “2:65.” When minutes reach 60, trade them for one whole hour and jump the hour number up. A real clock or a drawn one settles arguments fast.",
-       "Keep an eye on the a.m. and p.m. switch at noon. If a start time is in the morning and the answer crosses 12, a.m. flips to p.m.",
-       "New fraction work: she may say 1/4 is bigger than 1/2 because 4 is bigger than 2. Send her back to the strips — the whole bar is cut into more pieces, so each piece is smaller."
-      ]
-     },
-     {
-      "heading": "If there's time",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "extension",
-      "paragraphs": [
-       "Have her invent one more Mission Clock task about her own day, with a start time, a length, and a mystery end time — then hand it to you to solve. Let her grade your work when you finish."
-      ]
-     },
-     {
-      "heading": "Talk about it",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "discuss",
-      "paragraphs": [
-       "Question 4 is the fun one: sunrise on the Moon comes about once a month, so a 6:30 alarm finds the same old sky. A good answer notices both halves — the clock repeats daily, but the Moon's sky does not.",
-       "The last clock task (gym, shower, lights out) is the kind of two-step planning real crews do. Ask her where she would spend the spare ten minutes before 9:30 p.m."
+       "Adding a 15-minute repair to a 12:10 p.m. finish gives 12:25 p.m. The class would wait five minutes. Ask what job Rook could move until after the call instead of rushing the radio check."
       ]
      }
     ]
    },
    {
     "day": "Friday",
-    "title": "Build Your Own Moon Base",
-    "page_break_before": false,
+    "title": "Open the Earth Window Station",
+    "page_break_before": true,
     "blocks": [
-     {
-      "heading": "Today (about 55 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Quick build warm-up (5 minutes), the reading page (15), the Opening Day checklist (20), Mission Log 5 (15)."
-      ]
-     },
      {
       "heading": "What to say",
       "style": null,
@@ -1376,11 +1288,21 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Graduation day, trainee. Nova says you know the neighborhood, the phases, the tides, the fractions, and the clock. Today she hands you the keys and you open your own base.”",
-       "Warm-up: “Two minutes on the clock. Build any base you like, then leave it standing. After the reading you get to rebuild it like a real one.”",
-       "After the reading: “Now rebuild. Point at your blocks and tell me where each big need lives in your base.”",
-       "Before the Opening Day checklist: “Five jobs, in order: build, tank check, ration share, tour clock, launch night. Check each one off as you finish it.”",
-       "Before Mission Log 5: “Your log goes to Earth, so keep it clear and true. Finish each starter, add your own sentence when you want to, then read it to me like a real crew member.”"
+       "Start: “Today you clear the station for the call. Use the blocks to mark the display and the space left for visitors.”",
+       "Before the final checks: “Give one reason or a bit of number work for each decision that needs proof. Use a page from earlier in the week only if you get stuck.”",
+       "After checking: “Pretend I’m calling from the class on Earth. Pick one part of the station and explain how it works.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "answer",
+      "paragraphs": [
+       "Mark the floor with blocks (4 minutes), read and answer (14), complete the six station checks (16), explain one station feature and discuss the floor (7), then do the two checks (4)."
       ]
      },
      {
@@ -1392,9 +1314,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading page: 1. Air to breathe and liquid water. 2. Any two: holding the inside air in; keeping out the boiling lunar-day heat, the freezing lunar-night cold, jagged dust, and small space rocks. 3. The lunar night lasts about two Earth weeks, so the batteries must carry the base through the dark. 4. Near the Moon's poles the Sun never climbs high, and the crater walls block its light all year, so the floor never warms up and the ice survives.",
-       "Opening Day checklist: 1. Any block base with a habitat, a greenhouse, a power room, and an air lock, each labeled. 2. The tanks hold the same amount; the missing number is 2. 3. 3 ÷ 4 = 3/4. 4. The tour ends at 12:15 p.m. 5. Full moon, because the whole face is lit and the night is brightest; a new moon would leave a dark sky.",
-       "Mission Log 5 has no single right answer. A strong log names her base, gets one fraction fact right (such as 1/2 = 2/4 or 3 ÷ 4 = 3/4), one clock fact right (times and lengths that truly match), and one true Moon fact, all in complete sentences."
+       "Warm-up: 5/8 stays open. Open the Earth Window Station: 1. Earth has oceans of liquid water on its surface; the rocky Moon has no such oceans. 2. About half the face is lit at third quarter; new moon comes next. 3. Yes; 12:13 p.m. plus 6 minutes is 12:19 p.m.",
+       "Check the Station Before the Call: 1. Moon; it orbits Earth. 2. The Moon’s orbit changes how much of the sunlit half we see. 3. Near full moon, the three bodies are nearly in a line, and the Moon’s and Sun’s effects on tides tend to make the gap larger than near third quarter. 4. Yes; splitting each eighth in half makes 6/16 without changing the area. 5. 3 ÷ 5 = 3/5 of a roll per helper. 6. Yes; 3 minutes to noon, then 19 minutes more, gives 12:19 p.m., one minute early."
       ]
      },
      {
@@ -1406,13 +1327,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Some children decide the Moon has no gravity at all. It has about one sixth of Earth's pull, so dropped tools fall — slowly, but they fall. That slow fall is why moonwalks look bouncy.",
-       "If she parks the greenhouse next to the air lock door “for convenience,” ask what happens to the air when both doors open. Sealed rooms and air locks are the base's whole game.",
-       "Watch the noon crossing: 10:45 plus an hour and a half lands at 12:15 p.m., not 11:15."
+       "Ask for a reason when the answer is just a phase name or a yes. A phase is a clue about tidal range, not an exact local tide time. Equal fractions on the same floor name equal areas even if the number of pieces changes."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -1420,7 +1339,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Plan the polar ice run together: the rover leaves at 9:40 a.m., drives 50 minutes to the icy crater, digs for 35 minutes, then drives 50 minutes home. She writes each time and the total trip time. At the crater 10:30 a.m., done digging 11:05 a.m., home 11:55 a.m., trip lasts 2 hours 15 minutes."
+       "Have your child use the blocks or a finished page as a prop during a one-minute explanation to the pretend class. Ask one follow-up question about why the answer works."
       ]
      },
      {
@@ -1432,8 +1351,7 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Question 4 connects the polar light to the ice: near the poles the Sun stays low forever, deep crater floors never see it, and what never warms up never melts. If she can say that chain in her own words, she owns the day.",
-       "Mission Log 5 is the week's capstone. Listen for correct facts inside her own voice, and let her read it aloud to the family at dinner. If her writing hand gets tired, let her dictate a box while you write — the facts matter more than the penmanship."
+       "Leave the eight blocks in place. Point to two equal halves on each block. The three display blocks now count as six halves, and the whole floor counts as sixteen halves. The count changes; the covered space does not."
       ]
      }
     ]
@@ -1441,17 +1359,15 @@
   ],
   "summary": {
    "heading": "By Friday, your child can",
-   "intro": "Use the prep sheet checks to see where things stand. Most children have these down by the end of the week:",
+   "intro": "Use the short daily checks and Friday’s station page to see which ideas your child can explain without help.",
    "items": [
-    "Compare the Sun, Earth, and the Moon by size, position, age, and makeup, and say which circles which.",
-    "Name the four major phases in order and explain that the Moon reflects sunlight while half of it stays lit.",
-    "Explain how the Moon's gravity makes two ocean bulges, two high tides a day, and the highest tides at new and full moon.",
-    "Compare and order halves, thirds, and fourths with models, and find equivalents like 1/2 = 2/4.",
-    "Write the division fact inside a fraction, such as 3 ÷ 4 = 3/4.",
-    "Find elapsed time in hours and minutes on a 12-hour clock, using the jump-to-the-hour trick.",
-    "List what a Moon base needs to keep a crew alive, and describe a base of her own design."
+    "Compare the Sun, Earth, and Moon by size, orbital position, age, and makeup.",
+    "Name the four major Moon phases in order and explain why the view changes from Earth.",
+    "Use the positions of the Sun, Earth, and Moon to predict when tidal range tends to be larger or smaller.",
+    "Compare and order fractions and mixed numbers, name equivalent fractions, and connect a fair share to division.",
+    "Find elapsed time, start times, and finish times in hours and minutes, including across noon."
    ],
-   "closing": "Mark any shaky checks on the prep sheet, and next week's packet will loop back to them."
+   "closing": "If a check is shaky, return to the ball, blocks, or timeline and let your child show the idea before explaining it again."
   }
  }
 }

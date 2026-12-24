@@ -1,0 +1,38 @@
+{
+ "id": "tue-3",
+ "kind": "matchingWorksheet",
+ "data": {
+  "title": "Match the Part to Its Job",
+  "instructions": "Draw a line from each plant part to the job it does.",
+  "left_items": [
+   "root",
+   "stem",
+   "leaf",
+   "flower"
+  ],
+  "right_items": [
+   "makes food from sunlight",
+   "makes seeds",
+   "takes in water from the soil",
+   "holds the plant up"
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "left_items.0",
+   "answer": "takes in water from the soil"
+  },
+  {
+   "item_ref": "left_items.1",
+   "answer": "holds the plant up"
+  },
+  {
+   "item_ref": "left_items.2",
+   "answer": "makes food from sunlight"
+  },
+  {
+   "item_ref": "left_items.3",
+   "answer": "makes seeds"
+  }
+ ]
+}

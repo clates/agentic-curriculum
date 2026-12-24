@@ -14,9 +14,9 @@ Item refs are dotted paths into the worksheet's ``data`` (``questions.0``, ``pai
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Annotated, Any, Callable
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StringConstraints
 
 
 class UnknownKindError(ValueError):
@@ -38,6 +38,51 @@ class KindData(BaseModel):
     """Base for typed worksheet data: strict, so a misspelled field fails loudly."""
 
     model_config = ConfigDict(extra="forbid")
+
+
+_HeadText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+
+
+class PageHead(KindData):
+    """Title and instructions for a page whose renderer prints no head of its own.
+
+    Optional so weeks stored before these fields existed still validate; the authoring gate
+    requires both on a new week (``authoring.gate``), and ``render_packet`` prints them in the
+    standard page head (day bar, title, name and date, instructions).
+    """
+
+    title: _HeadText | None = None
+    instructions: _HeadText | None = None
+
+
+# How a kind prints in a packet (``weekdoc.render.render_packet``).
+#
+# ATTACHED_KINDS are small blocks, not pages: each prints at the foot of the day's previous page
+# (or above the day's first page when it comes first), so a card never sits alone on a sheet.
+# HEADLESS_PAGE_KINDS print on their own sheet, but their renderer has no head of its own, so the
+# packet adds the standard one. Every other kind is a page that prints its own head.
+ATTACHED_KINDS = frozenset(
+    {"doingCard", "noteBox", "storyPanel", "heartBar", "colorKey", "logoBadge", "calibrationRuler"}
+)
+HEADLESS_PAGE_KINDS = frozenset(
+    {
+        "taskList",
+        "richText",
+        "cutCards",
+        "colorTask",
+        "fractionStrips",
+        "fractionCircles",
+        "fractionArea",
+        "fractionNumberLine",
+        "speedMath",
+        "comparePairs",
+    }
+)
+
+
+def is_page(kind: str) -> bool:
+    """True for a kind that prints as a sheet of its own (everything not attached)."""
+    return kind not in ATTACHED_KINDS
 
 
 @dataclass(frozen=True)

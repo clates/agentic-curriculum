@@ -102,7 +102,38 @@ for any plan in `outlining` or `authoring`; the shared key makes that a no-op if
 
 ## Authoring
 
-One attempt typically takes 6 to 12 minutes and costs about $0.10 to $0.35, capped by
-`AUTHOR_MAX_RUN_USD`. An author job gets 3 attempts. Each run writes a record to
+One attempt typically takes 3 to 5 minutes and costs about $0.18 to $0.30, capped by
+`AUTHOR_MAX_RUN_USD`. One written by the fallback model takes longer. An author job gets 3 attempts. Each run writes a record to
 `authoring_runs/<packet_id>.json` next to the database (`/data/authoring_runs/` on the server;
-override with `AUTHORING_RUNS_DIR`): status, model, cost, time, rewrites and the skills left out.
+override with `AUTHORING_RUNS_DIR`): status, model, cost, time, rewrites, the skills left out and
+the fact audit's findings.
+
+| Fact audit result | Saved packet status | Plan status | What the parent sees |
+|---|---|---|---|
+| passed, or left with warnings only | `ready` | `ready` | the week, ready to print |
+| turned off, or no model could run it (and none called anything false) | `ready` | `ready` | the week, ready to print. The loop console shows "facts not checked", and a failed audit logs a worker warning |
+| a wrong statement is left that holds the week | `held` | `authoring`, with `needs_attention` and the reason `fact_check` | "We’re taking a closer look at this one" |
+
+What holds a week:
+
+| Finding still open | Holds the week |
+|---|---|
+| `false` | yes, unless its confidence is low and the writer kept the text with a reason |
+| `misleading`, high confidence, in text the child reads (pages, titles) or hears (guide `say` callouts, "Say:" lines in prep checks) | yes |
+| something called `false` in an answer that could not be used, when no model gave a usable one | yes |
+| anything else | no; it is a warning on the week's review |
+
+A held week's print, packet and check routes answer 404 to anyone without the `admin` permission,
+and feedback on it is refused for everyone. Running the author job again does not release it. No
+email is sent; the worker logs a warning.
+
+Loop console actions for a held week. Both need its `plan_id` and answer 409 when that week is not
+held:
+
+| Action | Effect | Allowed |
+|---|---|---|
+| `release` | packet `ready`, plan `ready` | any held week |
+| `dismiss` | plan `expired`; the packet stays `held` and hidden | only when the child has a newer week |
+
+`AUTHOR_MAX_RUN_USD` keeps 40% for the audit: planning, writing and repairs stop at 60% of it
+unless `AUTHOR_AUDIT=off`.

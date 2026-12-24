@@ -160,3 +160,25 @@ def test_author_warnings_from_the_run_show_as_warnings():
     w = week([day("Monday", SIMPLE, ["S.SCI.1"])])
     r = wr.review_week(w, grade=2, skills=SKILLS, run=run)
     assert any("Tuesday has a hands-on card" in m for m in flags(r, "warn"))
+
+
+def test_the_fact_check_says_what_happened():
+    w = week([day("Monday", SIMPLE, ["S.SCI.1"])])
+
+    def said(audit, warnings=()):
+        run = {"status": "success", "warnings": list(warnings), "audit": audit}
+        return [f.message for f in wr.review_week(w, grade=2, run=run).flags]
+
+    fixed = {"status": "passed", "findings": [{"outcome": "fixed"}, {"outcome": "warning"}]}
+    assert "Fact check passed after 1 statement was corrected." in said(fixed)
+    assert "Fact check passed." in said({"status": "passed", "findings": []})
+    assert any("turned off" in m for m in said({"status": "off"}))
+    held = said({"status": "unresolved", "held": True}, ["Fact check: Monday: x That is false."])
+    assert "is held" in held[0] and held[1].startswith("Fact check: Monday")
+    assert said({"status": "not_audited"}, ["Fact check did not run, because x."])[0].startswith(
+        "Fact check did not run"
+    )
+    one = {"status": "passed", "auditor": "a/main", "read_by": ["a/main"]}
+    assert not any("backup" in m for m in said(one))
+    assert any("backup model (b/spare)" in m for m in said({**one, "read_by": ["b/spare"]}))
+    assert not any("Fact check" in m for m in said(None))  # a week from before the audit

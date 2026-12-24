@@ -68,8 +68,27 @@ class TenFrameProblem(KindData):
 class TenFrameData(KindData):
     title: Text
     instructions: str | None = None
+    # "make_ten": each sum is 11 to 18 and the page asks for the make-ten step (8 + 5 = 10 + 3).
+    # "add": plain addition, no make-ten lines. Unset (older weeks): the step prints only on sums
+    # past ten.
+    mode: Literal["add", "make_ten"] | None = None
     problems: Annotated[list[TenFrameProblem], Field(min_length=1, max_length=8)]
     equation_lines: Annotated[int, Field(ge=1, le=4)] = 2
+
+    @model_validator(mode="after")
+    def _make_ten_needs_a_sum_past_ten(self) -> "TenFrameData":
+        if self.mode == "make_ten":
+            small = [
+                f"{p.addend_a} + {p.addend_b}"
+                for p in self.problems
+                if not 11 <= p.addend_a + p.addend_b <= 18
+            ]
+            if small:
+                raise ValueError(
+                    f"make_ten problems need a sum from 11 to 18 ({', '.join(small)}); "
+                    'use mode "add" for sums within 10'
+                )
+        return self
 
 
 def _ten_frame_items(d: TenFrameData) -> list[ItemRef]:

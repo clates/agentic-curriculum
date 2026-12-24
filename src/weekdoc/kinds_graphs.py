@@ -21,7 +21,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from .kinds import ItemRef, KindData, register
+from .kinds import ItemRef, KindData, PageHead, register
 from .kinds_comprehension import Text
 from .kinds_math import TwoOperandData, _two_operand_items
 
@@ -88,9 +88,14 @@ register("barGraphWorksheet", BarGraphData, _graph_items)
 # ── pictographWorksheet ─────────────────────────────────────────────────────
 
 
+_Symbol = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8)]
+
+
 class PictographRow(KindData):
     label: Short
     symbols: Annotated[int, Field(ge=0, le=15)] | None = None
+    # A row's own symbol, for rows whose things look different (a red bird for cardinals).
+    symbol: _Symbol | None = None
 
 
 class PictographData(KindData):
@@ -101,6 +106,8 @@ class PictographData(KindData):
     )
     per_symbol: Annotated[int, Field(ge=1, le=100)] = 1
     unit_label: str = ""
+    # What one symbol is called when it stands for one ("bird"); guessed from unit_label if unset.
+    unit_singular: str = ""
     rows: Annotated[list[PictographRow], Field(min_length=1, max_length=10)]
     blank: bool = False
     max_symbols: Annotated[int, Field(ge=1, le=15)] = 10
@@ -136,7 +143,7 @@ class ComparePair(KindData):
     right: Side
 
 
-class ComparePairsData(KindData):
+class ComparePairsData(PageHead):
     pairs: Annotated[list[ComparePair], Field(min_length=1, max_length=24)]
     columns: Annotated[int, Field(ge=1, le=6)] = 3
 
