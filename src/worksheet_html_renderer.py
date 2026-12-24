@@ -1670,7 +1670,7 @@ def _picture_tiles(
         rows = math.ceil(n_boxes / columns)
         if bank + rows * (box + 10) + 62 <= room:
             in_row = math.ceil(len(texts) / bank_rows)  # rows of the same length: 4 and 4
-            beside = int(min(60, 690 / in_row - wide))
+            beside = int(min(60, 690 / in_row - wide - 5))  # the row's own 5 px gaps
             spare = (room - bank - 62) / rows - 10
             return pic, int(min(spare, box * 1.2)), wide, max(_TILE_GAP_PX, beside)
     return None

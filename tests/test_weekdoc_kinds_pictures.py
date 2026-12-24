@@ -834,3 +834,14 @@ def test_a_cycle_of_five_with_three_questions_is_still_a_circle():
             "stages": [{"picture": n, "name": n} for n in names]}  # fmt: skip
     assert "in a circle" in picture_pages.picture_stages(page, "#000000", "#ffffff", 743.0)
     assert "start again at 1" not in picture_pages.picture_stages(page, "#000000", "#ffffff", 743.0)
+
+
+def test_a_picture_sort_with_a_long_word_keeps_its_rows_of_four_and_its_sheet():
+    names = ["snail", "grasshopper", "fly", "leaf", "ant", "worm", "spider", "beetle"]
+    data = {
+        "title": "Sort", "instructions": "Cut out the tiles and sort them.", "columns": 2,
+        "categories": [{"label": "Insects"}, {"label": "Others"}],
+        "tiles": names, "tile_pictures": names,
+    }  # fmt: skip
+    tall, _html = _measured("2", [[{"kind": "wordSortWorksheet", "data": data}]])
+    assert max(tall) <= 969.6, tall

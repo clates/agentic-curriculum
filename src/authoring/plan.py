@@ -44,7 +44,9 @@ class PlanWorksheet(BaseModel):
     responds_by: RespondsBy  # how the child answers on this page
     # The library drawings the child works with on this page; not the one beside a title or passage.
     pictures: list[str] = Field(default_factory=list, max_length=20)
-    fills: Line  # what fills most of the page, with counts ("6 word problems, 2 lines each")
+    # What fills most of the page, with counts ("6 word problems, 2 lines each"). Longer than a
+    # Line: a page of several tasks often needs 300 to 400 characters to say it.
+    fills: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=500)]
 
     @model_validator(mode="after")
     def _kind_exists(self) -> "PlanWorksheet":

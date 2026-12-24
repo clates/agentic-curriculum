@@ -435,6 +435,8 @@ def _cycle(d: Any, pictures: list[Any], high: float, primary: str, tint: str) ->
         body += _stage(i + 1, stage, picture, x, y - tall / 2, size, primary)
         mid = at[i] + math.pi / n
         ax, ay = cx + rx * 0.98 * math.cos(mid), cy + ry * 0.98 * math.sin(mid)
+        if n == 5 and i in (1, 3):  # these two stand right under a stage's line
+            ay += 9
         lean = math.degrees(math.atan2(ry * math.cos(mid), -rx * math.sin(mid)))
         body += _arrow(ax, ay, lean, primary)
     words = kp.mixed([s.name for s in d.stages], d.title)
