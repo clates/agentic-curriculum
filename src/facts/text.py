@@ -179,9 +179,9 @@ _VAGUE = {
     "billions": (2e9, 999e9),
     "a pair of": (2, 2),
     "twice": (2, 2),
-    "once": (1, 1),
     "a single": (1, 1),
 }
+_SEASONS = {"spring", "summer", "autumn", "fall", "winter"}
 _HEDGE = re.compile(
     r"\b(about|around|nearly|almost|roughly|approximately|close to|some|up to|more than|"
     r"over|less than|under|at least|at most|just over|just under)\s*$"
@@ -197,6 +197,7 @@ class Quantity:
     hedge: str = ""  # the word before it: about, more than, ...
     vague: bool = False
     precise: bool = False  # written with decimals or many significant figures
+    of: frozenset[str] = frozenset()  # the stems of the few words after it: what is counted
 
     def as_range(self, tolerance: float | None = None) -> tuple[float, float]:
         lo, hi = self.low, self.high
@@ -226,7 +227,8 @@ _TOKEN = re.compile(
     rf"|(?P<digit>(?<![\w.])(?:{_DIGITS})(?:\s*(?:-|to|–|and)\s*(?:{_DIGITS}))?"
     rf"(?:\s+and\s+a\s+half)?(?:\s*(?:{'|'.join(_SCALE)}))?)"
     rf"|(?P<vague>\b(?:{_VAGUE_RE})\b)"
-    rf"|(?P<word>\b(?:{_NUM_WORD})(?:[\s-]+(?:and\s+)?(?:{_NUM_WORD}))*(?:\s+and\s+a\s+half)?\b)"
+    rf"|(?P<word>\b(?:{_NUM_WORD})(?:[\s-]+(?:and\s+)?(?:{_NUM_WORD}))*(?:\s+and\s+a\s+half)?"
+    rf"(?:\s+(?:million|billion))?\b)"
     rf"|(?P<article>\b(?:a|an)\s+(?=(?:{_UNIT_RE})\b))",
     re.I,
 )
@@ -315,25 +317,33 @@ def quantities(text: str) -> list[Quantity]:
             lo, hi = _VAGUE[tok.lower()]
             vague = True
         elif m.group("word"):
-            v = _words_value(re.sub(r"\s+and\s+a\s+half", "", tok, flags=re.I))
+            scale = 1.0
+            whole = tok
+            if re.search(r"half\s+(?:million|billion)$", tok, re.I):  # "four and a half billion"
+                whole, last = tok.rsplit(None, 1)
+                scale = _SCALE[last.lower()]
+            v = _words_value(re.sub(r"\s+and\s+a\s+half", "", whole, flags=re.I))
             if v is None:
                 continue
             if tok.lower() == "one" and not _AFTER_UNIT.match(src[m.end() :]):
                 continue  # "one of them", "the one": not an amount
             half = 0.5 if re.search(r"and\s+a\s+half", tok, re.I) else 0.0
-            lo = hi = v + half
+            lo = hi = (v + half) * scale
             precise = half > 0
         else:  # "a week", "an hour"
             lo = hi = 1.0
         unit_class, factor = "count", 1.0
         um = _AFTER_UNIT.match(src[m.end() :])
         unit = (um.group("short") or um.group("long")).lower() if um else ""
+        if m.group("article") and unit.rstrip("s") in _SEASONS:
+            continue  # "a spring peeper", "a winter coat"
         if um and (m.group("digit") or um.group("long")):
             unit_class, factor = _UNITS[unit]
         elif m.group("article"):
             continue
         else:
             um = None
+        rest = src[m.end() + (um.end() if um else 0) :]
         before = src[: m.start()].lower()
         hedge_m = _HEDGE.search(before)
         out.append(
@@ -345,9 +355,51 @@ def quantities(text: str) -> list[Quantity]:
                 hedge=hedge_m.group(1) if hedge_m else "",
                 vague=vague,
                 precise=precise,
+                of=_counted(rest),
             )
         )
     return out
+
+
+_NOT_A_THING = {"a", "an", "and", "are", "as", "at", "for", "from", "in", "is", "it", "of", "on"}
+_NOT_A_THING |= {"or", "than", "that", "the", "their", "they", "to", "was", "were", "with", "more"}
+
+
+def _stem(word: str) -> str:
+    word = word.removesuffix("'s")
+    for end in ("ies", "es", "s"):
+        if word.endswith(end) and len(word) > len(end) + 2:
+            return word[: -len(end)] + ("y" if end == "ies" else "")
+    return word
+
+
+def _counted(rest: str) -> frozenset[str]:
+    """The stems of up to three words after a number, stopping at the clause's end."""
+    clause = re.split(r"[.,;:!?()]", rest, maxsplit=1)[0]
+    near = re.findall(r"[a-z']+", clause.lower())[:3]
+    return frozenset(_stem(w) for w in near if w not in _NOT_A_THING)
+
+
+PLAIN_COUNT = 12
+
+
+def same_thing(a: Quantity, b: Quantity) -> bool:
+    """Whether two quantities can be compared: the same kind of unit, and for a plain count the
+    same thing counted ("two front legs" says nothing about "four toes")."""
+    if a.unit_class != b.unit_class:
+        return False
+    return a.unit_class != "count" or bool(a.of & b.of)
+
+
+def numbers_conflict(sentence: str, statement: str) -> str | None:
+    """C3: how a number in the sentence disagrees with the fact's number for the same thing, or
+    None. A sentence number the fact has nothing comparable for is not a conflict."""
+    have = quantities(statement)
+    for q in quantities(sentence):
+        rivals = [h for h in have if same_thing(q, h)]
+        if rivals and not any(overlaps(q, h) for h in rivals):
+            return f'says "{q.text}" where the source says {", ".join(h.text for h in rivals)}'
+    return None
 
 
 def overlaps(a: Quantity, b: Quantity) -> bool:
@@ -357,3 +409,30 @@ def overlaps(a: Quantity, b: Quantity) -> bool:
     alo, ahi = a.as_range()
     blo, bhi = b.as_range(tolerance=0.0 if b.vague else (0.0 if not b.hedge else 0.05))
     return alo <= bhi and blo <= ahi
+
+
+def telling(q: Quantity) -> bool:
+    """An amount someone could get wrong: a measure, a share, or a count too big to see at a
+    glance. "Four legs" and "a few" are not."""
+    return q.unit_class != "count" or q.high > PLAIN_COUNT
+
+
+def unbacked_number(sentence: str, statements: list[str]) -> bool:
+    """Whether the sentence gives a telling amount that no statement gives for the same thing."""
+    have = [h for s in statements for h in quantities(s)]
+    return any(telling(q) and not any(same_thing(q, h) for h in have) for q in quantities(sentence))
+
+
+_COMMON = set(
+    """a about after all also an and any are as at be because been but by can could did do does down
+    each every for from get gets go goes had has have he her here him his how i if in into is it its
+    just like long look looks make makes many may me more most much my no not now of off on one only
+    or other our out over she so some such than that the their them then there these they thing this
+    those through to too two up us use used very was we were what when where which while who why will
+    with would you your""".split()
+)
+
+
+def content_stems(text: str) -> frozenset[str]:
+    """The stems of a text's meaningful words, for finding text about the same thing."""
+    return frozenset(_stem(w) for w in words(text) if w not in _COMMON and len(w) > 1)

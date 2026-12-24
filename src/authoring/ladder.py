@@ -15,8 +15,9 @@ The ladder, from the coarsest change to the finest:
    (a) plan repair: a fault of the plan found in the written week (a standard no day teaches)
        goes to the plan model, and only the days whose plan changed are written again;
    (b) structural repair: gate and page-check problems, day by day (``repair_week``); a
-       problem of the whole week that one or more days can fix goes to those days;
-   (c) fact repair: a hook (``FactRepair``) that runs only on a structurally clean week.
+       problem of the whole week that one or more days can fix goes to those days.
+
+Facts come after both, in the pipeline (``facts/stage.py``), on a structurally clean week.
 
 When the days cannot be written (a day or the week's parts keep failing, the plan stays
 faulty, the days do not make a valid week), ``CannotProceed`` says why and the pipeline
@@ -30,7 +31,7 @@ import os
 import threading
 from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable, Protocol
+from typing import Any, Callable
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -88,16 +89,6 @@ class WeekParts(BaseModel):
     subject: str
     guide_title: str
     summary: GuideSummary
-
-
-class FactRepair(Protocol):
-    """Rung (c), to come with the fact bank: given a structurally clean week, return it with
-    wrong facts replaced. It is called only when the gate and the page check pass, and its
-    week is kept only when they still pass."""
-
-    def __call__(
-        self, week: WeekDoc, plan: WeekPlan, *, client: LLMClient, usage: UsageContext
-    ) -> WeekDoc: ...
 
 
 def labelled(usage: UsageContext | None, rung: str) -> UsageContext:
@@ -241,13 +232,11 @@ class Ladder:
     max_repairs: int
     workers: int = DEFAULT_WORKERS
     max_day_attempts: int = MAX_DAY_ATTEMPTS
-    fact_repair: FactRepair | None = None
     by_day: bool = True  # False: structural repairs are whole-week (AUTHOR_REPAIR_SCOPE=week)
     notes: list[str] = field(default_factory=list)  # what happened, for the run record
     warnings: list[str] = field(default_factory=list)  # for the run record's warnings
     completions: list[Completion] = field(default_factory=list)  # every write, in finish order
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
-    fact_repair_status: str = "none"  # "none" (no hook), "ran" or "rejected"
     repairs_used: int = 0
 
     # the shared opening of every day's call
@@ -415,7 +404,7 @@ class Ladder:
             raise CannotProceed(
                 f"the days do not make a valid week: {exc.errors()[0]['msg']}"
             ) from exc
-        # (a) plan, then (b) structure, then (c) facts
+        # (a) plan, then (b) structure
         week = self.plan_pass(week, units, parts)
         res = repair_week(
             week,
@@ -433,17 +422,6 @@ class Ladder:
             workers=self.workers,
             by_day=self.by_day,
         )
-        week = res.parsed
-        if self.fact_repair is None:
-            self.fact_repair_status = "none"
-        else:
-            fixed = self.fact_repair(
-                week, self.plan, client=self.client, usage=labelled(self.usage, "fact-repair")
-            )
-            if self.find_problems(fixed):
-                self.fact_repair_status = "rejected"  # it broke the structure: keep the week
-            else:
-                week, self.fact_repair_status = fixed, "ran"
         return StructuredResult(
-            parsed=week, completions=[*self.completions, *res.completions], errors=res.errors
+            parsed=res.parsed, completions=[*self.completions, *res.completions], errors=res.errors
         )

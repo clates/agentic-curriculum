@@ -1,33 +1,43 @@
-"""The fact bank and fact checks (src/facts), with stub models: no test makes a paid call."""
+"""The fact bank, the checks and the sentence repair (src/facts), with stub models: no test makes
+a paid call or fetches a page."""
 
 from __future__ import annotations
 
 import json
-import re
 
 import pytest
 
 from facts import sources
 from facts.bank import (
+    RULE_ONE,
+    RULE_TWO,
     BankDraft,
     Fact,
     FactBank,
     Misconception,
+    build_bank,
     check_and_vote,
     excerpt,
     pattern_matches,
 )
-from facts.checks import FactChecker, feedback_text, resolve, retro_check, week_sentences
-from facts.events import Caller, EventLog, OutOfCredit, SpendCapReached
-from facts.hook import WeekFactHook
-from facts.sources import Source, html_to_text, publisher_for
-from facts.text import normalise, overlaps, quantities, quote_in, sentences
-from facts.votes import CLAIM_SYSTEM, MATCH_SYSTEM, SUPPORT_SYSTEM, ask_batch, SMALL_MODELS
-from llm import Completion, CompletionRequest, LLMClient, Usage
+from facts.checks import CONTRADICTED, OK, UNSUPPORTED, FactChecker, page_context, week_sentences
+from facts.events import OutOfCredit, SpendCapReached
+from facts.repair import Edit, apply_edits, related_places, repair_messages
+from facts.sources import html_to_text, publisher_for
+from facts.text import (
+    normalise,
+    numbers_conflict,
+    overlaps,
+    quantities,
+    quote_in,
+    sentences,
+    unbacked_number,
+)
+from facts.votes import CLAIM_SYSTEM, GEMMA, HAIKU, PAIR, TIEBREAK, _parse, ask_batch, decide
 from llm.errors import LLMBadRequest
-
-PAIR = ("google/gemma-4-26b-a4b-it", "mistralai/mistral-5-nano")
-
+from tests.authoring_fixtures import mutate
+from tests.fact_stubs import FactModels, caller_for, src
+from weekdoc import WeekDoc
 
 # ── text ────────────────────────────────────────────────────────────────────────────────────
 
@@ -82,9 +92,7 @@ def test_only_allowlisted_hosts_and_wikipedia_counts_once():
     assert publisher_for("https://animaldiversity.org/accounts/Anura/").id == "adw"
     assert publisher_for("https://www.britannica.com/animal/frog") is None
     with pytest.raises(sources.FetchError):
-        sources.fetch_source(
-            {"url": "https://www.britannica.com/animal/frog"}, "science", source_id="s1"
-        )
+        sources.fetch_source({"url": "https://www.britannica.com/animal/frog"}, source_id="s1")
 
 
 def test_html_text_keeps_main_drops_furniture_and_line_wraps():
@@ -113,7 +121,7 @@ def test_fetch_wikipedia_stores_revision_and_hash(monkeypatch):
     monkeypatch.setattr(
         sources, "http_get", lambda url: seen.append(url) or json.dumps(body).encode()
     )
-    src = sources.fetch_source({"wikipedia": "Tadpole"}, "science", source_id="s1")
+    src = sources.fetch_source({"wikipedia": "Tadpole"}, source_id="s1")
     assert src.revision == "42" and src.text == "A tadpole is the larva of a frog."
     assert len(src.sha256) == 64 and "titles=Tadpole" in seen[0]
 
@@ -136,229 +144,139 @@ def test_excerpt_keeps_the_lead_and_the_paragraphs_about_the_topic():
     assert got.startswith("Lead about frogs.") and "Tadpoles hatch from eggs after" in got
 
 
-# ── stub models ─────────────────────────────────────────────────────────────────────────────
+def test_numbers_are_compared_only_for_the_same_thing():
+    clutch = "A green frog lays 1,000 to 7,000 eggs."
+    assert "hundreds" in numbers_conflict("She laid hundreds of eggs.", clutch)
+    assert numbers_conflict("She laid thousands of eggs.", clutch) is None
+    # a plain count, or a number of something else, says nothing about the fact's number
+    assert numbers_conflict("A frog has two front legs.", clutch) is None
+    assert numbers_conflict("The eggs hatch after four days.", clutch) is None
+    assert numbers_conflict("It took a few weeks.", "Eggs hatch in 3 to 6 days.")
 
 
-class StubModels:
-    """Answers the three small-model questions by rule; records every request."""
-
-    def __init__(self, *, support=None, claim=None, match=None, fail=None):
-        self.support = support or (lambda statement, quote, model: "yes")
-        self.claim = claim or (lambda sentence, model: "story")
-        self.match = match or (lambda sentence, model: "none")
-        self.fail = fail
-        self.requests: list[CompletionRequest] = []
-
-    def complete(self, request: CompletionRequest) -> Completion:
-        self.requests.append(request)
-        if self.fail:
-            raise self.fail
-        system, user = request.messages[0]["content"], request.messages[-1]["content"]
-        items = re.split(r"(?m)^(\d+)\. ", user.split("SENTENCES:")[-1])
-        numbered = {int(items[i]): items[i + 1].strip() for i in range(1, len(items), 2)}
-        out = {}
-        for n, item in numbered.items():
-            if system == SUPPORT_SYSTEM:
-                st = re.search(r"STATEMENT: (.*)\n", item + "\n").group(1)
-                qu = re.search(r'QUOTE: "(.*)"', item, re.S).group(1)
-                out[str(n)] = self.support(st, qu, request.model)
-            elif system == CLAIM_SYSTEM:
-                out[str(n)] = self.claim(item, request.model)
-            elif system == MATCH_SYSTEM:
-                out[str(n)] = self.match(item, request.model)
-        return Completion(
-            text=json.dumps(out),
-            model=request.model,
-            usage=Usage(prompt_tokens=10, completion_tokens=5, total_tokens=15, cost_usd=0.0001),
-            latency_s=0.0,
-            finish_reason="stop",
-        )
+def test_an_amount_no_matched_fact_gives_is_unbacked():
+    fact = "Frogs lay their eggs in water."
+    assert unbacked_number("She laid hundreds of eggs in the water.", [fact])
+    assert not unbacked_number("She laid hundreds of eggs.", [fact, "A clutch is 500 eggs."])
+    assert not unbacked_number("Frogs have four legs.", [fact])
 
 
-def caller_for(provider, tmp_path=None, cap=1.0):
-    client = LLMClient(provider, env={}, sleep=lambda _s: None)
-    return Caller(client, EventLog(tmp_path / "events.jsonl" if tmp_path else None), cap_usd=cap)
+def test_words_that_only_look_like_amounts_are_not_read_as_one():
+    assert quantities("A spring peeper is measured all at once.") == []
 
 
-def src(id_, publisher, text):
-    return Source(
-        id_, publisher, publisher, "host", "T", "https://x/" + id_, None, "now", "h", text
-    )
-
-
-def make_bank() -> FactBank:
-    quotes = [
-        {
-            "source": "s1",
-            "text": "Females lay 1,000 to 7,000 eggs.",
-            "found": True,
-            "supported": True,
-        },
-        {
-            "source": "s2",
-            "text": "A clutch holds 1,000 to 7,000 eggs.",
-            "found": True,
-            "supported": True,
-        },
-    ]
-    gills = [
-        {
-            "source": "s1",
-            "text": "Gills take in oxygen dissolved in water.",
-            "found": True,
-            "supported": True,
-        },
-        {"source": "s2", "text": "Tadpoles breathe with gills.", "found": True, "supported": True},
-    ]
-    return FactBank(
-        topic="Frogs",
-        grade="grade 2",
-        subject="science",
-        built_at="now",
-        sources=[
-            {"id": "s1", "publisher": "wikipedia", "title": "Frog", "url": "u1"},
-            {"id": "s2", "publisher": "adw", "title": "Green frog", "url": "u2"},
-        ],
-        facts=[
-            Fact(
-                "f01",
-                "A green frog lays 1,000 to 7,000 eggs.",
-                ["1,000 to 7,000"],
-                quotes,
-                "verified",
-            ),
-            Fact("f02", "A tadpole's gills take in oxygen from the water.", [], gills, "verified"),
-            Fact("f03", "Frogs can fly.", [], quotes, "rejected", ["numbers"]),
-        ],
-        misconceptions=[
-            Misconception(
-                "m01",
-                "Gills take air out of the water.",
-                "Gills take in oxygen dissolved in water.",
-                gills,
-                {"all": [["gill*"], ["air"]], "none": [["oxygen"]]},
-                "kept",
-            )
-        ],
-        pair=list(PAIR),
-        models=list(SMALL_MODELS),
-    )
-
-
-def week_doc(passage: str, claims: list[dict]) -> dict:
-    return {
-        "title": "Frogs",
-        "days": [
-            {
-                "day": "Monday",
-                "worksheets": [
-                    {
-                        "id": "r1",
-                        "kind": "readingWorksheet",
-                        "data": {"title": "Eggs", "passage": passage},
-                    }
-                ],
-            }
-        ],
-        "prep_checks": [],
-        "teacher_guide": {"days": []},
-        "claims": claims,
-    }
+def test_a_half_before_a_scale_word_reads_as_one_number():
+    got = q("four and a half billion years old")
+    assert (got.low, got.unit_class) == (4.5e9 * 365.25, "time")
 
 
 # ── bank ────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_bank_keeps_only_quoted_numbered_two_publisher_supported_facts(tmp_path):
-    pages = [
-        src("s1", "wikipedia", "Females lay 1,000 to 7,000 eggs. Tadpoles eat algae."),
-        src("s2", "adw", "A clutch holds 1,000 to 7,000 eggs. Frogs eat insects."),
+def quote(source, text):
+    return {"source": source, "text": text}
+
+
+PAGES = [
+    src("s1", "wikipedia", "Females lay 1,000 to 7,000 eggs. Tadpoles eat algae. Frogs can fly."),
+    src("s2", "adw", "A clutch holds 1,000 to 7,000 eggs. Frogs have four legs. Eggs are black."),
+]
+
+
+def test_the_bank_applies_one_or_two_publishers_by_kind_of_fact():
+    facts = [
+        (
+            "f01",
+            "A frog lays 1,000 to 7,000 eggs.",
+            [
+                quote("s1", "Females lay 1,000 to 7,000 eggs."),
+                quote("s2", "A clutch holds 1,000 to 7,000 eggs."),
+            ],
+        ),
+        (
+            "f02",
+            "A frog lays 1,000 to 7,000 eggs at once.",
+            [quote("s1", "Females lay 1,000 to 7,000 eggs."), quote("s2", "Eggs are black.")],
+        ),
+        ("f03", "Frogs have four legs.", [quote("s2", "Frogs have four legs.")]),
+        ("f04", "Frogs can fly.", [quote("s1", "Frogs can fly.")]),
+        ("f05", "A frog lays 300 eggs.", [quote("s1", "Females lay 1,000 to 7,000 eggs.")]),
+        ("f06", "Frogs eat insects.", [quote("s2", "Frogs eat bugs.")]),
+        ("f07", "Tadpoles eat only algae.", [quote("s1", "Tadpoles eat algae.")]),
     ]
+    wrong = {
+        "id": "m01",
+        "wrong": "Tadpoles eat insects.",
+        "right": "Tadpoles eat algae.",
+        "quotes": [quote("s1", "Tadpoles eat algae.")],
+        "pattern": {"all": [["tadpole*"], ["insect*"]]},
+    }
+    loose = {**wrong, "id": "m02", "wrong": "Eggs.", "pattern": {"all": [["egg*"]]}}
     draft = BankDraft.model_validate(
         {
-            "facts": [
-                {
-                    "id": "f01",
-                    "statement": "A frog lays 1,000 to 7,000 eggs.",
-                    "numbers": ["1,000 to 7,000"],
-                    "quotes": [
-                        {"source": "s1", "text": "Females lay 1,000 to 7,000 eggs."},
-                        {"source": "s2", "text": "A clutch holds 1,000 to 7,000 eggs."},
-                    ],
-                },
-                {
-                    "id": "f02",
-                    "statement": "A frog lays 300 eggs.",
-                    "numbers": ["300"],
-                    "quotes": [
-                        {"source": "s1", "text": "Females lay 1,000 to 7,000 eggs."},
-                        {"source": "s2", "text": "A clutch holds 1,000 to 7,000 eggs."},
-                    ],
-                },
-                {
-                    "id": "f03",
-                    "statement": "Tadpoles eat algae.",
-                    "quotes": [{"source": "s1", "text": "Tadpoles eat algae."}],
-                },
-                {
-                    "id": "f04",
-                    "statement": "Frogs eat insects.",
-                    "quotes": [
-                        {"source": "s2", "text": "Frogs eat bugs and insects."},
-                        {"source": "s1", "text": "Tadpoles eat algae."},
-                    ],
-                },
-                {
-                    "id": "f05",
-                    "statement": "Tadpoles and frogs eat insects.",
-                    "quotes": [
-                        {"source": "s2", "text": "Frogs eat insects."},
-                        {"source": "s1", "text": "Tadpoles eat algae."},
-                    ],
-                },
-            ],
-            "misconceptions": [
-                {
-                    "id": "m01",
-                    "wrong": "Tadpoles eat insects.",
-                    "right": "Tadpoles eat algae.",
-                    "quotes": [{"source": "s1", "text": "Tadpoles eat algae."}],
-                    "pattern": {"all": [["tadpole*"], ["insect*"]], "none": [["algae"]]},
-                },
-                {
-                    "id": "m02",
-                    "wrong": "Frogs lay eggs.",
-                    "right": "Frogs lay eggs.",
-                    "quotes": [{"source": "s1", "text": "Females lay 1,000 to 7,000 eggs."}],
-                    "pattern": {"all": [["egg*"]]},
-                },
-            ],
+            "facts": [{"id": i, "statement": st, "quotes": qs} for i, st, qs in facts],
+            "misconceptions": [wrong, loose, {"id": "m03", "wrong": "no quotes or pattern"}],
         }
     )
-    stub = StubModels(support=lambda st, qu, m: "no" if "Tadpoles and" in st else "yes")
-    caller = caller_for(stub, tmp_path)
-    facts, miscs = check_and_vote(caller, draft, pages, pair=PAIR, log=caller.log)
-    status = {f.id: (f.status, f.reasons) for f in facts}
-    assert status["f01"] == ("verified", [])
-    assert status["f02"][0] == "rejected" and "'300' is not in any quote" in status["f02"][1][0]
-    assert status["f03"] == ("rejected", ["quotes from 1 publisher(s), need 2"])
-    assert status["f04"][1] == [
-        "a quote is not in its source page",
-        "quotes from 1 publisher(s), need 2",
-    ]
-    assert status["f05"] == (
-        "rejected",
-        ["the deciding pair did not both say the quotes support it"],
+    stub = FactModels(
+        support=lambda item: "no" if "only algae" in item else "yes",
+        plain=lambda item: "surprising" if "fly" in item else "plain",
     )
-    assert [(m.id, m.status) for m in miscs] == [("m01", "kept"), ("m02", "rejected")]
-    assert "matches a true sentence" in miscs[1].reasons[0]
-    # every model voted once per fact with a found quote (f04 has one), in batches
-    assert {r.model for r in stub.requests} == set(SMALL_MODELS)
-    assert all(r.temperature == 0.0 for r in stub.requests)
-    events = [json.loads(x) for x in (tmp_path / "events.jsonl").read_text().splitlines()]
-    assert {"fact_drafted", "fact_check", "fact_votes", "fact_verified", "fact_rejected"} <= {
-        e["type"] for e in events
+    got, miscs = check_and_vote(caller_for(stub), draft, PAGES)
+    by = {f.id: f for f in got}
+    assert by["f01"].verified and by["f01"].rule == RULE_TWO
+    assert by["f03"].verified and by["f03"].rule == RULE_ONE
+    why = {i: f.reasons for i, f in by.items() if not f.verified}
+    assert why == {
+        "f02": ["one publisher only gives its number, and it needs two"],
+        "f04": ["one publisher only, and it needs two"],
+        "f05": ["number not in any quote: 300"],
+        "f06": ["no quote is in its source page"],
+        "f07": ["the pair did not agree that the quotes support it"],
     }
+    assert [(m.id, m.status) for m in miscs] == [("m01", "kept"), ("m02", "rejected")]
+    assert all(r.temperature == 0.0 for r in stub.requests)
+
+
+def test_build_bank_replaces_dead_pages_once_and_sends_only_topic_grade_and_standards(monkeypatch):
+    pages = {p.id: p for p in PAGES}
+    asked = []
+
+    def fetch(ref, *, source_id):
+        asked.append(ref)
+        if ref.get("wikipedia") == "Frog":
+            return src("", "wikipedia", pages["s1"].text)
+        if ref.get("url") == "https://animaldiversity.org/accounts/Anura/":
+            return src("", "adw", pages["s2"].text, url="https://x/2")
+        raise sources.FetchError("404")
+
+    monkeypatch.setattr("facts.bank.fetch_source", fetch)
+    stub = FactModels(
+        bank=[
+            {
+                "wikipedia": ["Frog"],
+                "urls": ["https://animaldiversity.org/dead/"],
+                "keywords": ["egg"],
+            },
+            {"urls": ["https://animaldiversity.org/accounts/Anura/"]},
+            {
+                "facts": [
+                    {
+                        "id": "f1",
+                        "statement": "Frogs have four legs.",
+                        "quotes": [quote("s2", "Frogs have four legs.")],
+                    }
+                ]
+            },
+        ]
+    )
+    bank, got = build_bank(caller_for(stub), "Frogs", "Grade 2", ["animals have life cycles"])
+    assert [s.id for s in got] == ["s1", "s2"] and len(asked) == 3
+    assert bank.stats()["verified"] == 1 and bank.stats()["publishers"] == ["adw", "wikipedia"]
+    first = stub.requests[0]
+    assert first.model == "openai/gpt-6.2-sol"
+    assert first.extra_body == {"reasoning": {"effort": "low"}} and first.max_tokens == 30_000
+    assert "animals have life cycles" in first.messages[0]["content"]
 
 
 def test_pattern_matches_within_one_sentence_and_honours_none():
@@ -368,165 +286,268 @@ def test_pattern_matches_within_one_sentence_and_honours_none():
     assert not pattern_matches(p, "Fresh air is nice.")
 
 
+def make_bank() -> FactBank:
+    def found(source, text):
+        return {"source": source, "text": text, "found": True}
+
+    return FactBank(
+        topic="Frogs",
+        grade="Grade 2",
+        built_at="now",
+        sources=[{"id": "s1", "publisher": "wikipedia", "title": "Frog"}],
+        facts=[
+            Fact(
+                "f01",
+                "A green frog lays 1,000 to 7,000 eggs.",
+                [found("s1", "1,000 to 7,000 eggs")],
+                "verified",
+            ),
+            Fact(
+                "f02",
+                "A tadpole's gills take in oxygen from the water.",
+                [found("s1", "Gills take in oxygen")],
+                "verified",
+            ),
+            Fact("f03", "Frogs can fly.", [found("s1", "x")], "rejected", ["number"]),
+        ],
+        misconceptions=[
+            Misconception(
+                "m01",
+                "Gills take in air.",
+                "Gills take in oxygen.",
+                [found("s1", "Gills take in oxygen")],
+                {"all": [["gill*"], ["air"]], "none": [["oxygen"]]},
+                "kept",
+            )
+        ],
+    )
+
+
 def test_bank_round_trips_and_its_prompt_lists_only_verified_facts():
-    bank = make_bank()
-    again = FactBank.from_dict(json.loads(json.dumps(bank.to_dict())))
+    again = FactBank.from_dict(json.loads(json.dumps(make_bank().to_dict())))
     assert again.fact("f01").verified and not again.fact("f03").verified
     block = again.prompt_block()
-    assert "f01: A green frog" in block and "f03" not in block and "Gills take air" in block
+    assert "A green frog lays" in block and "fly" not in block and "Gills take in air" in block
 
 
-# ── week checks ─────────────────────────────────────────────────────────────────────────────
+# ── the questions ───────────────────────────────────────────────────────────────────────────
 
 
-def test_week_checks_catch_each_kind_of_failure(tmp_path):
-    passage = (
-        "A mother frog lays hundreds of eggs. My gills took that air in. "
-        "A green frog lays thousands of eggs. Frogs sleep in the mud all winter. Pip smiled at me."
-    )
-    p = "/days/0/worksheets/0/data/passage"
-    claims = [
-        {"where": p, "sentence": "A mother frog lays hundreds of eggs.", "fact": "f01"},
-        {"where": p, "sentence": "A green frog lays thousands of eggs.", "fact": "f01"},
-        {"where": p, "sentence": "Pip smiled at me.", "fact": "f03"},
-        {"where": p, "sentence": "Not in the passage at all.", "fact": "f02"},
-    ]
-    stub = StubModels(claim=lambda s, m: "fact" if "mud" in s else "story")
-    checker = FactChecker(caller_for(stub, tmp_path), make_bank(), pair=PAIR, escalate=None)
-    report = checker.check_week(week_doc(passage, claims))
-    by = {r.sentence: r for r in report.results}
-    assert by["A mother frog lays hundreds of eggs."].check == "C3"
-    assert by["A green frog lays thousands of eggs."].ok
-    assert by["Pip smiled at me."].check == "C1"
-    assert by["Not in the passage at all."].check == "C2"
-    assert by["My gills took that air in."].check == "C4"
-    assert by["Frogs sleep in the mud all winter."].check == "M1"
-    assert report.counts["failed"] == 5 and not report.ok
-    text = feedback_text(report)
-    assert "hundreds" in text and "1,000 to 7,000" in text and "no claims entry" in text
-
-
-def test_m2_rejects_unsupported_sentences_and_escalates_splits(tmp_path):
-    p = "/days/0/worksheets/0/data/passage"
-    passage = "A tadpole's gills take in oxygen from the water. A tadpole's gills work like lungs."
-    claims = [{"where": p, "sentence": s, "fact": "f02"} for s in sentences(passage)]
-
-    def support(st, qu, model):
-        if "lungs" not in st:
+def test_the_tiebreak_is_asked_only_where_the_pair_splits():
+    def answer(item, model):
+        if "same" in item:
             return "yes"
-        return "no" if model in (PAIR[0], "anthropic/claude-haiku-5.5") else "yes"
+        return "yes" if model == GEMMA.id else "no"
 
-    stub = StubModels(support=support)
-    checker = FactChecker(caller_for(stub, tmp_path), make_bank(), pair=PAIR)
-    report = checker.check_week(week_doc(passage, claims))
-    good, bad = report.results
-    assert good.ok and good.checks == {"C1": "pass", "C2": "pass", "C3": "pass", "M2": "pass"}
-    assert bad.check == "M2" and "escalated" in bad.reason
-    assert "anthropic/claude-haiku-5.5" in bad.votes["M2"]
-    # a second check asks nothing new: answers are cached by sentence
-    asked = len(stub.requests)
-    checker.check_week(week_doc(passage, claims))
-    assert len(stub.requests) == asked
-
-
-def test_retro_check_matches_untagged_claims_to_facts(tmp_path):
-    passage = "A mother frog lays hundreds of eggs. Frogs sleep in the mud. Pip smiled."
-    stub = StubModels(
-        claim=lambda s, m: "fact" if ("eggs" in s or "mud" in s) else "story",
-        match=lambda s, m: "f01" if "eggs" in s else "none",
-    )
-    checker = FactChecker(caller_for(stub, tmp_path), make_bank(), pair=PAIR, escalate=None)
-    results = {r.sentence: r for r in retro_check(checker, week_doc(passage, []))}
-    assert results["A mother frog lays hundreds of eggs."].check == "C3"
-    assert results["Frogs sleep in the mud."].check == "unsourced"
-    assert "Pip smiled." not in results
-
-
-def test_week_sentences_skip_machinery_and_resolve_pointers():
-    doc = week_doc("One two three four. Five.", [])
-    doc["arc"] = "The arc is not printed so it is skipped."
-    got = week_sentences(doc)
-    assert [s.text for s in got] == ["One two three four."]
-    assert got[0].label == "Monday · Eggs"
-    assert resolve(doc, got[0].where) == "One two three four. Five."
-
-
-def test_hook_feeds_failures_back_and_checks_plan_ids(tmp_path):
-    stub = StubModels(claim=lambda s, m: "fact")
-    hook = WeekFactHook(
-        FactChecker(caller_for(stub, tmp_path), make_bank(), pair=PAIR, escalate=None)
-    )
-    assert "FACT BANK" in hook.prompt_block() and '"claims"' in hook.prompt_block()
-
-    class Plan:
-        facts = ["f01", "f03"]
-
-    assert "f03" in hook.check_plan(Plan())
-    Plan.facts = ["f01"]
-    assert hook.check_plan(Plan()) is None
-    problem = hook.check_week(week_doc("Frogs sleep in the mud all winter long.", []))
-    assert problem and "no claims entry" in problem and hook.reports[-1].counts["M1"] == 1
-
-
-# ── spend and errors ────────────────────────────────────────────────────────────────────────
-
-
-def test_caller_counts_spend_and_refuses_past_its_cap(tmp_path):
-    caller = caller_for(StubModels(), tmp_path, cap=0.00015)
-    m = SMALL_MODELS[PAIR[0]]
-    ask_batch(caller, m, CLAIM_SYSTEM, ["A sentence here."], step="t", question="claim")
-    ask_batch(caller, m, CLAIM_SYSTEM, ["A sentence here."], step="t", question="claim")
-    assert caller.spend()["calls"] == 2 and caller.spend()["by_step"]["t"] == pytest.approx(0.0002)
-    with pytest.raises(SpendCapReached):
-        ask_batch(caller, m, CLAIM_SYSTEM, ["A sentence here."], step="t", question="claim")
-
-
-def test_out_of_credit_stops_at_once(tmp_path):
-    stub = StubModels(fail=LLMBadRequest("HTTP 402: insufficient credits"))
-    caller = caller_for(stub, tmp_path)
-    with pytest.raises(OutOfCredit):
-        ask_batch(
-            caller, SMALL_MODELS[PAIR[0]], CLAIM_SYSTEM, ["x y z w"], step="t", question="claim"
-        )
-    assert len(stub.requests) == 1  # not retried
-
-
-def test_small_model_requests_carry_reasoning_control(tmp_path):
-    stub = StubModels()
-    caller = caller_for(stub, tmp_path)
-    ask_batch(
-        caller,
-        SMALL_MODELS["deepseek/deepseek-v4.1-flash-1214"],
-        CLAIM_SYSTEM,
-        ["a b c d"],
+    stub = FactModels(support=answer)
+    got = decide(
+        caller_for(stub),
+        stub.SUPPORT,
+        ["same", "split"],
+        lambda a: a == "yes",
         step="t",
-        question="claim",
+        question="q",
     )
-    assert stub.requests[0].extra_body == {"reasoning": {"effort": "low", "exclude": True}}
+    assert [ok for ok, _ in got] == [True, False]
+    assert set(got[0][1]) == {m.id for m in PAIR} and TIEBREAK.id in got[1][1]
+    assert sum(r.model == TIEBREAK.id for r in stub.requests) == 1
 
 
-def test_c2_corrects_a_wrong_pointer_and_c4_skips_corrections(tmp_path):
-    passage = "A green frog lays thousands of eggs. Children often think gills take in air."
-    claims = [
-        {
-            "where": "/days/0/worksheets/0/data/title",
-            "sentence": "A green frog lays thousands of eggs.",
-            "fact": "f01",
-        }
-    ]
-    checker = FactChecker(caller_for(StubModels(), tmp_path), make_bank(), pair=PAIR, escalate=None)
-    report = checker.check_week(week_doc(passage, claims))
-    tagged = report.results[0]
-    assert (
-        tagged.ok
-        and tagged.where == "/days/0/worksheets/0/data/passage"
-        and "corrected" in tagged.note
-    )
-    assert report.ok  # the "often think ... air" sentence names the mistake to correct it
+def test_an_unanswered_item_is_asked_once_more_on_its_own():
+    replies = iter([{"1": "fact"}, {"1": "story"}])
+    stub = FactModels(raw=lambda request: json.dumps(next(replies)))
+    got = ask_batch(caller_for(stub), HAIKU, CLAIM_SYSTEM, ["a", "b"], step="t", question="claim")
+    assert got == {1: "fact", 2: "story"} and "1. b" in stub.requests[1].messages[1]["content"]
+    # in a sparse reply an absent item is an answer
+    stub = FactModels(raw=lambda request: "{}")
+    got = ask_batch(caller_for(stub), HAIKU, "x", ["a"], step="t", question="hunt", sparse=True)
+    assert got == {1: ""} and len(stub.requests) == 1
 
 
 def test_share_words_read_as_percent_and_line_answers_parse():
     assert overlaps(q("95 out of 100 frogs"), q("95%"))
-    from facts.votes import _parse
-
     assert _parse("1. story\n2. fact", 2) == {1: "story", 2: "fact"}
+
+
+def test_spend_cap_and_out_of_credit_stop_at_once():
+    caller = caller_for(FactModels(), cap=0.00015)
+    for _ in range(2):
+        ask_batch(caller, GEMMA, CLAIM_SYSTEM, ["A sentence."], step="t", question="claim")
+    assert caller.spend()["by_step"]["t"] == pytest.approx(0.0002)
+    with pytest.raises(SpendCapReached):
+        ask_batch(caller, GEMMA, CLAIM_SYSTEM, ["A sentence."], step="t", question="claim")
+    broke = FactModels(fail=LLMBadRequest("HTTP 402: insufficient credits"))
+    with pytest.raises(OutOfCredit):
+        ask_batch(caller_for(broke), GEMMA, CLAIM_SYSTEM, ["A"], step="t", question="claim")
+    assert len(broke.requests) == 1
+
+
+# ── the checks ──────────────────────────────────────────────────────────────────────────────
+
+
+def week_doc(passage: str) -> dict:
+    page = {"id": "r1", "kind": "readingWorksheet", "data": {"title": "Eggs", "passage": passage}}
+    return {
+        "title": "Frogs",
+        "narrator": "Pip the green frog",
+        "days": [{"day": "Monday", "worksheets": [page]}],
+        "prep_checks": [],
+        "teacher_guide": {"days": []},
+    }
+
+
+def check(passage: str, stub: FactModels, pages=(), fetch=lambda title: None):
+    checker = FactChecker(caller_for(stub), make_bank(), list(pages), fetch=fetch)
+    report = checker.check(week_doc(passage))
+    return {r.sentence: r for r in report.results}, report
+
+
+def test_a_suspicion_needs_confirming_before_it_is_a_contradiction():
+    said = "Gills take in air to breathe."
+    fine = FactModels(claim="fact", judge="supported f02", confirm="fine")
+    got, report = check(said, fine)
+    assert got[said].result == OK and got[said].raised_by == ["C4"] and not report.failing
+    false = FactModels(claim="fact", judge="supported f02", confirm="false: gills take oxygen")
+    got, report = check(said, false)
+    assert got[said].result == CONTRADICTED and got[said].reason == "gills take oxygen"
+    assert "Gills take in oxygen." in got[said].evidence and report.failing
+
+
+def test_a_number_that_misses_the_matched_fact_is_raised_even_if_both_models_pass_it():
+    said = "She laid hundreds and hundreds of eggs."
+    stub = FactModels(claim="fact", judge="supported f01", confirm="false: thousands")
+    got, _ = check(said, stub)
+    assert got[said].raised_by == ["C3"] and got[said].result == CONTRADICTED
+
+
+@pytest.mark.parametrize(
+    "judge, lookup, result, send",
+    [
+        ("common", None, UNSUPPORTED, False),  # ordinary knowledge passes, and is not looked up
+        ("specific", "silent", UNSUPPORTED, True),  # checkable and nobody backs it
+        ("specific", "supported", OK, False),  # the source pages back it
+        ("supported f02", None, OK, False),
+    ],
+)
+def test_claims_the_bank_does_not_contradict(judge, lookup, result, send):
+    said = "Frogs sleep in the mud under ponds."
+    stub = FactModels(claim="fact", judge=judge, lookup=lookup or "silent")
+    got, _ = check(
+        said, stub, [src("s1", "wikipedia", "Some frogs sleep in the mud under a pond.")]
+    )
+    assert (got[said].result, got[said].send) == (result, send)
+    assert bool(stub.asked("lookup")) is (lookup is not None)
+
+
+def test_an_amount_is_looked_up_even_when_the_models_call_it_common():
+    said = "Most ponds are ninety feet deep."
+    stub = FactModels(
+        claim="fact", judge="common", lookup="contradicted a: ponds are shallow", confirm="false"
+    )
+    got, _ = check(said, stub, [src("s1", "wikipedia", "Most ponds are under 12 feet deep.")])
+    assert got[said].result == CONTRADICTED and "under 12 feet" in got[said].evidence
+
+
+def test_an_expert_doubt_about_any_sentence_is_settled_by_the_article_it_names():
+    said, quiet = "My story starts last spring.", "Pip smiled at the round moon."
+    fetched = []
+
+    def fetch(title):
+        fetched.append(title)
+        return src("w", "wikipedia", "Green frogs start breeding after two years, not one spring.")
+
+    stub = FactModels(
+        claim="story",
+        hunt=lambda item: (
+            "a frog takes two years to grow || Green frog" if "spring" in item else None
+        ),
+        confirm="false: it takes two years",
+    )
+    got, report = check(f"{said} {quiet}", stub, fetch=fetch)
+    assert list(got) == [said] and got[said].result == CONTRADICTED
+    assert fetched == ["green frog"] and "two years" in got[said].evidence
+    assert report.counts["claims"] == 0 and report.counts["suspected"] == 1
+
+
+def test_a_doubt_with_no_evidence_changes_nothing():
+    stub = FactModels(claim="story", hunt="that is wrong || Nowhere", confirm="false")
+    got, report = check("Pip smiled at the round moon.", stub)
+    assert not report.failing and not stub.asked("confirm")
+
+
+def test_a_second_check_asks_only_about_what_changed():
+    stub = FactModels(claim="fact", judge="common")
+    checker = FactChecker(caller_for(stub), make_bank(), [])
+    checker.check(week_doc("Frogs like ponds a lot. Ponds are wet places indeed."))
+    before = len(stub.requests)
+    checker.check(week_doc("Frogs like ponds a lot. Ponds are wet places indeed."))
+    assert len(stub.requests) == before
+    checker.check(week_doc("Frogs like ponds a lot. Ponds are small wet places."))
+    new = stub.requests[before:]
+    assert new and all(
+        "Frogs like ponds a lot" not in r.messages[1]["content"].split("1. ")[-1].split("(after")[0]
+        for r in new
+    )
+
+
+def test_week_sentences_keep_print_order_context_and_mark_questions():
+    doc = week_doc("One two three four. Why does it do that? Five.")
+    doc["arc"] = "The arc is not printed so it is skipped."
+    got = [s for s in week_sentences(doc) if s.label != "narrator"]
+    assert [(s.text, s.asks) for s in got] == [
+        ("One two three four.", False),
+        ("Why does it do that?", True),
+    ]
+    assert got[0].label == "Monday · Eggs" and got[1].before == "One two three four."
+    assert "four. >>>Why does it do that?<<< Five." in page_context(doc, got[1])
+
+
+# ── the repair ──────────────────────────────────────────────────────────────────────────────
+
+
+def smoky(week: dict) -> None:
+    week["days"][0]["worksheets"][0]["data"]["passage"] = "Nova looks up. Clouds are made of smoke."
+    week["days"][0]["worksheets"][0]["answers"][1]["answer"] = "Clouds are smoke."
+
+
+PASSAGE = "/days/0/worksheets/0/data/passage"
+
+
+def test_edits_change_only_their_text_and_bad_ones_are_refused():
+    week = WeekDoc.model_validate(mutate(smoky))
+    fixed, applied = apply_edits(
+        week,
+        [
+            Edit(where=PASSAGE, old="Clouds are made of smoke.", new="Clouds are tiny drops."),
+            Edit(where=PASSAGE, old="not there", new="x"),
+            Edit(where="/days/0/worksheets/0/kind", old="readingWorksheet", new="x"),
+            Edit(where="/days/0/worksheets/0/answers/1/answer", old="Clouds are smoke.", new=""),
+        ],
+    )
+    assert fixed.days[0].worksheets[0].data["passage"] == "Nova looks up. Clouds are tiny drops."
+    assert len(applied.done) == 1 and applied.done[0]["before"] == "Clouds are made of smoke."
+    assert [r["why"] for r in applied.refused] == [
+        "the old text is not in that field",
+        "not a text field of the week",
+        "it would leave the field empty",
+    ]
+
+
+def test_the_writer_sees_the_evidence_and_the_other_places_that_say_it():
+    from facts.checks import SentenceResult
+
+    doc = mutate(smoky)
+    bad = SentenceResult(
+        PASSAGE,
+        "Monday · reading",
+        "Clouds are made of smoke.",
+        CONTRADICTED,
+        True,
+        "they are water",
+        'Cloud: "tiny drops of water"',
+    )
+    places = [p for p, _ in related_places(doc, bad)]
+    assert places[0] == "/days/0/worksheets/0/answers/1/answer"
+    text = repair_messages(doc, [bad], make_bank())[0]["content"]
+    assert "tiny drops of water" in text and "/days/0/worksheets/0/answers/1/answer" in text
+    assert "FALSE" in text and "A green frog lays" in text

@@ -15,21 +15,22 @@ import json
 import os
 import time
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 from db_utils import get_db_path
+from facts.stage import FactStage, facts_mode
 from llm import LLMClient, default_client
 from llm.errors import CostCapExceeded, LLMError, StructuredOutputError
 from llm.ledger import RunBudget, UsageContext
-from llm.structured import generate_structured, parse_structured
+from llm.structured import generate_structured, parse_structured, structured_request
 from weekdoc import WeekDoc
 
 from .context import ModelStudentContext, Tenant
-from .day_repair import write_week
-from .ladder import CannotProceed, FactRepair, Ladder, day_workers, pipeline_mode
+from .day_repair import repair_week, write_week
+from .ladder import CannotProceed, Ladder, day_workers, pipeline_mode
 from .gate import Problem, completeness_warnings, located_problems, make_week_check
 from .page_check import PageReport, check_pages, chromium_measurer, chromium_screenshotter
 from .review import review_mode, review_week
@@ -38,6 +39,7 @@ from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
 
 MAX_REPAIRS = 4  # per step
+MAX_FACT_STRUCTURE_REPAIRS = 2  # day repairs after a fact edit broke a page, per round
 # Render-and-measure check (page_check.py): "auto" runs it when Playwright and Chromium are
 # installed and records "unavailable" otherwise; "off" skips it. Env: AUTHOR_PAGE_CHECK.
 PAGE_CHECK_MODES = ("auto", "off")
@@ -94,11 +96,13 @@ class RunRecord:
     pipeline: str = ""  # "week" (one call writes the week) or "days" (ladder.py)
     plan_model: str = ""
     fallback: str = ""  # why a "days" run wrote the whole week instead; empty when it did not
-    fact_repair: str = ""  # "days" only: "none" (no hook), "ran" or "rejected" (ladder.py)
     ladder_notes: list[str] = field(default_factory=list)  # "days" only: retries and passes
     # Every call of the run, in the order they finished: rung, model, tokens, cached tokens,
     # cost and seconds (see call_entry).
     calls: list[dict] = field(default_factory=list)
+    # AUTHOR_FACTS: mode, bank stats, each check's counts, repairs (before and after), what still
+    # fails, and the cost split (facts/stage.py). Only {"mode": "off"} when it is off.
+    facts: dict[str, Any] = field(default_factory=dict)
     review: str = ""  # second-model review: "ran", "partial", "failed" or "off" (review.py)
     review_errors: list[str] = field(default_factory=list)
     sheets: list[dict] = field(default_factory=list)  # per printed sheet: label and share filled
@@ -147,6 +151,8 @@ class AuthorResult:
     errors: list[str] = field(default_factory=list)
     packet_id: str | None = None
     saved: bool = False
+    week_before_facts: WeekDoc | None = None  # as it stood before fact repair, when facts ran
+    bank: Any = None  # the run's fact bank (facts.bank.FactBank), when one was built
 
     @property
     def ok(self) -> bool:
@@ -233,7 +239,7 @@ def author_week(
     review_screenshotter: Any = None,
     repair_scope: str | None = None,
     pipeline: str | None = None,
-    fact_repair: FactRepair | None = None,
+    facts: str | None = None,
 ) -> AuthorResult:
     """Author, validate and (given a ``student_id``) save one week. Never raises for model or
     validation failures; those come back as ``AuthorResult(status=..., errors=[...])``.
@@ -245,7 +251,9 @@ def author_week(
     ``repair_scope`` ("day" or "week", default from AUTHOR_REPAIR_SCOPE) says whether a rejected
     week is repaired day by day where it can, or always as a whole. ``pipeline`` ("week" or
     "days", default from AUTHOR_PIPELINE) says whether one call writes the week or each day is
-    written on its own (``ladder.py``); ``fact_repair`` is the days pipeline's fact-repair hook."""
+    written on its own (``ladder.py``). ``facts`` ("off", "flag" or "repair", default from
+    AUTHOR_FACTS) writes the week from a sourced fact bank and checks it (``facts/stage.py``);
+    what still fails is on the run record, and never fails the week."""
     started = time.monotonic()
     run = RunRecord(
         run_id="run_" + uuid.uuid4().hex[:12],
@@ -256,13 +264,19 @@ def author_week(
     )
 
     budget: RunBudget | None = None
+    fact_stage: FactStage | None = None
+    before_facts: WeekDoc | None = None
 
     def finish(status: str, **kw: Any) -> AuthorResult:
         run.status = status
         if budget is not None:
             run.calls = [call_entry(c) for c in budget.calls]
+            if fact_stage is not None:
+                run.facts = fact_stage.finish(budget.calls)
         run.wall_s = round(time.monotonic() - started, 2)
         result = AuthorResult(status=status, run=run, errors=run.final_errors, **kw)
+        result.week_before_facts = before_facts
+        result.bank = fact_stage.bank if fact_stage is not None else None
         if persist_run:
             _write_run(result, packet_id)
         return result
@@ -348,6 +362,28 @@ def author_week(
         run.steps.append(step)
         return res.parsed, None
 
+    def add_step(name: str, start: int, t0: float, errors: list[str]) -> None:
+        """A step whose calls are not one model's draft and repairs: only its calls and cost."""
+        step = _step_from_budget(name, budget, start, time.monotonic() - t0)
+        step.ok, step.errors, step.repairs = not errors, errors, 0
+        if step.calls:
+            run.steps.append(step)
+
+    # ── step 0: the fact bank, which the plan and the week are written from ──
+    run.facts = {"mode": facts_mode(facts)}
+    if run.facts["mode"] != "off":
+        fact_stage = FactStage(
+            run.facts["mode"], client=client, usage=usage, limit_usd=budget.limit_usd
+        )
+        start, t0 = len(budget.calls), time.monotonic()
+        grade = "kindergarten" if student.grade == 0 else f"grade {student.grade_label}"
+        block = fact_stage.build(
+            topic.strip(), grade, [s.description for s in std_list]  # no child's data
+        )
+        add_step("facts-bank", start, t0, [] if block else [fact_stage.record["status"]])
+        if block:
+            prompts = replace(prompts, common=f"{prompts.common}\n\n{block}")
+
     failed_raw: list[str] = []  # the last reply of a step whose repairs ran out
 
     # ── step 1: plan (the "plan" task) ──
@@ -419,7 +455,6 @@ def author_week(
             find_problems=week_problems,
             max_repairs=max_repairs,
             workers=day_workers(),
-            fact_repair=fact_repair,
             by_day=run.repair_scope == "day",
         )
         week, fail = run_step("days", None, WeekDoc, None, write=ladder.write, rungs=())
@@ -428,7 +463,6 @@ def author_week(
         if week is None:  # the step failed: still list every call it made
             step.finish_reasons = [c.finish_reason for c in ladder.completions]
         plan, run.ladder_notes, ladder_warnings = ladder.plan, ladder.notes, ladder.warnings
-        run.fact_repair = ladder.fact_repair_status
         if week is None and fail == "cannot_proceed":
             run.fallback = step.errors[-1]
         elif week is None:
@@ -458,12 +492,47 @@ def author_week(
     if week is None:
         return finish({"validation": WEEK_FAILED}.get(fail, fail), plan=plan)
 
+    # ── facts: check the week and, in "repair" mode, fix its sentences ──
+    if fact_stage is not None and fact_stage.bank is not None:
+
+        def repair_structure(broken: WeekDoc) -> WeekDoc | None:
+            """The day-scoped repair, for a day an edit broke. Never the whole week: that would
+            write every checked sentence again."""
+
+            brief = structured_request("author", week_msgs, WeekDoc, client)[0]
+            try:
+                return repair_week(
+                    broken,
+                    None,
+                    broken.model_dump_json(),
+                    day_prefix=brief,
+                    week_msgs=brief,
+                    plan=plan,
+                    find_problems=week_problems,
+                    client=client,
+                    usage=usage,
+                    max_repairs=MAX_FACT_STRUCTURE_REPAIRS,
+                    whole_week=False,
+                ).parsed
+            except StructuredOutputError:
+                return None
+
+        start, t0 = len(budget.calls), time.monotonic()
+        before_facts = week
+        week = fact_stage.run(week, week_problems, repair_structure)
+        status = fact_stage.record["status"]
+        add_step("facts", start, t0, [] if status == "ran" else [status])
+        if week is not before_facts:
+            week_problems(week)  # the sheets and warnings below are the final week's
+
     used = {s for d in week.days for s in d.standards} | {c.standard_id for c in week.prep_checks}
     run.uncovered_standards = sorted(allowed - used)
     run.warnings = ladder_warnings + completeness_warnings(week)
     if last_report:
         run.warnings += last_report[0].warnings
         run.sheets = last_report[0].sheets
+    if fact_stage is not None:
+        run.warnings += fact_stage.warnings()
 
     # ── second-model review: flags on the run record, never a failure ──
     rmode = review_mode(review or os.environ.get("AUTHOR_REVIEW"))

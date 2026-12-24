@@ -1,15 +1,16 @@
-"""The fact bank: built once per topic from allowlisted sources, then checked by code and models.
+"""The fact bank: built for a week's topic and standards from allowlisted sources, then checked.
 
-1. **Sources.** The author model names Wikipedia articles and specialist pages for the topic
-   (only the topic and grade go to it); code fetches only allowlisted hosts and stores each page.
-2. **Draft.** One call to the author model drafts facts (statement, numbers, exact quotes with
-   their source ids) and common misconceptions (each contradicted by a quote, with a word
+1. **Sources.** The bank model (Sol) names Wikipedia articles and other publishers' pages for the
+   topic and its standards; only the topic, grade and standards go to it. Code fetches only
+   allowlisted hosts, and pages that did not load are replaced once.
+2. **Draft.** One call drafts facts (statement, exact quotes with their source ids), the ordinary
+   supporting ones included, and common misconceptions (each contradicted by a quote, with a word
    pattern code can match).
-3. **Code checks.** A fact is kept only if every quote is a substring of its stored page (after
-   normalising whitespace and quote marks), every number in the statement is in a quote, and
-   its quotes come from at least two publishers.
-4. **Model votes.** Both models of the deciding pair must answer yes to "does this quote support
-   this statement?" for every quote. Every model in ``models`` votes, so agreement can be shown.
+3. **Code checks.** Every quote must be in its stored page (after normalising whitespace and quote
+   marks) and every number in the statement must be in a quote.
+4. **Publishers.** A measured or large number, or a surprising claim, needs quotes from two
+   publishers. A plain, uncontroversial fact needs one. The rule used is recorded on the fact.
+5. **Votes.** The deciding pair must agree the quotes support the statement (tiebreak on a split).
 
 Rejected facts are kept with their reason. A misconception is kept when its quote is found and
 its pattern matches neither its own "right" statement nor any verified fact.
@@ -17,10 +18,14 @@ its pattern matches neither its own "right" statement nor any verified fact.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
@@ -28,38 +33,30 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from llm.structured import extract_json
 
 from .events import Caller, EventLog
-from .sources import FetchError, Source, fetch_source, publishers
-from .text import normalise, overlaps, quantities, quote_in
-from .votes import (
-    DEFAULT_PAIR,
-    SMALL_MODELS,
-    SUPPORT_SYSTEM,
-    SmallModel,
-    ask_all,
-    support_item,
-    yes,
-)
+from .sources import PUBLISHERS, FetchError, Source, fetch_source
+from .text import normalise, overlaps, quantities, quote_in, telling
+from .votes import PLAIN_SYSTEM, SUPPORT_SYSTEM, decide, support_item, yes
 
 BANK_TASK = "fact_bank"
-MAX_SOURCE_CHARS = (
-    12_000  # per page shown to the drafting model (quotes are checked on the whole page)
-)
-# The bank model reasons before it answers. Unbounded, it spent 65k tokens ($0.23) on one draft.
-# With effort "low" drafts took 6.5k to 18k tokens, but one Moon draft still ran past 32k, as did
-# one with a 6k reasoning budget. So: effort "low", room for 40k, and no retry after a cut-off.
+MAX_SOURCE_CHARS = 10_000  # of one page shown to the drafting model
+MAX_DRAFT_CHARS = 170_000  # of all pages together (quotes are checked on the whole pages)
+# Unbounded reasoning ran to 65k tokens on one proof-of-concept draft (GLM).
 BANK_REASONING = {"effort": "low"}
-BANK_MAX_TOKENS = 40_000
-MIN_PUBLISHERS = 2
+BANK_MAX_TOKENS = 30_000
+FACTS_MIN, FACTS_MAX = 45, 65
+
+RULE_TWO = "two publishers"
+RULE_ONE = "one publisher (plain fact)"
 
 
 # ── what the model drafts ────────────────────────────────────────────────────────────────────
 
 
 class SourcePlan(BaseModel):
-    wikipedia: list[str] = Field(default_factory=list, max_length=8)
-    simple_wikipedia: list[str] = Field(default_factory=list, max_length=4)
-    urls: list[str] = Field(default_factory=list, max_length=6)
-    keywords: list[str] = Field(default_factory=list, max_length=16)
+    wikipedia: list[str] = Field(default_factory=list)
+    simple_wikipedia: list[str] = Field(default_factory=list)
+    urls: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)
 
 
 class DraftQuote(BaseModel):
@@ -69,9 +66,8 @@ class DraftQuote(BaseModel):
 
 class DraftFact(BaseModel):
     id: str
-    statement: str = Field(min_length=5, max_length=300)
-    numbers: list[str] = Field(default_factory=list)
-    quotes: list[DraftQuote] = Field(min_length=1, max_length=4)
+    statement: str = Field(min_length=5, max_length=400)
+    quotes: list[DraftQuote] = Field(min_length=1, max_length=5)
 
 
 class Pattern(BaseModel):
@@ -102,19 +98,20 @@ class DraftMisconception(BaseModel):
 
 
 class BankDraft(BaseModel):
-    facts: list[DraftFact] = Field(min_length=1, max_length=60)
-    misconceptions: list[DraftMisconception] = Field(default_factory=list, max_length=20)
+    facts: list[DraftFact] = Field(min_length=1, max_length=100)
+    misconceptions: list[DraftMisconception] = Field(default_factory=list, max_length=30)
 
-    @field_validator("misconceptions", mode="before")
+    @field_validator("facts", "misconceptions", mode="before")
     @classmethod
-    def _drop_malformed(cls, items: Any) -> Any:
-        """One malformed mistake pattern must not cost the whole draft: it is left out."""
+    def _drop_malformed(cls, items: Any, info: Any) -> Any:
+        """One malformed entry must not cost the whole draft: it is left out."""
         if not isinstance(items, list):
             return items
+        kind = DraftFact if info.field_name == "facts" else DraftMisconception
         ok = []
         for item in items:
             try:
-                ok.append(DraftMisconception.model_validate(item))
+                ok.append(kind.model_validate(item))
             except ValidationError:
                 continue
         return ok
@@ -127,11 +124,12 @@ class BankDraft(BaseModel):
 class Fact:
     id: str
     statement: str
-    numbers: list[str]
-    quotes: list[dict[str, Any]]  # {source, text, found, votes: {model: answer}, supported}
+    quotes: list[dict[str, Any]]  # {source, text, found, publisher}
     status: str = "draft"  # "verified" or "rejected"
     reasons: list[str] = field(default_factory=list)
     publishers: list[str] = field(default_factory=list)
+    rule: str = ""  # RULE_TWO or RULE_ONE: how many publishers it needed
+    votes: dict[str, Any] = field(default_factory=dict)  # {question: {model: answer}}
 
     @property
     def verified(self) -> bool:
@@ -153,13 +151,10 @@ class Misconception:
 class FactBank:
     topic: str
     grade: str
-    subject: str
     built_at: str
     sources: list[dict[str, Any]]  # Source.summary()
     facts: list[Fact]
     misconceptions: list[Misconception]
-    pair: list[str]
-    models: list[str]
 
     def fact(self, fact_id: str) -> Fact | None:
         return next((f for f in self.facts if f.id == fact_id), None)
@@ -186,20 +181,41 @@ class FactBank:
             }
         )
 
+    def stats(self) -> dict[str, Any]:
+        """What the run record keeps about the bank."""
+        ok = self.verified()
+        reasons: dict[str, int] = {}
+        for f in self.facts:
+            for r in f.reasons:
+                key = r.split(":")[0]
+                reasons[key] = reasons.get(key, 0) + 1
+        return {
+            "sources": len(self.sources),
+            "publishers": sorted({s["publisher"] for s in self.sources}),
+            "drafted": len(self.facts),
+            "verified": len(ok),
+            "by_rule": {r: sum(f.rule == r for f in ok) for r in (RULE_TWO, RULE_ONE)},
+            "rejected_reasons": reasons,
+            "misconceptions": len(self.kept_misconceptions()),
+        }
+
     def prompt_block(self) -> str:
-        """What the author sees: verified facts by id, and the mistakes it must not make."""
-        lines = [f"- {f.id}: {f.statement}" for f in self.verified()]
-        mistakes = [f"- {m.wrong} (truth: {m.right})" for m in self.kept_misconceptions()]
-        return (
-            "FACT BANK (checked against trusted sources; the only real-world facts you may state):\n"
-            + "\n".join(lines)
-            + (
-                "\n\nKNOWN MISTAKES (children's materials often say these; never say them):\n"
-                + "\n".join(mistakes)
-                if mistakes
-                else ""
+        """What the plan and the week are written from: verified facts and mistakes to avoid."""
+        lines = "\n".join(f"- {f.statement}" for f in self.verified())
+        mistakes = "\n".join(f"- {m.wrong} (truth: {m.right})" for m in self.kept_misconceptions())
+        out = f"{BANK_RULES}\n\nFACT BANK (each checked against trusted sources):\n{lines}"
+        if mistakes:
+            out += (
+                "\n\nKNOWN MISTAKES (children's materials often say these; never say or imply "
+                f"them):\n{mistakes}"
             )
-        )
+        return out
+
+
+BANK_RULES = """REAL-WORLD FACTS. Everything the week tells the child or the parent about the real world will be checked against the FACT BANK below.
+- Build the week's teaching on facts from the bank. Any number, size, date, time, named cause or surprising claim about the real world must come from it, with its meaning, its names for things and its amounts kept. Don't swap in a vaguer, bigger or smaller amount or a broader or different name.
+- Feature animals, places and objects the bank has facts about. A fact about one species or place is not a fact about another.
+- Ordinary everyday knowledge, story events, instructions, questions and made-up math setups are fine without the bank."""
 
 
 # ── matching misconception patterns ─────────────────────────────────────────────────────────
@@ -277,64 +293,115 @@ def _structured(caller: Caller, messages, model_cls, *, step: str, repairs: int 
     raise ValueError(f"{step}: no valid {model_cls.__name__}: {last_error}")
 
 
-def plan_sources(caller: Caller, topic: str, grade: str, subject: str) -> SourcePlan:
-    pubs = "\n".join(
-        f"- {p.name}: hosts {', '.join(p.hosts)}. {p.note}" for p in publishers(subject)
-    )
+def _brief(topic: str, grade: str, standards: list[str]) -> str:
+    lines = "".join(f"\n- {s}" for s in standards)
+    return f"Topic: {topic}. Child: {grade}." + (f"\nStandards it teaches:{lines}" if lines else "")
+
+
+def plan_sources(caller: Caller, topic: str, grade: str, standards: list[str]) -> SourcePlan:
+    pubs = "\n".join(f"- {p.name}: hosts {', '.join(p.hosts)}. {p.note}" for p in PUBLISHERS)
     prompt = (
-        f"A homeschool week for a {grade} child is about: {topic} ({subject}).\n"
-        "Name the pages its facts should come from, using ONLY these publishers:\n"
-        f"{pubs}\n\n"
-        "Give English Wikipedia article titles (up to 6), Simple English Wikipedia titles (up to "
-        "3), and up to 4 full https URLs of pages on the other publishers' hosts that you are "
-        "confident exist (species accounts, fact sheets). Prefer pages that cover what a child "
-        "this age learns about the topic, including the specific animal, object or process a "
-        "week would use, and pages that settle common mistakes about it. Specialist pages are what let a fact be checked against two publishers, so give the full 4: for a living thing, the group's account and accounts of one or two common species a week could feature, with their life history (sizes, numbers, times); for a place or object in space or on Earth, the agency's fact sheets. Also give up to 12 \"keywords\": "
-        "single words a passage teaching this topic to this child would use (they pick which "
-        "paragraphs of long pages to read)."
+        "Choose the pages a fact checker needs for one homeschool week (five days of readings, "
+        f"activities and a parent's guide).\n{_brief(topic, grade, standards)}\n\n"
+        f"Use ONLY these publishers:\n{pubs}\n\n"
+        "First think what such a week would actually say: the core ideas of the science or social "
+        "studies standards, the particular animals, objects, places or processes it would feature, "
+        "the ordinary background it would mention in passing, and what children's materials get "
+        "wrong about it. Then choose pages that cover all of that. Skip pages about math or "
+        "English skills themselves.\nReply with:\n"
+        '- "wikipedia": 8 to 10 English Wikipedia article titles, the narrow ones a mistake would '
+        "be settled by as well as the broad ones;\n"
+        '- "simple_wikipedia": 3 to 5 Simple English Wikipedia titles;\n'
+        '- "urls": 10 to 14 full https URLs on the OTHER publishers\' hosts that you are '
+        "confident exist, from at least 4 publishers where they fit the topic: a number is only "
+        "accepted when two publishers give it, so choose pages that repeat the same core facts;\n"
+        '- "keywords": 15 to 25 single words a passage worth reading on those pages would contain.'
     )
     return _structured(
         caller, [{"role": "user", "content": prompt}], SourcePlan, step="bank.sources"
     )
 
 
-def fetch_sources(plan: SourcePlan, subject: str, log: EventLog) -> list[Source]:
-    refs = (
-        [{"wikipedia": t, "lang": "en"} for t in plan.wikipedia]
-        + [{"wikipedia": t, "lang": "simple"} for t in plan.simple_wikipedia]
-        + [{"url": u} for u in plan.urls]
+def replace_dead_urls(
+    caller: Caller, topic: str, grade: str, standards: list[str], dead: list[str], got: list[str]
+) -> list[str]:
+    pubs = "\n".join(f"- {p.name}: {', '.join(p.hosts)}. {p.note}" for p in PUBLISHERS)
+    prompt = (
+        f"Pages for checking the facts of a homeschool week.\n{_brief(topic, grade, standards)}\n\n"
+        f"These URLs did not load: {', '.join(dead)}\nThese did: {', '.join(got)}\n\n"
+        f'Reply with "urls": up to {len(dead)} different https URLs you are confident exist, on '
+        f"these publishers' hosts only (not Wikipedia):\n{pubs}"
     )
-    out: list[Source] = []
-    seen: set[str] = set()
-    for ref in refs:
-        sid = f"s{len(out) + 1}"
+    plan = _structured(
+        caller, [{"role": "user", "content": prompt}], SourcePlan, step="bank.sources", repairs=0
+    )
+    return plan.urls[: len(dead)]
+
+
+def fetch_sources(refs: list[dict[str, str]], log: EventLog, have: list[Source]) -> list[str]:
+    """Fetch ``refs`` side by side and add the new pages to ``have``; returns the URLs that did
+    not load."""
+
+    def get(ref: dict[str, str]) -> Source | str:
         try:
-            src = fetch_source(ref, subject, source_id=sid)
-        except FetchError as exc:
-            log.emit("source_failed", ref=ref, error=str(exc)[:300])
-            continue
-        if src.url in seen or src.sha256 in seen:
-            log.emit("source_duplicate", ref=ref, url=src.url)
-            continue
-        seen.update({src.url, src.sha256})
-        out.append(src)
-        log.emit("source_fetched", ref=ref, **src.summary())
-    return out
+            return fetch_source(ref, source_id="")
+        except (FetchError, ValueError) as exc:  # ValueError: a malformed URL or reply
+            return str(exc)[:300]
+
+    dead = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for ref, got in zip(refs, pool.map(get, refs), strict=True):
+            if isinstance(got, str):
+                log.emit("source_failed", ref=ref, error=got)
+                if ref.get("url"):
+                    dead.append(ref["url"])
+                continue
+            if any(got.url == s.url or got.sha256 == s.sha256 for s in have):
+                continue
+            got.id = f"s{len(have) + 1}"
+            have.append(got)
+            log.emit("source_fetched", ref=ref, **got.summary())
+    return dead
 
 
-DRAFT_TASK = """Draft the fact bank for a homeschool week for a {grade} child. Topic: {topic} ({subject}).
+def gather_sources(
+    caller: Caller, topic: str, grade: str, standards: list[str]
+) -> tuple[list[Source], list[str]]:
+    """The pages the bank model chose, and the keywords for reading them."""
+    plan = plan_sources(caller, topic, grade, standards)
+    caller.log.emit("source_plan", **plan.model_dump())
+    refs = [{"wikipedia": t, "lang": "en"} for t in plan.wikipedia[:10]]
+    refs += [{"wikipedia": t, "lang": "simple"} for t in plan.simple_wikipedia[:5]]
+    refs += [{"url": u} for u in plan.urls[:14]]
+    sources: list[Source] = []
+    dead = fetch_sources(refs, caller.log, sources)
+    if dead:
+        try:
+            more = replace_dead_urls(
+                caller, topic, grade, standards, dead, [s.url for s in sources]
+            )
+            fetch_sources([{"url": u} for u in more if u not in dead], caller.log, sources)
+        except ValueError:
+            pass  # logged as parse_failed; the pages that did load are enough to go on
+    return sources, plan.keywords
 
-The SOURCES below are the only evidence. Draft {n_min} to {n_max} facts a K-8 week on this topic might use: the core ideas a {grade} child learns, and the specific numbers, sizes, times, stages, foods, body parts, how they work, and places a week's readings would mention. Favour the specific facts a week's readings need (how long, how many, how big, what it eats, how it breathes) over trivia.
-Each fact:
+
+DRAFT_TASK = """Draft the fact bank a homeschool week will be written from and checked against.
+{brief}
+
+The SOURCES below are the only evidence. Write {n_min} to {n_max} facts covering what a week on this topic and these standards would actually say:
+- the core ideas the standards name, each step or part of them, and the correct names for things;
+- ordinary supporting facts the readings, activities and answers will mention in passing, however obvious (body parts and how many, what a thing is made of, where it lives, what it eats, what it looks like, what it does, how it differs from the things children confuse it with);
+- the specific numbers, sizes, times and dates a week would use, for the particular animals, places or objects it would feature.
+No trivia. Each fact:
 - "id": "f01", "f02", ...
-- "statement": one short sentence a parent could read to the child, saying only what the quotes say.
-- "numbers": every number or amount in the statement, as written in it ("3 to 6 days", "thousands"); [] if none.
-- "quotes": 1 to 3 quotes copied CHARACTER FOR CHARACTER from the sources (one sentence or clause each, under 300 characters), each with its source id ("s3"). Code checks that each quote is in its page and that every number in the statement is in a quote.
-- A fact must have quotes from at least TWO different publishers (all Wikipedia pages, English and Simple, are ONE publisher). A fact only one publisher states is rejected: draft only facts you can quote from two publishers, and quote both.
+- "statement": one short sentence saying only what the quotes say, about the thing the quotes are about.
+- "quotes": 1 to 3 quotes copied CHARACTER FOR CHARACTER from the sources (the shortest clause that proves it, under 250 characters, never joined with "..."), each {{"source": "s3", "text": "..."}}. Code checks that each quote is in its page and that every number in the statement is in a quote.
+- A statement with a measured or large number, or a surprising one, needs quotes from TWO different publishers that both give it (all Wikipedia pages are one publisher). Look for the second one; if there is none, leave the number out of the statement. A plain, uncontroversial fact needs one quote.
 
-Then draft 5 to 10 "misconceptions": mistakes children's books and worksheets often make about this topic. Each:
+Then write 10 to 15 "misconceptions": what children's books, worksheets and story characters most often get wrong about exactly this topic, above all mix-ups of two related things, wrong names or groups for things, wrong causes, and wrong amounts or times. Each:
 - "id": "m01", ...; "wrong": the mistaken sentence; "right": the truth;
-- "quotes": 1 or 2 exact quotes from the sources that contradict the mistake;
+- "quotes": 1 or 2 exact quotes from the sources that show the mistake is wrong;
 - "pattern": words that together mark the mistake in a sentence: "all" is a list of word groups that must ALL appear in one sentence (any word of a group counts; end a word with * to match its endings), "none" lists groups whose words mean the sentence is right after all. Example for "bats are blind": {{"all": [["bat", "bats"], ["blind"]], "none": [["not blind", "can see"]]}}. Keep patterns tight so a correct sentence does not match.
 
 SOURCES:
@@ -385,17 +452,20 @@ def draft_bank(
     sources: list[Source],
     topic: str,
     grade: str,
-    subject: str,
-    keywords: list[str] | None = None,
+    standards: list[str],
+    keywords: list[str],
 ) -> BankDraft:
-    blocks = []
     keys = topic_keywords(topic, keywords)
-    for s in sources:
-        blocks.append(
-            f"=== [{s.id}] {s.publisher_name}: {s.title} ({s.url}) ===\n{excerpt(s.text, keys)}"
-        )
+    budget = min(MAX_SOURCE_CHARS, MAX_DRAFT_CHARS // max(1, len(sources)))
+    blocks = [
+        f"=== [{s.id}] {s.publisher_name}: {s.title} ===\n{excerpt(s.text, keys, budget)}"
+        for s in sources
+    ]
     prompt = DRAFT_TASK.format(
-        grade=grade, topic=topic, subject=subject, n_min=20, n_max=32, sources="\n\n".join(blocks)
+        brief=_brief(topic, grade, standards),
+        n_min=FACTS_MIN,
+        n_max=FACTS_MAX,
+        sources="\n\n".join(blocks),
     )
     return _structured(caller, [{"role": "user", "content": prompt}], BankDraft, step="bank.draft")
 
@@ -404,113 +474,99 @@ def join_quotes(quotes: list[dict[str, Any]]) -> str:
     return " ... ".join(q["text"].strip() for q in quotes if q.get("found", True))
 
 
-def _numbers_ok(statement: str, numbers: list[str], quote_texts: list[str]) -> tuple[bool, str]:
-    """Every quantity in the statement fits one in a quote (same unit), and every entry of the
-    drafted ``numbers`` list is in a quote: its digits as written, or as a quantity."""
-    have = [q for t in quote_texts for q in quantities(t)]
-    joined = normalise(" ".join(quote_texts)).replace(",", "")
-    wanted = quantities(statement)
-    for q in wanted:
+def _missing_number(statement: str, quotes: list[str]) -> str | None:
+    """The first quantity in the statement that fits none in the quotes (same unit), or None."""
+    have = [q for t in quotes for q in quantities(t)]
+    for q in quantities(statement):
         if not any(overlaps(q, h) for h in have):
-            return False, f"'{q.text}' is not in any quote"
-    for n in numbers:
-        digits = re.findall(r"\d[\d,]*(?:\.\d+)?", n)
-        if digits and all(d.replace(",", "") in joined for d in digits):
-            continue
-        if not digits and all(any(overlaps(q, h) for h in have) for q in quantities(n)):
-            continue
-        return False, f"'{n}' is not in any quote"
-    count = len(wanted) + len(numbers)
-    return True, f"{count} number(s) found in the quotes" if count else "no numbers"
+            return q.text
+    return None
+
+
+def needs_two(statement: str) -> bool:
+    """A measured amount, a share, a vague amount or a large count ("four legs" is plain)."""
+    return any(telling(q) or q.vague for q in quantities(statement))
+
+
+def _backed(fact: Fact) -> bool:
+    """For a number: two publishers whose own quotes each give every number of the statement."""
+    by_pub: dict[str, list[str]] = {}
+    for q in fact.quotes:
+        if q["found"]:
+            by_pub.setdefault(q["publisher"], []).append(q["text"])
+    return sum(_missing_number(fact.statement, texts) is None for texts in by_pub.values()) >= 2
 
 
 def check_and_vote(
-    caller: Caller,
-    draft: BankDraft,
-    sources: list[Source],
-    *,
-    pair: tuple[str, str] = DEFAULT_PAIR,
-    models: list[SmallModel] | None = None,
-    log: EventLog,
+    caller: Caller, draft: BankDraft, sources: list[Source]
 ) -> tuple[list[Fact], list[Misconception]]:
+    log = caller.log
     by_id = {s.id: s for s in sources}
-    models = models or list(SMALL_MODELS.values())
+
+    def found(quotes: list[DraftQuote]) -> list[dict[str, Any]]:
+        out = []
+        for q in quotes:
+            src = by_id.get(q.source)
+            ok = bool(src and quote_in(q.text, src.text))
+            pub = src.publisher if src else None
+            out.append({"source": q.source, "text": q.text, "found": ok, "publisher": pub})
+        return out
+
     facts: list[Fact] = []
     for d in draft.facts:
-        f = Fact(
-            id=d.id,
-            statement=d.statement,
-            numbers=list(d.numbers),
-            quotes=[{"source": q.source, "text": q.text} for q in d.quotes],
-        )
-        log.emit(
-            "fact_drafted", fact=f.id, statement=f.statement, numbers=f.numbers, quotes=f.quotes
-        )
-        for q in f.quotes:
-            src = by_id.get(q["source"])
-            q["found"] = bool(src and quote_in(q["text"], src.text))
-            q["publisher"] = src.publisher if src else None
-            log.emit(
-                "fact_check",
-                fact=f.id,
-                check="quote_found",
-                ok=q["found"],
-                source=q["source"],
-                detail=("found in " + q["source"]) if q["found"] else "not in its page",
-            )
-        if not all(q["found"] for q in f.quotes):
-            f.reasons.append("a quote is not in its source page")
-        ok, detail = _numbers_ok(
-            f.statement, f.numbers, [q["text"] for q in f.quotes if q["found"]]
-        )
-        log.emit("fact_check", fact=f.id, check="numbers", ok=ok, detail=detail)
-        if not ok:
-            f.reasons.append(f"numbers: {detail}")
-        f.publishers = sorted({q["publisher"] for q in f.quotes if q["found"] and q["publisher"]})
-        ok = len(f.publishers) >= MIN_PUBLISHERS
-        log.emit(
-            "fact_check",
-            fact=f.id,
-            check="publishers",
-            ok=ok,
-            detail=f"{len(f.publishers)} publisher(s): {', '.join(f.publishers) or 'none'}",
-        )
-        if not ok:
-            f.reasons.append(f"quotes from {len(f.publishers)} publisher(s), need {MIN_PUBLISHERS}")
+        f = Fact(id=d.id, statement=d.statement, quotes=found(d.quotes))
+        good = [q for q in f.quotes if q["found"]]
+        f.publishers = sorted({q["publisher"] for q in good})
+        if not good:
+            f.reasons.append("no quote is in its source page")
+        elif miss := _missing_number(f.statement, [q["text"] for q in good]):
+            f.reasons.append(f"number not in any quote: {miss}")
         facts.append(f)
 
-    # Model votes on each fact's found quotes, read together (all models; the pair decides).
-    # A quote is often one half of a fact ("tailless amphibian" + "cold blooded"), so asking
-    # about each quote alone rejected nearly every fact on the first run.
-    voted = [f for f in facts if any(q["found"] for q in f.quotes)]
-    answers = ask_all(
-        caller,
-        models,
-        SUPPORT_SYSTEM,
-        [support_item(f.statement, join_quotes(f.quotes)) for f in voted],
-        step="bank.votes",
-        question="support",
-    )
-    for i, f in enumerate(voted):
-        votes = {m.id: answers[m.id][i] for m in models}
-        ok = all(yes(votes.get(p)) for p in pair)
-        for q in f.quotes:
-            if q["found"]:
-                q["votes"], q["supported"] = votes, ok
-        log.emit("fact_votes", fact=f.id, votes=votes, pair=list(pair), ok=ok)
+    # The pair reads a fact's found quotes together: one quote is often half of a fact.
+    voted = [f for f in facts if not f.reasons]
+    items = [support_item(f.statement, join_quotes(f.quotes)) for f in voted]
+    for f, (ok, votes) in zip(
+        voted,
+        decide(caller, SUPPORT_SYSTEM, items, yes, step="bank.votes", question="support"),
+        strict=True,
+    ):
+        f.votes["support"] = votes
         if not ok:
-            f.reasons.append("the deciding pair did not both say the quotes support it")
+            f.reasons.append("the pair did not agree that the quotes support it")
+
+    # Which rule applies: code settles numbers; the pair says what is plain.
+    single = [f for f in voted if not f.reasons and not needs_two(f.statement)]
+    single = [f for f in single if len(f.publishers) < 2]
+    plain: set[str] = set()
+    for f, (ok, votes) in zip(
+        single,
+        decide(
+            caller,
+            PLAIN_SYSTEM,
+            [f.statement for f in single],
+            lambda a: a.startswith("plain"),
+            step="bank.votes",
+            question="plain",
+            batch=20,
+        ),
+        strict=True,
+    ):
+        f.votes["plain"] = votes
+        if ok:
+            plain.add(f.id)
+    for f in facts:
+        f.rule = RULE_ONE if f.id in plain else RULE_TWO
+        if not f.reasons and f.rule == RULE_TWO:
+            if len(f.publishers) < 2:
+                f.reasons.append("one publisher only, and it needs two")
+            elif needs_two(f.statement) and not _backed(f):
+                f.reasons.append("one publisher only gives its number, and it needs two")
         f.status = "rejected" if f.reasons else "verified"
-        log.emit(
-            "fact_" + f.status,
-            fact=f.id,
-            statement=f.statement,
-            reasons=f.reasons,
-            publishers=f.publishers,
-        )
+        log.emit("fact_" + f.status, **asdict(f))
 
     verified_text = [f.statement for f in facts if f.verified] + [
-        q["text"] for f in facts if f.verified for q in f.quotes
+        q["text"] for f in facts if f.verified for q in f.quotes if q["found"]
     ]
     miscs: list[Misconception] = []
     for d in draft.misconceptions:
@@ -518,12 +574,9 @@ def check_and_vote(
             id=d.id,
             wrong=d.wrong,
             right=d.right,
-            quotes=[{"source": q.source, "text": q.text} for q in d.quotes],
+            quotes=found(d.quotes),
             pattern=d.pattern.model_dump(),
         )
-        for q in m.quotes:
-            src = by_id.get(q["source"])
-            q["found"] = bool(src and quote_in(q["text"], src.text))
         if not any(q["found"] for q in m.quotes):
             m.reasons.append("no contradicting quote found in its page")
         if not pattern_matches(m.pattern, m.wrong):
@@ -544,75 +597,56 @@ def check_and_vote(
     return facts, miscs
 
 
-def draft_from_bank(bank: FactBank) -> BankDraft:
-    """The draft a bank was built from (to run its checks again without a new draft call)."""
-    return BankDraft(
-        facts=[
-            DraftFact(
-                id=f.id,
-                statement=f.statement,
-                numbers=f.numbers,
-                quotes=[DraftQuote(source=q["source"], text=q["text"]) for q in f.quotes],
-            )
-            for f in bank.facts
-        ],
-        misconceptions=[
-            DraftMisconception(
-                id=m.id,
-                wrong=m.wrong,
-                right=m.right,
-                quotes=[DraftQuote(source=q["source"], text=q["text"]) for q in m.quotes],
-                pattern=Pattern(**m.pattern),
-            )
-            for m in bank.misconceptions
-        ],
-    )
-
-
 def build_bank(
-    caller: Caller,
-    topic: str,
-    grade: str,
-    subject: str = "science",
-    *,
-    pair: tuple[str, str] = DEFAULT_PAIR,
-    models: list[SmallModel] | None = None,
-    sources: list[Source] | None = None,
-    plan: SourcePlan | None = None,
+    caller: Caller, topic: str, grade: str, standards: list[str]
 ) -> tuple[FactBank, list[Source]]:
+    """The checked bank and the whole pages it came from. Raises ValueError when no page loads or
+    no draft parses, and whatever the caller raises."""
     log = caller.log
-    log.emit("bank_start", topic=topic, grade=grade, subject=subject)
-    keywords: list[str] = []
-    if sources is None:
-        plan = plan or plan_sources(caller, topic, grade, subject)
-        log.emit("source_plan", **plan.model_dump())
-        keywords = plan.keywords
-        sources = fetch_sources(plan, subject, log)
+    sources, keywords = gather_sources(caller, topic, grade, standards)
     if not sources:
         raise ValueError("no source could be fetched")
-    draft = draft_bank(caller, sources, topic, grade, subject, keywords)
-    log.emit("draft_input", keywords=topic_keywords(topic, keywords))
-    log.emit("draft", facts=len(draft.facts), misconceptions=len(draft.misconceptions))
-    facts, miscs = check_and_vote(caller, draft, sources, pair=pair, models=models, log=log)
+    draft = draft_bank(caller, sources, topic, grade, standards, keywords)
+    facts, miscs = check_and_vote(caller, draft, sources)
     bank = FactBank(
         topic=topic,
         grade=grade,
-        subject=subject,
         built_at=datetime.now(UTC).isoformat(timespec="seconds"),
         sources=[s.summary() for s in sources],
         facts=facts,
         misconceptions=miscs,
-        pair=list(pair),
-        models=[m.id for m in (models or SMALL_MODELS.values())],
     )
-    log.emit(
-        "bank_done",
-        topic=topic,
-        sources=len(sources),
-        drafted=len(facts),
-        verified=len(bank.verified()),
-        rejected=len(facts) - len(bank.verified()),
-        misconceptions_kept=len(bank.kept_misconceptions()),
-        misconceptions_rejected=len(miscs) - len(bank.kept_misconceptions()),
-    )
+    log.emit("bank_done", topic=topic, **bank.stats())
+    return bank, sources
+
+
+# ── keeping a bank ──────────────────────────────────────────────────────────────────────────
+
+
+def bank_folder(topic: str, grade: str, standards: list[str]) -> Path | None:
+    """Where ``FACT_BANK_DIR`` keeps the bank for this topic, grade and standards (None when it
+    is not set). The same request then reuses its bank, which costs more than any other fact step.
+    A bank holds no child's data."""
+    root = os.environ.get("FACT_BANK_DIR")
+    if not root:
+        return None
+    key = json.dumps([normalise(topic), normalise(grade), sorted(standards)])
+    return Path(root) / hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def save_bank(folder: Path, bank: FactBank, sources: list[Source]) -> None:
+    (folder / "sources").mkdir(parents=True, exist_ok=True)
+    for s in sources:
+        (folder / "sources" / f"{s.id}.txt").write_text(s.text, encoding="utf-8")
+    text = json.dumps(bank.to_dict(), indent=1, ensure_ascii=False)
+    (folder / "bank.json").write_text(text, encoding="utf-8")
+
+
+def load_bank(folder: Path) -> tuple[FactBank, list[Source]]:
+    bank = FactBank.from_dict(json.loads((folder / "bank.json").read_text(encoding="utf-8")))
+    sources = []
+    for s in bank.sources:
+        fields = {k: v for k, v in s.items() if k != "chars"}
+        text = (folder / "sources" / f"{s['id']}.txt").read_text(encoding="utf-8")
+        sources.append(Source(**fields, text=text))
     return bank, sources

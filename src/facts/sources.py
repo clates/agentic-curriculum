@@ -1,4 +1,4 @@
-"""Trusted sources: a per-subject allowlist of publishers, and fetching their pages as plain text.
+"""Trusted sources: an allowlist of publishers, and fetching their pages as plain text.
 
 Each fetched page is stored whole with its URL, publisher, revision (Wikipedia) or fetch date,
 and a sha256 of the text, so a quote can be checked against exactly what was read. Only page
@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass, field
@@ -36,53 +37,152 @@ class Publisher:
     note: str = ""
 
 
-# One allowlist per subject. A publisher is one editorial body: en and simple Wikipedia share one.
-ALLOWLIST: dict[str, tuple[Publisher, ...]] = {
-    "science": (
-        Publisher(
-            "wikipedia",
-            "Wikipedia",
-            ("en.wikipedia.org", "simple.wikipedia.org"),
-            "mediawiki",
-            "English and Simple English Wikipedia count as one publisher",
+# The allowlist. A publisher is one editorial body: English and Simple Wikipedia share one. Hosts
+# that refuse automated reading (HTTP 403) or whose terms forbid it are left off.
+PUBLISHERS: tuple[Publisher, ...] = (
+    Publisher(
+        "wikipedia",
+        "Wikipedia",
+        (
+            "en.wikipedia.org",
+            "simple.wikipedia.org",
         ),
-        Publisher(
-            "adw",
-            "Animal Diversity Web (University of Michigan)",
-            ("animaldiversity.org",),
-            "html",
-            "species and group accounts: https://animaldiversity.org/accounts/<Genus_species>/, "
-            "or a group's scientific name, e.g. https://animaldiversity.org/accounts/Aves/",
-        ),
-        Publisher(
-            "nasa",
-            "NASA",
-            ("science.nasa.gov", "www.nasa.gov", "moon.nasa.gov", "spaceplace.nasa.gov"),
-            "html",
-            "e.g. https://science.nasa.gov/moon/facts/",
-        ),
-        Publisher(
-            "noaa",
-            "NOAA",
-            ("oceanservice.noaa.gov", "www.noaa.gov", "tidesandcurrents.noaa.gov"),
-            "html",
-            "e.g. https://oceanservice.noaa.gov/facts/",
-        ),
-        Publisher("usgs", "USGS", ("www.usgs.gov",), "html", "e.g. https://www.usgs.gov/..."),
+        "mediawiki",
+        "English and Simple English Wikipedia count as one publisher",
     ),
-}
+    Publisher(
+        "openstax",
+        "OpenStax (Rice University textbooks)",
+        ("openstax.org",),
+        "html",
+        "free textbooks, e.g. https://openstax.org/books/astronomy-2e/pages/9-1-general-properties-of-the-moon, https://openstax.org/books/principles-economics-3e/pages/1-1-what-is-economics-and-why-is-it-important, https://openstax.org/books/biology-2e/pages/...",
+    ),
+    Publisher(
+        "natgeo-education",
+        "National Geographic Education",
+        ("education.nationalgeographic.org",),
+        "html",
+        "encyclopedic entries, e.g. https://education.nationalgeographic.org/resource/fossil/",
+    ),
+    Publisher(
+        "adw",
+        "Animal Diversity Web (University of Michigan)",
+        ("animaldiversity.org",),
+        "html",
+        "species and group accounts: https://animaldiversity.org/accounts/<Genus_species>/, or a group's scientific name, e.g. https://animaldiversity.org/accounts/Aves/",
+    ),
+    Publisher(
+        "audubon",
+        "Audubon",
+        ("www.audubon.org",),
+        "html",
+        "North American birds: https://www.audubon.org/field-guide/bird/<common-name>, e.g. american-robin",
+    ),
+    Publisher(
+        "mdc",
+        "Missouri Department of Conservation",
+        ("mdc.mo.gov",),
+        "html",
+        "plants and animals: https://mdc.mo.gov/discover-nature/field-guide/<common-name>",
+    ),
+    Publisher(
+        "virginia-dwr",
+        "Virginia Department of Wildlife Resources",
+        ("dwr.virginia.gov",),
+        "html",
+        "Virginia wildlife: https://dwr.virginia.gov/wildlife/information/<common-name>/",
+    ),
+    Publisher(
+        "nhm",
+        "Natural History Museum, London",
+        ("www.nhm.ac.uk",),
+        "html",
+        "https://www.nhm.ac.uk/discover/what-is-a-fossil.html, https://www.nhm.ac.uk/discover/dino-directory/<name>.html",
+    ),
+    Publisher(
+        "amnh",
+        "American Museum of Natural History",
+        ("www.amnh.org",),
+        "html",
+        "e.g. https://www.amnh.org/dinosaurs/dinosaur-facts",
+    ),
+    Publisher(
+        "ucmp",
+        "UC Museum of Paleontology (Berkeley)",
+        ("ucmp.berkeley.edu",),
+        "html",
+        "e.g. https://ucmp.berkeley.edu/diapsids/dinosaur.html",
+    ),
+    Publisher(
+        "nps",
+        "US National Park Service",
+        ("www.nps.gov",),
+        "html",
+        "e.g. https://www.nps.gov/subjects/fossils/what-is-a-fossil.htm",
+    ),
+    Publisher(
+        "nasa",
+        "NASA",
+        (
+            "science.nasa.gov",
+            "www.nasa.gov",
+            "spaceplace.nasa.gov",
+        ),
+        "html",
+        "e.g. https://science.nasa.gov/moon/facts/, https://spaceplace.nasa.gov/moon-phases/en/",
+    ),
+    Publisher(
+        "fda",
+        "US Food and Drug Administration",
+        ("www.fda.gov",),
+        "html",
+        "e.g. https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling",
+    ),
+    Publisher(
+        "sba",
+        "US Small Business Administration",
+        ("www.sba.gov",),
+        "html",
+        "e.g. https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits",
+    ),
+    Publisher(
+        "irs",
+        "US Internal Revenue Service",
+        ("www.irs.gov",),
+        "html",
+        "small-business tax pages",
+    ),
+    Publisher(
+        "virginia-gov",
+        "Commonwealth of Virginia",
+        (
+            "www.tax.virginia.gov",
+            "law.lis.virginia.gov",
+            "www.vdh.virginia.gov",
+        ),
+        "html",
+        "e.g. https://www.tax.virginia.gov/retail-sales-and-use-tax",
+    ),
+    Publisher(
+        "usa-gov",
+        "USA.gov",
+        ("www.usa.gov",),
+        "html",
+        "e.g. https://www.usa.gov/start-business",
+    ),
+    Publisher(
+        "econlib",
+        "Library of Economics and Liberty",
+        ("www.econlib.org",),
+        "html",
+        "economics encyclopedia: https://www.econlib.org/library/Enc/OpportunityCost.html",
+    ),
+)
 
 
-def publishers(subject: str) -> tuple[Publisher, ...]:
-    return ALLOWLIST.get(subject.lower(), ALLOWLIST["science"])
-
-
-def publisher_for(url: str, subject: str = "science") -> Publisher | None:
+def publisher_for(url: str) -> Publisher | None:
     host = urllib.parse.urlsplit(url).hostname or ""
-    for p in publishers(subject):
-        if host in p.hosts:
-            return p
-    return None
+    return next((p for p in PUBLISHERS if host in p.hosts), None)
 
 
 @dataclass
@@ -135,8 +235,15 @@ def http_get(url: str, timeout: float = 30.0) -> bytes:
         return (cache / key).read_bytes()
     req = urllib.request.Request(_redirect(url), headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (allowlisted)
-            body = resp.read(MAX_BYTES)
+        deadline = time.monotonic() + timeout  # a host that trickles must not hold the run
+        with urllib.request.urlopen(req, timeout=min(timeout, 15.0)) as resp:  # noqa: S310
+            chunks, size = [], 0
+            while size < MAX_BYTES and (chunk := resp.read(65536)):
+                chunks.append(chunk)
+                size += len(chunk)
+                if time.monotonic() > deadline:
+                    raise TimeoutError(f"{url} took longer than {timeout:.0f}s")
+            body = b"".join(chunks)
     except Exception as exc:  # urllib raises several types; all mean "not fetched"
         raise FetchError(f"{type(exc).__name__}: {exc}") from exc
     if cache:
@@ -291,7 +398,7 @@ def fetch_html(url: str, publisher: Publisher, *, source_id: str) -> Source:
     )
 
 
-def fetch_source(ref: dict, subject: str, *, source_id: str) -> Source:
+def fetch_source(ref: dict, *, source_id: str) -> Source:
     """``ref`` is {"wikipedia": title, "lang": "en"|"simple"} or {"url": ...} on an allowlisted host."""
     if ref.get("wikipedia"):
         lang = ref.get("lang") or "en"
@@ -299,9 +406,9 @@ def fetch_source(ref: dict, subject: str, *, source_id: str) -> Source:
             raise FetchError(f"Wikipedia language {lang!r} is not allowlisted")
         return fetch_wikipedia(ref["wikipedia"], lang, source_id=source_id)
     url = ref.get("url") or ""
-    pub = publisher_for(url, subject)
+    pub = publisher_for(url)
     if pub is None or not url.startswith("https://"):
-        raise FetchError(f"{url!r} is not on the {subject} allowlist")
+        raise FetchError(f"{url!r} is not on the allowlist")
     if pub.kind == "mediawiki":
         title = urllib.parse.unquote(urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1])
         lang = "simple" if url.startswith("https://simple.") else "en"

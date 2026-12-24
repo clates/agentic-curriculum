@@ -12,12 +12,14 @@ import json
 import threading
 import time
 from collections import defaultdict
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from llm import LLMClient
 from llm.errors import LLMError
+from llm.ledger import UsageContext
 
 
 class OutOfCredit(Exception):
@@ -56,8 +58,15 @@ class Caller:
     """Every fact-step model call goes through here, so spend is known after every step."""
 
     def __init__(
-        self, client: LLMClient, log: EventLog, *, cap_usd: float = 3.0, spent_usd: float = 0.0
+        self,
+        client: LLMClient,
+        log: EventLog,
+        *,
+        cap_usd: float = 3.0,
+        spent_usd: float = 0.0,
+        usage: UsageContext | None = None,
     ) -> None:
+        self.usage = usage  # who is billed; each call's rung on the run budget is "facts:<step>"
         self.client = client
         self.log = log
         self.cap_usd = cap_usd
@@ -78,7 +87,6 @@ class Caller:
         temperature: float | None = None,
         extra_body: dict[str, Any] | None = None,
         response_format: dict[str, Any] | None = None,
-        usage: Any = None,
         **log_fields: Any,
     ):
         with self._lock:
@@ -94,7 +102,7 @@ class Caller:
                 temperature=temperature,
                 extra_body=extra_body,
                 response_format=response_format,
-                usage=usage,
+                usage=replace(self.usage, rung=f"facts:{step}") if self.usage else None,
             )
         except LLMError as exc:
             self.log.emit(
@@ -128,21 +136,6 @@ class Caller:
             **log_fields,
         )
         return res
-
-    def record_external(self, step: str, model: str, cost: float, **fields: Any) -> None:
-        """Count spend made outside this caller (the author pipeline's own calls)."""
-        with self._lock:
-            self.spent_usd += cost
-            self.by_step[step] += cost
-            self.by_model[model] += cost
-        self.log.emit(
-            "spend",
-            step=step,
-            model=model,
-            cost_usd=round(cost, 6),
-            total_usd=self.spent_usd,
-            **fields,
-        )
 
     def spend(self) -> dict[str, Any]:
         return {

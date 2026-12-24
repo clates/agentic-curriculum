@@ -424,39 +424,6 @@ def test_day_repairs_reuse_the_days_opening(env, monkeypatch):
     assert "You wrote the whole week" not in repair.messages[-1]["content"]
 
 
-# ── fact repair hook ──
-
-
-def test_the_fact_hook_runs_only_on_a_structurally_clean_week(env, monkeypatch):
-    bad_friday = mutate(wrong_sum(4))
-    provider = Router(
-        lambda k, d, n: standard(k, d, n, days={"Friday": lambda n: unit(4, bad_friday)})
-    )
-    seen = []
-
-    def hook(week, plan, *, client, usage):
-        seen.append(
-            (located_problems(week, allowed_standards=set(STANDARDS)), len(provider.requests))
-        )
-        assert usage.rung == "fact-repair"
-        return week
-
-    res = go(provider, monkeypatch, fact_repair=hook)
-    assert res.ok and res.run.fact_repair == "ran"
-    assert seen == [([], len(provider.requests))]  # after the repair, on a clean week
-
-
-def test_a_fact_repair_that_breaks_the_structure_is_not_kept(env, monkeypatch):
-    provider = Router(lambda k, d, n: standard(k, d, n))
-
-    def hook(week, plan, *, client, usage):
-        return WeekDoc.model_validate(mutate(wrong_sum(0)))
-
-    res = go(provider, monkeypatch, fact_repair=hook)
-    assert res.ok and res.run.fact_repair == "rejected"
-    assert res.week.days[0].worksheets[1].answers[0].answer == "7"
-
-
 # ── limits ──
 
 

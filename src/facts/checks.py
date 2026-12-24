@@ -1,42 +1,61 @@
-"""Checks every factual sentence of a week against the fact bank, cheapest first.
+"""Checks every sentence of a week against the fact bank and its source pages.
 
-* **C1** (code): the claim's fact id is in the bank and verified.
-* **C2** (code): the claim's sentence is in the text field its JSON pointer names.
-* **C3** (code): every number or number word in the sentence fits the fact's numbers, in the
-  same unit ("hundreds" is not 1,000 to 7,000; "about a week" fits 3 to 6 days).
-* **C4** (code): no known-mistake pattern matches any sentence of the week.
-* **M1** (small models): an untagged sentence in child- or parent-facing text is a real-world
-  claim, not story, instruction or a question. That is a failure.
-* **M2** (small models): the fact's quotes support the sentence as a child would read it.
+Each sentence that says something about the real world ends as one of three results:
 
-M1 and M2 ask every model in ``models`` (so agreement can be measured); the deciding pair
-decides. When the pair splits, the sentence alone goes to the escalation model. Answers are
-cached by sentence, so a repair re-asks only about sentences that changed.
+* ``contradicted``: it disagrees with a bank fact, a source quote or a known mistake. It must be
+  fixed.
+* ``unsupported``: the bank does not cover it. ``send`` is true only when it is specific or
+  checkable (a number, a named cause, a surprising claim) and the source pages are silent on it
+  too; plain common knowledge is recorded and passes.
+* ``ok``.
+
+Raising a suspicion is loose; confirming it is strict and needs evidence. That keeps false alarms
+down without losing errors:
+
+1. The pair sorts sentences: a claim about the real world, or story, instruction or label. Either
+   model saying "claim" is enough.
+2. Two models (``HUNTERS``) read every page in order and name what an expert would correct, with
+   the Wikipedia article that settles it. A model's own knowledge may raise a suspicion but never
+   decides one.
+3. The pair judges each claim against the whole bank. Code adds C3, a number that fits none the
+   matched fact gives for the same thing, and C4, a known-mistake pattern.
+4. A specific claim the bank does not cover is looked up in the stored source pages. For a
+   suspicion from step 2, the named article is fetched too if it is not stored yet.
+5. Every suspicion goes back with its evidence and its page as one question: is the sentence
+   really false? Only a yes from the pair (or the tiebreak model, when they split) makes it
+   ``contradicted``.
+
+Answers are cached by sentence and what comes before it, so a repair re-asks only what changed.
 """
 
 from __future__ import annotations
 
+import math
 import re
-from dataclasses import asdict, dataclass, field
-from typing import Any, Iterable
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field, replace
+from typing import Any, Callable
 
-from .bank import Fact, FactBank, pattern_matches
+from .bank import Fact, FactBank, Misconception, join_quotes, pattern_matches
 from .events import Caller
-from .text import Quantity, normalise, overlaps, quantities, sentences, words
+from .sources import FetchError, Source, fetch_source
+from .text import content_stems, normalise, numbers_conflict, sentences, unbacked_number, words
 from .votes import (
     CLAIM_SYSTEM,
-    DEFAULT_PAIR,
-    ESCALATE_TASK,
-    ESCALATION_MODEL,
-    MATCH_SYSTEM,
-    SMALL_MODELS,
-    SUPPORT_SYSTEM,
+    CONFIRM_SYSTEM,
+    HUNT_SYSTEM,
+    HUNT_TASK,
+    HUNTERS,
+    JUDGE_SYSTEM,
+    LOOKUP_SYSTEM,
+    PAIR,
     SmallModel,
     ask_all,
-    pair_decision,
-    support_item,
-    yes,
+    decide,
 )
+
+CONTRADICTED, UNSUPPORTED, OK = "contradicted", "unsupported", "ok"
 
 # Keys whose strings are machinery, not text a child or parent reads.
 SKIP_KEYS = {
@@ -55,7 +74,6 @@ SKIP_KEYS = {
     "colour",
     "font",
     "layout",
-    "claims",
     "schema_version",
     "arc",  # the week's summary arc is not printed
     "html_title",
@@ -63,15 +81,10 @@ SKIP_KEYS = {
     "theme",
 }
 MIN_WORDS = 4
-MAX_FEEDBACK = 60
-# A sentence that names a mistake in order to correct it ("Children often think the tail falls
-# off", "The tail does not fall off") matches its pattern too. C4 skips it (recorded as "skip"):
-# a pattern cannot tell the two apart, and M2 still checks a tagged sentence.
-_DEBUNK = re.compile(
-    r"\b(?:not|never|no|isn't|aren't|doesn't|don't|didn't|won't|can't|cannot|myth|mistake|"
-    r"wrong|actually|often (?:think|say|believe)|think that|instead)\b",
-    re.I,
-)
+PASSAGE_CHARS = 450
+PASSAGES = 5  # shown per looked-up sentence
+EVIDENCE = 5  # passages shown for a suspicion the pair raised from its own knowledge
+MAX_FETCHED = 15  # articles read for suspicions, per week
 
 
 @dataclass
@@ -79,6 +92,8 @@ class Sentence:
     where: str  # JSON pointer of the field
     text: str
     label: str  # "Tuesday · Pip Breathes", "guide Tuesday", "prep check"
+    before: str = ""  # up to two sentences before it in the same field
+    asks: bool = False  # a question: it states nothing, but can still take a mistake for granted
 
 
 def _escape(key: str) -> str:
@@ -101,12 +116,13 @@ def resolve(doc: Any, pointer: str) -> Any:
     return cur
 
 
-def text_fields(doc: dict[str, Any]) -> list[tuple[str, str]]:
+def all_text(doc: dict[str, Any]) -> list[tuple[str, str]]:
+    """(JSON pointer, text) of every string the week prints, in order."""
     out: list[tuple[str, str]] = []
 
     def walk(x: Any, ptr: str) -> None:
         if isinstance(x, str):
-            if len(words(x)) >= MIN_WORDS:
+            if x.strip():
                 out.append((ptr, x))
         elif isinstance(x, dict):
             for k, v in x.items():
@@ -118,6 +134,10 @@ def text_fields(doc: dict[str, Any]) -> list[tuple[str, str]]:
 
     walk(doc, "")
     return out
+
+
+def text_fields(doc: dict[str, Any]) -> list[tuple[str, str]]:
+    return [(p, t) for p, t in all_text(doc) if len(words(t)) >= MIN_WORDS]
 
 
 def _label(doc: dict[str, Any], ptr: str) -> str:
@@ -139,43 +159,102 @@ def _label(doc: dict[str, Any], ptr: str) -> str:
 
 
 def week_sentences(doc: dict[str, Any]) -> list[Sentence]:
+    """Every sentence the week prints, in order."""
     out = []
     for ptr, text in text_fields(doc):
         label = _label(doc, ptr)
-        for s in sentences(text):
+        parts = sentences(text)
+        for i, s in enumerate(parts):
             if len(words(s)) >= MIN_WORDS:
-                out.append(Sentence(ptr, s, label))
+                asks = s.rstrip(" \"')").endswith("?")
+                out.append(Sentence(ptr, s, label, " ".join(parts[max(0, i - 2) : i]), asks))
     return out
 
 
-def _bare(s: str) -> str:
+def week_about(doc: dict[str, Any]) -> str:
+    """What the week is about and who tells it: "it" on a page is often the narrator."""
+    parts = [str(doc.get(k) or "") for k in ("title", "theme", "narrator", "arc")]
+    return " | ".join(p for p in parts if p)[:900]
+
+
+def week_subject(doc: dict[str, Any]) -> str:
+    """The week's title and narrator: the few words that say which kind of thing it is about."""
+    return f"{doc.get('title') or ''} {doc.get('narrator') or ''}"[:200]
+
+
+def _page(ptr: str) -> str:
+    m = re.match(r"/days/\d+/worksheets/\d+|/teacher_guide/days/\d+|/[^/]+", ptr)
+    return m.group(0) if m else ptr
+
+
+def page_context(doc: dict[str, Any], s: Sentence, before: int = 700, after: int = 300) -> str:
+    """The sentence marked >>> <<< in the text of its page."""
+    page = _page(s.where)
+    fields = [(p, t) for p, t in all_text(doc) if _page(p) == page]
+    at = next((i for i, (p, _) in enumerate(fields) if p == s.where), None)
+    if at is None or s.text not in fields[at][1]:
+        return f">>>{s.text}<<<"
+    head, tail = fields[at][1].split(s.text, 1)
+    lead = "\n".join([t for _, t in fields[:at]] + [head])[-before:]
+    rest = "\n".join([tail] + [t for _, t in fields[at + 1 :]])[:after]
+    return f"{lead}>>>{s.text}<<<{rest}"
+
+
+def bare(s: str) -> str:
     return normalise(s).strip(" .!?\"'")
 
 
-def _unique(items: list[Sentence]) -> list[Sentence]:
-    seen: set[str] = set()
-    out = []
-    for s in items:
-        if _bare(s.text) not in seen:
-            seen.add(_bare(s.text))
-            out.append(s)
-    return out
+def _key(s: Sentence) -> tuple[str, str]:
+    return bare(s.text), bare(s.before)
 
 
-def fact_quotes(fact: Fact) -> str:
-    good = [q["text"] for q in fact.quotes if q.get("found") and q.get("supported", True)]
-    return " ... ".join(good or [q["text"] for q in fact.quotes])
+def _item(s: Sentence) -> str:
+    return f"{s.text} (after: {s.before})" if s.before else s.text
 
 
-def numbers_check(sentence: str, fact: Fact) -> tuple[bool, str, list[Quantity]]:
-    """C3: every quantity in the sentence fits one in the fact's statement (same unit class)."""
-    have = quantities(fact.statement) + [q for n in fact.numbers for q in quantities(n)]
-    found = quantities(sentence)
-    for q in found:
-        if not any(overlaps(q, h) for h in have):
-            said = ", ".join(h.text for h in have) or "no number"
-            return False, f'says "{q.text}" but fact {fact.id} says {said}', found
-    return True, "numbers agree" if found else "no numbers", found
+# ── looking a claim up in the source pages ──────────────────────────────────────────────────
+
+
+class Passages:
+    """The source pages cut into short passages, ranked by the rare words they share with a
+    sentence."""
+
+    def __init__(self, sources: list[Source]) -> None:
+        self.items: list[tuple[str, str]] = []  # (page title, text)
+        self.stems: list[frozenset[str]] = []
+        self.idf: dict[str, float] = {}
+        self.add(sources)
+
+    def add(self, sources: list[Source]) -> None:
+        for s in sources:
+            for para in s.text.split("\n"):
+                chunk = ""
+                for sent in sentences(para):
+                    if chunk and len(chunk) + len(sent) > PASSAGE_CHARS:
+                        self.items.append((s.title, chunk))
+                        chunk = ""
+                    chunk = f"{chunk} {sent}".strip()
+                if len(chunk) > 30:
+                    self.items.append((s.title, chunk[: 2 * PASSAGE_CHARS]))
+        self.stems += [content_stems(t) for _, t in self.items[len(self.stems) :]]
+        seen = Counter(w for st in self.stems for w in st)
+        self.idf = {w: math.log(1 + len(self.items) / n) for w, n in seen.items()}
+
+    def find(self, text: str, near: str = "", n: int = PASSAGES) -> list[tuple[str, str]]:
+        """The ``n`` best passages for ``text``; ``near`` (what comes before it, so what "it"
+        is) counts less."""
+        want = content_stems(text)
+        also = content_stems(near) - want
+        scored = []
+        for i, st in enumerate(self.stems):
+            hit = sum(self.idf[w] for w in want & st)
+            if hit:
+                hit += 0.4 * sum(self.idf[w] for w in also & st)
+                scored.append((-hit / (1 + len(st) / 40), i))
+        return [self.items[i] for _, i in sorted(scored)[:n]]
+
+
+# ── results ─────────────────────────────────────────────────────────────────────────────────
 
 
 @dataclass
@@ -183,35 +262,45 @@ class SentenceResult:
     where: str
     label: str
     sentence: str
-    fact: str | None
-    ok: bool
-    check: str  # the check that failed, or "pass"
+    result: str = OK  # contradicted, unsupported or ok
+    send: bool = False  # goes to the writer for repair
     reason: str = ""
-    checks: dict[str, str] = field(default_factory=dict)  # check -> "pass"/"fail"/"skip"
+    evidence: str = ""  # the fact, mistake or passage it was weighed against, with its quotes
+    fact: str | None = None  # the bank fact it is about, when there is one
+    raised_by: list[str] = field(default_factory=list)  # who suspected it: a model, C3 or C4
     votes: dict[str, Any] = field(default_factory=dict)
-    quote: str = ""
-    sources: list[str] = field(default_factory=list)
-    claim_index: int | None = None
-    note: str = ""
 
 
 @dataclass
 class Report:
-    results: list[SentenceResult]
-    problems: list[str]
+    results: list[SentenceResult]  # one per real-world claim
     counts: dict[str, int]
 
     @property
-    def ok(self) -> bool:
-        return not self.problems
+    def failing(self) -> list[SentenceResult]:
+        return [r for r in self.results if r.send]
+
+    def of(self, result: str) -> list[SentenceResult]:
+        return [r for r in self.results if r.result == result]
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "ok": self.ok,
-            "counts": self.counts,
-            "problems": self.problems,
-            "results": [asdict(r) for r in self.results],
-        }
+        return {"counts": self.counts, "results": [asdict(r) for r in self.results]}
+
+
+def _tail(answer: str) -> str:
+    return answer.split(":", 1)[1].strip() if ":" in answer else ""
+
+
+@dataclass
+class _Row:
+    """One sentence on its way through the steps."""
+
+    s: Sentence
+    r: SentenceResult
+    evidence: list[str] = field(default_factory=list)
+    flags: list[str] = field(default_factory=list)  # what is said to be wrong
+    titles: list[str] = field(default_factory=list)  # articles named to settle it
+    loose_number: bool = False  # it gives an amount that no fact it matches gives
 
 
 class FactChecker:
@@ -219,377 +308,256 @@ class FactChecker:
         self,
         caller: Caller,
         bank: FactBank,
+        sources: list[Source] | None = None,
         *,
-        pair: tuple[str, str] = DEFAULT_PAIR,
-        models: list[SmallModel] | None = None,
-        escalate: SmallModel | None = ESCALATION_MODEL,
-        step: str = "week.fact_check",
+        step: str = "checks",
+        fetch: Callable[[str], Source | None] | None = None,
     ) -> None:
-        self.caller = caller
-        self.bank = bank
-        self.pair = pair
-        self.models = models or list(SMALL_MODELS.values())
-        if not all(p in {m.id for m in self.models} for p in pair):
-            raise ValueError("the deciding pair must be among the voting models")
-        self.escalate = escalate
-        self.step = step
-        self._claim_cache: dict[str, dict[str, Any]] = {}
-        self._support_cache: dict[tuple[str, str], dict[str, Any]] = {}
-        self._match_cache: dict[str, dict[str, Any]] = {}
+        self.caller, self.bank, self.step = caller, bank, step
+        self.sources = list(sources or [])
+        self.passages = Passages(self.sources)
+        self.fetch = fetch or fetch_article
+        self.fetched: dict[str, Source | None] = {}  # articles read for a suspicion, by title
+        self._claims: dict[tuple[str, str], bool] = {}
+        self._hunted: dict[tuple[str, str], list[tuple[str, str, str]]] = {}
+        self._judged: dict[tuple[str, str], SentenceResult] = {}
 
-    # ── model questions, cached ──────────────────────────────────────────────────────────
+    # ── evidence ──
 
-    def _decide_all(
-        self,
-        answers: dict[str, list[str | None]],
-        positive,
-        system: str,
-        items: list[str],
-        question: str,
-    ) -> list[tuple[bool, str, dict[str, Any]]]:
-        """The pair decides each item; the items it splits on go to the escalation model, each
-        judged on its own (batched only to save calls)."""
-        out: list[tuple[bool, str, dict[str, Any]]] = []
-        split: list[int] = []
-        for i in range(len(items)):
-            votes = {m: a[i] for m, a in answers.items()}
-            decision = pair_decision([votes[p] for p in self.pair], positive)
-            out.append((decision == "agree_yes", decision, votes))
-            if decision == "split" and self.escalate is not None:
-                split.append(i)
-        if split:
-            got = ask_all(
-                self.caller,
-                [self.escalate],
-                system,
-                [items[i] for i in split],
-                step=self.step,
-                question=question + ".escalate",
-                batch=10,
-                task=ESCALATE_TASK,
-            )[self.escalate.id]
-            for i, answer in zip(split, got, strict=True):
-                votes = {**out[i][2], self.escalate.id: answer}
-                out[i] = (positive(answer), "escalated", votes)
-        return out
+    def _fact_evidence(self, f: Fact) -> str:
+        return f'{f.statement} "{join_quotes(f.quotes)}"'
 
-    def classify(self, items: list[Sentence]) -> dict[str, dict[str, Any]]:
-        """M1 for each sentence: {"claim": bool, "decision": ..., "votes": {...}}."""
-        todo = _unique([s for s in items if _bare(s.text) not in self._claim_cache])
-        if todo:
-            prompts = [f"[{s.label}] {s.text}" for s in todo]
-            answers = ask_all(
-                self.caller,
-                self.models,
-                CLAIM_SYSTEM,
-                prompts,
-                step=self.step,
-                question="claim",
-                batch=25,
-            )
-            decided = self._decide_all(
-                answers, lambda a: (a or "").startswith("fact"), CLAIM_SYSTEM, prompts, "claim"
-            )
-            for s, (claim, decision, votes) in zip(todo, decided, strict=True):
-                self._claim_cache[_bare(s.text)] = {
-                    "claim": claim,
-                    "decision": decision,
-                    "votes": votes,
-                }
-        return {_bare(s.text): self._claim_cache[_bare(s.text)] for s in items}
+    def _mistake_evidence(self, m: Misconception) -> str:
+        return f'{m.right} "{join_quotes(m.quotes)}"'
 
-    def support(self, pairs: list[tuple[str, Fact]]) -> dict[tuple[str, str], dict[str, Any]]:
-        """M2 for each (sentence, fact): {"ok": bool, "decision": ..., "votes": {...}}."""
-        todo, seen = [], set()
-        for s, f in pairs:
-            key = (_bare(s), f.id)
-            if key not in self._support_cache and key not in seen:
-                seen.add(key)
-                todo.append((s, f))
-        if todo:
-            items = [support_item(s, fact_quotes(f)) for s, f in todo]
-            answers = ask_all(
-                self.caller, self.models, SUPPORT_SYSTEM, items, step=self.step, question="support"
-            )
-            decided = self._decide_all(answers, yes, SUPPORT_SYSTEM, items, "support")
-            for (s, f), (ok, decision, votes) in zip(todo, decided, strict=True):
-                self._support_cache[(_bare(s), f.id)] = {
-                    "ok": ok,
-                    "decision": decision,
-                    "votes": votes,
-                }
-        return {(_bare(s), f.id): self._support_cache[(_bare(s), f.id)] for s, f in pairs}
-
-    def match(self, items: list[Sentence]) -> dict[str, dict[str, Any]]:
-        """Retro step: which verified fact each sentence is about (the pair's picks, unioned)."""
-        facts = self.bank.verified()
-        valid = {f.id for f in facts}
-        header = "FACTS:\n" + "\n".join(f"{f.id}: {f.statement}" for f in facts) + "\n\nSENTENCES:"
-        todo = _unique([s for s in items if _bare(s.text) not in self._match_cache])
-        if todo:
-            prompts = [f"[{s.label}] {s.text}" for s in todo]
-            answers = ask_all(
-                self.caller,
-                self.models,
-                MATCH_SYSTEM,
-                prompts,
-                step=self.step,
-                question="match",
-                batch=15,
-                header=header,
-            )
-            for i, s in enumerate(todo):
-                per = {m: a[i] for m, a in answers.items()}
-                picks = sorted({per[p] for p in self.pair if per[p] in valid})
-                self._match_cache[_bare(s.text)] = {"facts": picks, "votes": per}
-        return {_bare(s.text): self._match_cache[_bare(s.text)] for s in items}
-
-    # ── C4 ────────────────────────────────────────────────────────────────────────────────
-
-    def mistakes(self, sentence: str) -> list[Any]:
-        return [m for m in self.bank.kept_misconceptions() if pattern_matches(m.pattern, sentence)]
-
-    def _find(self, doc: dict[str, Any], sentence: str) -> str | None:
-        """The pointer of the printed text field that holds ``sentence``, if any."""
-        bare = _bare(sentence)
-        for ptr, text in text_fields(doc):
-            if bare and bare in normalise(text):
-                return ptr
-        return None
-
-    # ── the week check ─────────────────────────────────────────────────────────────────
-
-    def check_week(self, doc: dict[str, Any]) -> Report:
-        """Every check on a week with a ``claims`` sidecar."""
-        claims = doc.get("claims") or []
-        all_sentences = week_sentences(doc)
-        results: list[SentenceResult] = []
-        problems: list[str] = []
-        tagged: set[tuple[str, str]] = set()
-        to_support: list[tuple[int, SentenceResult, Fact]] = []
-
-        for i, c in enumerate(claims):
-            sent, fid, where = c.get("sentence", ""), c.get("fact", ""), c.get("where", "")
-            r = SentenceResult(
-                where=where, label="", sentence=sent, fact=fid, ok=True, check="pass", claim_index=i
-            )
-            results.append(r)
-            fact = self.bank.fact(fid)
-            if fact is None or not fact.verified:
-                r.ok, r.check = False, "C1"
-                r.reason = f'fact "{fid}" is not a verified fact in the bank'
-                r.checks["C1"] = "fail"
-                continue
-            r.checks["C1"] = "pass"
-            r.sources = sorted({q["source"] for q in fact.quotes})
-            r.quote = fact_quotes(fact)
-            try:
-                field_text = resolve(doc, where)
-            except (KeyError, IndexError, ValueError, TypeError):
-                field_text = None
-            if not isinstance(field_text, str) or _bare(sent) not in normalise(field_text):
-                # A wrong pointer is a clerical slip, not a fact error: when the sentence is in
-                # one printed field, code corrects the pointer (logged) instead of a repair.
-                found = self._find(doc, sent)
-                if found is None:
-                    r.ok, r.check = False, "C2"
-                    r.reason = f'the sentence is not in the text at "{where}" or anywhere else'
-                    r.checks["C2"] = "fail"
-                    continue
-                r.note = f"pointer corrected from {where}"
-                r.where = where = found
-            r.label = _label(doc, where)
-            if where.split("/")[1] in SKIP_KEYS:
-                r.checks["C2"] = "unprinted"
-                r.note = "tag on a field that is not printed; not checked"
-                continue
-            r.checks["C2"] = "pass"
-            tagged.add((where, _bare(sent)))
-            ok, why, _ = numbers_check(sent, fact)
-            r.checks["C3"] = "pass" if ok else "fail"
-            if not ok:
-                r.ok, r.check, r.reason = False, "C3", why
-            to_support.append((i, r, fact))
-
-        # C4 on every sentence of the week, tagged or not.
-        for s in all_sentences:
-            hits = self.mistakes(s.text)
-            if not hits:
-                continue
-            m = hits[0]
-            r = next(
-                (x for x in results if x.where == s.where and _bare(x.sentence) == _bare(s.text)),
-                None,
-            )
-            if _DEBUNK.search(s.text):
-                if r is not None:
-                    r.checks["C4"] = "skip"
-                continue
-            if r is None:
-                r = SentenceResult(s.where, s.label, s.text, None, True, "pass")
-                results.append(r)
-            r.checks["C4"] = "fail"
-            if r.ok:
-                r.ok, r.check = False, "C4"
-                r.reason = f"matches known mistake {m.id}: {m.wrong} (truth: {m.right})"
-                r.quote = " ... ".join(q["text"] for q in m.quotes if q.get("found"))
-
-        # M2 on tagged sentences that passed C1 and C2.
-        if to_support:
-            sup = self.support([(r.sentence, f) for _, r, f in to_support])
-            for _, r, f in to_support:
-                got = sup[(_bare(r.sentence), f.id)]
-                r.votes["M2"] = got["votes"]
-                r.checks["M2"] = "pass" if got["ok"] else "fail"
-                if not got["ok"] and r.ok:
-                    r.ok, r.check = False, "M2"
-                    r.reason = f"the quotes for {f.id} do not support it ({got['decision']})"
-
-        # M1 on untagged sentences.
-        untagged = [
-            s
-            for s in all_sentences
-            if (s.where, _bare(s.text)) not in tagged
-            and not any(
-                w == s.where and (_bare(s.text) in t or t in _bare(s.text)) for w, t in tagged
-            )
-        ]
-        # A question asks; it states nothing. Code skips those before asking a model.
-        untagged = [s for s in untagged if not s.text.rstrip(" \"')").endswith("?")]
-        cls = self.classify(untagged)
-        for s in untagged:
-            got = cls[_bare(s.text)]
-            if not got["claim"]:
-                continue
-            r = next(
-                (x for x in results if x.where == s.where and _bare(x.sentence) == _bare(s.text)),
-                None,
-            )
-            if r is None:
-                r = SentenceResult(s.where, s.label, s.text, None, True, "pass")
-                results.append(r)
-            r.checks["M1"] = "fail"
-            r.votes["M1"] = got["votes"]
-            if r.ok:
-                r.ok, r.check = False, "M1"
-                r.reason = f"states a real-world fact but has no claims entry ({got['decision']})"
-
-        for r in results:
-            if not r.ok:
-                problems.append(self.feedback(r))
-        counts = {
-            "sentences": len(all_sentences),
-            "claims": len(claims),
-            "untagged_checked": len(untagged),
-            "failed": sum(1 for r in results if not r.ok),
-            **{
-                c: sum(1 for r in results if r.check == c)
-                for c in ("C1", "C2", "C3", "C4", "M1", "M2")
-            },
-        }
-        return Report(results=results, problems=problems, counts=counts)
-
-    def feedback(self, r: SentenceResult) -> str:
-        where = f'{r.label or r.where} ("{r.where}")'
-        s = r.sentence.strip()
-        if r.check == "C1":
-            return f"claims[{r.claim_index}]: {r.reason}. Tag a verified id, or don't state this."
-        if r.check == "C2":
-            return f'claims[{r.claim_index}]: "{s}" {r.reason}. Copy the sentence exactly as written there.'
-        if r.check == "C3":
-            return f'{where}: "{s}" {r.reason} (quote: "{r.quote[:200]}"). Use the fact\'s numbers.'
-        if r.check == "C4":
-            return f'{where}: "{s}" {r.reason}. Source: "{r.quote[:200]}"'
-        if r.check == "M2":
-            return (
-                f'{where}: "{s}" (tagged {r.fact}) is not supported by its source: '
-                f'"{r.quote[:200]}". Say only what the quote says.'
-            )
-        return (
-            f'{where}: "{s}" states a real-world fact but has no claims entry. Tag it with the bank '
-            "fact it states, rewrite it to say only what a bank fact says, or make it plainly story."
+    def _header(self, quotes: bool = True) -> str:
+        shown = self._fact_evidence if quotes else (lambda f: f.statement)
+        facts = "\n".join(f"{f.id}: {shown(f)}" for f in self.bank.verified())
+        wrong = "\n".join(
+            f'{m.id}: MISTAKE "{m.wrong}" TRUTH: {m.right}' for m in self.bank.kept_misconceptions()
         )
+        return f"FACT BANK:\n{facts}\n\nKNOWN MISTAKES:\n{wrong}"
+
+    # ── the steps ──
+
+    def _ask_pair(self, system: str, items: list[str], question: str, **kw: Any) -> list[dict]:
+        got = ask_all(self.caller, PAIR, system, items, step=self.step, question=question, **kw)
+        return [{m.id: got[m.id][i] for m in PAIR} for i in range(len(items))]
+
+    def _sort(self, found: list[Sentence]) -> None:
+        """Step 1: which sentences are claims. An unanswered one counts as a claim."""
+        todo = {_key(s): s for s in found if not s.asks and _key(s) not in self._claims}
+        items = [f"[{s.label}] {_item(s)}" for s in todo.values()]
+        votes = self._ask_pair(CLAIM_SYSTEM, items, "claim", batch=25)
+        for k, v in zip(todo, votes, strict=True):
+            self._claims[k] = any(a is None or a.startswith("fact") for a in v.values())
+
+    def _hunt(self, found: list[Sentence], about: str) -> None:
+        """Step 2: every sentence in print order, so each is read in its page."""
+        todo = [s for s in found if _key(s) not in self._hunted]
+        header = f"THE WEEK: {about}\n\n{self._header(quotes=False)}"
+        items = [f"[{s.label}] {s.text}" for s in todo]
+        for s in todo:
+            self._hunted.setdefault(_key(s), [])
+
+        def read(hunter: tuple[SmallModel, int]) -> list[str | None]:
+            model, batch = hunter
+            return ask_all(
+                self.caller,
+                (model,),
+                HUNT_SYSTEM,
+                items,
+                step=self.step,
+                question="hunt",
+                batch=batch,
+                header=header,
+                sparse=True,
+                task=HUNT_TASK,
+            )[model.id]
+
+        with ThreadPoolExecutor(max_workers=len(HUNTERS)) as pool:
+            for (model, _), answers in zip(HUNTERS, pool.map(read, HUNTERS), strict=True):
+                for s, a in zip(todo, answers, strict=True):
+                    truth, _, title = (a or "").partition("||")
+                    if truth.strip():
+                        self._hunted[_key(s)].append((model.id, truth.strip(), title.strip()))
+
+    def _judge(self, rows: list[_Row], about: str) -> None:
+        """Step 3: each claim against the bank."""
+        header = f"THE WEEK: {about}\n\n{self._header()}"
+        verdicts = self._ask_pair(
+            JUDGE_SYSTEM, [_item(x.s) for x in rows], "judge", batch=20, header=header
+        )
+        mistakes = {m.id: m for m in self.bank.kept_misconceptions()}
+        for x, v in zip(rows, verdicts, strict=True):
+            x.r.votes["judge"] = v
+            cited: list[str] = []
+            for who, a in v.items():
+                a = a or ""
+                named = re.findall(r"\b[fm]\d+\b", a.split(":", 1)[0])
+                facts = [f for f in map(self.bank.fact, named) if f is not None and f.verified]
+                cited += [f.statement for f in facts]
+                for f in facts:
+                    x.r.fact = x.r.fact or f.id
+                    clash = numbers_conflict(x.s.text, f.statement)
+                    if clash and "C3" not in x.r.raised_by:
+                        self._raise(x, "C3", clash, self._fact_evidence(f))
+                if a.startswith("contradicted"):
+                    ev = [self._fact_evidence(f) for f in facts]
+                    ev += [self._mistake_evidence(mistakes[i]) for i in named if i in mistakes]
+                    if ev:
+                        self._raise(x, who, _tail(a), *ev)
+            # A fact about the subject does not back an amount it never gives: look that up.
+            x.loose_number = unbacked_number(x.s.text, cited)
+            if x.loose_number or not any((a or "").startswith("supported") for a in v.values()):
+                x.r.result = UNSUPPORTED
+
+    @staticmethod
+    def _raise(x: _Row, who: str, why: str, *evidence: str) -> None:
+        if who not in x.r.raised_by:
+            x.r.raised_by.append(who)
+        if why:
+            x.flags.append(why)
+        x.evidence.extend(evidence)
+
+    def _read_articles(self, rows: list[_Row]) -> None:
+        """Fetch the articles named for suspicions, once each, and add them to the passages."""
+        have = {normalise(s.title) for s in self.sources} | set(self.fetched)
+        named = Counter(normalise(t) for x in rows for t in x.titles if t)
+        want = [t for t, _ in named.most_common() if t not in have]
+        want = want[: max(0, MAX_FETCHED - len(self.fetched))]
+        if not want:
+            return
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for title, src in zip(want, pool.map(self.fetch, want), strict=True):
+                self.fetched[title] = src
+                self.caller.log.emit("article", title=title, ok=src is not None)
+                if src is not None and all(src.url != s.url for s in self.sources):
+                    self.sources.append(src)
+                    self.passages.add([src])
+
+    def _look_up(self, rows: list[_Row], about: str, subject: str) -> None:
+        """Step 4: a claim the bank does not cover, against the pages themselves."""
+        asked = []
+        for x in rows:
+            found = self.passages.find(x.s.text, f"{x.s.before} {subject}")
+            if found:
+                asked.append((x, found))
+            else:
+                x.r.send, x.r.reason = self._specific(x.r), "no source covers it"
+        items = [
+            f"SENTENCE: {_item(x.s)}\n   PASSAGES:\n"
+            + "\n".join(f"   {chr(97 + k)}) {t}" for k, (_, t) in enumerate(found))
+            for x, found in asked
+        ]
+        votes = self._ask_pair(LOOKUP_SYSTEM, items, "lookup", batch=6, header=f"THE WEEK: {about}")
+        for (x, found), v in zip(asked, votes, strict=True):
+            x.r.votes["lookup"] = v
+            answers = [a or "" for a in v.values()]
+            for who, a in v.items():
+                hit = re.match(r"contradicted\W+(?:passage\W+)?([a-z])\b", a or "")
+                k = ord(hit.group(1)) - 97 if hit else -1
+                if 0 <= k < len(found):
+                    self._raise(x, who, _tail(a), f'{found[k][0]}: "{found[k][1]}"')
+            backed = sum(a.startswith("supported") for a in answers)
+            if backed == len(answers):
+                x.r.result, x.r.evidence = OK, "source pages"
+            elif backed:
+                x.r.reason = "not in the bank; one of two models found it in the sources"
+            else:
+                x.r.send, x.r.reason = self._specific(x.r), "no source covers it"
+
+    @staticmethod
+    def _specific(r: SentenceResult) -> bool:
+        """Both models called it a checkable claim (or a wrong one), not common knowledge."""
+        return all(not (a or "").startswith("common") for a in r.votes["judge"].values())
+
+    def _confirm(self, rows: list[_Row], doc: dict[str, Any], about: str) -> None:
+        """Step 5: is each suspected sentence really false, read on its page?"""
+        suspects = [x for x in rows if x.evidence]
+        items = []
+        for x in suspects:
+            x.r.evidence = " | ".join(dict.fromkeys(x.evidence))
+            flags = "; ".join(dict.fromkeys(x.flags))
+            items.append(
+                f"PAGE ({x.s.label}): {page_context(doc, x.s)}\n   FLAG: {flags}\n"
+                f"   EVIDENCE: {x.r.evidence}"
+            )
+        decided = decide(
+            self.caller,
+            CONFIRM_SYSTEM,
+            items,
+            lambda a: a.startswith("false"),
+            step=self.step,
+            question="confirm",
+            batch=5,
+            header=f"THE WEEK: {about}",
+        )
+        for x, (false, votes) in zip(suspects, decided, strict=True):
+            x.r.votes["confirm"] = votes
+            if false:
+                x.r.result, x.r.send = CONTRADICTED, True
+                why = [_tail(a) for a in votes.values() if a and a.startswith("false")]
+                x.r.reason = next((w for w in why if w), "; ".join(x.flags))
+            else:  # looked at with evidence and judged fair: nothing left to repair
+                x.r.send, x.r.reason = False, "suspected, then judged fair"
+
+    def check(self, doc: dict[str, Any]) -> Report:
+        """Every sentence of a week (a WeekDoc as JSON)."""
+        found = week_sentences(doc)
+        about, subject = week_about(doc), week_subject(doc)
+        with ThreadPoolExecutor(max_workers=2) as pool:  # steps 1 and 2 do not need each other
+            for step in [pool.submit(self._sort, found), pool.submit(self._hunt, found, about)]:
+                step.result()
+        rows: dict[tuple[str, str], _Row] = {}
+        for s in found:
+            k = _key(s)
+            if k in rows or k in self._judged or not (self._claims.get(k) or self._hunted[k]):
+                continue
+            x = rows[k] = _Row(s, SentenceResult(s.where, s.label, s.text))
+            for who, truth, title in self._hunted[k]:
+                self._raise(x, who, truth)
+                x.titles.append(title)
+            for m in self.bank.kept_misconceptions():
+                if pattern_matches(m.pattern, s.text):
+                    self._raise(x, "C4", f"known mistake: {m.wrong}", self._mistake_evidence(m))
+        claims = [x for x in rows.values() if self._claims.get(_key(x.s))]
+        self._judge(claims, about)
+        unsure = [x for x in claims if x.r.result == UNSUPPORTED]
+        self._look_up(
+            [x for x in unsure if x.loose_number or not self._all_common(x)], about, subject
+        )
+        hunted = [x for x in rows.values() if x.titles]
+        self._read_articles(hunted)
+        for x in hunted:
+            query = " ".join([x.s.text, *x.flags, *x.titles])
+            x.evidence += [f'{t}: "{p}"' for t, p in self.passages.find(query, subject, EVIDENCE)]
+        self._confirm(list(rows.values()), doc, about)
+        self._judged.update({k: x.r for k, x in rows.items()})
+
+        results = []
+        for s in found:
+            r = self._judged.get(_key(s))
+            if r is not None:
+                results.append(replace(r, where=s.where, label=s.label, sentence=s.text))
+        counts = {
+            "sentences": len(found),
+            "claims": sum(bool(self._claims.get(_key(s))) for s in found),
+            "suspected": sum(bool(r.raised_by) for r in results),
+            **{k: sum(r.result == k for r in results) for k in (CONTRADICTED, UNSUPPORTED, OK)},
+            "unsupported_sent": sum(r.send and r.result == UNSUPPORTED for r in results),
+        }
+        self.caller.log.emit("check_done", **counts)
+        return Report(results, counts)
+
+    @staticmethod
+    def _all_common(x: _Row) -> bool:
+        return all((a or "").startswith("common") for a in x.r.votes["judge"].values())
 
 
-def feedback_text(report: Report) -> str | None:
-    if report.ok:
+def fetch_article(title: str) -> Source | None:
+    try:
+        src = fetch_source({"wikipedia": title, "lang": "en"}, source_id=f"w:{title}")
+    except (FetchError, ValueError):
         return None
-    shown = report.problems[:MAX_FEEDBACK]
-    more = len(report.problems) - len(shown)
-    return (
-        "fact check failed for "
-        + str(len(report.problems))
-        + " sentence(s): "
-        + " | ".join(shown)
-        + (f" | ... and {more} more like these" if more else "")
-    )
-
-
-def retro_check(checker: FactChecker, doc: dict[str, Any]) -> list[SentenceResult]:
-    """Check a week with no claims sidecar: M1 finds the claims, a small model matches each to a
-    bank fact (or none), then C3, C4 and M2. Returns one result per sentence that was looked at."""
-    # Questions state nothing; code leaves them out before any model is asked.
-    all_sentences = [s for s in week_sentences(doc) if not s.text.rstrip(" \"')").endswith("?")]
-    cls = checker.classify(all_sentences)
-    claims = [s for s in all_sentences if cls[_bare(s.text)]["claim"]]
-    matched = checker.match(claims)
-    out: list[SentenceResult] = []
-    to_support: list[tuple[SentenceResult, Fact]] = []
-    for s in all_sentences:
-        key = _bare(s.text)
-        c = cls[key]
-        r = SentenceResult(s.where, s.label, s.text, None, True, "pass")
-        r.votes["M1"] = c["votes"]
-        r.checks["M1"] = "claim" if c["claim"] else "not a claim"
-        hits = [] if _DEBUNK.search(s.text) else checker.mistakes(s.text)
-        if hits:
-            m = hits[0]
-            r.ok, r.check = False, "C4"
-            r.reason = f"matches known mistake {m.id}: {m.wrong}"
-            r.checks["C4"] = "fail"
-            r.quote = " ... ".join(q["text"] for q in m.quotes if q.get("found"))
-        if c["claim"]:
-            picks = matched[key]["facts"]
-            r.votes["match"] = matched[key]["votes"]
-            if not picks:
-                r.checks["match"] = "none"
-                if r.ok:
-                    r.ok, r.check = False, "unsourced"
-                    r.reason = "a real-world claim with no fact in the bank"
-            for fid in picks:
-                f = checker.bank.fact(fid)
-                r.fact = r.fact or fid
-                ok, why, _ = numbers_check(s.text, f)
-                r.checks[f"C3:{fid}"] = "pass" if ok else "fail"
-                to_support.append((r, f))
-                if not ok and r.ok:
-                    r.ok, r.check, r.reason = False, "C3", why
-                    r.quote = fact_quotes(f)
-                    r.fact = fid
-        if c["claim"] or hits:
-            out.append(r)
-    sup = checker.support([(r.sentence, f) for r, f in to_support])
-    # A sentence matched to two facts passes M2 if either fact's quotes support it.
-    by_sentence: dict[int, list[tuple[Fact, dict[str, Any]]]] = {}
-    for r, f in to_support:
-        by_sentence.setdefault(id(r), []).append((f, sup[(_bare(r.sentence), f.id)]))
-    for r in out:
-        got = by_sentence.get(id(r))
-        if not got:
-            continue
-        r.votes["M2"] = {f.id: g["votes"] for f, g in got}
-        supported = [f for f, g in got if g["ok"]]
-        r.checks["M2"] = "pass" if supported else "fail"
-        if not supported and r.ok:
-            f = got[0][0]
-            r.ok, r.check, r.fact = False, "M2", f.id
-            r.reason = f"the quotes for {f.id} do not support it"
-            r.quote = fact_quotes(f)
-        if supported and r.check == "pass":
-            r.fact = supported[0].id
-            r.quote = fact_quotes(supported[0])
-    return out
-
-
-def iter_failures(results: Iterable[SentenceResult]) -> list[SentenceResult]:
-    return [r for r in results if not r.ok]
+    return None if "may refer to" in src.text[:300] else src  # a disambiguation page
