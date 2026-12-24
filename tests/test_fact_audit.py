@@ -352,7 +352,8 @@ def test_a_fix_that_breaks_a_page_gets_the_days_structural_repair(env):  # noqa:
         audit(finding()), fix(edit(), blank_answer()), day_unit(good_week()), audit()
     )
     assert "repair-day-0" in [c["scope"] for c in res.run.calls] and not provider.script
-    assert passage(res.week).endswith("It is sunny.") and res.run.audit["status"] == "passed"
+    assert passage(res.week) == passage(WeekDoc.model_validate(good_week()))
+    assert res.run.audit["status"] == "passed"
 
 
 def test_a_fix_that_cannot_be_made_whole_is_dropped_and_the_week_held(env):  # noqa: F811
@@ -495,9 +496,7 @@ def test_an_unusable_answer_is_asked_for_once_more(env):  # noqa: F811
 # ── the child's name ──
 
 
-def test_the_childs_name_is_hidden_and_the_fix_lands_in_the_real_text(
-    env,
-):  # noqa: F811
+def test_the_name_is_hidden_and_the_fix_lands_in_the_real_text(env):  # noqa: F811
     said = "Ada knows the Sun is a planet."
 
     def fn(w):
