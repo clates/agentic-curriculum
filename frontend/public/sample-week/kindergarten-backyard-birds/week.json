@@ -5,8 +5,8 @@
  "theme": "Watch, Count, and Draw Backyard Birds",
  "subject": "Science, Math, and Early Reading",
  "grade_band": "K",
- "narrator": "Nell, a backyard bird watcher who loves a surprise and whispers “Zip!” when a bird darts past the kitchen window.",
- "arc": "A gust sends a songbird from Nell’s feeder into an evergreen tree. Nell looks for what birds need besides food, makes quick labels with first sounds, and learns to count birds in one quick look. She graphs five looks, then uses a pictured backyard to plan a place where birds can drink.",
+ "narrator": "Meg, a backyard bird watcher who loves a surprise and whispers “Zip!” when a bird darts past the kitchen window.",
+ "arc": "A gust sends a songbird from Meg’s feeder into an evergreen tree. Meg looks for what birds need besides food, makes quick labels with first sounds, and learns to count birds in one quick look. She graphs five looks, then uses a pictured backyard to plan a place where birds can drink.",
  "picture": "bird",
  "materials": [
   "crayons",
@@ -28,7 +28,7 @@
       "title": "What Does a Bird Need?",
       "passage_title": "Zip Into the Tree",
       "instructions": "Before the story, flap your arms twice like a bird, then tuck them in as if you just landed deep in a tree.",
-      "passage": "Meet Nell, a bird watcher who loves a surprise.\n\nI watch from my kitchen window. A little songbird pecks at a seed in the feeder. Tick, tick! Then a gust, a quick push of wind, shakes the feeder.\n\n“Zip!” I whisper. The bird darts into our evergreen tree. Even in winter, this tree has green needles. I can just see the bird between the branches. The tree gives it shelter, a place to get out of the wind.\n\nI look past the feeder. Birds need enough food, but they need water to drink, too. They breathe air, just like I do. They need enough space to find what they need and move around. The wind slows. The bird hops to the end of a branch. I hold still. Where will it go next?",
+      "passage": "Meet Meg, a bird watcher who loves a surprise.\n\nI watch from my kitchen window. A little songbird pecks at a seed in the feeder. Tick, tick! Then a gust, a quick push of wind, shakes the feeder.\n\n“Zip!” I whisper. The bird darts into our evergreen tree. Even in winter, this tree has green needles. I can just see the bird between the branches. The tree gives it shelter, a place to get out of the wind.\n\nI look past the feeder. Birds need enough food, but they need water to drink, too. They breathe air, just like I do. They need enough space to find what they need and move around. The wind slows. The bird hops to the end of a branch. I hold still. Where will it go next?",
       "picture": "evergreen-tree",
       "vocabulary": [
        {
@@ -393,7 +393,7 @@
       ],
       "questions": [
        {
-        "prompt": "Which number does Nell put next to B for the birds she sees together?",
+        "prompt": "Which number does Meg put next to B for the birds she sees together?",
         "response_lines": 1
        },
        {
@@ -435,7 +435,7 @@
      "kind": "picturePracticeWorksheet",
      "data": {
       "title": "Count Groups of Birds",
-      "instructions": "Touch each bird once as you count, then write how many birds are in each group.",
+      "instructions": "Touch each bird once as you count, then write how many are in each group.",
       "parts": [
        {
         "do": "count",
@@ -450,6 +450,16 @@
           "picture": "bird",
           "name": "birds",
           "count": 4
+         },
+         {
+          "picture": "chick",
+          "name": "chicks",
+          "count": 7
+         },
+         {
+          "picture": "owl",
+          "name": "owls",
+          "count": 9
          }
         ]
        }
@@ -464,6 +474,14 @@
       {
        "item_ref": "parts.0.groups.1",
        "answer": "4"
+      },
+      {
+       "item_ref": "parts.0.groups.2",
+       "answer": "7"
+      },
+      {
+       "item_ref": "parts.0.groups.3",
+       "answer": "9"
       }
      ]
     },
@@ -494,7 +512,7 @@
       "title": "Make and Read a Bird Graph",
       "passage_title": "One Row for Each Look",
       "instructions": "Take two quick looks out the kitchen window with a short wait between them, and make a row of one block per bird for each look.",
-      "passage": "I spread my notes by the kitchen window. One quick look goes on each line. Look 2 is the one I count on Wednesday. Four birds are in that look. Now I want to see how my five looks match up.\n\nI make a picture graph. A graph helps me see my counts side by side. Each look gets its own row, a line with room for pictures. I start each row at the same edge. I put one bird picture in the row for each bird I see in that look.\n\nWhat if I see no birds? I keep that look on my graph. I leave its row bare. Just then wings flash past the glass. “Zip!” I whisper. I keep my five rows the way they are. This is a new look.",
+      "passage": "I spread my notes by the kitchen window. One quick look goes on each line. Look 2 is my count from Wednesday, with four birds. Now I want to see how my five looks match up.\n\nI make a picture graph. A graph helps me see my counts side by side. Each look gets its own row, a line with room for pictures. I start each row at the same edge. I put one bird picture in the row for each bird I see in that look.\n\nWhat if I see no birds? I keep that look on my graph. I leave its row bare. Just then wings flash past the glass. “Zip!” I whisper. I keep my five rows the way they are. This is a new look.",
       "picture": "window",
       "vocabulary": [
        {
@@ -553,7 +571,7 @@
      "id": "thu-2",
      "kind": "pictographWorksheet",
      "data": {
-      "title": "Read Nell’s Five Looks",
+      "title": "Read Meg’s Five Looks",
       "instructions": "Count one bird for each picture in a row and answer each question by pointing or saying the answer.",
       "picture": "bird",
       "per_symbol": 1,
@@ -855,7 +873,7 @@
    "day": "Thursday",
    "standard_id": "VA.MATH.K.k.11",
    "kind": "oral",
-   "prompt": "Show Nell’s graph. Ask: “Which look has no birds? Which look has more birds, Look 4 or Look 5? How can you tell?”",
+   "prompt": "Show Meg’s graph. Ask: “Which look has no birds? Which look has more birds, Look 4 or Look 5? How can you tell?”",
    "pass_criteria": "Identifies Look 3 as empty and Look 4 as having more than Look 5, using the pictures or their counts."
   },
   {
@@ -892,7 +910,7 @@
     "Read every page aloud; let your child point, act, or dictate"
    ]
   ],
-  "arc": "Watch with Nell from the kitchen window. Begin with what birds need, listen for first sounds, count one look at a time, and use a graph to compare looks. Finish by drawing a yard with a place for birds to drink.",
+  "arc": "Watch with Meg from the kitchen window. Begin with what birds need, listen for first sounds, count one look at a time, and use a graph to compare looks. Finish by drawing a yard with a place for birds to drink.",
   "days": [
    {
     "day": "Monday",
@@ -1100,7 +1118,7 @@
       "style": "answer",
       "paragraphs": [
        "Count the Birds in One Look: 1. 4. 2. 2. 3. 0. 4. Take a new look because the new bird was not there in the first look.",
-       "Count Groups of Birds: The groups have 12 and 4 birds. The last number said tells how many are in that group.",
+       "Count Groups of Birds: The groups have 12 birds, 4 birds, 7 chicks and 9 owls. The last number said tells how many are in that group.",
        "Build Groups of 0 and 20: The cleared space has 0 blocks. The full group has 20. Spreading out those same blocks leaves the count at 20. Write 0 and 20 for your child to copy if needed, then ask them to read each number back."
       ]
      },
@@ -1158,7 +1176,7 @@
       "paragraphs": [
        "Start: “Take one quick look. How could you use the blocks to save what you saw?”",
        "Before the second look: “Leave the first row alone. Let’s take a fresh look and make a new row.”",
-       "Before reading Nell’s graph: “Pick a look and run your finger along just that row.”"
+       "Before reading Meg’s graph: “Pick a look and run your finger along just that row.”"
       ]
      },
      {
@@ -1170,7 +1188,7 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Make two block rows from window looks (8 minutes); read, talk, and color the window picture (10); read Nell’s graph and point to answers (9); compare the block rows again (4); run two quick checks (4). Keep each look to one visible area, such as the feeder and the branch nearest it."
+       "Make two block rows from window looks (8 minutes); read, talk, and color the window picture (10); read Meg’s graph and point to answers (9); compare the block rows again (4); run two quick checks (4). Keep each look to one visible area, such as the feeder and the branch nearest it."
       ]
      },
      {
@@ -1183,7 +1201,7 @@
       "style": "answer",
       "paragraphs": [
        "Make and Read a Bird Graph: 1. 4. 2. 2. 3. 0. 4. Yes. If the same bird is visible in both looks, it is counted once in each.",
-       "Read Nell’s Five Looks: 1. 2 birds. 2. Look 2, with 4 birds. 3. Look 3, with 0 birds. 4. Look 4, with 3 birds. 5. Look 1 has more: 2 birds compared with 1 in Look 5. Look 2 is Wednesday’s count of four birds together."
+       "Read Meg’s Five Looks: 1. 2 birds. 2. Look 2, with 4 birds. 3. Look 3, with 0 birds. 4. Look 4, with 3 birds. 5. Look 1 has more: 2 birds compared with 1 in Look 5. Look 2 is Wednesday’s count of four birds together."
       ]
      },
      {
@@ -1207,7 +1225,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Use blocks to copy two looks from Nell’s graph. Pair each block in one row with a block in the other row. Look for blocks that have no partner."
+       "Use blocks to copy two looks from Meg’s graph. Pair each block in one row with a block in the other row. Look for blocks that have no partner."
       ]
      },
      {
@@ -1266,7 +1284,7 @@
       "style": "answer",
       "paragraphs": [
        "Draw a Yard Birds Can Use: 1. Branches offer shelter from the wind. 2. Air. 3. A place with water, such as a shallow birdbath with clean water. 4. No. Birds could be out of sight or visit later, and you can look again or look for things they could use.",
-       "Count and Graph the Pictured Yard: Color 3 boxes for songbirds, 2 for evergreen trees, and 4 for worms. Worms are the most; evergreen trees are the fewest. This is a different yard from Nell’s five window looks.",
+       "Count and Graph the Pictured Yard: Color 3 boxes for songbirds, 2 for evergreen trees, and 4 for worms. Worms are the most; evergreen trees are the fewest. This is a different yard from Meg’s five window looks.",
        "Draw a Yard With a Place to Drink: A good drawing shows a possible food source, water to drink, shelter, and room to move. Accept simple marks if your child can point to them and explain them. Listen for air as the thing birds breathe. For the last task, circle B for the first sound in bird."
       ]
      },

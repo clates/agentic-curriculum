@@ -3,25 +3,26 @@
 A front-page sample: the week the app writes for a seventh grader who works mostly on his own and
 wants to run a business. It covers scarcity, opportunity cost and types of economies (civics and
 economics), proportional reasoning and two-step equations (math), and persuasive writing
-(English). The narrator is Rosa Vega, who owns the Corner Wrap Truck. Rosa, the truck, the
-city and every price are made up.
+(English). The narrator is Rosa, who owns a bean taco truck. Rosa, the truck, the
+town and every price are made up.
 
 | File | What it is |
 |---|---|
 | `week.json` | The week as data, as the author model wrote it, with the edits in `EDITS.md` |
-| `pages.html` | The child's pages (11 sheets) |
+| `pages.html` | The child's pages (12 sheets) |
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
 | `EDITS.md` | Every change made after the model wrote the week |
+| `sheets/` | Pictures of the sheets the front page shows, taken by `scripts/shoot_sample_sheets.py` from the list in `frontend/lib/sampleSheets.json` |
 
 ## How it was made
 
 Written on 24 December 2026 by the app's own author step (`python -m authoring`, prompt version
-`2026-12-24.3`, hash `9d437d00a87bda5b`), with no model override, the page check on and the
-second-model review off. The run record names the model as `openai/gpt-6.2-sol`, the app's author
-model, for the plan and the week. Two other models then checked every statement and sum of the
-unedited week without being told who wrote it, and the whole week was read against the checklist
-in the front-page hand-off. Every change after generation is listed in
+`2026-12-24.9`, hash `1eddafe1b0c7d3c3`), with no model override, set up as the hosted app is: the
+page check and the fact audit on (`AUTHOR_AUDIT=repair`), the page review off. The run record names
+the model as `openai/gpt-6.2-sol`, the app's author model, for the plan and the week. The whole
+week was then read by Claude Opus 5.6, as printed pages and as data, for facts, sums, counts
+against what is drawn, answer keys, reading level and safety. Every change after generation is listed in
 [EDITS.md](EDITS.md); the unedited week is the version of `week.json` committed just before the
 edits. The three pages are printed from `week.json` by the live renderer with
 `venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py` fails if they
@@ -41,25 +42,25 @@ The child is made up. `child.json` held only the allowlisted fields:
 
 | | |
 |---|---|
-| Runs | One run with prompt `2026-12-24.3`. The version before it, from the same model and prompt `2026-12-24.2`, left too much of its sheets empty |
-| Prompt | Written with `2026-12-24.3`, not the app's current `2026-12-24.5`. Three rules have been reworded since: when to say "go with a grown-up" (rule 23), how full a reading page may be and the longest reading in grades 6 to 8, now 270 words (rule 21), and one large drawing box to a page (rule 24) |
-| This run | $0.30 on OpenRouter, 4 minutes 26 seconds, 2 repairs: one of the plan, and one of Thursday alone |
-| Gate | `completeness_problems`: none |
-| Page check | Ran. 11 sheets, each on one Letter page (82% full on average, none under 40%). No warnings |
-| Fact audits | Claude Opus 5.6: 26 claims, no findings. Gemini 4 Hydrogen: 35 claims, no findings |
-| Printed | 11 child's sheets, each one Letter sheet in Chromium's print to PDF; the teacher guide and prep sheet run over several pages |
+| Runs | One, with prompt `2026-12-24.9`. The app's current prompt, `2026-12-24.10`, changes how picture pages are planned up to grade 5 and asks for a story on the best part of the topic |
+| This run | $0.30 on OpenRouter, 3 minutes 51 seconds, no repairs |
+| Picture pages | The food truck beside each title, and Thursday's bar graph. In grades 6 to 8 a picture is used only where it carries information |
+| Gate | `completeness_problems`: none. No warnings |
+| Page check | Ran. 12 sheets, each on one Letter page (84% full on average, from 67% to 96%) |
+| Fact audit | Google Gemini 4 Hydrogen, as in the app: 35 claims checked, passed, no findings |
+| Printed | The teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
 
 ## Fact check
 
-Checked on 24 December 2026.
+Read by Claude Opus 5.6 on 24 December 2026, after the fact audit. The last column says what each
+claim rests on or where to confirm it.
 
-| Claim | Status | Source |
+| Claim | Status | Rests on |
 |---|---|---|
-| Scarcity is not having enough of a resource to meet every want at once; opportunity cost is the value of the next-best option, not of every option passed up | Correct | VA standard CE.11 wording; standard economics definitions |
-| Free-market, command and mixed ways to assign vending spots | Correct for grade 7 | VA standard CE.11; the guide says the balance in a mixed economy can vary |
-| Technology, innovation, human capital, and productivity as output per labor hour | Correct | Standard definitions |
-| Revenue is not profit; a variable cost changes with sales and a fixed cost doesn't; break-even covers all costs exactly | Correct | Standard definitions |
-| Profit is 4x − 96 when a wrap sells for $6, costs $2 and fixed costs are $96 | Correct | Worked by hand |
-| Capacity limits sales, and an estimate is not a promise | Correct | Standard definitions |
-| Recipe, cost, equation and rate answers | Correct | Worked by hand: 3 cups, 20 wraps, 6 cups; 6, 10, 28, 1.5, 5, 4 packages; $54, −$56; 24, 32, 30, 30, 36 wraps; 27 wraps in 45 minutes; 36 wraps, 9 cups, 24 wraps, −$16, $64 |
+| Scarcity is having limited resources compared with what people want; opportunity cost is the value of the next-best option, not of every option passed up | Correct | VA standard CE.11 wording; standard economics definitions |
+| Free-market, command and mixed ways to decide who gets the curb; one decision doesn't classify a whole economy (guide) | Correct | VA standard CE.11 |
+| Productivity, innovation, human capital, and the difference between orders packed and orders sold | Correct | Standard definitions |
+| Revenue is not profit; a variable cost changes with orders and a fixed cost doesn't; break-even covers all costs exactly | Correct | Standard definitions |
+| Profit is 5n − 90 when an order sells for $8, costs $3 and fixed costs are $90 | Correct | Worked by hand |
+| Recipe, equation and graph answers | Correct | Worked by hand: 48 tacos, 4, 12 cups, 3 bags; 9, 1.5, 32, 7.5, 8, 5; 18 orders, −$5; 21, 12, 23, 18, 20, 5 (22.5 rounds up to 23); 16, 4; 48, 12, 18, $30, 2 |

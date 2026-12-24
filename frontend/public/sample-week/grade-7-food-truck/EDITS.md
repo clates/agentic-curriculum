@@ -2,10 +2,10 @@
 
 Changes made to `week.json` after the author model (`openai/gpt-6.2-sol`) wrote it, so the samples
 can be described truthfully. The unedited week is the version of `week.json` committed just before
-the edits (`chore(samples): grade 7 food truck week as gpt-6.2-sol wrote it (prompt 2026-12-24.3)`).
+the edits (`chore(samples): all four weeks as gpt-6.2-sol wrote them, with picture pages`).
 
 One edit. It changes no fact and no answer.
 
-1. **Five lines cut from the guide.** Each day's "What to say" had a line such as "If we visit a food
-   truck or a court, we'll go together." The prompt that wrote the week asks for that when a page
-   could send a child somewhere, and nothing in this week does, so the lines were only in the way.
+1. **The right window.** An idea for extra time in Friday's guide asked about deliveries "during the 30-minute
+   window". Thirty minutes was the packing trial; the curb is used for Saturday's service window, so it now
+   says "during the service window".
