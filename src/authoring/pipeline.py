@@ -198,6 +198,19 @@ def _attempts(budget: RunBudget, start: int) -> list[dict]:
     return [call_entry(c) for c in budget.calls[start:]]
 
 
+def _ladder_repairs(attempts: list[dict]) -> int:
+    """The repairs of a days step: every repair call, and every write of a day (or of the
+    week's parts) after its first."""
+    seen: set[str] = set()
+    repairs = 0
+    for a in attempts:
+        rung = a["scope"]
+        if rung.startswith(("repair", "plan-repair")) or rung in seen:
+            repairs += 1
+        seen.add(rung)
+    return repairs
+
+
 def author_week(
     tenant: Tenant,
     student_context: ModelStudentContext | dict[str, Any],
@@ -393,6 +406,8 @@ def author_week(
         return report.located
 
     week: WeekDoc | None = None
+    run.repair_scope = repair_scope_mode(repair_scope)
+    ladder_warnings: list[str] = []
     if by_day:
         ladder = Ladder(
             prompts=prompts,
@@ -405,11 +420,14 @@ def author_week(
             max_repairs=max_repairs,
             workers=day_workers(),
             fact_repair=fact_repair,
+            by_day=run.repair_scope == "day",
         )
         week, fail = run_step("days", None, WeekDoc, None, write=ladder.write, rungs=())
         step = run.steps[-1]
-        step.repairs = sum(1 for a in step.attempts if a["scope"].startswith(("repair", "plan-")))
-        plan, run.ladder_notes = ladder.plan, ladder.notes
+        step.repairs = _ladder_repairs(step.attempts)
+        if week is None:  # the step failed: still list every call it made
+            step.finish_reasons = [c.finish_reason for c in ladder.completions]
+        plan, run.ladder_notes, ladder_warnings = ladder.plan, ladder.notes, ladder.warnings
         run.fact_repair = ladder.fact_repair_status
         if week is None and fail == "cannot_proceed":
             run.fallback = step.errors[-1]
@@ -420,7 +438,6 @@ def author_week(
     week_msgs = prompts.week_messages(
         json.dumps(plan.model_dump(mode="json"), ensure_ascii=False), plan.kinds(), student
     )
-    run.repair_scope = repair_scope_mode(repair_scope)
     if week is not None:
         pass  # the days pipeline wrote it
     elif run.repair_scope == "day":
@@ -443,7 +460,7 @@ def author_week(
 
     used = {s for d in week.days for s in d.standards} | {c.standard_id for c in week.prep_checks}
     run.uncovered_standards = sorted(allowed - used)
-    run.warnings = completeness_warnings(week)
+    run.warnings = ladder_warnings + completeness_warnings(week)
     if last_report:
         run.warnings += last_report[0].warnings
         run.sheets = last_report[0].sheets

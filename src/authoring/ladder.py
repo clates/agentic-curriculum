@@ -27,7 +27,8 @@ from __future__ import annotations
 
 import json
 import os
-from concurrent.futures import ThreadPoolExecutor
+import threading
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Protocol
 
@@ -35,6 +36,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from llm import LLMClient
 from llm.config import structured_mode
+from llm.errors import CostCapExceeded, LLMError
 from llm.ledger import UsageContext
 from llm.structured import (
     StructuredResult,
@@ -240,7 +242,11 @@ class Ladder:
     workers: int = DEFAULT_WORKERS
     max_day_attempts: int = MAX_DAY_ATTEMPTS
     fact_repair: FactRepair | None = None
+    by_day: bool = True  # False: structural repairs are whole-week (AUTHOR_REPAIR_SCOPE=week)
     notes: list[str] = field(default_factory=list)  # what happened, for the run record
+    warnings: list[str] = field(default_factory=list)  # for the run record's warnings
+    completions: list[Completion] = field(default_factory=list)  # every write, in finish order
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
     fact_repair_status: str = "none"  # "none" (no hook), "ran" or "rejected"
     repairs_used: int = 0
 
@@ -257,9 +263,12 @@ class Ladder:
         return structured_request("author", msgs, WeekDoc, self.client)[0]
 
     def _call(self, rung: str, messages, fmt) -> Completion:
-        return self.client.complete(
+        comp = self.client.complete(
             "author", messages, response_format=fmt, usage=labelled(self.usage, rung)
         )
+        with self._lock:
+            self.completions.append(comp)
+        return comp
 
     def write_day(self, prefix: list[dict[str, Any]], name: str, rung: str) -> DayUnit:
         """One day, written again alone (with why) until it fits its plan."""
@@ -300,12 +309,18 @@ class Ladder:
         rung is "day-<index into days>" or "week-parts"."""
         prefix = self._prefix()
         index = {d.day: i for i, d in enumerate(self.plan.days)}
-        with ThreadPoolExecutor(max_workers=self.workers) as pool:
+        pool = ThreadPoolExecutor(max_workers=self.workers)
+        try:
             futures = {n: pool.submit(self.write_day, prefix, n, f"day-{index[n]}") for n in names}
             parts_f = pool.submit(self.write_parts, prefix) if with_parts else None
-        # Leaving the pool waits for every call, so none is still running (and spending) when
-        # one has failed. A budget or provider error wins over a day that could not be written.
-        failed = [f.exception() for f in [*futures.values(), parts_f] if f and f.exception()]
+            every = [*futures.values(), *([parts_f] if parts_f else [])]
+            wait(every, return_when=FIRST_EXCEPTION)
+        finally:
+            # After a failure the days still queued are cancelled; the calls already running
+            # finish, so none is still spending once this returns.
+            pool.shutdown(wait=True, cancel_futures=True)
+        failed = [f.exception() for f in every if not f.cancelled() and f.exception()]
+        # A budget or provider error wins over a day that could not be written.
         for exc in sorted(failed, key=lambda e: isinstance(e, CannotProceed)):
             raise exc
         return {n: f.result() for n, f in futures.items()}, (parts_f.result() if parts_f else None)
@@ -314,35 +329,54 @@ class Ladder:
     def plan_pass(self, week: WeekDoc, units: dict[str, DayUnit], parts: WeekParts) -> WeekDoc:
         """A standard no written day teaches is a fault of the plan: the day it was put on
         did not take it. The plan model revises the plan, and the days whose plan changed (and
-        the days now carrying the standard) are written again. Once per run."""
+        the days now carrying the standard) are written again. Once per run.
+
+        When the revision or the rewrite fails (a provider error, a reply that is not a valid
+        plan, a day that cannot be written again), the written week is kept and the standard
+        stays uncovered, as in the week pipeline. A budget stop still ends the run."""
         used = {s for d in week.days for s in d.standards}
         uncovered = sorted(self.allowed - used)
         if not uncovered or self.repairs_used >= self.max_repairs:
             return week
         where = {s: [d.day for d in self.plan.days if s in d.standards] for s in uncovered}
-        old = {d.day: d.model_dump(mode="json") for d in self.plan.days}
-        revised = self._revise_plan(
-            "the days written from this plan do not teach "
-            + "; ".join(
-                f"{s} (planned on {', '.join(days) or 'no day'})" for s, days in where.items()
+        old_plan = self.plan
+        old = {d.day: d.model_dump(mode="json") for d in old_plan.days}
+
+        def keep(why: str) -> WeekDoc:
+            self.plan = old_plan
+            self.notes.append(f"plan pass: kept the written week ({why})")
+            self.warnings.append(
+                f"no day teaches {', '.join(uncovered)}; the plan repair did not succeed ({why})"
             )
-            + ". Revise the plan so a day clearly teaches each one: put it in that day's "
-            "standards and in a page's focus. Change only what that needs"
-        )
-        if revised is not None:
-            self.plan = revised
-        changed = {d.day for d in self.plan.days if d.model_dump(mode="json") != old.get(d.day)}
-        carrying = {d.day for d in self.plan.days if set(d.standards) & set(uncovered)}
-        names = [d.day for d in self.plan.days if d.day in changed | carrying]
-        self.notes.append(f"plan pass: wrote {', '.join(names)} again for {', '.join(uncovered)}")
-        fresh, _ = self.write_days(names, with_parts=False)
-        units.update(fresh)
+            return week
+
         try:
-            return assemble(self.plan, units, parts, self.student.grade_label)
-        except ValidationError as exc:
-            raise CannotProceed(
-                f"the days do not make a valid week: {exc.errors()[0]['msg']}"
-            ) from exc
+            revised = self._revise_plan(
+                "the days written from this plan do not teach "
+                + "; ".join(
+                    f"{s} (planned on {', '.join(days) or 'no day'})" for s, days in where.items()
+                )
+                + ". Revise the plan so a day clearly teaches each one: put it in that day's "
+                "standards and in a page's focus. Change only what that needs"
+            )
+        except CostCapExceeded:
+            raise
+        except LLMError as exc:
+            return keep(f"{type(exc).__name__}: {exc}")
+        if revised is None:
+            return keep("the revised plan was not valid")
+        self.plan = revised
+        changed = {d.day for d in revised.days if d.model_dump(mode="json") != old.get(d.day)}
+        carrying = {d.day for d in revised.days if set(d.standards) & set(uncovered)}
+        names = [d.day for d in revised.days if d.day in changed | carrying]
+        self.notes.append(f"plan pass: wrote {', '.join(names)} again for {', '.join(uncovered)}")
+        try:
+            fresh, _ = self.write_days(names, with_parts=False)
+            return assemble(self.plan, {**units, **fresh}, parts, self.student.grade_label)
+        except CostCapExceeded:
+            raise
+        except (LLMError, CannotProceed, ValidationError) as exc:
+            return keep(f"the days could not be written again: {exc}")
 
     def _revise_plan(self, fault: str) -> WeekPlan | None:
         """One plan-repair call: the plan model sees the plan brief, its plan and the fault."""
@@ -359,6 +393,8 @@ class Ladder:
             usage=labelled(self.usage, "plan-repair"),
             max_tokens=self.client.config("plan").max_tokens,
         )
+        with self._lock:
+            self.completions.append(comp)
         plan, why = parse_structured(comp.text, WeekPlan)
         if plan is not None:
             faults = plan_faults(plan, self.allowed)
@@ -395,6 +431,7 @@ class Ladder:
             unit_schema_in_prefix=True,
             max_day_attempts=self.max_day_attempts,
             workers=self.workers,
+            by_day=self.by_day,
         )
         week = res.parsed
         if self.fact_repair is None:
@@ -407,4 +444,6 @@ class Ladder:
                 self.fact_repair_status = "rejected"  # it broke the structure: keep the week
             else:
                 week, self.fact_repair_status = fixed, "ran"
-        return StructuredResult(parsed=week, completions=res.completions, errors=res.errors)
+        return StructuredResult(
+            parsed=week, completions=[*self.completions, *res.completions], errors=res.errors
+        )

@@ -153,6 +153,7 @@ def standard(kind_, day, n, *, plan=None, days=None, week=None, extra=None):
 
 def go(provider, monkeypatch, *, workers=None, **kw):
     monkeypatch.setenv("AUTHOR_PIPELINE", "days")
+    monkeypatch.setenv("AUTHOR_REPAIR_SCOPE", "day")  # conftest pins "week"; days repair by day
     if workers:
         monkeypatch.setenv("AUTHOR_DAY_WORKERS", str(workers))
     client = LLMClient(provider, env=ENV, sleep=lambda _s: None)
@@ -292,7 +293,7 @@ def test_plan_faults_name_what_a_day_writer_needs():
             }
             for i in (1, 2)
         ]
-        p["days"][1]["worksheets"][1].update(kind="tenFrameWorksheet", fills="6 ten-frame sums")
+        p["days"][1]["worksheets"][1].update(kind="tenFrameWorksheet", fills="6 ten-frame problems")
         p["callbacks"] = [{"day": "Monday", "refers_to": "Friday", "what": "backwards"}]
 
     bad = ladder_plan()
@@ -535,3 +536,125 @@ def test_cached_tokens_are_read_from_openrouter_usage():
     )
     assert u.cached_tokens == 80
     assert parse_usage({"prompt_tokens": 3}).cached_tokens == 0
+
+
+# ── review fixes ──
+
+
+def test_the_plan_fails_over_from_sol_to_glm_on_a_retryable_error(env, monkeypatch):
+    from llm.errors import LLMServerError
+    from tests.llm_provider_fakes import ScriptedProvider
+
+    monkeypatch.delenv("AUTHOR_PIPELINE", raising=False)
+    down = [LLMServerError("HTTP 503", model=SOL) for _ in range(3)]  # every retry of Sol
+    provider = ScriptedProvider(*down, text(good_plan()), text(good_week()))
+    client = LLMClient(provider, env=ENV, sleep=lambda _s: None)
+    res = author_week(TENANT, STUDENT, "Weather", STANDARDS, client=client, save=False)
+    assert res.ok
+    sol, glm = provider.requests[0], provider.requests[3]
+    assert [r.model for r in provider.requests[:4]] == [SOL, SOL, SOL, GLM]
+    assert glm.max_tokens == 65536  # room for a GLM plan's reasoning (one used 38,602)
+    assert (glm.temperature, glm.top_p) == (1.0, 0.95)  # GLM's own sampling, not Sol's
+    assert sol.max_tokens == 65536 and sol.temperature is None
+
+
+def test_a_bad_request_to_sol_does_not_fall_back(env, monkeypatch):
+    from llm.errors import LLMBadRequest
+    from tests.llm_provider_fakes import ScriptedProvider
+
+    monkeypatch.delenv("AUTHOR_PIPELINE", raising=False)
+    provider = ScriptedProvider(LLMBadRequest("HTTP 400", model=SOL))
+    client = LLMClient(provider, env=ENV, sleep=lambda _s: None)
+    res = author_week(TENANT, STUDENT, "Weather", STANDARDS, client=client, save=False)
+    assert res.status == "provider_error" and len(provider.requests) == 1
+
+
+def only_a(i):
+    """Day ``i`` as written the first time, teaching only standard a."""
+
+    def reply(n):
+        if n > 1:
+            return unit(i)
+        return unit(
+            i,
+            edit=lambda u: (
+                u["day"].__setitem__("standards", [STANDARDS[0]]),
+                [c.__setitem__("standard_id", STANDARDS[0]) for c in u["prep_checks"]],
+            ),
+        )
+
+    return reply
+
+
+def test_a_failed_plan_repair_keeps_the_written_week(env, monkeypatch):
+    from llm.errors import LLMBadRequest
+
+    bad_friday = mutate(wrong_sum(4))
+    days = {"Tuesday": only_a(1), "Thursday": only_a(3), "Friday": lambda n: unit(4, bad_friday)}
+    extra = {"plan-repair": lambda d, n: LLMBadRequest("HTTP 400", model=SOL)}
+    provider = Router(lambda k, d, n: standard(k, d, n, days=days, extra=extra))
+    res = go(provider, monkeypatch)
+    assert res.ok and res.run.fallback == ""
+    assert res.run.uncovered_standards == [STANDARDS[1]]  # recorded, as in week mode
+    assert any(STANDARDS[1] in w for w in res.run.warnings)
+    order = rungs(res)
+    assert order.count("day-1") == 1 and order.count("day-3") == 1  # not written again
+    assert "repair-day-4" in order and res.week.days[4].worksheets[1].answers[0].answer == "7"
+
+
+def test_a_plan_repair_that_is_not_valid_keeps_the_written_week(env, monkeypatch):
+    days = {"Tuesday": only_a(1), "Thursday": only_a(3)}
+    extra = {"plan-repair": lambda d, n: "{"}
+    provider = Router(lambda k, d, n: standard(k, d, n, days=days, extra=extra))
+    res = go(provider, monkeypatch)
+    assert res.ok and res.run.fallback == "" and res.run.uncovered_standards == [STANDARDS[1]]
+    assert rungs(res).count("day-1") == 1
+
+
+def test_a_budget_stop_in_the_plan_repair_ends_the_run(env, monkeypatch):
+    days = {"Tuesday": only_a(1), "Thursday": only_a(3)}
+    provider = Router(lambda k, d, n: standard(k, d, n, days=days), cost=0.01)
+    res = go(provider, monkeypatch, workers=6, max_cost_usd=0.07)  # plan + 6 writes = 0.07
+    assert res.status == BUDGET_EXCEEDED and "plan-repair" not in rungs(res)
+
+
+def test_the_ten_frame_check_reads_the_number_of_problems():
+    def frames(fills):
+        p = ladder_plan()
+        p["days"][1]["worksheets"][1].update(kind="tenFrameWorksheet", fills=fills)
+        return [f for f in plan_faults(WeekPlan.model_validate(p), set(STANDARDS)) if "ten" in f]
+
+    assert frames("Ten frames showing 6 to 10, 3 problems") == []
+    assert frames("10-frame sums, 4 problems") == []
+    assert frames("6 ten-frame problems") and frames("Ten frames to 20, 5 problems")
+
+
+def test_whole_week_repair_scope_is_honoured_in_days_mode(env, monkeypatch):
+    bad_friday = mutate(wrong_sum(4))
+    provider = Router(
+        lambda k, d, n: standard(k, d, n, days={"Friday": lambda n: unit(4, bad_friday)})
+    )
+    res = go(provider, monkeypatch, repair_scope="week")
+    assert res.ok and res.run.repair_scope == "week"
+    assert [r for r in rungs(res) if r.startswith("repair")] == ["repair-week"]
+
+
+def test_the_days_step_counts_every_call_and_each_retry(env, monkeypatch):
+    provider = Router(
+        lambda k, d, n: standard(k, d, n, days={"Friday": lambda n: "{" if n == 1 else unit(4)})
+    )
+    res = go(provider, monkeypatch)
+    step = res.run.steps[1]
+    assert step.name == "days" and step.calls == 7 and len(step.finish_reasons) == 7
+    assert step.repairs == 1  # Friday written a second time
+
+
+def test_queued_days_are_cancelled_after_a_fatal_error(env, monkeypatch):
+    from llm.errors import LLMAuthError
+
+    provider = Router(lambda k, d, n: LLMAuthError("HTTP 401") if k == "day" else standard(k, d, n))
+    res = go(provider, monkeypatch, workers=1)
+    assert res.status == "provider_error"
+    # One worker: the failing day, and at most the one the worker took up before the cancel.
+    # The other four are never sent.
+    assert sum(1 for k, _ in provider.kinds() if k in ("day", "parts")) <= 2

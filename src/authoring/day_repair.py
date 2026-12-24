@@ -182,6 +182,7 @@ def repair_week(
     unit_schema_in_prefix: bool = False,
     max_day_attempts: int = MAX_DAY_ATTEMPTS,
     workers: int = 1,
+    by_day: bool = True,
 ) -> StructuredResult[WeekDoc]:
     """Repair a week that exists (or a draft that did not parse: ``week`` None and ``error``),
     day by day where it can, else as a whole. Every call's ``rung`` on the run budget is
@@ -191,7 +192,8 @@ def repair_week(
     starts a whole-week repair, with ``previous`` (the last whole week as text) as the model's
     earlier answer. ``completions`` are earlier calls that count toward the error report but
     not toward ``max_repairs``. ``workers`` > 1 asks for the failing days side by side; they
-    are swapped in one at a time, in day order. Raises StructuredOutputError when the repairs
+    are swapped in one at a time, in day order. ``by_day`` False makes every repair a
+    whole-week one (``AUTHOR_REPAIR_SCOPE=week``). Raises StructuredOutputError when the repairs
     run out, and whatever the client raises (the run budget's CostCapExceeded among them)."""
     task = "author"
     cfg = client.config(task)
@@ -207,8 +209,8 @@ def repair_week(
     notes: dict[int, list[str]] = {}  # why a day's last reply was rejected
 
     def call(rung: str, request: list[dict[str, Any]], fmt: dict[str, Any]) -> Completion:
-        nonlocal made
-        comp = client.complete(
+        """One repair call. Safe in a worker thread: the caller does the counting."""
+        return client.complete(
             "repair",
             request,
             config_task=task,  # same model and sampling as the author call it repairs
@@ -216,6 +218,9 @@ def repair_week(
             usage=_labelled(usage, rung),
             max_tokens=cfg.max_tokens,
         )
+
+    def counted(comp: Completion) -> Completion:
+        nonlocal made
         made += 1
         calls.append(comp)
         return comp
@@ -233,7 +238,8 @@ def repair_week(
             raise exhausted(task, WeekDoc, calls or [_EMPTY], errors)
         days = sorted({p.scope for p in located if p.scope is not None})
         scoped = (
-            week is not None
+            by_day
+            and week is not None
             and all(p.scope is not None for p in located)
             and len(days) <= left
             and all(tries[i] < max_day_attempts for i in days)
@@ -251,9 +257,11 @@ def repair_week(
                         i: pool.submit(call, f"repair-day-{i}", requests[i], unit_format)
                         for i in days
                     }
-                    replies = {i: f.result() for i, f in futures.items()}
+                    replies = {i: counted(f.result()) for i, f in futures.items()}
             else:
-                replies = {i: call(f"repair-day-{i}", requests[i], unit_format) for i in days}
+                replies = {
+                    i: counted(call(f"repair-day-{i}", requests[i], unit_format)) for i in days
+                }
             for i in days:
                 unit, why = parse_structured(replies[i].text, DayUnit)
                 if unit is not None and unit.day.day != week.days[i].day:
@@ -271,10 +279,12 @@ def repair_week(
             previous = json.dumps(week.model_dump(mode="json"), ensure_ascii=False)
             cut_off = False
             continue
-        comp = call(
-            "repair-week",
-            full_repair_messages(week_msgs, previous, error or "unknown", cut_off),
-            week_format,
+        comp = counted(
+            call(
+                "repair-week",
+                full_repair_messages(week_msgs, previous, error or "unknown", cut_off),
+                week_format,
+            )
         )
         week, error = parse_structured(comp.text, WeekDoc)
         previous = comp.text

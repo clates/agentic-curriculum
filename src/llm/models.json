@@ -32,7 +32,7 @@
       "model": "openai/gpt-6.2-sol",
       "fallback_model": "z-ai/glm-5.3",
       "max_tokens": "model_max",
-      "max_tokens_ceiling": 32000,
+      "max_tokens_ceiling": 65536,
       "timeout_s": 900
     },
     "author": {

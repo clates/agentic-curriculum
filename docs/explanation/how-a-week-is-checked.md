@@ -19,7 +19,7 @@ send it, or only the days with problems, back to the model with feedback; the fo
 | `AUTHOR_REPAIR_SCOPE` | `day` (repair only the days with problems when it can), `week` (always repair the whole week) | `day` |
 | `AUTHOR_PIPELINE` | `week` (one call writes the whole week), `days` (each day is written by its own call, side by side) | `week` |
 | `AUTHOR_DAY_WORKERS` | how many calls of a `days` week run at once | `6` |
-| `LLM_MODEL_PLAN` | any OpenRouter model id; plans the week in both pipelines | `openai/gpt-6.2-sol`, falling back to `z-ai/glm-5.3` (`src/llm/models.json`) |
+| `LLM_MODEL_PLAN` | any OpenRouter model id; plans the week in both pipelines (`LLM_MODEL_AUTHOR` and `--model` do not) | `openai/gpt-6.2-sol` (`src/llm/models.json`); after its retries run out on a rate limit, timeout, connection or server error, `z-ai/glm-5.3`. A refused request (4xx) does not fall back |
 | `LLM_MODEL_REVIEW` | any OpenRouter model id that reads images | `anthropic/claude-haiku-5.5` (`src/llm/models.json`) |
 
 The page check and the page pictures need Playwright with Chromium on the machine that writes
@@ -82,8 +82,10 @@ week's list, and the narrator, the arc and the guide's details come from the pla
 
 The repairs run from the coarsest to the finest. A standard that no written day teaches is a
 fault of the plan, so the plan model revises the plan and only the days whose plan changed are
-written again. Then the gate and the page check run, and their problems go to the days they are
-on, as above. A problem of the whole week that days can fix goes to those days: too few prep
+written again. If that revision or rewrite fails, the written week is kept and the
+standard is listed as uncovered, as a one-call week would list it; only the spending cap ends
+the run there. Then the gate and the page check run, and their problems go to the days they are
+on, as above (or, with `AUTHOR_REPAIR_SCOPE=week`, to a whole-week repair). A problem of the whole week that days can fix goes to those days: too few prep
 checks in all goes to each day with fewer than two. Last comes the fact repair, which runs only
 on a week whose structure is clean, so a later structural rewrite can never undo a corrected
 fact. Its hook exists; the fact bank that will drive it does not yet.
@@ -105,3 +107,19 @@ times a `week` run and finished nearly a third sooner. No input was served from 
 calls start together, so no cache exists yet when they arrive, and on OpenRouter `z-ai/glm-5.3`
 charges almost the same for a cached token as for a fresh one anyway. Models that discount
 cached input heavily would gain from writing one day first and the rest after it.
+
+## Trying a lower author temperature
+
+The author model runs at its maker's recommended temperature (1.0 for `z-ai/glm-5.3`). For long
+structured output a lower one may need fewer repairs and fewer hand edits. To compare, write the
+same sample week five or more times at each setting and count repairs (run record) and the
+review's flags:
+
+```bash
+cd src
+LLM_TEMPERATURE_AUTHOR=0.6 CURRICULUM_DB_PATH=/tmp/std.db ../venv/bin/python -m authoring \
+  --student-json child.json --topic "Frogs: from egg to tadpole to frog" \
+  --standards <ids from the sample's README> --no-save --out-dir /tmp/frogs-t06
+```
+
+Keep the default unless the lower setting is clearly better over those runs.

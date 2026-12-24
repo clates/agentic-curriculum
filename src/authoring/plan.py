@@ -141,7 +141,8 @@ def make_plan_check(allowed_standards: set[str]) -> Callable[[WeekPlan], str | N
     return check
 
 
-_FIRST_NUMBER = re.compile(r"\d+")
+# The count next to the noun: "3 problems", "6 ten-frame problems", never "6 to 10" or "10-frame".
+_PROBLEMS = re.compile(r"(\d+)\s+(?:[\w-]+\s+)?problems?\b", re.I)
 _QUESTIONS = re.compile(r"(\d+)\s+(?:\w+\s+)?questions?", re.I)
 
 
@@ -153,10 +154,10 @@ def _fit_faults(d: PlanDay) -> list[str]:
         out.append(f"{d.day} plans {len(cards)} cards ({', '.join(cards)}); plan at most one a day")
     for w in d.worksheets:
         if w.kind == "tenFrameWorksheet":
-            m = _FIRST_NUMBER.search(w.fills)
-            if m and int(m.group()) > TEN_FRAME_MAX_PROBLEMS:
+            m = _PROBLEMS.search(w.fills)
+            if m and int(m.group(1)) > TEN_FRAME_MAX_PROBLEMS:
                 out.append(
-                    f"{d.day} page {w.id} plans {m.group()} ten-frame problems; one page holds "
+                    f"{d.day} page {w.id} plans {m.group(1)} ten-frame problems; one page holds "
                     f"{TEN_FRAME_MAX_PROBLEMS}"
                 )
         if w.kind == "readingWorksheet":

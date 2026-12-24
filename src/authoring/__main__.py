@@ -33,7 +33,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--student-json")
     ap.add_argument("--topic")
     ap.add_argument("--standards", help="comma-separated standard ids from the standards DB")
-    ap.add_argument("--model", help="override the author model (also LLM_MODEL_AUTHOR)")
+    ap.add_argument(
+        "--model",
+        help="override the author model (also LLM_MODEL_AUTHOR); the plan step keeps its own "
+        "model (LLM_MODEL_PLAN)",
+    )
     ap.add_argument(
         "--pipeline", choices=("week", "days"), help="week or days (also AUTHOR_PIPELINE)"
     )
