@@ -54,7 +54,7 @@ For each child:
 | `authoring_runs/<packet_id>.json` beside the database (or `AUTHORING_RUNS_DIR`) | Run records of the child's weeks, failed runs included |
 
 For the family, on top of every child: logins (`app_user`), sessions, permissions, sign-in codes
-(`auth_challenge`) and invite requests (`invite_request`) for the login's email, lockout rows keyed
+(`auth_challenge`) and invite requests (`invite_request`, with their `invite_mail` rows) for the login's email, lockout rows keyed
 by the login name or email, the time zone setting, the family's other jobs, and the family row. The
 login-off family `fam_local` keeps its row so the app still starts.
 

@@ -18,7 +18,7 @@ Background: [Why the login needs HTTPS and a proxy](../explanation/login-and-htt
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | none, 587 | the mail relay for sign-in codes. STARTTLS, or implicit TLS on port 465. With `SMTP_HOST` unset nothing is sent |
 | `SMTP_FROM` | `SMTP_USER` | the sender address of sign-in codes |
 | `SIGNUP_MODE` | `invite` | `open` lets `POST /auth/register` work without an invite code. Any other value, or unset, means `invite`. Read by the backend only |
-| `ADMIN_NOTIFY_EMAIL` | unset (off) | comma-separated addresses mailed when a new [invite request](#invite-requests) is stored. Needs `SMTP_HOST`. Separate from `ALERT_EMAIL_TO`, which gets the [dead-job email](worker-and-scheduler.md) |
+| `ADMIN_NOTIFY_EMAIL` | unset (off) | comma-separated addresses mailed when a new [invite request](#invite-requests) is stored. Needs `SMTP_HOST`. With this, `SMTP_HOST` or a sender missing, the app logs a warning when it starts with the login on, and the admin panel names the setting. Separate from `ALERT_EMAIL_TO`, which gets the [dead-job email](worker-and-scheduler.md) |
 | `MAILER_OUTBOX` | unset | a file path. Every message is appended to it as one JSON line (`to`, `subject`, `body`). For development and tests |
 
 ## Commands
@@ -114,10 +114,39 @@ Stored in the `invite_request` table (migrations 0014 and 0015).
 | `website` filled in | answered 202 and dropped |
 | Waiting cap | past 5000 requests not yet sent an invite, new ones are dropped. The answer is the same, and the drop is logged |
 | Mail to the family | none until an admin sends the invite |
-| Mail to the operator | one to `ADMIN_NOTIFY_EMAIL` for each request stored for the first time, with the grades, never the email or the reason. At most 10 in any 24 hours; the tenth says it is the last. A failed mail is logged by type, counts towards the 10 and is not retried. With the setting unset, none |
+| Mail to the operator | one to `ADMIN_NOTIFY_EMAIL` for each request stored for the first time, with the grades, never the email or the reason. At most 10 accepted by the mail server in any 24 hours; the tenth says it is the last, and later ones are dropped. A notice that isn't sent uses none of the 10. With a setting missing, none are queued |
 | Waiting requests | listed in the admin panel's "Invite requests" card |
-| Sending | makes a 14-day invite code and mails it with a link to `/signup`. The code is never in an answer |
+| Sending | queues an email with a 14-day invite code and a link to `/signup`. The code is never in an answer. See [Invite emails](#invite-emails) |
 | Removed | when its email verifies an account, or when an admin removes it |
+
+### Invite emails
+
+The notice to the operator and the invite to the family are rows in the `invite_mail` table
+(migration 0016), one per request and kind, sent by a thread in the app (`src/auth/invite_mail.py`).
+The worker is not involved.
+
+| Property | Value |
+|---|---|
+| Kept in the row | the request id, the kind, the state, the number of tries, when to try next, the kind of the last failure, the sign-up link and the admin's user id. Never an email, a note or a code |
+| Restart | a queued email is sent when the app is back. One that was being sent is tried again 3 minutes after that try began, so a family can get two emails; the invite says to use the newest code |
+| Tries | 4, with waits of 1, 5 and 30 minutes. With a mail setting missing, 1 |
+| Code | made fresh for each try, and stored as a hash only once the mail server has accepted the email. A code from a failed try never works |
+| Sent again | a full set of tries. Codes from earlier invites that were sent keep working until they expire |
+| Request removed | its emails are not sent. A code in an email being sent at that moment does not work |
+
+A request's `mail` value:
+
+| `mail` | Meaning | The card shows |
+|---|---|---|
+| `none` | no invite asked for | "Send an invite" |
+| `sending` | queued, or being sent for the first time | "Sending…" |
+| `retrying` | failed, and will be tried again | "Not sent yet", the reason and "Try again now" |
+| `failed` | every try failed | "Not sent", the reason and "Send it again" |
+| `sent` | the mail server accepted the email | "Invite sent" with the date |
+| `unknown` | made before migration 0016, when sending was not recorded | "Invite made" with the date, and that there is no record of the email |
+
+`problem` is the reason, or null: `setting`, `connect`, `login`, `sender`, `recipient` or `other`.
+An accepted email can still bounce later; the app does not see that.
 
 ### Sign-in codes
 
@@ -141,7 +170,7 @@ Register and resend answer the same whether or not the email has an account. Acc
 
 - Someone who sends many wrong codes for a pending email can lock out its verification, as with
   sign-in usernames.
-- Mail still queued when the server stops is lost without a message. The user can ask for a new code.
+- A sign-in code still being mailed when the server stops is lost without a message. The user can ask for a new code.
 - There is no password reset. The operator runs `set-password`.
 - Accounts that never verify are not cleaned up.
 
@@ -191,7 +220,8 @@ Stored in the `user_permission` table. The only permission is `admin`.
 | `/loop` | admin only. Non-admins are sent home |
 | `/loop-admin/*` | admin only. Everyone else gets 404 |
 | `/admin-api/invites` | admin only. `POST` makes an invite and returns `code` and `expires_at` |
-| `/admin-api/invite-requests` | admin only. `GET` returns `mode` (the sign-up mode) and `requests`, waiting ones first; each has `id`, `email`, `grades`, `reason`, `requested_at`, `last_requested_at`, `times_asked` and `invited_at`. `POST …/{id}/invite` mails a code and returns `email` and `expires_at`, or 409 `has_account` (nothing made or mailed) when the email already has an account. `DELETE …/{id}` removes the request. 404 for an unknown id |
+| `/admin-api/invite-requests` | admin only. `GET` returns `mode` (the sign-up mode) and `requests`, waiting ones first; each has `id`, `email`, `grades`, `reason`, `requested_at`, `last_requested_at`, `times_asked`, `invited_at` (when the last invite was accepted by the mail server), `mail` and `problem` ([Invite emails](#invite-emails)). `notices` has `missing` (settings to add before notices are sent) and `unsent` (notices that failed, for families not yet sent an invite); `mail_missing` lists the settings to add before invites are sent. `POST …/{id}/invite` queues the email and returns `email`, or 409 `has_account` (nothing made or mailed) when the email already has an account. `DELETE …/{id}` removes the request. 404 for an unknown id |
+| `/admin-api/test-email` | admin only. `POST` mails `ADMIN_NOTIFY_EMAIL` at once and returns `accepted`, `problem` and `to`. 409 `notices_off` with a setting missing. 429 `too_many` past 5 in 10 minutes, all admins together |
 | Header | the "Admin" link shows only for admins |
 
 ## The loop console and the audit log
@@ -211,7 +241,8 @@ The console lists every family, the admin's own first. For another family's data
 
 The invite-request routes write `audit_log` rows with no family id: `invite_requests.list` with
 `{"requests": N}` (at most once per admin per 10 minutes, and only when there are requests),
-`invite_requests.invite` and `invite_requests.remove` with the request id. Never the email. Each
-mail to the operator writes an `invite_requests.notify` row with the time only.
+`invite_requests.invite` and `invite_requests.remove` with the request id, and
+`invite_requests.test_email`. Never the email. Each notice the mail server accepts writes an
+`invite_requests.notify` row with the time only.
 
 Looks at the admin's own family are not logged. The demo child is always the admin's own.

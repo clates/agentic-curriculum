@@ -20,7 +20,7 @@ const authServers = [
     command:
       `rm -f ${AUTH_DB_FILE} ${AUTH_DB_FILE}-wal ${AUTH_DB_FILE}-shm ${AUTH_OUTBOX} && cd ../src && ` +
       `CURRICULUM_DB_PATH=${AUTH_DB_FILE} AUTH_REQUIRED=1 AUTH_BACKOFF_SCALE=${AUTH_BACKOFF_SCALE} ` +
-      `MAILER_OUTBOX=${AUTH_OUTBOX} ` +
+      `MAILER_OUTBOX=${AUTH_OUTBOX} ADMIN_NOTIFY_EMAIL=ops@example.org ` +
       `LLM_BASE_URL=http://127.0.0.1:9/v1 OPENROUTER_API_KEY=e2e-stub-not-a-real-key ` +
       `OPENAI_API_KEY=e2e-stub-not-a-real-key ` +
       `../venv/bin/uvicorn main:app --port ${AUTH_BACKEND_PORT} --timeout-keep-alive 120`,

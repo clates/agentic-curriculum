@@ -234,7 +234,36 @@ export const copy = {
     requestSend: 'Send an invite',
     requestSendAgain: 'Send a new invite',
     requestSending: 'Sending\u2026',
+    requestSendingTo: (email: string) => `Sending the invite to ${email}\u2026`,
     requestSent: (email: string) => `Invite sent to ${email}.`,
+    requestNotSentTo: (email: string) => `The invite to ${email} wasn\u2019t sent.`,
+    requestTryNow: 'Try again now',
+    requestTryAgain: 'Send it again',
+    requestRetrying: (why: string) => `Not sent yet. ${why} The app will try again.`,
+    requestNotSent: (why: string) => `Not sent. ${why}`,
+    requestUnknown: (date: string) =>
+      `Invite made ${date}. There\u2019s no record of whether the email was sent.`,
+    mailProblem: {
+      setting: 'A mail setting is missing on the server.',
+      connect: 'The app couldn\u2019t reach the mail server. Check SMTP_HOST and SMTP_PORT.',
+      login: 'The mail server refused the sign-in. Check SMTP_USER and SMTP_PASSWORD.',
+      sender: 'The mail server refused the sender. Check SMTP_FROM.',
+      recipient: 'The mail server refused the address.',
+      other: 'The mail server didn\u2019t accept the email.',
+    },
+    noticesOff: (settings: string) =>
+      `You won\u2019t get an email when a family asks. On the server, add ${settings} to .env, then recreate the containers.`,
+    invitesOff: (settings: string) =>
+      `Invites can\u2019t be emailed. On the server, add ${settings} to .env, then recreate the containers.`,
+    noticesUnsent: (n: number) =>
+      n === 1
+        ? 'The email to you about 1 waiting family wasn\u2019t sent.'
+        : `The emails to you about ${n} waiting families weren\u2019t sent.`,
+    testEmail: 'Send me a test email',
+    testEmailAccepted: (to: string) =>
+      `The mail server accepted the email to ${to}. If it isn\u2019t in the inbox, check spam.`,
+    testEmailRefused: (why: string) => `The test email wasn\u2019t sent. ${why}`,
+    testEmailLimit: 'That\u2019s enough test emails for now. Try again in 10 minutes.',
     requestRemove: 'Remove',
     requestRemoveLabel: (email: string) => `Remove the request from ${email}`,
     requestHasAccount: 'That email already has an account, so no invite was sent.',

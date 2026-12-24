@@ -17,7 +17,16 @@ sys.path.insert(0, str(ROOT / "src"))
 import admin_api  # noqa: E402
 import db_utils  # noqa: E402
 import mailer  # noqa: E402
-from auth import clock, lockout, passwords, registration, service, signup, store  # noqa: E402
+from auth import (  # noqa: E402
+    clock,
+    invite_mail,
+    lockout,
+    passwords,
+    registration,
+    service,
+    signup,
+    store,
+)
 from main import app  # noqa: E402
 from migrations import apply_migrations  # noqa: E402
 
@@ -59,8 +68,7 @@ def now(tmp_path, monkeypatch):
     clock.set_source(fake)
     send_later = registration.send_later
     monkeypatch.setattr(registration, "send_later", lambda *a: send_later(*a).join())
-    mail_invite = signup.mail_invite_later
-    monkeypatch.setattr(signup, "mail_invite_later", lambda *a: mail_invite(*a).join())
+    monkeypatch.setattr(invite_mail, "wake", invite_mail.drain)  # no sending thread here: inline
     apply_migrations(db)
     yield fake
     clock.set_source(None)
@@ -439,25 +447,25 @@ def test_the_operator_mail_goes_out_after_the_request_is_committed(client, opera
 def test_a_flood_of_requests_sends_the_operator_a_few_mails_a_day(operator, now):
     """The count is in the database, so it holds across processes and restarts, and removing the
     requests does not reset it."""
-    for i in range(signup.NOTIFY_MAX + 5):
+    for i in range(invite_mail.NOTIFY_MAX + 5):
         signup.keep_request(f"p{i}@example.com", "K", WHY)
         now.t += 1
     mails = outbox()
-    assert len(mails) == signup.NOTIFY_MAX
-    assert ["last of these" in m["body"] for m in mails] == [False] * (signup.NOTIFY_MAX - 1) + [
-        True
-    ]
-    assert rows("SELECT COUNT(*) FROM invite_request") == [(signup.NOTIFY_MAX + 5,)]
+    assert len(mails) == invite_mail.NOTIFY_MAX
+    assert ["last of these" in m["body"] for m in mails] == [False] * (
+        invite_mail.NOTIFY_MAX - 1
+    ) + [True]
+    assert rows("SELECT COUNT(*) FROM invite_request") == [(invite_mail.NOTIFY_MAX + 5,)]
     conn = store.connect()
     try:
         conn.execute("DELETE FROM invite_request")
     finally:
         conn.close()
     signup.keep_request("later@example.com", "", WHY)
-    assert len(outbox()) == signup.NOTIFY_MAX
-    now.t += signup.NOTIFY_WINDOW_S
+    assert len(outbox()) == invite_mail.NOTIFY_MAX
+    now.t += invite_mail.NOTIFY_WINDOW_S
     signup.keep_request("tomorrow@example.com", "", WHY)
-    assert len(outbox()) == signup.NOTIFY_MAX + 1
+    assert len(outbox()) == invite_mail.NOTIFY_MAX + 1
 
 
 # --- the admin side ------------------------------------------------------------------------
