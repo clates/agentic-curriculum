@@ -41,6 +41,7 @@ The child is made up. `child.json` held only the allowlisted fields:
 | | |
 |---|---|
 | Runs | One run with prompt `2026-12-24.3`. The version before it, from the same model and prompt `2026-12-24.2`, left too much of its sheets empty |
+| Prompt | Written with `2026-12-24.3`, not the app's current `2026-12-24.4`. The only change since is the wording of rule 23, on when to say "go with a grown-up" |
 | This run | $0.18 on OpenRouter, 2 minutes 51 seconds, no repairs |
 | Gate | `completeness_problems`: none |
 | Page check | Ran. 11 sheets, each on one Letter page (45% to 97% full, 71% on average). No warnings |
