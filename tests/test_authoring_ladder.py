@@ -8,7 +8,6 @@ from __future__ import annotations
 import copy
 import json
 import threading
-import time
 
 import pytest
 
@@ -92,10 +91,13 @@ def kind(request: CompletionRequest) -> tuple[str, str | None]:
 
 class Router:
     """A thread-safe stub provider: ``answer(kind, day, n)`` gives the reply to the n-th
-    request (from 1) of that kind and day. Records every request and the most calls in flight."""
+    request (from 1) of that kind and day. Records every request and the most calls in flight.
+    ``together`` makes the first writes wait for each other, so that many really overlap however
+    busy the machine is."""
 
-    def __init__(self, answer, cost=0.001, cached=0, hold=0.0):
-        self.answer, self.cost, self.cached, self.hold = answer, cost, cached, hold
+    def __init__(self, answer, cost=0.001, cached=0, together=0):
+        self.answer, self.cost, self.cached = answer, cost, cached
+        self.meet = threading.Barrier(together) if together else None
         self.requests: list[CompletionRequest] = []
         self.seen: dict[tuple, int] = {}
         self.lock = threading.Lock()
@@ -109,8 +111,8 @@ class Router:
             self.in_flight += 1
             self.peak = max(self.peak, self.in_flight)
         try:
-            if self.hold and k[0] == "day":
-                time.sleep(self.hold)
+            if self.meet and k[0] in ("day", "parts") and n == 1:
+                self.meet.wait(timeout=30)
             reply = self.answer(k[0], k[1], n)
         finally:
             with self.lock:
@@ -224,9 +226,9 @@ def test_days_share_one_identical_opening_and_differ_only_in_the_last_message(en
 
 
 def test_days_are_written_side_by_side(env, monkeypatch):
-    provider = Router(lambda k, d, n: standard(k, d, n), hold=0.2)
+    provider = Router(lambda k, d, n: standard(k, d, n), together=6)
     res = go(provider, monkeypatch)
-    assert res.ok and provider.peak >= 5
+    assert res.ok and provider.peak == 6
 
 
 def test_a_day_that_fails_its_own_check_is_written_again_alone(env, monkeypatch):
@@ -461,7 +463,7 @@ def test_a_fact_repair_that_breaks_the_structure_is_not_kept(env, monkeypatch):
 
 
 def test_the_run_budget_holds_while_days_are_written_side_by_side(env, monkeypatch):
-    provider = Router(lambda k, d, n: standard(k, d, n), cost=0.01, hold=0.05)
+    provider = Router(lambda k, d, n: standard(k, d, n), cost=0.01)
     res = go(provider, monkeypatch, workers=2, max_cost_usd=0.025)
     assert res.status == BUDGET_EXCEEDED
     # The plan, then days two at a time: once the cap is reached no new call starts, so the
@@ -472,7 +474,7 @@ def test_the_run_budget_holds_while_days_are_written_side_by_side(env, monkeypat
 
 
 def test_side_by_side_calls_overshoot_the_budget_by_at_most_the_calls_in_flight(env, monkeypatch):
-    provider = Router(lambda k, d, n: standard(k, d, n), cost=0.01, hold=0.05)
+    provider = Router(lambda k, d, n: standard(k, d, n), cost=0.01, together=6)
     res = go(provider, monkeypatch, workers=6, max_cost_usd=0.015)
     # All six calls passed the check before any finished, so the run may finish; nothing
     # after them starts, and the spend is the cap plus at most the calls that were in flight.
