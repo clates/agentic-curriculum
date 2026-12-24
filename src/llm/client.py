@@ -90,7 +90,7 @@ class LLMClient:
         """
         cfg = self.config(config_task or task)
         if model:
-            cfg = replace(cfg, model=model, fallback_model=None)
+            cfg = task_config(config_task or task, env=self._env, model=model)  # its own sampling
         if max_tokens:
             cfg = replace(cfg, max_tokens=max_tokens)
         ctx = usage or UsageContext()

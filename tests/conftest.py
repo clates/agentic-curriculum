@@ -53,9 +53,10 @@ def _hermetic_network(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "pytest-not-a-real-key")
     monkeypatch.setenv("OPENAI_BASE_URL", f"{UNROUTABLE_LOCAL_URL}/v1")
     monkeypatch.setenv("OPENAI_MODEL", "pytest-stub")
-    # Authoring's browser check and second-model review are opt-in per test, so a scripted
+    # Authoring's browser check, fact audit and page review are opt-in per test, so a scripted
     # provider only answers the calls a test expects and no test launches a browser by accident.
     monkeypatch.setenv("AUTHOR_PAGE_CHECK", "off")
+    monkeypatch.setenv("AUTHOR_AUDIT", "off")
     monkeypatch.setenv("AUTHOR_REVIEW", "off")
     # Day-scoped repair is the production default; tests that exercise it turn it on, so the
     # older pipeline tests keep pinning today's whole-week repair.

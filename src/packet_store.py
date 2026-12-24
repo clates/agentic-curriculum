@@ -21,6 +21,7 @@ except ImportError:  # Fallback for direct script execution
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 READY_STATUS = "ready"
+HELD_STATUS = "held"  # written, but an admin must release it before the family gets it
 DEFAULT_FAMILY = "fam_local"  # AUTH_MODE=none: the one local family
 
 _SCHEMA_INITIALIZED: str | None = None
@@ -269,7 +270,7 @@ def list_weekly_packets(
     week_of: str | None = None,
     family_id: str = DEFAULT_FAMILY,
 ) -> tuple[list[dict[str, Any]], bool]:
-    """Return packet summaries for a student ordered by week desc."""
+    """Return packet summaries for a student ordered by week desc, without held weeks."""
     ensure_schema()
     limit = max(1, limit)
     query = [
@@ -277,9 +278,9 @@ def list_weekly_packets(
         "    pf.completed_at AS feedback_completed_at",
         "FROM weekly_packets wp",
         "LEFT JOIN packet_feedback pf ON pf.packet_id = wp.packet_id AND pf.student_id = wp.student_id",
-        "WHERE wp.student_id = ? AND wp.family_id = ?",
+        "WHERE wp.student_id = ? AND wp.family_id = ? AND wp.status != ?",
     ]
-    params: list[Any] = [student_id, family_id]
+    params: list[Any] = [student_id, family_id, HELD_STATUS]
     if week_of:
         query.append("AND wp.week_of = ?")
         params.append(week_of)
@@ -326,7 +327,7 @@ def get_weekly_packet(
     try:
         row = conn.execute(
             """
-            SELECT payload_json, updated_at
+            SELECT payload_json, updated_at, status
             FROM weekly_packets
             WHERE packet_id = ? AND student_id = ? AND family_id = ?
             LIMIT 1
@@ -346,6 +347,7 @@ def get_weekly_packet(
 
     return {
         "payload": payload,
+        "status": row["status"],
         "updated_at": row["updated_at"],
         "etag": _compute_etag(packet_id, row["updated_at"]),
     }

@@ -25,11 +25,12 @@ from db_utils import get_db_path
 from llm import LLMClient, default_client
 from llm.errors import CostCapExceeded, LLMError, StructuredOutputError
 from llm.ledger import RunBudget, UsageContext
-from llm.structured import generate_structured, parse_structured
+from llm.structured import generate_structured, parse_structured, structured_request
 from weekdoc import WeekDoc
 
+from .audit import RESERVE_SHARE, AuditStage, audit_mode
 from .context import ModelStudentContext, Tenant
-from .day_repair import write_week
+from .day_repair import repair_week, write_week
 from .ladder import CannotProceed, FactRepair, Ladder, day_workers, pipeline_mode
 from .gate import Problem, completeness_warnings, located_problems, make_week_check
 from .page_check import PageReport, check_pages, chromium_measurer, chromium_screenshotter
@@ -39,6 +40,7 @@ from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
 
 MAX_REPAIRS = 4  # per step
+MAX_AUDIT_STRUCTURE_REPAIRS = 2  # day repairs after a fact fix broke a page, per round
 # Render-and-measure check (page_check.py): "auto" runs it when Playwright and Chromium are
 # installed and records "unavailable" otherwise; "off" skips it. Env: AUTHOR_PAGE_CHECK.
 PAGE_CHECK_MODES = ("auto", "off")
@@ -100,7 +102,10 @@ class RunRecord:
     # Every call of the run, in the order they finished: rung, model, tokens, cached tokens,
     # cost and seconds (see call_entry).
     calls: list[dict] = field(default_factory=list)
-    review: str = ""  # second-model review: "ran", "partial", "failed" or "off" (review.py)
+    # The fact audit: mode, status, held, rounds, findings with their changes, cost and seconds
+    # (audit.py).
+    audit: dict[str, Any] = field(default_factory=dict)
+    review: str = ""  # page review: "ran", "partial", "failed" or "off" (review.py)
     review_errors: list[str] = field(default_factory=list)
     sheets: list[dict] = field(default_factory=list)  # per printed sheet: label and share filled
     final_errors: list[str] = field(default_factory=list)
@@ -252,14 +257,18 @@ def author_week(
     repair_scope: str | None = None,
     pipeline: str | None = None,
     fact_repair: FactRepair | None = None,
+    audit: str | None = None,
 ) -> AuthorResult:
     """Author, validate and (given a ``student_id``) save one week. Never raises for model or
     validation failures; those come back as ``AuthorResult(status=..., errors=[...])``.
 
     ``page_check`` ("auto" or "off", default from AUTHOR_PAGE_CHECK) controls the
-    render-and-measure check; ``page_measurer`` replaces Chromium (tests). ``review`` ("flag",
-    "facts" or "off", default from AUTHOR_REVIEW) controls the second-model review, whose
-    findings are warnings only; ``review_screenshotter`` replaces Chromium's page pictures.
+    render-and-measure check; ``page_measurer`` replaces Chromium (tests). ``audit`` ("repair",
+    "flag" or "off", default from AUTHOR_AUDIT) controls the fact audit (``audit.py``); a week
+    with a wrong statement left (``audit_findings.holds_week``) is saved with the status "held";
+    part of the spending cap is kept for the audit. ``review`` ("flag" or "off",
+    default from AUTHOR_REVIEW) controls the review of the printed pages, whose findings are
+    warnings only; ``review_screenshotter`` replaces Chromium's page pictures.
     ``repair_scope`` ("day" or "week", default from AUTHOR_REPAIR_SCOPE) says whether a rejected
     week is repaired day by day where it can, or always as a whole. ``pipeline`` ("week" or
     "days", default from AUTHOR_PIPELINE) says whether one call writes the week or each day is
@@ -322,6 +331,9 @@ def author_week(
         if max_cost_usd is not None
         else float(os.environ.get("AUTHOR_MAX_RUN_USD") or DEFAULT_MAX_RUN_USD)
     )
+    audit_as = audit_mode(audit)
+    if audit_as != "off" and budget.limit_usd:  # a much-repaired week must still get its audit
+        budget.reserved_usd = budget.limit_usd * RESERVE_SHARE
     usage = UsageContext(family_id=tenant.family_id, student_id=student_id, budget=budget)
 
     def run_step(name, messages, model_cls, check, write=None, task="author", rungs=None):
@@ -479,36 +491,85 @@ def author_week(
     if week is None:
         return finish({"validation": WEEK_FAILED}.get(fail, fail), plan=plan)
 
+    # ── fact audit: a strong model reads the week; false statements go back to the writer ──
+    def repair_structure(broken: WeekDoc) -> WeekDoc | None:
+        """The day-scoped repair, for a day a fact fix broke. Never the whole week: that would
+        write every audited sentence again."""
+        brief = structured_request("author", week_msgs, WeekDoc, client)[0]
+        try:
+            return repair_week(
+                broken,
+                None,
+                broken.model_dump_json(),
+                day_prefix=brief,
+                week_msgs=brief,
+                plan=plan,
+                find_problems=week_problems,
+                client=client,
+                usage=usage,
+                max_repairs=MAX_AUDIT_STRUCTURE_REPAIRS,
+                whole_week=False,
+            ).parsed
+        except StructuredOutputError:
+            return None
+
+    stage = AuditStage(
+        audit_as,
+        grade="kindergarten" if student.grade == 0 else f"grade {student.grade_label}",
+        client=client,
+        usage=usage,
+        find_problems=week_problems,
+        repair_structure=repair_structure,
+        first_name=student.first_name,
+    )
+    budget.reserved_usd = 0.0
+    start, t0 = len(budget.calls), time.monotonic()
+    week = stage.run(week)
+    step = _step_from_budget("audit", budget, start, time.monotonic() - t0)
+    step.ok = stage.status in ("passed", "unresolved")
+    step.repairs = 0  # audits and sentence fixes, not rewrites
+    step.errors = list(stage.errors)
+    step.attempts = _attempts(budget, start)
+    if step.calls:
+        run.steps.append(step)
+    run.audit = {
+        **stage.record(),
+        "models": step.models,
+        "cost_usd": step.cost_usd,
+        "wall_s": step.wall_s,
+    }
+    if stage.rounds:  # the sheets and warnings below are the final week's
+        try:
+            week_problems(week)
+        except Exception as exc:  # it passed before: only the page figures are lost
+            run.audit["errors"].append(f"page check after the audit: {type(exc).__name__}: {exc}")
+
     used = {s for d in week.days for s in d.standards} | {c.standard_id for c in week.prep_checks}
     run.uncovered_standards = sorted(allowed - used)
-    run.warnings = ladder_warnings + completeness_warnings(week)
+    run.warnings = stage.warnings() + ladder_warnings + completeness_warnings(week)
     if last_report:
         run.warnings += last_report[0].warnings
         run.sheets = last_report[0].sheets
 
-    # ── second-model review: flags on the run record, never a failure ──
+    # ── page review: flags on the run record, never a failure ──
     rmode = review_mode(review or os.environ.get("AUTHOR_REVIEW"))
     if rmode == "off":
         run.review = "off"
     else:
-        shooter = review_screenshotter
-        if shooter is None and rmode == "flag":
-            shooter = chromium_screenshotter()
+        shooter = review_screenshotter or chromium_screenshotter()
         start, t0 = len(budget.calls), time.monotonic()
         outcome = review_week(
             week,
-            plan,
             grade=student.grade_label,
             client=client,
             usage=usage,
-            mode=rmode,
             screenshotter=shooter,
         )
         run.review, run.review_errors = outcome.status, outcome.errors
         run.warnings += outcome.flags
         step = _step_from_budget("review", budget, start, time.monotonic() - t0)
         step.ok = outcome.status == "ran"
-        step.repairs = 0  # one call per review by design (facts, then each day), not repairs
+        step.repairs = 0  # one call per day by design, not repairs
         step.errors = list(outcome.errors)
         if step.calls:
             run.steps.append(step)
@@ -517,6 +578,7 @@ def author_week(
     saved = False
     if save and student_id:
         import week_store
+        from packet_store import HELD_STATUS, READY_STATUS
 
         run.packet_id = packet_id or "pk_" + uuid.uuid4().hex[:12]
         try:
@@ -527,6 +589,7 @@ def author_week(
                 grade_level=student.grade,
                 week_of=week_of or date.today().isoformat(),
                 family_id=tenant.family_id,
+                status=HELD_STATUS if stage.held else READY_STATUS,
                 new_student=new_student,
             )
             saved = True
