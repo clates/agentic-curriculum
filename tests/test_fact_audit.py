@@ -2,14 +2,23 @@
 
 from __future__ import annotations
 
+import copy
 import json
+from pathlib import Path
 
 import pytest
 
 from authoring import author_week
 from authoring.audit import TASK, audit_mode, auditors, reader_text
 from authoring.audit_findings import is_statement, locate
-from authoring.text_edits import apply_edits, has_quote, places_quoting, related_places
+from authoring.standards import Standard
+from authoring.text_edits import (
+    apply_edits,
+    has_quote,
+    places_quoting,
+    related_places,
+    text_fields,
+)
 from llm import LLMClient
 from llm.config import task_config
 from llm.errors import CostCapExceeded, LLMAuthError, LLMBadRequest, LLMServerError
@@ -145,6 +154,234 @@ def test_a_second_round_fixes_what_the_first_did_not(env):  # noqa: F811
     res, provider = go(audit(finding()), bad, audit(again), good, audit())
     assert res.run.audit["status"] == "passed" and res.run.audit["rounds"] == 2
     assert passage(res.week).endswith("The Sun is a star.")
+
+
+# ── a short answer that is wrong in one place and right in others ──
+
+MOON = json.loads((Path(__file__).parent / "fixtures/fact_audit/moon_week.json").read_text("utf-8"))
+NOON_KEY = "/days/3/worksheets/0/answers/1/answer"
+AREA = "Use Area Models to Check the Amounts"
+
+
+def test_the_live_moon_week_ends_ready_with_all_four_errors_fixed(env):  # noqa: F811
+    """Its short answer, "1 hour 25 minutes", is also a correct duration in three other fields.
+    It was held although the writer fixed the right one."""
+    standards = [Standard(s, "What the week teaches") for s in MOON["standards"]]
+    provider = ScriptedProvider(*map(json.dumps, [MOON["plan"], MOON["week"], *MOON["replies"]]))
+    client = LLMClient(provider, env=ENV, sleep=lambda _s: None)
+    res = author_week(
+        TENANT, {**STUDENT, "grade": 4}, "Moon Base", standards, student_id="stu_1",
+        client=client, audit="repair",
+    )  # fmt: skip
+    a = res.run.audit
+    assert (a["status"], a["held"], stored(res)[1]) == ("passed", False, "ready")
+    assert [f["outcome"] for f in a["findings"]] == ["fixed"] * 4
+    assert len(provider.script) == 1  # no second round was needed
+    [warning] = [w for w in res.run.warnings if w.startswith("Fact check")]
+    assert "still stand in Thursday · Solve the Crew’s Time Problems" in warning
+    before, after = (
+        dict(text_fields(w)) for w in (MOON["week"], stored(res)[0].model_dump(mode="json"))
+    )
+    assert {p for p in before if before[p] != after[p]} == {
+        "/days/0/worksheets/0/data/passage", "/days/1/worksheets/0/data/passage", NOON_KEY,
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "where,quote,field",
+    [
+        # as Gemini 4 Hydrogen and its backups have written them, about this week
+        ("Thursday worksheet 0 answer 1", "1 hour 25 minutes", NOON_KEY),
+        ("Thursday worksheet 0, answer key (questions.1)", "1 hour 25 minutes", NOON_KEY),
+        ("Thursday worksheet answer key, question 1", "1 hour 25 minutes", NOON_KEY),
+        ("days/3/worksheets/0/answers/1/answer", "1 hour 25 minutes", NOON_KEY),
+        (f"Thursday, worksheet 0 answer key ({NOON_KEY})", "1 hour 25 minutes", NOON_KEY),
+        (
+            "Thursday 'Find Elapsed Time Across Noon' answer key, question 2 "
+            "(days/3/worksheets/0/answers/1)",
+            "1 hour 25 minutes",
+            NOON_KEY,
+        ),
+        (
+            "Thursday worksheet 'Solve the Crew's Time Problems' answer key, task 1",
+            "1 hour 20 minutes",
+            "/days/3/worksheets/1/answers/1/answer",
+        ),
+        (
+            "Tuesday worksheet 'Connect Moon Positions to Phases and Tides' answer key, pair 4",
+            "Smaller",
+            "/days/1/worksheets/1/answers/4/answer",
+        ),
+        (
+            "Friday worksheet 'Check the Kit, Time, and Tide Plans' answer key, task 1",
+            "3/4",
+            "/days/4/worksheets/1/answers/1/answer",
+        ),
+        (
+            f"Wednesday worksheet '{AREA}' answer key, grid 0",
+            "3/4",
+            "/days/2/worksheets/1/answers/0/answer",
+        ),
+        (
+            "Thursday teacher guide Answers, item 2",
+            "1 hour 35 minutes",
+            "/teacher_guide/days/3/blocks/5/paragraphs/0",
+        ),
+        (
+            "Thursday teacher guide, Answers for 'Find Elapsed Time Across Noon', item 2",
+            "1 hour 35 minutes",
+            "/teacher_guide/days/3/blocks/5/paragraphs/0",
+        ),
+        ("Prep check, Friday", "1 hour 25 minutes", "/prep_checks/9/prompt"),
+    ],
+)
+def test_the_auditors_wordings_single_out_one_field(where, quote, field):
+    week = copy.deepcopy(MOON["week"])
+    if quote == "1 hour 35 minutes":  # so that it is in the key as well
+        week["days"][3]["worksheets"][0]["answers"][1]["answer"] = quote
+    assert len(places_quoting(week, quote)) > 1
+    assert locate(week, quote, where) == ([field], True)
+
+
+def test_teacher_guide_sections_tell_blocks_apart():
+    week = good_week()
+    blocks = week["teacher_guide"]["days"][1]["blocks"]
+    blocks[1]["paragraphs"], blocks[2]["paragraphs"] = ["It is 40 cm."], ["Not 40 cm."]
+    at = "/teacher_guide/days/1/blocks/{}/paragraphs/0"
+    assert locate(week, "40 cm", "Teacher guide, Tuesday, Answers") == ([at.format(1)], True)
+    assert locate(week, "40 cm", "Tuesday teacher guide Watch for") == ([at.format(2)], True)
+    assert locate(week, "40 cm", "Tuesday teacher guide") == ([at.format(1), at.format(2)], False)
+
+
+@pytest.mark.parametrize(
+    "where,quote",
+    [
+        ("Thursday", "1 hour 25 minutes"),  # two fields
+        (f"Wednesday worksheet '{AREA}' answer key, grid 3", ">"),  # counted from 0, or from 1?
+        ("Monday answer key", "1 hour 25 minutes"),  # not there
+        ("", "1 hour 25 minutes"),
+    ],
+)
+def test_wordings_that_could_mean_several_fields_are_not_clear(where, quote):
+    at, clear = locate(MOON["week"], quote, where)
+    assert len(at) > 1 and not clear
+
+
+def test_every_place_an_auditor_names_has_to_change():
+    where = f"Thursday worksheet 0 answer 1; Friday prep check and {NOON_KEY}"
+    assert locate(MOON["week"], "1 hour 25 minutes", where, places=2) == (
+        [NOON_KEY, "/prep_checks/9/prompt"], True,
+    )  # fmt: skip
+
+
+OTHER_KEYS = [f"/days/{d}/worksheets/1/answers/0/answer" for d in range(1, 5)]
+RIGHT_THERE = [{"finding": 1, "where": p, "reason": f"It is right in {p}."} for p in OTHER_KEYS]
+ONE_CHANGED = edit("/days/0/worksheets/1/answers/0/answer", "7", "7.0")
+
+
+def test_an_unclear_short_answer_the_writer_accounts_for_is_a_warning(env):  # noqa: F811
+    res, provider = go(audit(finding("7", where="")), fix(ONE_CHANGED, kept=RIGHT_THERE), audit())
+    assert not provider.script and stored(res)[1] == "ready"
+    assert res.run.audit["findings"][0]["outcome"] == "warning"
+    assert "changed 1 of the 5 places and kept the rest" in res.run.warnings[0]
+    assert f"Tuesday · Tuesday math (answer key): It is right in {OTHER_KEYS[0]}." in (
+        res.run.warnings[0]
+    )
+    asked = provider.requests[3].messages[0]["content"]
+    assert "PLACE UNCLEAR" in asked and all(p in asked for p in OTHER_KEYS)
+
+
+def test_the_reasons_may_come_in_the_second_round(env):  # noqa: F811
+    res, _ = go(
+        audit(finding("7", where="")), fix(ONE_CHANGED), audit(), fix(kept=RIGHT_THERE)
+    )  # fmt: skip
+    assert res.run.audit["findings"][0]["outcome"] == "warning" and stored(res)[1] == "ready"
+
+
+@pytest.mark.parametrize(
+    "replies",
+    [
+        [fix(ONE_CHANGED, kept=RIGHT_THERE[:-1]), audit(), fix()],  # one place left unexplained
+        [fix(ONE_CHANGED, kept=[{"finding": 1, "reason": "Right."}]), audit(), fix()],  # which?
+        [fix(kept=RIGHT_THERE)],  # nothing was changed
+        [fix(ONE_CHANGED, kept=RIGHT_THERE), audit(finding("7", where="")), fix()],  # again
+        [fix(ONE_CHANGED, kept=RIGHT_THERE), LLMAuthError("no")],  # nobody read the change
+    ],
+    ids=["unexplained", "no place given", "no change", "raised again", "not audited"],
+)
+def test_an_unclear_short_answer_not_accounted_for_still_holds(env, replies):  # noqa: F811
+    res, _ = go(audit(finding("7", where="")), *replies)
+    assert stored(res)[1] == "held"
+
+
+MONDAY_KEY = "/days/0/worksheets/0/answers/0/answer"
+
+
+def with_a_copy(answer: str) -> dict:
+    """A wrong short answer in Monday's key, and again in Monday's guide and Friday's."""
+
+    def fn(w):
+        w["days"][0]["worksheets"][0]["answers"][0]["answer"] = answer
+        for d in (0, 4):
+            blocks = w["teacher_guide"]["days"][d]["blocks"]
+            blocks[1]["paragraphs"] = [f"The first answer is {answer}."]
+
+    return mutate(fn)
+
+
+FRIDAY_GUIDE = "/teacher_guide/days/4/blocks/1/paragraphs/0"
+
+
+@pytest.mark.parametrize("answer", ["8", "12 eggs"])
+def test_a_copy_of_a_short_answer_is_shown_and_named_if_it_stays(env, answer):  # noqa: F811
+    """The auditor names only the key and counts one place; the guide says the same."""
+    week, found = with_a_copy(answer), finding(answer, where="Monday worksheet 0 answer 0")
+    key = edit(MONDAY_KEY, answer, "nine")
+    res, provider = go(audit(found), fix(key), audit(), week=week)
+    asked = provider.requests[3].messages[0]["content"].split("RULES")[0]
+    copies = asked.split("SAME WORDS ELSEWHERE")[1]
+    assert GUIDE in copies and FRIDAY_GUIDE in copies and "may be right there" in copies
+    assert MONDAY_KEY in asked.split("SAME WORDS ELSEWHERE")[0]
+    assert res.run.audit["findings"][0]["outcome"] == "fixed" and stored(res)[1] == "ready"
+    [warning] = [w for w in res.run.warnings if w.startswith("Fact check")]
+    assert f"“{answer}”" in warning and "teacher guide, Monday" in warning
+    assert "Friday" not in warning  # another day: too often right there
+
+    line = f"The first answer is {answer}."
+    guide = edit(GUIDE, line, "The first answer is nine.")
+    res, _ = go(audit(found), fix(key, guide), audit(), week=week)
+    assert not [w for w in res.run.warnings if w.startswith("Fact check")]
+
+
+def test_the_writers_reason_for_a_copy_it_left_is_in_the_warning(env):  # noqa: F811
+    left = [{"finding": 1, "where": GUIDE, "reason": "It counts owls there."}]
+    found = finding("8", where="Monday worksheet 0 answer 0")
+    res, _ = go(
+        audit(found), fix(edit(MONDAY_KEY, "8", "nine"), kept=left), audit(), week=with_a_copy("8")
+    )
+    assert "teacher guide, Monday (the writer: It counts owls there.)" in res.run.warnings[0]
+
+
+def test_a_kept_entry_may_have_no_place(env):  # noqa: F811
+    kept = [{"finding": 1, "where": None, "reason": "The rest is right."}]
+    res, _ = go(audit(finding()), fix(edit(), FIX_CHECK, kept=kept), audit())
+    assert res.run.audit["findings"][0]["outcome"] == "fixed"
+
+
+def test_a_title_that_another_title_starts_with_is_not_clear():
+    week = good_week()
+    for i, title in enumerate(["Moon", "Moon Phases Chart"]):
+        week["days"][2]["worksheets"][i]["data"]["title"] = title
+        week["days"][2]["worksheets"][i]["answers"][0]["answer"] = "40 cm"
+    keys = [f"/days/2/worksheets/{i}/answers/0/answer" for i in (0, 1)]
+    assert locate(week, "40 cm", "Wednesday 'Moon' answer key") == (keys, False)
+    assert locate(week, "40 cm", "Wednesday 'Moon Phases Chart' answer key") == ([keys[1]], True)
+
+
+def test_reasons_do_not_excuse_a_false_sentence_left_standing(env):  # noqa: F811
+    left = [{"finding": 1, "where": PROMPT, "reason": "It is right there."}]
+    res, _ = go(audit(finding(where="")), fix(edit(), kept=left), audit(), fix(kept=left))
+    assert stored(res)[1] == "held"
 
 
 # ── what does not go back to the writer ──
@@ -760,10 +997,12 @@ def test_short_answers_match_whole_words_only():
     assert not has_quote("It is 7.5 cm", "7") and has_quote("It is “7”.", "7")
     doc = good_week()
     at = "/days/0/worksheets/1/answers/0/answer"
-    assert locate(doc, "7", f"Monday key ({at})") == [at]
-    assert locate(doc, "7", f"Monday key ({at[1:]}, also elsewhere)") == [at]
-    assert locate(doc, "7", "Monday worksheet 2 answer key") == [at]
-    assert len(locate(doc, "7", "somewhere")) == len(places_quoting(doc, "7")) == 5
+    assert locate(doc, "7", f"Monday key ({at})") == ([at], True)
+    assert locate(doc, "7", f"Monday key ({at[1:]}, also elsewhere)") == ([at], True)
+    assert locate(doc, "7", "Monday worksheet 2 answer key") == ([at], True)
+    everywhere = [p for p, _ in places_quoting(doc, "7")]
+    assert len(everywhere) == 5 and locate(doc, "7", "somewhere") == (everywhere, False)
+    assert locate(doc, "7", "Monday answer key", places=3) == (everywhere, False)
     fields = {"/p": f"Look! {SPIDERS}", "/days/0/worksheets/0/answers/0/answer": "the red bird"}
     assert is_statement(SPIDERS, fields) and not is_statement("1 hour 25 minutes", fields)
     assert not is_statement("the red bird", fields) and not is_statement("Look", fields)
@@ -774,8 +1013,8 @@ def test_a_wrong_idea_the_guide_warns_about_need_not_change():
     spot = "/teacher_guide/days/0/blocks/2/paragraphs/0"
     doc["teacher_guide"]["days"][0]["blocks"][2]["paragraphs"] = [f"Some say: {FALSE}"]
     doc["days"][0]["worksheets"][0]["data"]["passage"] = FALSE
-    assert locate(doc, FALSE, "Monday passage") == [PASSAGE]
-    assert locate(doc, FALSE, f"{PASSAGE} and {spot}") == [PASSAGE, spot]
+    assert locate(doc, FALSE, "Monday passage") == ([PASSAGE], True)
+    assert locate(doc, FALSE, f"{PASSAGE} and {spot}") == ([PASSAGE, spot], True)
 
 
 def test_two_findings_with_the_same_short_words_stay_two(env):  # noqa: F811

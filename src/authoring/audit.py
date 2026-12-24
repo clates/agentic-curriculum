@@ -34,7 +34,7 @@ import logging
 import os
 import re
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable, Iterator, Literal
+from typing import Any, Callable, Iterable, Iterator, Literal
 
 from pydantic import BaseModel, Field
 
@@ -53,7 +53,14 @@ from weekdoc.models import STUDENT_NAME_TOKEN
 
 from . import audit_findings as af
 from .gate import Problem, describe
-from .text_edits import apply_edits, label, related_places, text_fields
+from .text_edits import (
+    apply_edits,
+    has_quote,
+    label,
+    related_places,
+    sentences,
+    text_fields,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -88,13 +95,14 @@ THE WEEK: {about}
 {problems}
 
 RULES
-- Reply with ONE JSON object: {{"edits": [{{"finding": its number, "where": the field's pointer as given, "old": the exact text to replace, "new": the replacement}}], "kept": [{{"finding": its number, "reason": why the text is right}}]}}.
+- Reply with ONE JSON object: {{"edits": [{{"finding": its number, "where": the field's pointer as given, "old": the exact text to replace, "new": the replacement}}], "kept": [{{"finding": its number, "where": the field's pointer, "reason": why the text is right there}}]}}.
 - "old" is one or more whole sentences copied character for character from that field, or the whole field when it is a short label or answer. Everything else in the field stays as it is.
 - The new text must be true, in the same voice, tense and reading level and at about the same length. Add no new facts beyond what the fix needs.
 - OTHER PLACES lists text elsewhere in the week that may say the same thing. Change those that repeat the wrong idea, and any question, answer, word bank or guide note that no longer matches your fix. Leave the ones that are already right alone.
 - The wrong words must go. Don't leave the quoted sentence standing inside a longer one.
 - Never leave a question whose answer is no longer on its page, and never change the story or the layout of a page.
-- The fact-checker can be wrong. If a statement is true as written, keep it: put it in "kept" with your reason and make no edit for it."""
+- The fact-checker can be wrong. If a statement is true as written, keep it: put it in "kept" with your reason and make no edit for it.
+- A short answer can be wrong in one place and right in others. Where a finding says PLACE UNCLEAR, change only the wrong one and give one "kept" entry, with its "where" and reason, for each place under FOUND IN that you leave."""
 
 
 class Reported(BaseModel):
@@ -121,6 +129,9 @@ class Edit(BaseModel):
 
 class Kept(BaseModel):
     finding: int
+    where: str | None = Field(
+        None, description="JSON pointer of the place this is about, when several."
+    )
     reason: str = Field(min_length=1)
 
 
@@ -210,6 +221,13 @@ def _false_in(text: str) -> list[Reported]:
                 Reported(type="false", quote=str(f["quote"]), where=where, why=why, confidence=sure)
             )
     return out
+
+
+def _around(text: str, quotes: Iterable[str]) -> str:
+    """The sentences of ``text`` that hold one of ``quotes``, or all of a short text."""
+    quotes = list(quotes)
+    held = [s for s in sentences(text) if any(has_quote(s, q) for q in quotes)]
+    return text if len(text) < 200 or not held else " … ".join(held)
 
 
 def _day_of(week: WeekDoc, pointer: str) -> int | None:
@@ -322,6 +340,13 @@ class AuditStage:
             note = f["note"] or ("It was left as it is." if f["outcome"] == "warning" else "")
             said = f"“{f['quote']}” {is_a[f['type']]}. {f['why']} {fate[f['outcome']]} {note}"
             out.append(f"Fact check: {f['label']}: {' '.join(said.split())}")
+        for f in self.findings:
+            if f.get("copies_left"):
+                words = "”, “".join(f["short"])
+                out.append(
+                    f"Fact check: “{words}” was corrected in {f['label']}. The same words still "
+                    f"stand in {f['copies_left']}. Check that they are right there."
+                )
         if len(rows) > MAX_FINDINGS:
             out.append(f"Fact check: {len(rows) - MAX_FINDINGS} more are in the run record.")
         return out
@@ -347,7 +372,20 @@ class AuditStage:
                     f["outcome"] = "not_fixed"
                 if not f["note"]:
                     f["note"] = f"{self.stopped[0].upper()}{self.stopped[1:]}."
+        try:
+            self._note_copies()
+        except Exception as exc:  # only a warning is lost
+            logger.exception("fact audit: could not look for copies")
+            self.errors.append(f"copies: {type(exc).__name__}: {exc}")
         return self._week
+
+    def _note_copies(self) -> None:
+        """Record where a corrected short answer still stands on its day (``copies_left``)."""
+        doc = self.mask.hide(self._week.model_dump(mode="json"))
+        fields = dict(text_fields(doc))
+        for f in self.findings:
+            if f["changes"]:
+                f["copies_left"] = af.copies_left(f, doc, fields)
 
     def _run(self) -> None:
         self._audit(self._week, set())
@@ -457,6 +495,7 @@ class AuditStage:
             for f in reply.findings
         ]
         self.findings = af.merge(self.findings, reports, doc, fields, self._touched, edited)
+        af.settle_explained(self.findings, doc, fields, self._touched, self.audits)
 
     def _fix(self, todo: list[af.Finding]) -> WeekDoc | None:
         """One round of fixes: the changed week when it still passes the checks, else None."""
@@ -491,7 +530,15 @@ class AuditStage:
         self.refused_edits += [
             self.mask.hide({"round": self.rounds, **e}) for e in applied.refused + strays
         ]
-        kept = {k.finding: self.mask.hide(k.reason) for k in reply.kept}
+        kept: dict[int, str] = {}
+        for k in reply.kept:
+            reason = self.mask.hide(k.reason)
+            kept[k.finding] = " ".join(
+                dict.fromkeys([*filter(None, [kept.get(k.finding)]), reason])
+            )
+            if k.finding in known and k.where:
+                left = todo[k.finding - 1].setdefault("left", {})
+                left["/" + k.where.strip().lstrip("/")] = reason
         done = {e["finding"] for e in applied.done}
         for n, f in enumerate(todo, 1):
             bad = next((e["why"] for e in applied.refused if e["finding"] == n), None)
@@ -504,6 +551,9 @@ class AuditStage:
             else:
                 f["outcome"], f["note"] = "not_fixed", "The writer sent no change for it."
         if not applied.done:
+            doc = self.mask.hide(self._week.model_dump(mode="json"))
+            now = dict(text_fields(doc))
+            af.settle_explained(self.findings, doc, now, self._touched, self.audits)
             return None
 
         problems = self.find_problems(changed)
@@ -546,6 +596,7 @@ class AuditStage:
         The writer wrote the week, so it sees the text as it is, with the child's name."""
         doc = self._week.model_dump(mode="json")
         fields = dict(text_fields(doc))
+        hidden = dict(text_fields(self.mask.hide(doc)))
         show = self.mask.show
 
         def listed(places: list[str]) -> list[str]:
@@ -569,9 +620,22 @@ class AuditStage:
                 last = json.dumps(show(f["changes"][-1]["after"]), ensure_ascii=False)
                 lines.append(f"   your last change did not settle it: {last}")
             found = [p for p in f["at"] if p in fields]
+            if found and not all(r["clear"] for r in f["said"]):
+                lines.append("   PLACE UNCLEAR: the fact-checker did not single one of these out.")
             if found:
                 lines += ["   FOUND IN:", *listed(found)]
-            others = related_places(doc, quote, set(found), about=why)
+            copies = af.copies(f, hidden)
+            if copies:
+                lines.append(
+                    "   SAME WORDS ELSEWHERE (they may be right there; change one only when it "
+                    "gives the same wrong answer):"
+                )
+                lines += [
+                    f"   - {p} ({label(doc, p)}): "
+                    + json.dumps(_around(fields[p], map(show, f["short"])), ensure_ascii=False)
+                    for p in copies
+                ]
+            others = related_places(doc, quote, {*found, *copies}, about=why)
             if others:
                 lines += ["   OTHER PLACES:", *listed([p for p, _ in others])]
             blocks.append("\n".join(lines))
