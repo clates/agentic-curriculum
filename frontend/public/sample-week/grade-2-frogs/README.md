@@ -3,29 +3,31 @@
 A front-page sample: the week the app writes for a second grader who loves frogs and ponds. It
 covers animal life cycles (science), measuring length to the nearest inch and weight to the
 nearest pound (math), questions about a text, and narrative writing (English). The narrator is
-Pip, a green frog. The week is not about trains, because the trains week is the example
+Mara, who sketches wood frogs at Fern Pool with her aunt. The week is not about trains, because the trains week is the example
 inside the author prompt: a trains sample would show what the model copies rather than what it
 writes.
 
 | File | What it is |
 |---|---|
 | `week.json` | The week as data, as the author model wrote it, with the edits in `EDITS.md` |
-| `pages.html` | The child's pages (12 sheets; each hands-on card prints at the foot of a page) |
+| `pages.html` | The child's pages (11 sheets) |
 | `guide.html` | The teacher guide |
 | `prep.html` | The prep sheet: what to gather, and ten quick checks |
 | `EDITS.md` | Every change made after the model wrote the week |
-| `thumbs/` | Pictures of one page from each day (the first page on Monday and Wednesday, the second on Tuesday, Thursday and Friday) and of the top of the teacher guide, for the front page's strip. Screenshots of `pages.html` and `guide.html` taken on 23 December 2026, 480 by 621 pixels. Take them again if the week changes |
+| `thumbs/` | Pictures of one page from each day (the first page on Monday and Wednesday, the second on Tuesday, Thursday and Friday) and of the top of the teacher guide, for the front page's strip. Screenshots of `pages.html` and `guide.html` taken on 24 December 2026, 480 by 621 pixels. Take them again if the week changes |
 
 ## How it was made
 
-Written on 23 December 2026 by the app's own author step (`python -m authoring`, prompt version
-`2026-12-23.6`, hash `d663c8b741ee0c37`), with no model override, the page check and the
-second-model review on. The run record names the model as `z-ai/glm-5.3`, the app's live author
-model. Then it was reviewed against the checklist in the front-page hand-off. Every change after
-generation is listed in [EDITS.md](EDITS.md); the unedited week is the version of `week.json`
-committed just before the edits. The three pages are printed from `week.json` by the live
-renderer with `venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py`
-fails if they drift from a fresh render.
+Written on 24 December 2026 by the app's own author step (`python -m authoring`, prompt version
+`2026-12-24.3`, hash `9d437d00a87bda5b`), with no model override, the page check on and the
+second-model review off. The run record names the model as `openai/gpt-6.2-sol`, the app's author
+model, for the plan and the week. Two other models then checked every statement and sum of the
+unedited week without being told who wrote it, and the whole week was read against the checklist
+in the front-page hand-off. Every change after generation is listed in
+[EDITS.md](EDITS.md); the unedited week is the version of `week.json` committed just before the
+edits. The three pages are printed from `week.json` by the live renderer with
+`venv/bin/python scripts/render_sample_weeks.py`, and `tests/test_sample_weeks.py` fails if they
+drift from a fresh render.
 
 ```bash
 cd src
@@ -41,32 +43,27 @@ The child is made up. `child.json` held only the allowlisted fields:
 
 | | |
 |---|---|
-| Runs | One run with prompt `2026-12-23.6`. The four earlier runs (21 and 22 December, prompt `2026-12-21.2`) made the same gills, algae and "hundreds of eggs" mistakes; one of them also named its narrator Pip |
-| This run | $0.58 on OpenRouter ($0.55 writing, $0.04 review), 14 minutes, 3 repairs: schema slips (an empty card, made-up kind names, malformed vocabulary and answers), none from the page check |
+| Runs | One run with prompt `2026-12-24.3`. The version before it, from the same model and prompt `2026-12-24.2`, left too much of its sheets empty |
+| Prompt | Written with `2026-12-24.3`, not the app's current `2026-12-24.5`. Three rules have been reworded since: when to say "go with a grown-up" (rule 23), how full a reading page may be and the longest reading in grades 6 to 8, now 270 words (rule 21), and one large drawing box to a page (rule 24) |
+| This run | $0.20 on OpenRouter, 3 minutes 11 seconds, no repairs |
 | Gate | `completeness_problems`: none |
-| Page check | Ran. 12 sheets, each on one Letter page (31% to 93% full after the edits). Warning: Friday's "Match Each Stage to What It Can Do" fills 31% of its sheet |
-| Review | Ran, no errors, no fact findings. Three page-review notes: Tuesday's discussion question has no answer lines (by design: it is talked through); "the tail falls off" on Tuesday's "Tadpole or Not?" comes before Wednesday's reading explains it; Wednesday's can of food is not in that day's materials (it is in the week's list) |
-| Printed | 12 child's sheets, each one Letter sheet in Chromium's print preview; the teacher guide and prep sheet run over several pages |
+| Page check | Ran. 11 sheets, each on one Letter page (78% full on average, none under 40%). No warnings |
+| Fact audits | Claude Opus 5.6: 26 claims, one low-confidence finding, fixed (edit 1). Gemini 4 Hydrogen: 21 claims, no findings |
+| Printed | 11 child's sheets, each one Letter sheet in Chromium's print to PDF; the teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
 
 ## Fact check
 
-Checked on 23 December 2026.
+Checked on 24 December 2026.
 
 | Claim | Status | Source |
 |---|---|---|
-| Pip is a green frog living in a pond with cattails and lily pads | Correct | Green frogs live in ponds, lakes and streams with plants at the edge (Animal Diversity Web, *Lithobates clamitans*) |
-| Each egg is a tiny dark dot in jelly, and the eggs stick together in a raft that floats near the plants | Correct | Green frogs lay eggs in a floating surface mass among vegetation (Missouri Department of Conservation, North American Green Frog) |
-| A mother frog lays thousands of eggs | **Was wrong, fixed** (edit 3) | A clutch is 1,000 to 7,000 eggs (ADW). The week said "hundreds and hundreds" |
-| The eggs hatch in about a week | Correct | Green frog eggs hatch 3 to 6 days after laying (ADW) |
-| A grown frog's story began "a few springs ago" | **Was wrong, fixed** (edit 4) | Tadpoles often overwinter, and green frogs mature a year or more after they change (ADW). The week said "last spring" |
-| A new tadpole has a round head, a long tail, gills and no lungs yet; gills take in oxygen mixed into the water | **Was wrong, fixed** (edit 1) | Gills take in dissolved oxygen, not air, and ranid tadpoles gulp air once their lungs grow. The week said gills take in "air" and Pip "never popped up for air" |
-| A tadpole eats algae | **Was loose, fixed** (edit 2) | Green frog tadpoles eat mainly algae (ADW); algae are plant-like but not plants (Encyclopaedia Britannica, "algae"). The week said "soft green plants" |
-| Back legs grow first, then front legs; the tail is taken back into the body and used as food, not dropped; the change takes weeks | Correct | Standard developmental sequence; the tail is resorbed at metamorphosis |
-| Lungs grow and the gills close; a froglet has four legs and a short tail stub | Correct | Standard metamorphosis |
-| A heron eats frogs and tadpoles | Correct | Great blue herons eat frogs, fish and other small animals (All About Birds) |
-| A grown green frog is about 3 inches long; a bullfrog about 6 inches, twice as long | Correct | Green frogs 2.2 to 4 in; bullfrogs 3.5 to 8 in (ADW) |
-| Grown frogs catch flies, beetles and grasshoppers with a sticky tongue, and keep their skin wet | Correct | Adults eat insects and other small animals (ADW); frog skin must stay moist |
-| A fish can't live on the lily pad because it breathes with gills | Correct | Standard |
-| Measure from the 0 mark | **Guide was loose, fixed** (edit 5) | On many rulers 0 is in from the end |
-| Measuring and weighing answers | Correct | Checked by hand: the 3 and 6 inch lines differ by 3 inches; a one-pound can weighs about 1 pound; the child's own lengths vary |
+| Wood frog eggs sit in clear jelly in a clump under the water in spring, each with a dark dot that grows into a frog | Correct | Animal Diversity Web (ADW), *Lithobates sylvaticus*: breeds in seasonal pools in early spring |
+| A frog hatches as a tadpole that swims with its tail; gills take in oxygen from the water | Correct | Standard; the week never says gills take in air |
+| A new tadpole "darts away" from the clump | **Was misleading, fixed** (edit 1) | New tadpoles usually rest by the eggs at first |
+| Back legs show first, then front legs; the body breaks down and reuses the tail, which never drops off | Correct | Standard developmental sequence; the tail is absorbed at metamorphosis |
+| Wood frogs make quacking sounds; adults come to pools to breed and the females lay eggs | Correct | ADW; Wikipedia, "Wood frog" |
+| A frog that has just changed is not ready to breed; it needs time to grow up | Correct | ADW: males breed 1 to 2 years after the change, females 2 to 3 |
+| Eggs and tadpoles can be in one pool on the same day | Correct | ADW: hatching takes 10 days to a month, depending on the water |
+| Measuring from the ruler's 0 mark to the nearest inch, weighing to the nearest pound, halfway goes up | Correct | VA standard 2.8; standard rounding |
+| Sort and stage-order answers | Correct | Checked by hand: four clues in each group; order 6, 2, 8, 4, 1, 7, 3, 5 |

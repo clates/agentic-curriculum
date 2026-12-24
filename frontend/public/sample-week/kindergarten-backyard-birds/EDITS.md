@@ -1,17 +1,11 @@
 # Edits to the Backyard Birds sample
 
-Changes made to `week.json` after the author model (`z-ai/glm-5.3`) wrote it, so the samples can
-be described truthfully. The unedited week is the version of `week.json` committed just before
-the edits (`chore(samples): kindergarten birds week as glm-5.3 wrote it (prompt 2026-12-23.6)`).
+Changes made to `week.json` after the author model (`openai/gpt-6.2-sol`) wrote it, so the samples
+can be described truthfully. The unedited week is the version of `week.json` committed just before
+the edits (`chore(samples): kindergarten birds week as gpt-6.2-sol wrote it (prompt 2026-12-24.3)`).
 
-Two edits. Neither changes a fact or an answer.
+One edit. It changes no fact and no answer. Neither audit found anything, every count was checked by
+hand, and every page can be done with what is printed.
 
-1. **A plain dot in the picture graph.** Thursday's "Pip's Picture Graph" drew every row with
-   the 🐦 emoji, a blue-grey bird, so the cardinals row showed blue birds. Prompt rule 18 asks for
-   a plain symbol when one picture can't fit every row. The symbol is now ●, and the key reads
-   "each ● = 1 bird". The words that described the graph's "little bird pictures" now say dots:
-   the graph's instruction line, three sentences and question 1 of Thursday's reading, its answer
-   key, and two lines of the guide.
-2. **Two closings to choose from in the letter.** Friday's "A Letter from Pip" printed "Circle
-   one:" with a single choice, "Your friend,". "Love," was added as a second choice, so the
-   instruction makes sense. The second-model review flagged this.
+1. **The going-outside reminder, once.** The guide said "If we go outside later, we'll go together" on
+   both Monday and Friday, though both looks are from indoors. Friday's is gone; Monday's stays.

@@ -7,7 +7,7 @@ send it, or only the days with problems, back to the model with feedback; the fo
 |---|---|---|---|
 | Plan shape | `src/authoring/plan.py` | Unknown or hidden kinds, fewer than 2 or more than 3 printed pages a day, missing `story_facts`, `watch_facts`, `responds_by` or `fills`; when the week is written one day at a time, also a standard no day teaches, a page the plan already makes too big, more than one card a day, and a missing style sheet | The plan goes back to the plan model for a rewrite |
 | Gate | `src/authoring/gate.py` | Missing answers, wrong arithmetic and clock answers, matching rows that show their own answer, a page with no title or instructions, a drawing page whose labels have no clue, pages too big by count (reading words and answer lines, ten-frame problems), standards, prep checks, guide callouts, placeholder text | The days with problems go back for a rewrite, or the whole week (see below) |
-| Page check | `src/authoring/page_check.py` | A sheet that runs past one Letter page or printed with no day bar or name line (measured in headless Chromium); sheets under 35% full are warnings | The days with overflow or missing heads go back for a rewrite, or the whole week (see below); how full each sheet is goes on the run record |
+| Page check | `src/authoring/page_check.py` | A sheet that runs past one Letter page or printed with no day bar or name line (measured in headless Chromium); sheets under 40% full are warnings | The days with overflow or missing heads go back for a rewrite, or the whole week (see below); how full each sheet is goes on the run record |
 | Review | `src/authoring/review.py` | False or misleading facts, numbers that differ between pages, story events that can't happen, answer keys that don't answer their question, readings that give their answers away; and, from pictures of the sheets, labels that point at nothing, pictures that contradict the words, nowhere to write | Flags on the run record's warnings, which the admin review screen lists; the week is saved as written |
 
 ## Switches
@@ -19,6 +19,7 @@ send it, or only the days with problems, back to the model with feedback; the fo
 | `AUTHOR_REPAIR_SCOPE` | `day` (repair only the days with problems when it can), `week` (always repair the whole week) | `day` |
 | `AUTHOR_PIPELINE` | `week` (one call writes the whole week), `days` (each day is written by its own call, side by side) | `week` |
 | `AUTHOR_DAY_WORKERS` | how many calls of a `days` week run at once | `6` |
+| `LLM_MODEL_AUTHOR` | any OpenRouter model id; writes and repairs the week | `openai/gpt-6.2-sol` (`src/llm/models.json`); falls back to `z-ai/glm-5.3` on the same errors as the plan |
 | `LLM_MODEL_PLAN` | any OpenRouter model id; plans the week in both pipelines (`LLM_MODEL_AUTHOR` and `--model` do not) | `openai/gpt-6.2-sol` (`src/llm/models.json`); after its retries run out on a rate limit, timeout, connection or server error, `z-ai/glm-5.3`. A refused request (4xx) does not fall back |
 | `LLM_MODEL_REVIEW` | any OpenRouter model id that reads images | `anthropic/claude-haiku-5.5` (`src/llm/models.json`) |
 
@@ -30,13 +31,23 @@ production image yet. The run record says whether each check ran (`page_check`, 
 Tests run with the page check and review off, and with `AUTHOR_REPAIR_SCOPE=week`, unless a test
 turns one on (`tests/conftest.py`). `AUTHOR_PIPELINE` is unset, so they use `week`.
 
+## Why a fallback model gets a differently written request
+
+The author and the plan model read the shape of their reply from the request itself
+(`json_schema` mode). The fallback, `z-ai/glm-5.3`, needs `json_object` mode with the schema
+written in the prompt. So when the first model's retries run out, the model layer
+(`src/llm/client.py`) rewrites the request for the fallback before sending it: its mode, the
+schema as one last message, its own sampling and its own output limit. This covers the plan, the
+draft, each day of a `days` week and every repair. The next call starts with the first model
+again.
+
 ## Why a rejected week is repaired one day at a time
 
 The week is written in one call: five days, the teacher guide and the prep checks, about 46,000
 characters of JSON. A whole-week repair sends the brief and that entire week back and asks for
 the entire week again. When the only problem is a Friday sheet that runs long, the model still
 rewrites Monday to Thursday, and its hidden reasoning with them. The author model's output costs
-about twenty times its input, so that rewrite is most of a repair's cost and time.
+about five times its input, so that rewrite is most of a repair's cost and time.
 
 So each problem the gate and the page check find says where it is: on one day, or on the week
 as a whole. When every problem is on a day, each of those days is sent back alone. A day here is
@@ -60,12 +71,13 @@ turns the day repair off without a deploy.
 
 ## Why a week can be written one day at a time
 
-Repairing one day at a time still starts from a week written in one long call: about 75,000
-output tokens and five minutes before the first check can run. With `AUTHOR_PIPELINE=days` the
+Repairing one day at a time still starts from a week written in one long call: about 12,000
+output tokens and two and a half minutes with the default author (about 75,000 and five with
+`z-ai/glm-5.3`, the author when this was built) before the first check can run. With `AUTHOR_PIPELINE=days` the
 week is written coarse to fine instead, each step finished before the next starts.
 
-First a stronger model plans the week. The plan is small, so a frontier model costs a few cents
-there, and the plan is where a wrong choice costs most: a standard left out or a page planned too
+First the plan model plans the week. The plan is small, so a frontier model costs a few cents
+there (it is now the default author too), and the plan is where a wrong choice costs most: a standard left out or a page planned too
 big shows up in every day written from it. Besides the days and pages, the plan holds a short
 style sheet (the narrator's voice, person and tense, reading level, recurring phrases, the names
 of everyone in the story) and the callbacks between days. Those let five writers who never see
@@ -100,7 +112,8 @@ flight.
 The run record lists every call under `calls`, with its rung (`plan`, `plan-repair`, `day-2`,
 `week-parts`, `repair-day-2`, `repair-week`), model, tokens, cached tokens, cost and seconds.
 
-The days pipeline is not cheaper yet. In its first trial (a grade 2 week, December 2026) the
+The days pipeline is not cheaper yet. In its first trial (a grade 2 week written by
+`z-ai/glm-5.3`, December 2026) the
 five days together wrote about 131,000 output tokens where one call writes about 75,000, because
 each day's call reasons through the whole brief on its own; the run cost about two and a half
 times a `week` run and finished nearly a third sooner. No input was served from a cache. The
@@ -110,14 +123,16 @@ cached input heavily would gain from writing one day first and the rest after it
 
 ## Trying a lower author temperature
 
-The author model runs at its maker's recommended temperature (1.0 for `z-ai/glm-5.3`). For long
+The default author, `openai/gpt-6.2-sol`, takes no temperature, so none is sent. An author that
+takes one runs at its maker's recommended temperature (1.0 for `z-ai/glm-5.3`). For long
 structured output a lower one may need fewer repairs and fewer hand edits. To compare, write the
 same sample week five or more times at each setting and count repairs (run record) and the
 review's flags:
 
 ```bash
 cd src
-LLM_TEMPERATURE_AUTHOR=0.6 CURRICULUM_DB_PATH=/tmp/std.db ../venv/bin/python -m authoring \
+LLM_MODEL_AUTHOR=z-ai/glm-5.3 LLM_TEMPERATURE_AUTHOR=0.6 CURRICULUM_DB_PATH=/tmp/std.db \
+  ../venv/bin/python -m authoring \
   --student-json child.json --topic "Frogs: from egg to tadpole to frog" \
   --standards <ids from the sample's README> --no-save --out-dir /tmp/frogs-t06
 ```

@@ -14,7 +14,7 @@ from typing import Any, Callable, Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from .client import LLMClient, default_client
+from .client import LLMClient, default_client, schema_message
 from .config import max_repairs as configured_max_repairs
 from .config import structured_mode
 from .errors import StructuredOutputError
@@ -100,17 +100,12 @@ def structured_request(
     task: str, messages: list[dict[str, Any]], model_cls: type[BaseModel], client: LLMClient
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """The messages and response format of a first call for ``model_cls``. In json_object mode
-    the schema goes into the prompt, because that mode does not carry it."""
+    the schema goes into the prompt, because that mode does not carry it. The form is the task's
+    own model's; the client rewrites it for a fallback model that needs the other one."""
     mode = structured_mode(client.config(task).model, client._env)
     msgs = list(messages)
     if mode == "json_object":
-        schema_hint = json.dumps(model_cls.model_json_schema())
-        msgs.append(
-            {
-                "role": "user",
-                "content": f"Respond with a single JSON object matching this JSON Schema:\n{schema_hint}",
-            }
-        )
+        msgs.append(schema_message(model_cls.model_json_schema()))
     return msgs, _response_format(model_cls, mode)
 
 
@@ -171,7 +166,6 @@ def generate_structured(
     if rungs and usage is not None:
         first_usage, repair_usage = replace(usage, rung=rungs[0]), replace(usage, rung=rungs[1])
     budget = configured_max_repairs(client._env) if max_repairs is None else max_repairs
-    cfg = client.config(task)
     msgs, response_format = structured_request(task, messages, model_cls, client)
 
     completions = [client.complete(task, msgs, response_format=response_format, usage=first_usage)]
@@ -181,9 +175,9 @@ def generate_structured(
         errors.append(error or "unknown")
         if len(errors) > budget:
             raise exhausted(task, model_cls, completions, errors)
-        # The repair call gets the author's token budget (a full week does not fit the small
-        # repair default), the author's output mode, and is billed to the same usage context as
-        # the first call.
+        # The repair call gets the author's token budget through ``config_task`` (a full week
+        # does not fit the small repair default; a fallback model gets its own budget), the
+        # author's output mode, and is billed to the same usage context as the first call.
         repair_messages = full_repair_messages(
             msgs,
             completions[-1].text,
@@ -197,7 +191,6 @@ def generate_structured(
                 config_task=task,  # same model and sampling as the author call it repairs
                 response_format=response_format,
                 usage=repair_usage,
-                max_tokens=cfg.max_tokens,
             )
         )
         parsed, error = _try_parse(completions[-1].text, model_cls, check)

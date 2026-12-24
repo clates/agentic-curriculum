@@ -391,7 +391,6 @@ class Ladder:
             config_task="plan",
             response_format=fmt,
             usage=labelled(self.usage, "plan-repair"),
-            max_tokens=self.client.config("plan").max_tokens,
         )
         with self._lock:
             self.completions.append(comp)

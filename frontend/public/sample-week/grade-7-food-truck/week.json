@@ -1,71 +1,66 @@
 {
  "schema_version": 1,
  "title": "Run a Food Truck",
- "packet_title": "{{student_name}} Runs a Food Truck",
- "theme": "Run a Food Truck",
- "subject": "Math, Economics, and Persuasive Writing",
+ "packet_title": "Run a Food Truck: {{student_name}}’s Week",
+ "theme": "Plan bean-wrap sales at a neighborhood basketball tournament.",
+ "subject": "Mathematics, Economics, and English",
  "grade_band": "7",
- "narrator": "Chef Rosa, the owner of the Taco Verde food truck in Maplewood",
- "arc": "The week builds one business, day by day. Monday shows why Rosa cannot do everything: scarcity forces her choices, and every choice has an opportunity cost. Tuesday, a 40-plate Spring Fest order lands, so she scales her 4-serving taco recipe with ratios and unit rates. Wednesday, she turns her price, her cost per taco and the daily permit fee into a two-step break-even equation. Thursday, she compares a free-market town, a command town and her own mixed town to decide where to sell, using real sales data from four spots. Friday caps the week: her helper plans a truck of their own, then writes and delivers a persuasive pitch to win the Riverbend Park permit.",
+ "narrator": "Rosa Vega, owner of the Corner Wrap Truck",
+ "arc": "Rosa has one prep hour and can book one court space for Saturday’s neighborhood basketball tournament. Follow her from a loose order slip to a court recommendation backed by recipe ratios, a break-even equation, and a fair look at what each court offers.",
  "materials": [
-  "play money or 20 slips of paper",
-  "a tablespoon",
-  "a packet of drink powder, like lemonade mix",
-  "4 cups",
-  "a small cardboard box"
+  "12 buttons or other small counters",
+  "6 small slips of scrap paper"
  ],
  "days": [
   {
    "day": "Monday",
-   "title": "Scarcity on Wheels",
+   "title": "Choose How to Use a Prep Hour",
    "standards": [
     "VA.HISTORY.7.ce.11"
    ],
-   "materials": [
-    "2 small snacks from the kitchen"
-   ],
+   "materials": [],
    "worksheets": [
     {
      "id": "mon-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Scarcity on Wheels",
-      "passage_title": "Meet Chef Rosa",
-      "instructions": "Before reading: Find two snacks in the kitchen. Choose one to eat now. Before you bite, say out loud what the other snack cost you. That is today's big idea.",
-      "passage": "Meet Chef Rosa! Rosa owns a small green food truck called Taco Verde. She parks it in Maplewood, a busy little city, and sells tacos to hungry neighbors every day. (Rosa, her truck, the towns and every number this week are made up.)\n\nRosa has big plans. She dreams of a bigger truck, a second cook, a breakfast menu, and a spot in every park in town. But she cannot have all of it at once. Her money, her time, and even her counter space are all limited. Economists call that scarcity. Scarcity means there is not enough of something for everyone who wants it.\n\nBecause of scarcity, everyone must choose. Last year Rosa saved $2,000. She wanted a new taco oven for the truck. She also wanted a bright striped awning for the window. The oven cost about all her savings, and so did the awning. She could not buy both. Rosa chose the oven. The awning was the next-best thing she gave up. Economists call that her opportunity cost. Every choice has one.\n\nRosa is a producer. She makes something and sells it. Her customers are consumers. They choose too. A boy with $4 can buy one of Rosa's tacos, or he can save that money for the arcade on Saturday. If he buys the taco, his opportunity cost is the arcade game he skips.\n\nEven cities choose. Maplewood owns one empty lot downtown. Neighbors keep arguing about it. Some want a park there. Others want a plaza just for food trucks. The town can pick only one use, and the other use becomes its opportunity cost.\n\n“Scarcity is why my truck exists,” Rosa likes to say. “People need lunch, I need a living, and we all have to choose.”",
+      "title": "Choose How to Use a Prep Hour",
+      "passage_title": "The Slip That Got Away",
+      "instructions": "Before you read, use six counters as ten-minute blocks and try to give four blocks to each of two jobs.",
+      "passage": "Meet Rosa Vega, the owner of the Corner Wrap Truck.\n\nI tap my order clip twice. Two taps. Window open. A ball thumps on the court. A gust sneaks through the truck window and sends a loose order slip skittering across the counter. I catch it just before it slips behind a bin. Nice save. I’d rather not make that move during Saturday’s neighborhood basketball tournament.\n\nI have one free prep hour. I can use it to test a ticket rack that holds slips in order, or I can develop a new topping for my bean wraps. Either job takes the whole hour. Scarcity means there isn’t enough of a resource to meet every want at once. I have time, just not enough for both jobs. I put the rack on my work list. The recipe stays as it is.\n\nWhen I make a choice, I ask, “What do we give up?” The opportunity cost is the value of the next-best thing I could have chosen. That’s true for more than the person behind the counter.\n\nAs a producer, I make and sell food. At the window, a customer has enough money for a wrap or a fruit cup, but not both. He picks the wrap. Then I see a note from the city. It can mark one last space by the gym for either a vendor or a bike rack. It chooses the bike rack. Three decisions, three tight limits. I clip the city note firmly to the board. One flying piece of paper is enough for today.",
       "vocabulary": [
        {
+        "term": "resource",
+        "definition": "something useful, such as time, money, or space"
+       },
+       {
         "term": "scarcity",
-        "definition": "not enough of something for everyone who wants it"
+        "definition": "not having enough resources to meet every want at once"
        },
        {
         "term": "opportunity cost",
-        "definition": "the next-best choice you give up when you pick one thing"
+        "definition": "the value of the next-best option given up"
        },
        {
         "term": "producer",
-        "definition": "a person who makes something and sells it"
-       },
-       {
-        "term": "consumer",
-        "definition": "a person who buys or uses something"
+        "definition": "a person or business that makes goods or provides services"
        }
       ],
       "questions": [
        {
-        "prompt": "Rosa saved $2,000. What two things did she want, and which one did she choose?",
+        "prompt": "Why is Rosa’s time scarce even though she still has an hour?",
         "response_lines": 2
        },
        {
-        "prompt": "Rosa's choice had an opportunity cost. What was it, and what does opportunity cost mean?",
+        "prompt": "What benefit does Rosa give up by putting the rack first?",
         "response_lines": 2
        },
        {
-        "prompt": "Rosa is a producer and her neighbors are consumers. What choice does the boy with $4 make, and what is his opportunity cost if he buys the taco?",
-        "response_lines": 2
+        "prompt": "Compare the customer’s choice with the city’s: what limits each one, and what benefit does each give up?",
+        "response_lines": 3
        },
        {
-        "prompt": "LET'S DISCUSS: Your family has one free Saturday this month. Name two things you could do with it. Which would you pick, and what would the opportunity cost be?",
+        "prompt": "LET'S DISCUSS: Suppose Rosa ranks testing the rack first, practicing fast checkout second, and making a topping third. If she tests the rack, which benefit is her opportunity cost, and why not both?",
         "response_lines": 0
        }
       ]
@@ -73,19 +68,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "She wanted a new taco oven and a striped awning, and she chose the oven."
+       "answer": "Each job takes an hour, so one free hour is enough for either job but not both."
       },
       {
        "item_ref": "questions.1",
-       "answer": "The awning. Opportunity cost is the next-best thing you give up when you choose."
+       "answer": "She gives up the chance to develop a new topping that could give customers another flavor."
       },
       {
        "item_ref": "questions.2",
-       "answer": "He can buy a $4 taco or save the $4 for the arcade on Saturday. If he buys the taco, his opportunity cost is the arcade game."
+       "answer": "Money limits the customer, who gives up eating the fruit cup. Space limits the city, which gives up room for another vendor to serve customers."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Any clear pick works. Listen for the next-best choice named as the cost, not the money spent."
+       "answer": "She gives up the benefit of faster checkout from practice. Practice is her next-best option; the topping ranks below it."
       }
      ]
     },
@@ -93,124 +88,113 @@
      "id": "mon-2",
      "kind": "causeEffectWorksheet",
      "data": {
-      "title": "Rosa's First Choices",
-      "instructions": "Read each cause. Write what it made happen — the effect — on the line.",
+      "title": "Trace Six Choices and Their Costs",
+      "instructions": "For each choice, write the benefit the person or group gives up by not taking the next-best option.",
       "pairs": [
        {
-        "cause": "Rosa saved $2,000, but the oven and the awning each cost about that much.",
-        "effect_lines": 1
+        "cause": "A fan can afford a wrap or a fruit cup, but not both. The fan picks the wrap.",
+        "effect_lines": 2
        },
        {
-        "cause": "Rosa chose the new oven.",
-        "effect_lines": 1
+        "cause": "A player has one break and can either buy lunch or get autographs before the guests leave. The player buys lunch.",
+        "effect_lines": 2
        },
        {
-        "cause": "A boy spent his $4 on one of Rosa's tacos.",
-        "effect_lines": 1
+        "cause": "Rosa uses her only free prep hour to test the ticket rack instead of developing a new topping.",
+        "effect_lines": 2
        },
        {
-        "cause": "Maplewood turned the empty lot into a food-truck plaza.",
-        "effect_lines": 1
+        "cause": "Rosa has one storage slot left. She fills it with extra napkins instead of backup cups.",
+        "effect_lines": 2
        },
        {
-        "cause": "Rosa's money, time, and counter space are all limited.",
-        "effect_lines": 1
+        "cause": "The city uses its last marked space by the gym for a bike rack instead of a vendor spot.",
+        "effect_lines": 2
        },
        {
-        "cause": "Rosa makes tacos and sells them to hungry neighbors.",
-        "effect_lines": 1
+        "cause": "The city can pay for one improvement. It repairs a water fountain instead of adding a bench by the court.",
+        "effect_lines": 2
        }
       ]
      },
      "answers": [
       {
        "item_ref": "pairs.0.effect",
-       "answer": "She could buy only one, so she had to choose."
+       "answer": "The fan gives up getting to eat the fruit cup."
       },
       {
        "item_ref": "pairs.1.effect",
-       "answer": "Her opportunity cost was the striped awning she gave up."
+       "answer": "The player gives up the chance to get autographs from the guests."
       },
       {
        "item_ref": "pairs.2.effect",
-       "answer": "He gave up the arcade game on Saturday he was saving for."
+       "answer": "Rosa gives up the chance to offer a new flavor."
       },
       {
        "item_ref": "pairs.3.effect",
-       "answer": "A park became the town's opportunity cost."
+       "answer": "Rosa gives up having backup cups ready if she runs out."
       },
       {
        "item_ref": "pairs.4.effect",
-       "answer": "She faces scarcity and must choose how to use them."
+       "answer": "The city gives up space for another vendor to serve customers."
       },
       {
        "item_ref": "pairs.5.effect",
-       "answer": "Rosa is a producer and her neighbors are consumers."
+       "answer": "The city gives up a place for people to sit by the court."
       }
      ]
-    },
-    {
-     "id": "mon-3",
-     "kind": "doingCard",
-     "data": {
-      "label": "Go and do",
-      "text": "Choice race. Pick one of two snacks in the kitchen and say what you gave up. Then pick between a walk and a board game, and name your opportunity cost. Finish by choosing one free hour tonight and saying what it costs you. Tell your grown-up all three answers out loud."
-     },
-     "answers": []
     }
    ]
   },
   {
    "day": "Tuesday",
-   "title": "The Big Order",
+   "title": "Scale the Bean-Wrap Recipe",
    "standards": [
     "VA.MATH.7.7.3"
    ],
-   "materials": [
-    "cold water for mixing"
-   ],
+   "materials": [],
    "worksheets": [
     {
      "id": "tue-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "The Big Order",
-      "passage_title": "Scaling the Recipe",
-      "instructions": "Before reading: Grab 8 small things, like coins or blocks. Line them up in one row. Now make three more rows of 8. Count by 8s: 8, 16, 24, 32. You just made 4 batches of 8 tortillas.",
-      "passage": "“Big news!” Chef Rosa shouts, waving her phone in the Taco Verde truck. “The Spring Fest committee ordered 40 taco plates for Saturday!”\n\nThat is ten times her little recipe. Rosa's base recipe plates 4 people. It uses 1 pound of seasoned beef, 8 tortillas, 2 cups of salsa, and 3 cups of shredded cheese. Each plate holds two tacos, so 4 plates use all 8 tortillas, one tortilla per taco.\n\nRosa never guesses when she scales a recipe. She uses a ratio. A ratio compares two amounts, like 8 tortillas for every 4 plates. Forty plates is 10 times as many as 4 plates, so Rosa needs 10 batches. Every ingredient grows by the same number: 10. Beef goes from 1 pound to 10 pounds. Tortillas go from 8 to 80.\n\nShe double-checks with a unit rate. A unit rate tells how much of one thing goes with just one of another. Rosa's recipe uses 2 cups of salsa for every 4 plates. Divide both by 4: that is 1 cup of salsa per 2 plates. For 40 plates she needs 40 ÷ 2 = 20 cups of salsa. Scaling by 10 said the same thing, 10 × 2 = 20. When two methods agree, Rosa trusts her math.\n\nRatios work on prices too. Rosa charges $4 per taco. Forty plates hold 80 tacos, so the committee will pay 80 × $4, or $320.\n\n“Cooking is math you can eat,” Rosa says. “Get the ratio right and every plate tastes the same.”",
+      "title": "Scale the Bean-Wrap Recipe",
+      "passage_title": "Same Bite, Bigger Batch",
+      "instructions": "Before you read, make three groups of two counters and say how the total changes as you add each group.",
+      "passage": "Two taps. Window open. The first customer takes a bite and nods. Good. That’s the wrap I want to serve at Saturday’s tournament. I keep the same recipe because I chose the ticket rack over a new topping. Now I need to know how much to prepare if the line stretches past the end of the counter.\n\nOne batch makes 8 bean wraps and uses 2 cups of beans. A batch is the amount I make from one run of the recipe. The ratio of cups of beans to wraps is 2 to 8. I can also think of it as 1 cup for every 4 wraps. That smaller pair is handy when I don’t need a whole batch.\n\nSuppose I need 16 wraps. That’s twice as many as 8, so my scale factor is 2. A scale factor tells me what number to multiply by. I multiply the beans by 2, too. That gives me 4 cups. I scale the other ingredients the same way so each serving keeps the same mix.\n\nAn order slip flutters. Someone’s coming back for another wrap. I reach for my recipe card, not my biggest scoop. A bigger scoop alone won’t help if it changes the amount of beans in each wrap. And if I have fewer beans than I need, I can work backward: start with the cups I have, then use the ratio to plan how many wraps I can make. The recipe works in either direction.",
       "vocabulary": [
        {
-        "term": "ratio",
-        "definition": "a comparison of two amounts, like 8 tortillas for every 4 plates"
-       },
-       {
-        "term": "unit rate",
-        "definition": "how much of one thing goes with one of another, like $4 for one taco"
-       },
-       {
         "term": "batch",
-        "definition": "one full run of a recipe"
+        "definition": "the amount made in one run of a recipe"
        },
        {
-        "term": "scale",
-        "definition": "to grow or shrink every amount by the same number"
+        "term": "ratio",
+        "definition": "a comparison of two amounts"
+       },
+       {
+        "term": "scale factor",
+        "definition": "the number used to multiply each amount when scaling"
+       },
+       {
+        "term": "serving",
+        "definition": "a portion meant for one person"
        }
       ],
       "questions": [
        {
-        "prompt": "A neighbor orders 12 plates for a birthday party. How many batches of Rosa's recipe is that? Show how you know.",
+        "prompt": "How many cups of beans does Rosa need for 12 wraps? Show how you know.",
         "response_lines": 2
        },
        {
-        "prompt": "Rosa adds 6 plates to her Spring Fest order. Each plate holds two tacos. How many extra tacos is that, and how many extra tortillas?",
+        "prompt": "How many wraps can Rosa make with 5 cups of beans if she has enough of everything else? Show your calculation.",
         "response_lines": 2
        },
        {
-        "prompt": "A family buys 3 tacos and pays with a $20 bill. How much change do they get?",
-        "response_lines": 2
+        "prompt": "A helper plans 24 wraps but measures only 4 cups of beans. Explain the mistake and give the correct amount.",
+        "response_lines": 3
        },
        {
-        "prompt": "LET'S DISCUSS: Rosa's lemonade mixes 2 scoops of powder with 1 cup of water. She only has half the powder she needs for the party. What should she do so the lemonade still tastes right?",
+        "prompt": "LET'S DISCUSS: Rosa has 7 cups of beans and an order for 30 wraps. If she won’t change the recipe, how many wraps can she promise from her stock, and what could she tell the customer?",
         "response_lines": 0
        }
       ]
@@ -218,19 +202,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "3 batches, because 12 ÷ 4 = 3."
+       "answer": "3"
       },
       {
        "item_ref": "questions.1",
-       "answer": "12 extra tacos (6 × 2) and 12 extra tortillas, one tortilla per taco."
+       "answer": "20"
       },
       {
        "item_ref": "questions.2",
-       "answer": "$8, because 3 × $4 = $12 and $20 − $12 = $8."
+       "answer": "The helper doubled the beans but tripled the wraps. Multiply both recipe amounts by 3, so Rosa needs 6 cups."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Use half the water too — 1 scoop with a half cup — so the ratio stays the same; or make half as much and buy more powder later."
+       "answer": "She can promise 28 wraps. She could offer 28 now or explain that she needs another half cup of beans before she can fill the entire order."
       }
      ]
     },
@@ -238,32 +222,31 @@
      "id": "tue-2",
      "kind": "taskList",
      "data": {
-      "title": "Truck Math: Scaling and Unit Prices",
-      "instructions": "Read each problem. Write your number sentence on the first line and the answer on the second.",
-      "start_number": 1,
+      "title": "Calculate Wraps, Beans, and Packages",
+      "instructions": "Use 2 cups of beans for every 8 wraps, show your work, and label each final amount.",
       "tasks": [
        {
-        "prompt": "Rosa's recipe uses 2 cups of salsa for every 4 plates. How many cups of salsa does the 40-plate Spring Fest order need?",
+        "prompt": "How many cups of beans does Rosa need for 24 wraps?",
         "response_lines": 2
        },
        {
-        "prompt": "Cheese comes next: 3 cups for every 4 plates. How many cups of cheese does 40 plates need?",
+        "prompt": "How many cups of beans does Rosa need for 40 wraps?",
         "response_lines": 2
        },
        {
-        "prompt": "Rosa needs 10 pounds of beef. The store charges $5 per pound. How much does the beef cost?",
+        "prompt": "Rosa has 7 cups of beans and plenty of the other ingredients. How many wraps can she make?",
         "response_lines": 2
        },
        {
-        "prompt": "Tortillas come in packs. A 6-pack costs $3. A 24-pack costs $9. Which pack is cheaper per tortilla?",
+        "prompt": "Rosa needs only 6 wraps. How many cups of beans should she use to make part of a batch?",
         "response_lines": 2
        },
        {
-        "prompt": "At the community center courts, Rosa sells 60 tacos in one hour. At that rate, how many tacos does she sell in 5 minutes?",
+        "prompt": "Rosa needs 32 wraps and has 3 cups of beans. How many more cups does she need?",
         "response_lines": 2
        },
        {
-        "prompt": "The Spring Fest order is 40 plates. Rosa can cook 8 plates each hour. How many hours will the order take?",
+        "prompt": "Rosa needs 44 wraps and has no beans in stock. Each package holds 3 cups of beans. How many whole packages must she buy?",
         "response_lines": 2
        }
       ]
@@ -271,94 +254,81 @@
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "40 ÷ 4 = 10 batches, then 10 × 2 = 20 cups of salsa."
+       "answer": "6"
       },
       {
        "item_ref": "tasks.1",
-       "answer": "40 ÷ 4 = 10 batches, then 10 × 3 = 30 cups of cheese."
+       "answer": "10"
       },
       {
        "item_ref": "tasks.2",
-       "answer": "10 × 5 = 50, so the beef costs $50."
+       "answer": "28"
       },
       {
        "item_ref": "tasks.3",
-       "answer": "$3 ÷ 6 = $0.50 each and $9 ÷ 24 = about 38 cents each, so the 24-pack is the better buy."
+       "answer": "1.5"
       },
       {
        "item_ref": "tasks.4",
-       "answer": "60 ÷ 60 = 1 taco per minute, then 1 × 5 = 5 tacos."
+       "answer": "5"
       },
       {
        "item_ref": "tasks.5",
-       "answer": "40 ÷ 8 = 5 hours."
+       "answer": "4"
       }
      ]
-    },
-    {
-     "id": "tue-3",
-     "kind": "doingCard",
-     "data": {
-      "label": "Go and do",
-      "text": "Juice ratio lab. Mix 2 tablespoons of drink powder into 1 cup of cold water. Stir and taste. Then double it: 4 tablespoons into 2 cups. Stir and taste again. Tell your grown-up what stayed the same (the taste) and what changed (the amount)."
-     },
-     "answers": []
     }
    ]
   },
   {
    "day": "Wednesday",
-   "title": "Break-Even Day",
+   "title": "Find the Break-Even Sales Target",
    "standards": [
-    "VA.MATH.7.7.12",
-    "VA.HISTORY.7.ce.11"
+    "VA.MATH.7.7.12"
    ],
-   "materials": [
-    "a few small snacks to sell",
-    "a sheet of paper for a price sign"
-   ],
+   "materials": [],
    "worksheets": [
     {
      "id": "wed-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Break-Even Day",
-      "passage_title": "Eighteen Tacos",
-      "instructions": "Before reading: You want a game that costs $18. Your chores pay $1 each. Say out loud how many chores that is.",
-      "passage": "“Eighteen,” says Chef Rosa, tapping her order pad. “Every day at the truck starts with that number.”\n\nEach morning Rosa parks Taco Verde at the community center courts in Maplewood. The city charges every food truck a $45 permit fee for each selling day. That fee is fixed. Rosa owes it whether she sells one taco or a hundred.\n\nEach taco costs Rosa $1.50 to make. She sells it for $4.00, so each taco leaves her $2.50.\n\nBreak-even is the point where a business earns back exactly what it spent. No profit, no loss. Rosa finds hers with an equation. She lets n stand for the number of tacos sold:\n\n2.50n = 45\n\nDivide both sides by 2.50: n = 18. Eighteen tacos pay the permit. Taco 19 is her first real profit.\n\nThe $45 permit is a fixed cost; it never changes. The $1.50 per taco is a variable cost; it grows with every taco.\n\nSaturday brings the Street Fair. Rosa pays the $45 permit plus $30 for a second burner. Her equation grows too: 2.50n = 45 + 30. Add the fixed costs: 45 + 30 = 75. Then divide: 75 ÷ 2.50 = 30. Rosa must sell 30 tacos that day to break even.\n\nWorking Saturday means missing her nephew's game. That is her opportunity cost, and Rosa thinks it is worth it.\n\n“Numbers first, salsa second,” she says. “A truck that can't do its own math won't stay a truck.”",
+      "title": "Find the Break-Even Sales Target",
+      "passage_title": "The Cost Sheet Lands",
+      "instructions": "Before you read, push six counters forward for one sale, slide two aside for its cost, and set the rest next to a paper slip marked event costs.",
+      "passage": "The cost sheet lands beside my order clip. Slap. Two taps. Window open. Yesterday’s recipe tells me how much to make. This sheet asks a different question: how much do I need to sell before I cover my costs?\n\nA wrap sells for $6. That money is revenue, the money brought in by sales. For this plan, I count $2 in variable cost for each wrap sold. That cost changes with the number I sell. Each sale leaves $4 to put toward my fixed cost. That’s the cost that stays the same no matter how many wraps I sell. For this event it’s $96 at either court.\n\nA vendor at the next window sells lemonade. She shows me her numbers. After paying the cost of each cup, she has $3 per sale to put toward her $18 fixed cost. She wants $6 in profit, the money left after all costs. If x is the number of cups sold, she writes 3x − 18 = 6. She adds 18 to both sides to get 3x = 24, then divides both sides by 3. She checks: 3 times 8 minus 18 really is 6.\n\nMy first goal is to break even. That means I cover all my costs with no profit or loss. I can use the same steps with my wrap numbers and set my profit goal to zero. A loud cheer comes from the court. I’ll save mine until I’ve checked my answer.",
       "vocabulary": [
        {
-        "term": "break-even",
-        "definition": "the point where a business earns back exactly what it spent, with no profit and no loss"
-       },
-       {
-        "term": "fixed cost",
-        "definition": "a cost that stays the same no matter how much you sell, like Rosa's $45 permit"
+        "term": "revenue",
+        "definition": "money brought in by sales before costs are taken out"
        },
        {
         "term": "variable cost",
-        "definition": "a cost that changes with how much you make, like $1.50 per taco"
+        "definition": "a cost that changes with the number of items made or sold"
        },
        {
-        "term": "equation",
-        "definition": "a math sentence that says two amounts are equal, like 2.50n = 45"
+        "term": "fixed cost",
+        "definition": "a cost that stays the same as the number of items sold changes in this plan"
+       },
+       {
+        "term": "break even",
+        "definition": "bring in exactly enough revenue to cover all costs"
        }
       ],
       "questions": [
        {
-        "prompt": "Rosa's sister Marisol sells rice bowls for $5 each. Each bowl costs $2.00 to make. How much profit is one bowl, and how many bowls must Marisol sell to cover a $45 day?",
+        "prompt": "If Rosa sells 9 wraps, what is her revenue? Show the calculation.",
         "response_lines": 2
        },
        {
-        "prompt": "Which of Rosa's costs is fixed and which is variable: the $45 permit or the $1.50 per taco?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "One slow day Rosa sells only 15 tacos. Does she break even? How do you know?",
+        "prompt": "If Rosa sells 10 wraps, what is her profit or loss? Show what you subtract.",
         "response_lines": 2
        },
        {
-        "prompt": "LET'S DISCUSS: Rosa could charge $6 per taco instead of $4. Give one reason that could help her and one reason it could hurt her.",
+        "prompt": "Write a two-step equation for Rosa to earn $20 in profit, and say what x stands for.",
+        "response_lines": 3
+       },
+       {
+        "prompt": "LET'S DISCUSS: At the tournament, a helper counts $180 in wrap sales. Before calling any of it profit, what else should the helper check, and why?",
         "response_lines": 0
        }
       ]
@@ -366,19 +336,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "One bowl brings $3.00 profit (5 − 2). Her equation is 3n = 45, so 45 ÷ 3 = 15 bowls."
+       "answer": "54"
       },
       {
        "item_ref": "questions.1",
-       "answer": "The $45 permit is fixed; the $1.50 per taco is variable."
+       "answer": "-56"
       },
       {
        "item_ref": "questions.2",
-       "answer": "No. She needs 18 tacos to cover the $45 permit, so at 15 tacos she is $7.50 short."
+       "answer": "4x − 96 = 20, where x is the number of wraps sold."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Help: more profit per taco, so fewer tacos needed to break even. Hurt: customers may buy fewer tacos or walk away, and trucks still at $4 look cheaper."
+       "answer": "Check both the costs tied to the wraps sold and the fixed event costs. Revenue alone does not show what is left after costs."
       }
      ]
     },
@@ -386,69 +356,59 @@
      "id": "wed-2",
      "kind": "taskList",
      "data": {
-      "title": "Truck Equations",
-      "instructions": "Each story makes a two-step equation. Write the equation, solve it, and answer the question.",
-      "start_number": 1,
+      "title": "Solve and Check Five Sales Targets",
+      "instructions": "For each case, use x for wraps sold, write a two-step equation, solve it, and check by putting your answer back into the equation.",
       "tasks": [
        {
-        "prompt": "Rosa starts the day with $20 in her cash box. Each taco adds $2.50 of profit. After n tacos she has $65. How many tacos did she sell?",
-        "response_lines": 2
+        "prompt": "Original plan: Wraps sell for $6, cost $2 each, and fixed costs are $96. How many wraps must Rosa sell to break even?",
+        "response_lines": 3
        },
        {
-        "prompt": "Rosa buys n bags of tortillas at $3 each and one $5 jar of salsa. She spends $17. How many bags of tortillas?",
-        "response_lines": 2
+        "prompt": "Original plan: How many wraps must Rosa sell to earn $32 in profit?",
+        "response_lines": 3
        },
        {
-        "prompt": "A customer orders n tacos at $4 each plus one $2 horchata. The bill is $18. How many tacos?",
-        "response_lines": 2
+        "prompt": "What if fixed costs were $120? Keep the $6 price and $2 cost per wrap. How many wraps would Rosa need to sell to break even?",
+        "response_lines": 3
        },
        {
-        "prompt": "Rosa's propane tank held 20 gallons. Cooking burns 1.5 gallons per hour. After n hours, 8 gallons are left. How many hours did she cook?",
-        "response_lines": 2
+        "prompt": "What if Rosa charged $7 per wrap? Keep the $2 cost per wrap and $96 fixed cost. How many wraps would she need to sell to earn $54 in profit?",
+        "response_lines": 3
        },
        {
-        "prompt": "Rosa wants to cover her $45 permit and earn $45 more. Her profit is $2.50 per taco. How many tacos is that?",
-        "response_lines": 2
+        "prompt": "What if each wrap cost $3 to make and serve? Keep the $6 price and $96 fixed cost. How many wraps would Rosa need to sell to earn $12 in profit?",
+        "response_lines": 3
        }
       ]
      },
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "20 + 2.50n = 65, so 2.50n = 45 and n = 18 tacos."
+       "answer": "24"
       },
       {
        "item_ref": "tasks.1",
-       "answer": "3n + 5 = 17, so 3n = 12 and n = 4 bags of tortillas."
+       "answer": "32"
       },
       {
        "item_ref": "tasks.2",
-       "answer": "4n + 2 = 18, so 4n = 16 and n = 4 tacos."
+       "answer": "30"
       },
       {
        "item_ref": "tasks.3",
-       "answer": "20 − 1.5n = 8, so 1.5n = 12 and n = 8 hours."
+       "answer": "30"
       },
       {
        "item_ref": "tasks.4",
-       "answer": "2.50n = 45 + 45, so 2.50n = 90 and n = 36 tacos."
+       "answer": "36"
       }
      ]
-    },
-    {
-     "id": "wed-3",
-     "kind": "doingCard",
-     "data": {
-      "label": "Go and do",
-      "text": "Snack stand. Find a small box for your stand and pick a few snacks from the kitchen. Write your price on a sheet of paper and post it. Sell to one family member for ten minutes, using play money. Count your money, then check what the snacks cost at the store. Did you make a profit? Say how many snacks it took to pay for what they cost."
-     },
-     "answers": []
     }
    ]
   },
   {
    "day": "Thursday",
-   "title": "Three Towns, Three Rules",
+   "title": "Compare Who Decides and What Raises Output",
    "standards": [
     "VA.HISTORY.7.ce.11",
     "VA.MATH.7.7.3"
@@ -459,43 +419,43 @@
      "id": "thu-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "Three Towns, Three Rules",
-      "passage_title": "Where Should Rosa Park?",
-      "instructions": "Before reading: Name three dinners your family could cook tonight. Say who picks the one you eat. Hold that thought — today's towns give that power to very different people.",
-      "passage": "Rosa keeps a notebook of towns her truck might visit. This week she compares three: Cedar Flats, Ironville, and her own home, Maplewood. Each answers the same question in its own way: who decides what gets made, what it costs, and who gets it?\n\nCedar Flats runs on a free market. Buyers and sellers make nearly all the choices themselves. Twelve food trucks compete on Main Street, each setting its own prices, and every shopper picks where to spend. Even so, each truck passes the county safety check every year. New ideas travel fast there, because anyone is free to try one.\n\nIronville runs on a command economy. A city office plans the food. It decided the town needs four restaurants, all city-run, all serving the same menu at the same price, all passing the city safety code. Nobody in Ironville opens a food truck. If the office decides noodle bowls are good for the town, every restaurant serves noodle bowls.\n\nMaplewood is a mixed economy, like most of the United States. Rosa was free to start Taco Verde, pick her menu, and set her price at $4 a taco. But the town adds rules: a $45 daily permit, a safety inspection, and prices posted where customers can see them.\n\nRosa has picked up two more economics words. Innovation means a new idea that makes something better, like her garlic-free salsa. Productivity means making more with the same effort, like her new pan that cooks eight tacos at once instead of four. Towns that reward new ideas and new tools grow faster.\n\n“Cedar Flats has trucks I can't count,” Rosa says. “Ironville has none. Maplewood has just enough rules to keep it fair.”",
+      "title": "Compare Who Decides and What Raises Output",
+      "passage_title": "A Better Line, a Limited Lot",
+      "instructions": "Before you read, number six slips, mix them up, and then put them in order as if they were lunch tickets.",
+      "passage": "Two taps. Window open. Today I try the rack I picked over the topping. Its slots hold our slips in order. No more fishing for ticket number three under ticket number five.\n\nIn our trial, the same crew finishes 12 wraps in 30 minutes without the rack and 18 wraps in 30 minutes with it. The rack is simple technology, a tool that helps us do a job. Using it to improve our way of working is an innovation. To judge productivity, I count output for the same input. Here that means wraps per labor hour, counting the time of everyone on the crew. Practice helps, too. When my crew learns to read tickets faster, they build human capital, the skills and knowledge people bring to work.\n\nThen a city notice rattles on the clip. Only so many trucks fit by the courts. Who gets a spot? In a free-market model, owners and buyers make most choices. Owners can offer spaces at prices vendors agree to pay. Someone who can’t afford the price may miss out. People generally choose what work to pursue instead of being assigned jobs.\n\nIn a command model, government planners make most choices. They could assign spaces and decide what gets sold there, giving a vendor less say over location or menu. A mixed economy combines market choices and government decisions. The city might set aside some spaces for new vendors while letting owners rent the rest at market prices. Those rules could open a spot for a first-time seller. The notice doesn’t make the lot bigger. It makes me look at who gets in.",
       "vocabulary": [
        {
-        "term": "free market",
-        "definition": "an economy where buyers and sellers make most choices, like Cedar Flats"
+        "term": "technology",
+        "definition": "tools and methods people use to do work"
        },
        {
-        "term": "command economy",
-        "definition": "an economy where a government plans what gets made and what it costs, like Ironville"
-       },
-       {
-        "term": "mixed economy",
-        "definition": "an economy where people make most choices but the government sets some rules, like Maplewood"
+        "term": "innovation",
+        "definition": "a new or improved way to do something"
        },
        {
         "term": "productivity",
-        "definition": "making more output with the same effort or resources"
+        "definition": "output made for each unit of input"
+       },
+       {
+        "term": "human capital",
+        "definition": "knowledge and skills people bring to work"
        }
       ],
       "questions": [
        {
-        "prompt": "Who sets Rosa's $4 taco price in Maplewood, and what three rules does the town put on her truck?",
+        "prompt": "Why does using the same crew for equal periods make the two trial results useful for comparing labor productivity?",
         "response_lines": 2
        },
        {
-        "prompt": "Why does nobody in Ironville open a food truck?",
-        "response_lines": 1
+        "prompt": "If the rack trial rate holds, how many wraps can the crew finish in 45 minutes? Show how you scaled the rate.",
+        "response_lines": 2
        },
        {
-        "prompt": "What does productivity mean, and which of Rosa's tools is an example?",
-        "response_lines": 1
+        "prompt": "A new vendor can’t afford the going rent. Compare how the price-only approach and the mixed example could affect that vendor’s chance of getting in.",
+        "response_lines": 3
        },
        {
-        "prompt": "LET'S DISCUSS: Ironville's office says every restaurant must sell noodle bowls at $2. If noodles get scarce one winter, what problems could that rule cause?",
+        "prompt": "LET'S DISCUSS: If the city gives every spot to vendors by lottery instead of letting the highest bidders rent them, who might gain a chance and who might lose an advantage?",
         "response_lines": 0
        }
       ]
@@ -503,123 +463,87 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "Rosa sets her own price. The town charges a $45 daily permit, inspects her truck for safety, and makes her post prices where customers can see them."
+       "answer": "Both trials use the same amount of labor time because the crew size and time stay the same. More wraps with that same input means higher labor productivity in the trial."
       },
       {
        "item_ref": "questions.1",
-       "answer": "The city office plans all the food and runs the restaurants, so no one is free to open a truck or set a price."
+       "answer": "27"
       },
       {
        "item_ref": "questions.2",
-       "answer": "Productivity means making more with the same effort. Her new pan cooks eight tacos at once instead of four."
+       "answer": "With only market rent, the vendor could be priced out. In the mixed example, a reserved spot could give the new vendor another way in, depending on the terms."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Shortages or long lines: a low fixed price tells no one to make or ship more noodles, cooks cannot change the menu, and the office may react too slowly."
+       "answer": "Vendors with smaller budgets might have a better chance if they qualify for the lottery. Vendors who can pay the most would lose the advantage their bigger bids gave them."
       }
      ]
     },
     {
      "id": "thu-2",
-     "kind": "featureMatrixWorksheet",
+     "kind": "matchingWorksheet",
      "data": {
-      "title": "The Town Grid",
-      "instructions": "Put a check in each box that is true about that town, from what you read today. Leave the rest blank.",
-      "items": [
-       "Cedar Flats",
-       "Ironville",
-       "Maplewood"
+      "title": "Match Decisions to Their Effects",
+      "instructions": "Draw one line from each case to its most direct effect, using each effect once.",
+      "left_items": [
+       "Free market: A lot owner rents the last event spot to the highest bidder.",
+       "Free market: Private lots compete for vendors by cutting rents.",
+       "Command: Planners assign trucks to courts based on where they want meals served.",
+       "Command: Planners reserve the last open spot for a soup vendor.",
+       "Mixed: The city reserves some spaces for first-time vendors and rents the rest at market rates.",
+       "Mixed: Private owners set rents, but the city limits each vendor to one space.",
+       "New tool: The same crew fills more orders in the same time with a rack.",
+       "Practice: A worker learns to read order slips quickly.",
+       "Job choice: A worker leaves stocking shelves to cook for a truck."
       ],
-      "properties": [
-       "Sellers set their own prices",
-       "The government owns the restaurants",
-       "Anyone may open a new food truck",
-       "Sellers follow the town's safety rules",
-       "Sellers pick their own menus"
+      "right_items": [
+       "The crew fills more orders per labor hour.",
+       "The worker builds skills that make order handling easier.",
+       "Only a seller who serves soup can fill that opening, even if a wrap seller offers more rent.",
+       "The ability to pay the most decides who gets the last space.",
+       "The worker chooses a different occupation.",
+       "Lower rents make space affordable to more vendors.",
+       "No single vendor can rent several places and crowd out other vendors.",
+       "Truck owners have less say over which court they serve.",
+       "A beginner can get in without competing for every spot at the going rent."
       ]
      },
      "answers": [
       {
-       "item_ref": "items.0",
-       "answer": "Checks in: sellers set their own prices; anyone may open a new food truck; sellers follow the town's safety rules; sellers pick their own menus. No check for government-owned restaurants."
+       "item_ref": "left_items.0",
+       "answer": "The ability to pay the most decides who gets the last space."
       },
       {
-       "item_ref": "items.1",
-       "answer": "Checks in: the government owns the restaurants; sellers follow the town's safety rules. No checks for own prices, opening new trucks, or picking own menus."
+       "item_ref": "left_items.1",
+       "answer": "Lower rents make space affordable to more vendors."
       },
       {
-       "item_ref": "items.2",
-       "answer": "Checks in: sellers set their own prices; anyone may open a new food truck; sellers follow the town's safety rules; sellers pick their own menus. No check for government-owned restaurants."
-      }
-     ]
-    },
-    {
-     "id": "thu-3",
-     "kind": "barGraphWorksheet",
-     "data": {
-      "title": "Where to Park in Maplewood?",
-      "instructions": "The graph shows tacos Rosa sold in one hour at four Maplewood spots. Read the bars, then answer.",
-      "categories": [
-       "Library steps",
-       "Office plaza",
-       "Community center courts",
-       "Riverbend Park"
-      ],
-      "values": [
-       24,
-       42,
-       60,
-       18
-      ],
-      "y_max": 60,
-      "y_step": 10,
-      "x_label": "Selling spot",
-      "y_label": "Tacos sold in one hour",
-      "height_in": 2.5,
-      "show_values": false,
-      "questions": [
-       {
-        "prompt": "Which spot sold the most tacos in the hour?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "How many more tacos sold at the courts than at Riverbend Park?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "How many tacos sold at the office plaza and the library steps together?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Rosa's profit is $2.50 per taco. How many dollars of profit did one hour at the courts make?",
-        "response_lines": 1
-       },
-       {
-        "prompt": "Rosa can park at one spot for the lunch hour. Which spot should she pick? Give two numbers that helped you decide.",
-        "response_lines": 2
-       }
-      ]
-     },
-     "answers": [
-      {
-       "item_ref": "questions.0",
-       "answer": "Community center courts"
+       "item_ref": "left_items.2",
+       "answer": "Truck owners have less say over which court they serve."
       },
       {
-       "item_ref": "questions.1",
-       "answer": "42"
+       "item_ref": "left_items.3",
+       "answer": "Only a seller who serves soup can fill that opening, even if a wrap seller offers more rent."
       },
       {
-       "item_ref": "questions.2",
-       "answer": "66"
+       "item_ref": "left_items.4",
+       "answer": "A beginner can get in without competing for every spot at the going rent."
       },
       {
-       "item_ref": "questions.3",
-       "answer": "150"
+       "item_ref": "left_items.5",
+       "answer": "No single vendor can rent several places and crowd out other vendors."
       },
       {
-       "item_ref": "questions.4",
-       "answer": "The community center courts: 60 tacos sold, the most of the four spots, and 18 more than the office plaza."
+       "item_ref": "left_items.6",
+       "answer": "The crew fills more orders per labor hour."
+      },
+      {
+       "item_ref": "left_items.7",
+       "answer": "The worker builds skills that make order handling easier."
+      },
+      {
+       "item_ref": "left_items.8",
+       "answer": "The worker chooses a different occupation."
       }
      ]
     }
@@ -627,12 +551,12 @@
   },
   {
    "day": "Friday",
-   "title": "The Big Pitch",
+   "title": "Recommend a Court for the Truck",
    "standards": [
-    "VA.ENGLISH.7.7.w.1.c",
     "VA.MATH.7.7.3",
     "VA.MATH.7.7.12",
-    "VA.HISTORY.7.ce.11"
+    "VA.HISTORY.7.ce.11",
+    "VA.ENGLISH.7.7.w.1.c"
    ],
    "materials": [],
    "worksheets": [
@@ -640,43 +564,43 @@
      "id": "fri-1",
      "kind": "readingWorksheet",
      "data": {
-      "title": "The Big Pitch",
-      "passage_title": "One Spot at Riverbend Park",
-      "instructions": "Before reading: Say one ad you remember, from TV, a poster, or a podcast. Tell your grown-up one word for how it tried to persuade you.",
-      "passage": "Maplewood posts a big notice: one year-round food truck permit will be awarded for a spot at Riverbend Park. Trucks from all over the county will apply for it.\n\n“I want you to pitch with me,” Chef Rosa tells her helper. “You'll plan a truck of your own. Two minutes in front of the judges, then one question. Ready?”\n\nA pitch is a short talk that tries to win people over. Twenty trucks will apply, so the judges will hear twenty speeches. A loud voice will not cut it. Persuasion is a skill, and it has four parts.\n\nFirst, a claim. State one clear sentence that says exactly what you want: “The Riverbend Park permit should go to my truck.” No wobbling.\n\nSecond, reasons. Give two or three, in a sensible order.\n\nThird, evidence. Group each reason with the numbers that prove it: your price, your cost per serving, your break-even count, and how many customers the park can draw. Judges trust numbers over fancy adjectives.\n\nFourth, respect your listener. Judges worry about crowds, litter, and the park snack bar losing sales. Name the biggest worry before they do, and answer it honestly.\n\nRosa adds one rule of her own. “Numbers first,” she says. “Pick your price and find your break-even before you write a single fancy sentence. A pitch that can't do its own math falls apart in the questions.”",
+      "title": "Recommend a Court for the Truck",
+      "passage_title": "Two Courts, One Booking",
+      "instructions": "Before you read, label two slips East Court and West Court, then move one counter between them to stand for the truck’s only booking.",
+      "passage": "Two taps. Window open. I have two court slips under my clip, but I can book only one space for Saturday’s neighborhood basketball tournament. The event organizer wants my choice today. Shoes squeak on the gym floor behind us. I slide the slips apart.\n\nEast Court has an uncovered line and a sales estimate of 36 wraps. At West Court, the line is under cover, but the sales estimate is 20 wraps. An estimate is a best guess, not a promise. At the same $6 price, East Court is expected to have higher demand, which here means more wraps that fans are willing and able to buy. Either booking gives me one hour to serve.\n\nI tap yesterday’s trial notes. With the rack, my crew finishes 18 wraps in 30 minutes. That rate helps me project our capacity, the most we can serve in the time if that pace holds. Even if people line up for more, I can’t count sales above that limit. And just because I can make a wrap doesn’t mean someone will buy it.\n\nI lay out the rest of my notes: 2 cups of beans for every 8 wraps, $2 in cost for each wrap sold, and $96 in fixed event costs at either court. I want to cover my costs and choose a spot where the crew can keep up. But a dry place to wait matters, too. What do we give up? I have room for just one slip under the clip. Make the case for the one I should keep.",
       "vocabulary": [
        {
-        "term": "pitch",
-        "definition": "a short talk that tries to win people over"
+        "term": "estimate",
+        "definition": "a reasonable guess based on what is known now"
        },
        {
-        "term": "claim",
-        "definition": "one clear sentence that states exactly what you want the listener to accept"
+        "term": "demand",
+        "definition": "how much buyers are willing and able to buy at a given price"
        },
        {
-        "term": "evidence",
-        "definition": "facts and numbers that prove a reason is true"
+        "term": "rate",
+        "definition": "a comparison of amounts with different units, such as wraps per minute"
        },
        {
-        "term": "persuasive",
-        "definition": "written to convince someone to agree or act"
+        "term": "capacity",
+        "definition": "the most the crew can serve in the time at the planned pace"
        }
       ],
       "questions": [
        {
-        "prompt": "Name the four parts of a strong pitch.",
+        "prompt": "If 40 people show up at East Court and each wants one wrap, why shouldn’t Rosa count all 40 as sales in advance?",
         "response_lines": 2
        },
        {
-        "prompt": "Give two numbers from this week that could count as evidence in Rosa's pitch, and say what each one shows.",
+        "prompt": "If West Court’s line moves quickly but is often empty, what is likely limiting sales: demand or capacity? Explain.",
         "response_lines": 2
        },
        {
-        "prompt": "What does Rosa want you to do before you write a single fancy sentence, and why?",
-        "response_lines": 1
+        "prompt": "If rain is likely, which court has an advantage for people waiting, and how could that advantage change sales?",
+        "response_lines": 3
        },
        {
-        "prompt": "LET'S DISCUSS: A judge might worry that food trucks take sales from the park's snack bar. What could you say to show your truck and the snack bar can both do well?",
+        "prompt": "LET'S DISCUSS: Suppose Rosa picks East Court, but the actual crowd there wants fewer wraps than West Court’s estimate. Does that alone prove she made a poor choice when she booked? Why or why not?",
         "response_lines": 0
        }
       ]
@@ -684,19 +608,19 @@
      "answers": [
       {
        "item_ref": "questions.0",
-       "answer": "A claim, reasons, evidence grouped with each reason, and respect for the listener by naming and answering their biggest worry."
+       "answer": "The crew’s pace and one-hour window limit sales. At the trial pace it can serve only 36 wraps, even if 40 people want to buy."
       },
       {
        "item_ref": "questions.1",
-       "answer": "Any two: $4 price per taco (affordable), $1.50 cost per taco (lean costs), 18 tacos to break even each day (she knows her business), 60 tacos sold in an hour at the courts (real demand)."
+       "answer": "Demand is likely the limit. The empty line suggests the crew can serve more people than are coming to buy."
       },
       {
        "item_ref": "questions.2",
-       "answer": "Do the numbers first — pick a price and find the break-even — so the pitch holds up under the judges' questions."
+       "answer": "West Court’s covered line offers shelter. People may be more willing to stay and buy if they can wait out of the rain."
       },
       {
        "item_ref": "questions.3",
-       "answer": "Ideas: the truck pulls new visitors to the park who then buy drinks from the snack bar; different foods feed different tastes; the snack bar keeps indoor days while the truck stays home."
+       "answer": "No. Judge the booking using what Rosa knew when she chose. Estimates can miss, and West Court’s estimate does not tell her what would actually have happened there."
       }
      ]
     },
@@ -704,60 +628,51 @@
      "id": "fri-2",
      "kind": "taskList",
      "data": {
-      "title": "Plan Your Own Truck",
-      "instructions": "Your truck, your numbers. Pick one food you could really make. Answer each task on the lines, and keep every number — it goes straight into your pitch.",
-      "start_number": 1,
+      "title": "Calculate the Evidence for Both Courts",
+      "instructions": "Show your work using Rosa’s notes in Two Courts, One Booking, and keep these results for your recommendation.",
       "tasks": [
        {
-        "prompt": "Name your truck and the one food it sells.",
-        "response_lines": 2
+        "prompt": "At 18 wraps in 30 minutes, what is the crew’s maximum output in the one-hour window if the rate holds?",
+        "response_lines": 3
        },
        {
-        "prompt": "Your recipe plates 4 and uses 2 cups of sauce. A busy Saturday needs 20 plates. How many cups of sauce is that?",
-        "response_lines": 2
+        "prompt": "How many cups of beans does Rosa need for the higher sales estimate? Use 2 cups for every 8 wraps.",
+        "response_lines": 3
        },
        {
-        "prompt": "Each serving costs $1.50 to make and you charge $4.00. What is your profit per serving?",
-        "response_lines": 2
+        "prompt": "Use x for wraps sold. Write, solve, and check the two-step equation for the number of wraps Rosa must sell to break even.",
+        "response_lines": 3
        },
        {
-        "prompt": "Your daily permit costs $45. Write your break-even equation and solve it.",
-        "response_lines": 2
+        "prompt": "Use 36 sales for East Court and 20 for West Court. Work out and label both results after costs. On the last line, record West Court’s result as a signed number.",
+        "response_lines": 3
        },
        {
-        "prompt": "You sell 20 servings in one hour at the courts. At that rate, how many servings do you sell in 3 hours?",
-        "response_lines": 2
-       },
-       {
-        "prompt": "Name one choice your truck made today and the opportunity cost of that choice.",
-        "response_lines": 2
+        "prompt": "By how many dollars is East Court’s result higher than West Court’s? Also name one benefit Rosa gives up if she chooses East Court.",
+        "response_lines": 3
        }
       ]
      },
      "answers": [
       {
        "item_ref": "tasks.0",
-       "answer": "Answers vary. Look for a real truck name and a food the child could really make, like tacos, cookies, or grilled cheese."
+       "answer": "36"
       },
       {
        "item_ref": "tasks.1",
-       "answer": "20 ÷ 4 = 5 batches, then 5 × 2 = 10 cups of sauce."
+       "answer": "9"
       },
       {
        "item_ref": "tasks.2",
-       "answer": "4.00 − 1.50 = 2.50, so $2.50 per serving."
+       "answer": "24"
       },
       {
        "item_ref": "tasks.3",
-       "answer": "2.50n = 45, so n = 45 ÷ 2.50 = 18 servings."
+       "answer": "-16"
       },
       {
        "item_ref": "tasks.4",
-       "answer": "20 × 3 = 60 servings."
-      },
-      {
-       "item_ref": "tasks.5",
-       "answer": "Answers vary. Look for one real choice and the next-best thing given up, like picking tacos over burgers and giving up the burger plan."
+       "answer": "64"
       }
      ]
     },
@@ -765,50 +680,31 @@
      "id": "fri-3",
      "kind": "writingScaffoldWorksheet",
      "data": {
-      "title": "My Pitch for Riverbend Park",
-      "instructions": "Use the numbers from your truck plan. Finish each starter, then keep going on the lines. When you finish, read the pitch aloud once and cross out anything that drags.",
-      "topic": "Why the Riverbend Park permit should go to my truck",
+      "title": "Write Rosa a Court Recommendation",
+      "instructions": "Write a short note to Rosa in four parts, using the starters if they help.",
+      "topic": "Which court should the Corner Wrap Truck book for Saturday?",
       "sections": [
        {
-        "label": "My claim (one sentence)",
-        "starter": "Maplewood should award the Riverbend Park permit to my truck, because",
-        "lines": 2
-       },
-       {
-        "label": "Reason 1: my price (use your numbers)",
-        "starter": "First, my food is fair-priced. A serving costs me $1.50 to make and I charge",
+        "label": "Claim: Name your court and your main reason.",
+        "starter": "Rosa, I recommend booking",
         "lines": 3
        },
        {
-        "label": "Reason 2: the demand (use your numbers)",
-        "starter": "Second, the crowds are there. Trucks at the community center courts sold 60 tacos in one hour, and my truck",
-        "lines": 2
+        "label": "Evidence: Group the sales, capacity, and money figures that support your claim.",
+        "starter": "The numbers that matter most are",
+        "lines": 3
        },
        {
-        "label": "Reason 3: my own idea",
-        "starter": "Third,",
-        "lines": 2
+        "label": "Reasoning: Explain how your numbers fit Rosa’s goals.",
+        "starter": "This matters because your crew",
+        "lines": 3
        },
        {
-        "label": "Answer the judges' worry",
-        "starter": "You may worry that food trucks take sales from the park snack bar. Here is my answer:",
-        "lines": 2
-       },
-       {
-        "label": "My closing",
-        "starter": "For all those reasons, the Riverbend Park permit belongs to",
-        "lines": 1
+        "label": "Trade-off: Give the other court credit for one real benefit, then explain why you still prefer your choice.",
+        "starter": "The other court offers",
+        "lines": 3
        }
       ]
-     },
-     "answers": []
-    },
-    {
-     "id": "fri-4",
-     "kind": "doingCard",
-     "data": {
-      "label": "Go and do",
-      "text": "Pitch time. Stand up like you are on stage, plan sheet in hand. Give your two-minute pitch to your family, glancing at your numbers instead of reading word for word. Then have one person ask a judge's question, like “What will you do on a rainy day?” Answer in two sentences or fewer. Thank them and bow."
      },
      "answers": []
     }
@@ -821,84 +717,84 @@
    "day": "Monday",
    "standard_id": "VA.HISTORY.7.ce.11",
    "kind": "oral",
-   "prompt": "Ask: “What did Rosa give up when she bought her oven, and what is that called?”",
-   "pass_criteria": "Says the awning, and calls it her opportunity cost — the next-best choice she gave up."
+   "prompt": "Ask: A fan has $6 and wants two snacks that each cost $6. Why is money scarce even though the fan has some?",
+   "pass_criteria": "Explains that $6 buys one snack but cannot pay for both wants."
   },
   {
    "id": "chk-2",
    "day": "Monday",
    "standard_id": "VA.HISTORY.7.ce.11",
-   "kind": "activity",
-   "prompt": "Do the first choice-race challenge: two snacks, one pick. Ask what the choice cost.",
-   "pass_criteria": "Names the snack not picked as what was given up, without talking about money paid."
+   "kind": "oral",
+   "prompt": "Ask: The city prefers a bike rack, then a bench, then a vendor space. There is room for only one. If it picks the rack, what benefit does it give up?",
+   "pass_criteria": "Names the seating a bench would provide because the bench was the next-best choice."
   },
   {
    "id": "chk-3",
    "day": "Tuesday",
    "standard_id": "VA.MATH.7.7.3",
    "kind": "quiz",
-   "prompt": "Ask: “Rosa's recipe uses 2 cups of salsa for 4 plates. How many cups for 40 plates?”",
-   "pass_criteria": "Says 20 cups, showing 40 ÷ 4 = 10 batches and 10 × 2 = 20."
+   "prompt": "Ask: The recipe uses 2 cups of beans for 8 wraps. How many cups for 20 wraps? Tell me how you scaled.",
+   "pass_criteria": "Says 5 cups and explains using 1 cup for 4 wraps or multiplying both recipe amounts by 2.5."
   },
   {
    "id": "chk-4",
    "day": "Tuesday",
    "standard_id": "VA.MATH.7.7.3",
    "kind": "oral",
-   "prompt": "Ask: “What is a unit rate? Give one from Rosa's truck.”",
-   "pass_criteria": "Says an amount matched to one of something, like $4 for one taco or 1 cup of salsa per 2 plates."
+   "prompt": "Ask: Rosa wants 28 wraps and has 2 cups of beans. How many more cups does she need?",
+   "pass_criteria": "Finds 7 cups in all and subtracts 2 to get 5 more cups."
   },
   {
    "id": "chk-5",
    "day": "Wednesday",
    "standard_id": "VA.MATH.7.7.12",
-   "kind": "quiz",
-   "prompt": "Ask: “Rosa makes $2.50 profit per taco and her permit is $45. Write her break-even equation and solve it.”",
-   "pass_criteria": "Writes 2.50n = 45 and finds n = 18 tacos."
+   "kind": "review",
+   "prompt": "Look at the original break-even problem. Ask: What does 4x − 96 = 0 mean, and what does x equal?",
+   "pass_criteria": "Explains that $4 per wrap goes toward $96 in fixed costs and zero means neither profit nor loss; finds 24 wraps."
   },
   {
    "id": "chk-6",
    "day": "Wednesday",
-   "standard_id": "VA.HISTORY.7.ce.11",
-   "kind": "oral",
-   "prompt": "Ask: “Which of Rosa's costs is fixed and which is variable: the $45 permit or the $1.50 per taco?”",
-   "pass_criteria": "Says the permit is fixed, the same every day, and the ingredient cost is variable because it grows with each taco."
+   "standard_id": "VA.MATH.7.7.12",
+   "kind": "quiz",
+   "prompt": "Ask: Solve 4x − 96 = 40. What are the two steps?",
+   "pass_criteria": "Adds 96 to both sides and divides by 4 to find 34 wraps."
   },
   {
    "id": "chk-7",
    "day": "Thursday",
    "standard_id": "VA.HISTORY.7.ce.11",
    "kind": "oral",
-   "prompt": "Name the three towns from today: Cedar Flats, Ironville, and Maplewood. Ask what kind of economy each runs.",
-   "pass_criteria": "Says free market, command, and mixed in that order, with one true detail for each town."
+   "prompt": "Ask: Who could decide which truck gets a space in a free-market model, a command model, and a mixed economy?",
+   "pass_criteria": "Describes a price or rental agreement, a planner’s assignment, and a mix of public rules and market choices."
   },
   {
    "id": "chk-8",
    "day": "Thursday",
    "standard_id": "VA.MATH.7.7.3",
-   "kind": "review",
-   "prompt": "Ask: “Rosa sold 60 tacos in one hour at the courts. At that rate, how many did she sell in 20 minutes?”",
-   "pass_criteria": "Says 20 tacos, using 60 ÷ 3 = 20."
+   "kind": "oral",
+   "prompt": "Ask: At the trial rate of 18 wraps in 30 minutes, how many wraps could the crew finish in 90 minutes?",
+   "pass_criteria": "Triples both time and output to get 54 wraps if the rate holds."
   },
   {
    "id": "chk-9",
    "day": "Friday",
    "standard_id": "VA.ENGLISH.7.7.w.1.c",
-   "kind": "observation",
-   "prompt": "Watch the pitch. Does it state one claim in the first line and back at least two reasons with real numbers?",
-   "pass_criteria": "Hears a claim that can be repeated back in one sentence, plus reasons that each carry a number from the week, like $4, 18, or 60."
+   "kind": "review",
+   "prompt": "Read the note. Ask your child to point to the recommendation, the supporting numbers, and the sentence that explains why they matter.",
+   "pass_criteria": "Names one court, groups accurate and relevant numbers, and explains how they support the choice while fairly noting a benefit of the other court."
   },
   {
    "id": "chk-10",
    "day": "Friday",
-   "standard_id": "VA.MATH.7.7.12",
-   "kind": "quiz",
-   "prompt": "Ask: “Your truck earns $2.50 a serving and the permit is $45. How many servings break even?”",
-   "pass_criteria": "Says 18 servings, showing 45 ÷ 2.50 = 18."
+   "standard_id": "VA.HISTORY.7.ce.11",
+   "kind": "oral",
+   "prompt": "Ask: If Rosa chooses the uncovered East Court, what benefit does she give up? If she chooses West instead, what different benefit does she give up?",
+   "pass_criteria": "Names a sheltered line as West Court’s benefit and higher expected sales or profit as East Court’s benefit."
   }
  ],
  "teacher_guide": {
-  "title": "Run a Food Truck: Teacher Guide",
+  "title": "Run a Food Truck: Parent Guide",
   "html_title": null,
   "meta": [
    [
@@ -906,29 +802,21 @@
     "7"
    ],
    [
-    "Theme",
-    "Run a Food Truck"
+    "Schedule",
+    "45–50 minutes per day"
+   ],
+   [
+    "Routine",
+    "Read and work independently, then check and discuss together."
    ]
   ],
-  "arc": "The week builds one business, day by day: scarcity and choice on Monday, scaling a recipe on Tuesday, break-even equations on Wednesday, comparing economies with real sales data on Thursday, and a persuasive pitch with the child's own truck on Friday.",
+  "arc": "Work alongside Rosa Vega as she chooses how to spend a prep hour, scales a recipe, and finds the sales target for Saturday’s tournament. Finish by using the crew’s trial and the two court estimates to write her a recommendation.",
   "days": [
    {
     "day": "Monday",
-    "title": "Scarcity on Wheels",
+    "title": "Choose How to Use a Prep Hour",
     "page_break_before": false,
     "blocks": [
-     {
-      "heading": "Today (about 45 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Warm-up snack choice (5 minutes), the reading page (15), Rosa's First Choices (15), then the choice race card (10)."
-      ]
-     },
      {
       "heading": "What to say",
       "style": null,
@@ -938,10 +826,20 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “This week you're running a food truck with Chef Rosa of Taco Verde. She can't have everything she wants, and nobody can. Today we find out what that means.”",
-       "Before the reading: “Pick your snack, but before you eat it, say out loud what the other snack cost you. Hold that thought — today's reading gives it a name.”",
-       "After the reading: “Scarcity forces choices, and every choice leaves something behind. Let's finish Rosa's sentences on the next page.”",
-       "Before the choice race: “Three choices, three things given up. Say each one out loud before you move to the next.”"
+       "Start: “Try to set aside enough time for both jobs with your counters. Where do you run into trouble?”",
+       "Before Trace Six Choices and Their Costs: “Look beyond the thing each person doesn’t pick. What would that thing have let them do?”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Set up the counter warm-up (5 minutes), read and answer the written questions (15), complete Trace Six Choices and Their Costs (15), then discuss and run the two quick checks (10)."
       ]
      },
      {
@@ -953,8 +851,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading: 1. She wanted a taco oven and a striped awning, and chose the oven. 2. The awning; opportunity cost is the next-best thing you give up when you choose. 3. He can buy a $4 taco or save for the arcade; buying the taco costs him the arcade game. 4. Any clear pick works if a real next-best choice is named.",
-       "Rosa's First Choices: 1. She could buy only one, so she had to choose. 2. Her opportunity cost was the awning. 3. He gave up the arcade game. 4. A park became the town's opportunity cost. 5. She faces scarcity and must choose. 6. Rosa is a producer and her neighbors are consumers."
+       "Choose How to Use a Prep Hour: 1. Rosa has enough time for one job but not both. 2. She gives up the chance to offer a new flavor. 3. The customer’s money limits him, so he gives up eating the fruit cup. The city’s space limits it, so it gives up an extra place for a vendor to serve.",
+       "Trace Six Choices and Their Costs: 1. Eating the fruit cup. 2. Getting the autographs. 3. Offering a new flavor. 4. Having spare cups if supplies run out. 5. Giving another vendor space to serve. 6. Giving people a place to sit. Accept equivalent benefits in your child’s own words."
       ]
      },
      {
@@ -966,12 +864,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "The big slip this week: calling the money handed over an “opportunity cost.” The $4 the boy pays is the price; the arcade game he gives up is the opportunity cost. Nudge with “What was your next-best thing?”",
-       "Scarcity is not rarity. It just means limited: not enough of a thing for every want at once, even when there is plenty of it in the room."
+       "Scarcity doesn’t mean there is none left. Rosa has an hour, but two hours’ worth of jobs compete for it. Opportunity cost is the benefit of the next-best option, not the total of all the options left behind."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -979,7 +876,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Plan a pretend $20 picnic basket. Choose three foods, then name the best one left off the list. That left-out food is the whole basket's opportunity cost."
+       "Set out two more time counters. Ask which limit changes and whether the original two jobs can now both fit."
       ]
      },
      {
@@ -991,29 +888,16 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The free-Saturday question: any honest pick works. Push for the next-best thing named as the cost, and notice together that even fun choices cost something.",
-       "Choice race: ask which of the three choices was hardest, and why giving up that one stung. That sting is exactly what economists study."
+       "If checkout practice ranks second, the opportunity cost of testing the rack is the chance to get faster at checkout. Ask what change in the rankings would make the topping the next-best option."
       ]
      }
     ]
    },
    {
     "day": "Tuesday",
-    "title": "The Big Order",
-    "page_break_before": false,
+    "title": "Scale the Bean-Wrap Recipe",
+    "page_break_before": true,
     "blocks": [
-     {
-      "heading": "Today (about 45 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Warm-up rows of eight (5), the reading page (15), Truck Math (20), then the juice ratio lab card (10)."
-      ]
-     },
      {
       "heading": "What to say",
       "style": null,
@@ -1023,10 +907,20 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Rosa just got the biggest order of her life: forty plates for Spring Fest. Let's make sure she doesn't run out of tortillas.”",
-       "Before Truck Math: “Write the number sentence before the answer. Rosa checks her math twice, so we will too.”",
-       "If a problem stalls: “What do you know for 4 plates? Now what happens for 40?”",
-       "Before the juice lab: “Mix, taste, double, taste again. Keep one eye on the flavor and one on the amounts.”"
+       "Start: “Make equal groups with the counters. Then see how Rosa keeps her recipe in the same balance.”",
+       "Before Calculate Wraps, Beans, and Packages: “Mark what the question asks for: wraps, cups, or whole packages.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Group counters (5 minutes), read and work through the written questions (15), solve the supply problems (15), then discuss the shortage and run the quick checks (10)."
       ]
      },
      {
@@ -1038,8 +932,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading: 1. 3 batches, because 12 ÷ 4 = 3. 2. 12 extra tacos and 12 tortillas; 6 × 2 = 12, one tortilla per taco. 3. $8 change, because 3 × $4 = $12 and $20 − $12 = $8. 4. Use half the water too, so the ratio holds.",
-       "Truck Math: 1. 20 cups of salsa (10 batches × 2). 2. 30 cups of cheese (10 × 3). 3. $50 (10 × 5). 4. The 24-pack, about 38 cents a tortilla against 50 cents. 5. 5 tacos, one per minute. 6. 5 hours (40 ÷ 8)."
+       "Scale the Bean-Wrap Recipe: 1. 3 cups; 12 wraps is 3 groups of 4. 2. 20 wraps; 5 cups times 4 wraps per cup. 3. The helper doubled the beans but tripled the wraps. At three times the recipe, Rosa needs 6 cups.",
+       "Calculate Wraps, Beans, and Packages: 1. 6 cups. 2. 10 cups. 3. 28 wraps. 4. 1.5 cups. 5. 5 more cups: 32 wraps call for 8 cups, and 8 minus 3 is 5. 6. Four packages: 44 wraps call for 11 cups. Three packages supply only 9 cups, while four supply 12."
       ]
      },
      {
@@ -1051,12 +945,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Many kids think doubling a recipe doubles everything, cooking time included. Doubling scales the ingredient amounts; the cooking time may change a little or not at all, so a cook checks it rather than doubling it.",
-       "Watch for unit-rate answers that divide the wrong way. If the 24-pack is called the worse buy, line up the two rates: $3 ÷ 6 and $9 ÷ 24."
+       "Scaling means multiplying both quantities by the same factor, not adding the same number to each. For packages, finding the nearest whole number is not the goal. Check that the number bought supplies at least what is needed."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -1064,7 +957,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Scale the salsa for 100 plates: 100 ÷ 4 = 25 batches, 25 × 2 = 50 cups. Ask which shopping trip feels heavy enough to need a second drive to the store."
+       "Ask how many wraps Rosa could make with the 1 cup left from the package problem. The recipe allows 4 more wraps if the other ingredients are on hand."
       ]
      },
      {
@@ -1076,29 +969,16 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "Juice lab: ask whether the doubled batch tasted the same, then ask what would happen if only the powder doubled (too sweet) or only the water doubled (too watery).",
-       "Find one unit price together on a store shelf or pantry label: price per ounce or per can. Ask which size is the better buy and how you can tell."
+       "Seven cups make 28 wraps. Ask your child to offer the customer a clear choice: take 28 or wait until Rosa can get the extra half cup needed for 30."
       ]
      }
     ]
    },
    {
     "day": "Wednesday",
-    "title": "Break-Even Day",
-    "page_break_before": false,
+    "title": "Find the Break-Even Sales Target",
+    "page_break_before": true,
     "blocks": [
-     {
-      "heading": "Today (about 45 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Warm-up chores talk (5), the reading page (15), Truck Equations (20), then the snack stand card (10, or longer if the shop keeps going)."
-      ]
-     },
      {
       "heading": "What to say",
       "style": null,
@@ -1108,10 +988,20 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Today the truck finds out whether it can pay its own bills. One number decides the whole day: eighteen. Let's see where it comes from.”",
-       "Before Truck Equations: “Each story hides an equation. Find the thing that repeats and call it n, then pin down whatever is fixed.”",
-       "After the first problem: “Notice the story: twenty dollars in the box, two-fifty per taco, sixty-five at the end. Pin the repeating part as n and write it down.”",
-       "At the snack stand: “Set your price like you mean it. When time is up we count the till and see who won: you or the snacks.”"
+       "Start: “Use the counters to follow the money from one sale. Notice which pile grows when Rosa makes another sale.”",
+       "Before Solve and Check Five Sales Targets: “On the what-if cases, underline the number that changes before you write the equation.”"
+      ]
+     },
+     {
+      "heading": "Today (about 45 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Move the counters and compare piles (5 minutes), read and answer the written questions (12), solve and check the equations (20), then discuss and do the quick checks (8)."
       ]
      },
      {
@@ -1123,8 +1013,9 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading: 1. One bowl brings $3.00 profit (5 − 2), and 3n = 45 gives 15 bowls. 2. The $45 permit is fixed; the $1.50 per taco is variable. 3. No — she needs 18 tacos to cover the $45 permit, so at 15 tacos she is $7.50 short. 4. A higher price could help (fatter profit, fewer tacos to break even) and hurt (fewer customers, rivals at $4 look cheaper).",
-       "Truck Equations: 1. 20 + 2.50n = 65, n = 18 tacos. 2. 3n + 5 = 17, n = 4 bags. 3. 4n + 2 = 18, n = 4 tacos. 4. 20 − 1.5n = 8, n = 8 hours. 5. 2.50n = 45 + 45, n = 36 tacos."
+       "Find the Break-Even Sales Target: 1. $54, since 9 × $6 = $54. 2. A $56 loss: $60 in revenue minus $20 in costs tied to wraps minus $96 in fixed costs gives −$56. 3. 4x − 96 = 20, where x is the number of wraps sold.",
+       "Solve and Check Five Sales Targets: 1. 4x − 96 = 0; 4x = 96; x = 24. Check: 4 × 24 − 96 = 0. 2. 4x − 96 = 32; 4x = 128; x = 32. Check: 4 × 32 − 96 = 32. 3. 4x − 120 = 0; 4x = 120; x = 30. Check: 4 × 30 − 120 = 0.",
+       "4. The new amount left per sale is $5. Solve 5x − 96 = 54; 5x = 150; x = 30. Check: 5 × 30 − 96 = 54. 5. The new amount left per sale is $3. Solve 3x − 96 = 12; 3x = 108; x = 36. Check: 3 × 36 − 96 = 12."
       ]
      },
      {
@@ -1136,12 +1027,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Revenue is not profit. A stand that sells out can still lose money if what customers pay is less than food and fees cost. The snack stand card makes this live with real snacks.",
-       "Watch for kids who add the $45 permit to the profit side of the equation. Costs sit on one side of the equals sign; profit per taco times n sits on the other."
+       "The $6 sales price is not $6 of profit. In the original plan each sale leaves $4 after the cost per wrap, and fixed costs still have to come out. In the equations, undo the fixed-cost subtraction before dividing by the amount left per sale."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -1149,7 +1039,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Move the permit. At a $30 permit the break-even is 12 tacos (30 ÷ 2.50); at $50 it is 20. Ask what a higher fee does to how carefully Rosa counts her morning."
+       "Ask what happens at 23 sales and at 25 sales. The results are a $4 loss and a $4 profit, one wrap’s difference on either side of break-even."
       ]
      },
      {
@@ -1161,17 +1051,29 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The $6 taco question: push for both sides. Fewer tacos to break even on one hand; skittish customers and cheaper-looking rivals on the other.",
-       "Snack stand: count the till together, then the store cost of the snacks. Name the break-even in servings, and ask whether the price or the snack choice mattered more."
+       "The $180 is revenue, not profit. Ask which costs the helper still needs to count. If your child wants to check the total, $180 represents 30 sales, so profit in this model is $180 minus $60 and $96, or $24."
       ]
      }
     ]
    },
    {
     "day": "Thursday",
-    "title": "Three Towns, Three Rules",
-    "page_break_before": false,
+    "title": "Compare Who Decides and What Raises Output",
+    "page_break_before": true,
     "blocks": [
+     {
+      "heading": "What to say",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "say",
+      "paragraphs": [
+       "Start: “Mix up the slips. As you put them back in order, think about what would help you find the next one quickly.”",
+       "Before Match Decisions to Their Effects: “For each space decision, ask who makes it. For each job change, look for what changes for the crew or the worker.”"
+      ]
+     },
      {
       "heading": "Today (about 45 minutes)",
       "style": null,
@@ -1179,23 +1081,9 @@
      },
      {
       "heading": null,
-      "style": "answer",
+      "style": "discuss",
       "paragraphs": [
-       "Warm-up dinner choices (5), the reading page (15), the Town Grid (10), then the parking graph (15)."
-      ]
-     },
-     {
-      "heading": "What to say",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "say",
-      "paragraphs": [
-       "Start: “Rosa can drive anywhere. Today we visit three towns with three sets of rules and find out which one her truck belongs in.”",
-       "Before the grid: “Check a box only if today's reading backs you up. If you can't find it on the pages, leave it blank.”",
-       "Before the graph: “Every bar is one hour of selling. Compare before you judge, and put numbers in your answer.”"
+       "Order the paper tickets (5 minutes), read and answer the written questions (15), match decisions and effects (15), then discuss access and run the quick checks (10)."
       ]
      },
      {
@@ -1207,9 +1095,8 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading: 1. Rosa sets her price; the town charges a $45 daily permit, inspects her truck, and makes her post prices. 2. The city office plans the food and runs the restaurants, so no one is free to open a truck. 3. Productivity is making more with the same effort; the pan that cooks eight tacos at once instead of four. 4. Shortages or long lines: a fixed low price tells no one to make more, and cooks cannot react.",
-       "Town Grid. Cedar Flats: checks for own prices, new trucks, safety rules, own menus; none for government-owned restaurants. Ironville: checks for government-owned restaurants and safety rules only. Maplewood: checks for own prices, new trucks, safety rules, own menus.",
-       "Parking graph: 1. Community center courts. 2. 42. 3. 66. 4. 150. 5. The courts, with 60 sold, 18 more than the office plaza."
+       "Compare Who Decides and What Raises Output: 1. Equal crew size and equal time mean equal labor input, so the higher output shows higher labor productivity in the trial. 2. 27 wraps: 45 minutes is 1.5 times 30 minutes, and 18 × 1.5 = 27. 3. The going rent can price the vendor out. A reserved spot could give a qualifying new vendor another way in.",
+       "Match Decisions to Their Effects, in left-column order: 1. Ability to pay the most decides. 2. Lower rents improve affordability. 3. Truck owners have less say over location. 4. Only a soup seller can fill the opening. 5. Beginners have another way to get a spot. 6. One vendor cannot rent several spaces. 7. More orders are filled per labor hour. 8. The worker builds order-handling skills. 9. The worker chooses a different occupation. Cases 1–6 contrast who allocates spaces and on what terms; cases 7–9 contrast a tool, learned skill, and job choice."
       ]
      },
      {
@@ -1221,12 +1108,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "The classic mix-up: “free market” does not mean no rules. Cedar Flats still runs safety checks. Free means buyers and sellers set most prices and choices, not that anything goes.",
-       "On the grid, watch for checks in the government-owned column for Cedar Flats or Maplewood. If that appears, reread the Ironville paragraph together."
+       "More output doesn’t necessarily mean higher productivity if more labor went into it. Here labor input stays the same. Also, a mixed economy does not require a fifty-fifty split: markets and government both play roles, and the balance can vary."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -1234,7 +1120,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Add a pretend fifth bar: the farmers market, 30 tacos an hour. Ask which real spot still wins and by how many (the courts, by 30), and which spot would never earn its permit."
+       "Ask what else Rosa could keep the same in a second rack trial, such as the mix of orders or how the supplies are set out. This helps separate the effect of the rack from other possible changes."
       ]
      },
      {
@@ -1246,29 +1132,16 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "The noodle-bowl question: scarcity never leaves. A price set by an office cannot grow more noodles. Ask what happens to the line when the bowl is $2 but the ingredients run out.",
-       "Ask which town the child would open a truck in, and what Maplewood's rules buy that Cedar Flats might miss."
+       "A lottery could give qualified vendors with smaller budgets a chance, but higher bidders would lose their price advantage. Ask what else matters: who can enter, what the winners pay, and whether those terms let small vendors use the space."
       ]
      }
     ]
    },
    {
     "day": "Friday",
-    "title": "The Big Pitch",
-    "page_break_before": false,
+    "title": "Recommend a Court for the Truck",
+    "page_break_before": true,
     "blocks": [
-     {
-      "heading": "Today (about 60 minutes)",
-      "style": null,
-      "paragraphs": []
-     },
-     {
-      "heading": null,
-      "style": "answer",
-      "paragraphs": [
-       "Warm-up ad talk (5), the reading page (15), Plan Your Own Truck (15), write the pitch (25), then deliver it from the card (10). Save this one for a calm morning."
-      ]
-     },
      {
       "heading": "What to say",
       "style": null,
@@ -1278,10 +1151,20 @@
       "heading": null,
       "style": "say",
       "paragraphs": [
-       "Start: “Last day, biggest stakes: one permit, one park, one speech. You already know the math. Today you use it to win.”",
-       "Before the plan: “Pick a food you could really make this week. Every number you write down goes straight into your speech.”",
-       "Before the writing: “Follow the frame. Claim first, one sentence. Then reasons, each carrying its own numbers. Answer the worry. End strong.”",
-       "Before the pitch: “Stand up, shoulders back. Two minutes. When the question comes, answer it in two sentences and stop talking.”"
+       "Start: “Your counter is the only truck Rosa can book. Before you settle it on a court, look for the evidence you’d want if it were your business.”",
+       "Before Write Rosa a Court Recommendation: “Lead with the court you’d pick, then show Rosa the numbers she needs. Give the other court a fair hearing too.”"
+      ]
+     },
+     {
+      "heading": "Today (about 50 minutes)",
+      "style": null,
+      "paragraphs": []
+     },
+     {
+      "heading": null,
+      "style": "discuss",
+      "paragraphs": [
+       "Move the booking counter and preview the choice (4 minutes), read and answer the written questions (10), calculate the evidence (15), write and reread the note (15), then discuss and run the two quick checks (6)."
       ]
      },
      {
@@ -1293,9 +1176,10 @@
       "heading": null,
       "style": "answer",
       "paragraphs": [
-       "Reading: 1. A claim, reasons, evidence, and respect for the listener by answering their biggest worry. 2. Any two real numbers work: $4 price, $1.50 cost per taco, 18-taco break-even, 60 tacos an hour at the courts. 3. Numbers first, so the speech survives the judges' questions. 4. The truck can pull new visitors who then buy from the snack bar, and different foods feed different tastes.",
-       "Plan Your Own Truck: 1. Answers vary; look for a real food. 2. 10 cups of sauce (5 batches × 2). 3. $2.50 a serving (4.00 − 1.50). 4. 2.50n = 45, so 18 servings. 5. 60 servings (20 × 3). 6. One real choice plus its next-best thing.",
-       "The pitch itself has no answer key. A strong one states one claim in the first line, gives three reasons that each carry a number, answers the snack-bar worry honestly, and closes by repeating the claim."
+       "Recommend a Court for the Truck: 1. At the trial pace the crew can serve 36 in the one-hour window, so 40 willing buyers do not guarantee 40 sales. 2. An empty line and fast service point to low demand rather than a slow crew. 3. West’s shelter may make fans more willing to wait and buy in the rain.",
+       "Calculate the Evidence for Both Courts: 1. Double 18 wraps because 60 minutes is twice 30 minutes: 36 wraps if the rate holds. 2. 36 ÷ 4 = 9 cups of beans. 3. 4x − 96 = 0; add 96, then divide by 4 to get 24 wraps. Check: 4 × 24 − 96 = 0.",
+       "4. East: 4 × 36 − 96 = 48, a $48 profit. West: 4 × 20 − 96 = −16, a $16 loss. 5. $48 − (−$16) = $64. Choosing East means giving up West’s covered line.",
+       "Write Rosa a Court Recommendation: A strong note names one court, groups accurate figures, explains how they connect to covering costs and keeping up, and acknowledges a real benefit of the other court. East is the stronger choice under the stated estimates: 36 sales meet the projected service limit and clear the 24-wrap break-even target, while West’s 20 sales fall short. If your child recommends West, look for a clear explanation of why shelter is worth the projected $16 loss or what evidence would justify revising the estimate."
       ]
      },
      {
@@ -1307,12 +1191,11 @@
       "heading": null,
       "style": "misconception",
       "paragraphs": [
-       "Persuasion slides into hype: “best,” “amazing,” “everyone loves.” Swap each adjective for a number. One real number beats three fancy words.",
-       "Watch for skipping the worry. A pitch that dodges the judges' biggest question sounds evasive. Saying the worry out loud, then answering it, builds trust."
+       "Capacity is not a promise of sales. East’s forecast reaches the projected limit, so there is no spare capacity at that pace. Also, compare a profit and a loss on opposite sides of zero: the gap is $64, not $32."
       ]
      },
      {
-      "heading": "If there's time",
+      "heading": "If there’s time",
       "style": null,
       "paragraphs": []
      },
@@ -1320,7 +1203,7 @@
       "heading": null,
       "style": "extension",
       "paragraphs": [
-       "Write the judge question you most fear on a card — rain days, long lines, litter — and practice answering it twice. The second try always comes out cleaner."
+       "Ask how many fewer wraps East can sell than forecast and still cover costs. It can sell 12 fewer and be exactly at 24, using the stated cost model."
       ]
      },
      {
@@ -1332,8 +1215,7 @@
       "heading": null,
       "style": "discuss",
       "paragraphs": [
-       "After the pitch: ask the audience which number felt most persuasive, not which sentence. Judges remember the number they can repeat.",
-       "Ask whether any reason changed the family's own mind, and where the child would park this truck if the answer were no. That answer is the start of a real business plan."
+       "A forecast can miss without making the original choice unreasonable. Ask what information Rosa would want before booking next time and how she could use it to revise her estimates."
       ]
      }
     ]
@@ -1341,17 +1223,16 @@
   ],
   "summary": {
    "heading": "By Friday, your child can",
-   "intro": "Use the prep sheet checks to see where things stand. Most children have these down by the end of the week:",
+   "intro": "Use the quick checks and the court recommendation to see what your child can do independently.",
    "items": [
-    "Say what opportunity cost means, and name one for a real choice they made.",
-    "Scale a recipe with a ratio and check it with a unit rate.",
-    "Solve two-step equations from money stories, like 20 + 2.50n = 65.",
-    "Tell fixed costs from variable costs and find a break-even number.",
-    "Compare a free market, a command economy, and a mixed economy.",
-    "Read a bar graph and use it to back a choice with numbers.",
-    "Write a claim with reasons and real numbers, and deliver it aloud."
+    "Explain what limits a customer, a producer, or a city and name the benefit of the next-best choice.",
+    "Scale a recipe and a service rate while keeping the ratios the same.",
+    "Write, solve, and check a two-step sales equation.",
+    "Compare who decides how limited spaces are used in free-market, command, and mixed models.",
+    "Explain how tools, skills, and job choice affect work, and compare output for the same amount of labor.",
+    "Recommend a court using grouped numerical evidence, clear reasoning, and a fair account of the trade-off."
    ],
-   "closing": "Mark anything shaky in your checks, and next week will come back to it."
+   "closing": "If one idea is shaky, revisit a single case and have your child explain each step aloud before trying a fresh one."
   }
  }
 }

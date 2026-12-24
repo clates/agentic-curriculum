@@ -311,6 +311,19 @@ def located_problems(
     return problems
 
 
+def _unused_vocabulary(data: dict[str, Any]) -> list[str]:
+    """The Words to Know that a reading page's passage never uses, in the singular or plural."""
+    passage = " ".join(_WORD.findall(str(data.get("passage", "")).casefold()))
+    out = []
+    for v in data.get("vocabulary") or []:
+        term = str(v.get("term", "") if isinstance(v, dict) else v)
+        words = " ".join(_WORD.findall(term.casefold()))
+        stem = re.sub(r"(?<=\w{3})(?:ies|y|es|s|e)$", "", words)
+        if words and not re.search(rf"\b{re.escape(stem)}(?:ies|y|es|s|e|ed|d|ing)?\b", passage):
+            out.append(term)
+    return out
+
+
 def completeness_warnings(week: WeekDoc) -> list[str]:
     """Gaps a parent would notice but that do not stop the week: they never trigger a repair.
 
@@ -328,6 +341,14 @@ def completeness_warnings(week: WeekDoc) -> list[str]:
                 f"{d.day} has a hands-on card{f' ({named})' if named else ''} "
                 "but nothing to gather for it"
             )
+        for ws in d.worksheets:
+            unused = _unused_vocabulary(ws.data) if ws.kind == "readingWorksheet" else []
+            if unused:
+                named = ", ".join(f"“{term}”" for term in unused)
+                warnings.append(
+                    f"{d.day} “{ws.data.get('title')}” lists {named} under Words to Know, but the "
+                    "passage does not use it"
+                )
     for g in week.teacher_guide.days:
         if not any(b.style == "say" for b in g.blocks):
             warnings.append(f"{g.day}'s guide has no script for what to say")
