@@ -47,7 +47,7 @@ The child is made up. `child.json` held only the allowlisted fields:
 | This run | $0.34 on OpenRouter, 4 minutes 8 seconds, one repair (Thursday's sort ran past its sheet) |
 | Picture pages | Monday: name the five stages of the frog's life cycle. Tuesday: match nine pond finds to their clues. Wednesday: name and compare four stages. Thursday: cut out and sort insects. Friday: put the life cycle in order. Each reading has a drawing to color |
 | Gate | `completeness_problems`: none. No warnings |
-| Page check | Ran. 12 sheets, each on one Letter page (88% full on average, from 65% to 95%) |
+| Page check | Ran. 12 sheets, each on one Letter page (90% full on average, from 74% to 95%) |
 | Fact audit | Google Gemini 4 Hydrogen, as in the app: 24 claims checked, passed, no findings |
 | Printed | The teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |

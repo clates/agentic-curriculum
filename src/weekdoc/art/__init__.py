@@ -233,6 +233,29 @@ def image(
     )
 
 
+@cache
+def _ink() -> dict[str, list[float]]:
+    return json.loads((ART_DIR / "ink.json").read_text(encoding="utf-8"))
+
+
+def ink(picture: Picture) -> tuple[float, float, float, float]:
+    """The part of its 72 by 72 square the outline fills: x, y, width, height. Measured by
+    ``scripts/measure_art.py``."""
+    x, y, wide, high = _ink().get(picture.id, (0, 0, 72, 72))
+    return x, y, wide, high
+
+
+def trimmed(picture: Picture, wide: float, high: float, *, cls: str = "") -> str:
+    """``picture`` without its square's empty margin, as large as fits in ``wide`` by ``high`` CSS
+    pixels and centred there."""
+    klass = f' class="{cls}"' if cls else ""
+    box = " ".join(_n(v) for v in ink(picture))
+    return (
+        f'<svg{klass} viewBox="{box}" width="{_n(wide)}" height="{_n(high)}">'
+        f"{use(picture, 0, 0, 72)}</svg>"
+    )
+
+
 _REF = re.compile(r'href="#art-([a-z0-9-]+)"')
 
 

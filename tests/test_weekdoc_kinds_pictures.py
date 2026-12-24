@@ -802,7 +802,13 @@ def _task_scales(html: str) -> list[float]:
 
 @pytest.mark.parametrize("grade, least", [("K", 1.4), ("2", 1.4), ("4", 1.3)])
 def test_tasks_print_larger_for_young_children_and_stay_on_the_sheet(grade, least):
-    pages = [[_tasks(4, 1)], [_tasks(6, 2)], [_tasks(6, 3)], [_tasks(3, 1, 1.9)], [_tasks(6, 2), CARD]]
+    pages = [
+        [_tasks(4, 1)],
+        [_tasks(6, 2)],
+        [_tasks(6, 3)],
+        [_tasks(3, 1, 1.9)],
+        [_tasks(6, 2), CARD],
+    ]
     tall, html = _measured(grade, pages)
     assert max(tall) <= 969.6, tall
     assert _task_scales(html)[0] >= least
@@ -845,3 +851,73 @@ def test_a_picture_sort_with_a_long_word_keeps_its_rows_of_four_and_its_sheet():
     }  # fmt: skip
     tall, _html = _measured("2", [[{"kind": "wordSortWorksheet", "data": data}]])
     assert max(tall) <= 969.6, tall
+
+
+def _graph(picture: str, counts: list[int], asks: int = 5, lines: int = 1, **row_pictures) -> dict:
+    return {
+        "kind": "pictographWorksheet",
+        "data": {
+            "title": "Read the Ready-Cell Chart", "instructions": "Use the key to answer.",
+            "picture": picture, "per_symbol": 2, "unit_label": "cells", "max_symbols": 10,
+            "rows": [{"label": f"Tray {i}", "symbols": n} for i, n in enumerate(counts)],
+            "questions": [{"prompt": f"How many are in tray {i}?", "response_lines": lines}
+                          for i in range(asks)],
+        },
+    }  # fmt: skip
+
+
+def _marks(html: str) -> list[tuple[float, float]]:
+    return [
+        (float(w), float(h))
+        for w, h in re.findall(
+            r'<svg class="pg-pic"[^>]*? width="([\d.]+)" height="([\d.]+)"', html
+        )
+    ]
+
+
+@pytest.mark.parametrize("grade", ["K", "4", "7"])
+def test_a_wide_drawing_in_a_graph_fills_its_row_and_the_page_still_fits(grade):
+    battery = _graph("battery", [1, 2, 3, 4, 5], lines=2)
+    tall, html = _measured(grade, [[battery], [_graph("bird", [2, 4, 0, 3, 1])]])
+    assert max(tall) <= 969.6, tall
+    wide, high = _marks(html)[0]
+    assert wide >= 55 and high >= 24  # it printed 23 by 11 in the middle of a 28 px square
+
+
+def test_a_long_row_of_pictures_stays_on_one_line_and_every_mark_takes_the_same_width():
+    page = _graph("battery", [15, 3, 7])
+    page["data"]["max_symbols"] = 15
+    page["data"]["rows"][1]["picture"] = "bird"
+    tall, html = _measured("4", [[page]])
+    assert len({w for w, _h in _marks(html)}) == 1
+    assert 15 * (_marks(html)[0][0] + 4) <= 556
+    assert max(tall) <= 969.6
+
+
+CAUSES = {
+    "title": "Tides", "instructions": "Finish each pair with a short phrase.",
+    "pairs": [{"cause": "Near full Moon, Earth is between the Sun and Moon, and their tide effects "
+               "work together.", "effect_lines": 2}] * 6,
+}  # fmt: skip
+FRAME = {
+    "title": "Tell the Story", "instructions": "Tell the story aloud first, then write it.",
+    "topic": "How Nell saw a frog catch a fly",
+    "sections": [{"label": "Arrive at the pond", "starter": "First, Nell and Aunt Jo", "lines": 2}] * 4,
+}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "kind, data", [("causeEffectWorksheet", CAUSES), ("writingScaffoldWorksheet", FRAME)]
+)
+def test_pairs_and_writing_frames_print_larger_up_to_grade_5_and_stay_on_the_sheet(kind, data):
+    part = "pairs" if "pairs" in data else "sections"
+    full = {**data, part: data[part][:1] * (7 if part == "pairs" else 6)}
+    pages = [[{"kind": kind, "data": d}] for d in (data, full)] + [
+        [{"kind": kind, "data": data}, CARD]
+    ]
+    for grade, least in (("1", 1.2), ("5", 1.2)):
+        tall, html = _measured(grade, pages)
+        assert max(tall) <= 969.6, tall
+        scales = [float(s) for s in re.findall(r'class="grown" style="--s:([\d.]+)"', html)]
+        assert scales and scales[0] >= least
+    assert 'class="grown"' not in _measured("7", pages)[1]

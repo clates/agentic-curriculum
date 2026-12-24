@@ -47,7 +47,7 @@ The child is made up. `child.json` held only the allowlisted fields:
 | This run | $0.36 on OpenRouter, 4 minutes 41 seconds, one repair of the plan (a line too long) |
 | Picture pages | Tuesday: shade the Moon as seen from Earth at four places on its orbit. Wednesday: a picture graph of battery cells. Friday: put six jobs in order. Each reading has a drawing to color |
 | Gate | `completeness_problems`: none. No warnings |
-| Page check | Ran. 13 sheets, each on one Letter page (90% full on average, from 74% to 98%) |
+| Page check | Ran. 13 sheets, each on one Letter page (91% full on average, from 82% to 98%) |
 | Fact audit | Google Gemini 4 Hydrogen, as in the app: 33 claims checked, passed, no findings |
 | Printed | The teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
@@ -61,7 +61,7 @@ claim rests on or where to confirm it. NASA's Moon facts page was opened on the 
 |---|---|---|
 | The Sun is by far the widest; Earth is almost four times as wide as the Moon | Correct | NASA Sun, Earth and Moon facts (12,742 km and 3,475 km: 3.7 times) |
 | The Sun formed about 4.6 billion years ago; Earth and the Moon about 4.5 billion, the Moon after Earth began to form | Correct | NASA |
-| Earth is mostly rock and metal, the Moon mostly rock, the Sun very hot gas, mostly hydrogen and helium | Correct | NASA; “gas” is the usual word at this grade, plasma the exact one |
+| Earth is mostly rock and metal, the Moon mostly rock, the Sun very hot gas | Correct | NASA; “gas” is the usual word at this grade, plasma the exact one |
 | One side of the Moon generally faces Earth, and the far side still gets sunlight | Correct | NASA Moon facts |
 | Phases: we see different amounts of the lit half; new, first quarter, full, third quarter, as shaded on the printed page | Correct | NASA Moon phases |
 | The tidal range is larger near new and full moon and smaller at the quarters; high-tide times need a local tide table | Correct | NOAA, “What are spring and neap tides?” |

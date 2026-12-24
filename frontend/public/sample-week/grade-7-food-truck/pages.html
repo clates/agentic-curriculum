@@ -888,7 +888,13 @@
   .fx-tasks.big .fx-task-prompt { font-size: calc(10pt * var(--s)); }
   .fx-tasks.big .fx-task-detail { font-size: calc(9.5pt * var(--s)); line-height: 1.4; }
   .fx-tasks.big .answer-line { height: calc(22px * var(--s)); }
-  .ws-instructions:has(~ .fx-tasks.big) { font-size: 11.5pt; }
+  .grown .cause-effect-pair, .grown .scaffold-section { margin-bottom: calc(12px * var(--s)); }
+  .grown > div[style^='font-size:11pt'] { font-size: calc(11pt * var(--s)) !important; } /* topic */
+  .grown .ce-label { font-size: calc(9pt * var(--s)); }
+  .grown .ce-text { font-size: calc(9.5pt * var(--s)); }
+  .grown .scaffold-part-label, .grown .scaffold-starter { font-size: calc(10pt * var(--s)); }
+  .grown .answer-line { height: calc(22px * var(--s)); }
+  .ws-instructions:has(~ .fx-tasks.big), .ws-instructions:has(~ .grown) { font-size: 11.5pt; }
 
   /* Warm-up / speed math */
   .fx-drill { margin-bottom: 11px; break-inside: avoid; }

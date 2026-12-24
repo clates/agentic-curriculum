@@ -181,6 +181,8 @@ _GROWS = frozenset(
         "sequencingWorksheet",
         "pictographWorksheet",
         "taskList",
+        "causeEffectWorksheet",
+        "writingScaffoldWorksheet",
     }
 )
 

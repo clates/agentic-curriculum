@@ -27,7 +27,7 @@ import random
 import re
 from collections import Counter
 import math
-from typing import Any
+from typing import Any, Callable
 
 try:  # src/ on sys.path (scripts, the app)
     from print_fonts import Audience, font_face_css, font_stack
@@ -962,7 +962,13 @@ _BLOCK_CSS = """\
   .fx-tasks.big .fx-task-prompt { font-size: calc(10pt * var(--s)); }
   .fx-tasks.big .fx-task-detail { font-size: calc(9.5pt * var(--s)); line-height: 1.4; }
   .fx-tasks.big .answer-line { height: calc(22px * var(--s)); }
-  .ws-instructions:has(~ .fx-tasks.big) { font-size: 11.5pt; }
+  .grown .cause-effect-pair, .grown .scaffold-section { margin-bottom: calc(12px * var(--s)); }
+  .grown > div[style^='font-size:11pt'] { font-size: calc(11pt * var(--s)) !important; } /* topic */
+  .grown .ce-label { font-size: calc(9pt * var(--s)); }
+  .grown .ce-text { font-size: calc(9.5pt * var(--s)); }
+  .grown .scaffold-part-label, .grown .scaffold-starter { font-size: calc(10pt * var(--s)); }
+  .grown .answer-line { height: calc(22px * var(--s)); }
+  .ws-instructions:has(~ .fx-tasks.big), .ws-instructions:has(~ .grown) { font-size: 11.5pt; }
 
   /* Warm-up / speed math */
   .fx-drill { margin-bottom: 11px; break-inside: avoid; }
@@ -1546,9 +1552,25 @@ def _render_cause_effect(data: dict, primary: str, light: str) -> str:
 
     instructions = _h(data.get("instructions", "Read each cause. Write or identify the effect."))
 
+    def height(s: float) -> float:
+        def said(text: str) -> float:  # half the sheet, less the arrow and the padding
+            return _text_rows(text, 12.67 * s * 1.08, 318) * 12.67 * s * 1.3 + 3
+
+        return sum(
+            max(
+                68,
+                12 * s * 1.5 + 18 + max(
+                    said(p.get("cause", "")),
+                    said(p["effect"]) if p.get("effect")
+                    else int(p.get("effect_lines", 2)) * (22 * s + 3) + 6,
+                ),
+            ) + 12 * s
+            for p in pairs
+        )  # fmt: skip
+
     return f"""
 {_sheet_head(data, title, primary, instructions)}
-{pairs_html}
+{_grown(pairs_html, _type_scale(data, height))}
 """
 
 
@@ -1803,10 +1825,21 @@ def _render_writing_scaffold(data: dict, primary: str, light: str) -> str:
 
     instructions = _h(data.get("instructions", "Use the sections below to organize your writing."))
 
+    def height(s: float) -> float:
+        def section(sec: Any) -> float:
+            sec = sec if isinstance(sec, dict) else {}
+            starter = _text_rows(sec.get("starter", ""), 13.34 * s, 700) * 20 * s
+            return (
+                20 * s + 2 + (starter + 12 if starter else 0) + sec.get("lines", 3) * (22 * s + 3)
+            )
+
+        named = _text_rows(f"Topic: {topic}", 14.67 * s * 1.08, 720) * 22 * s + 8 if topic else 0
+        return named + sum(section(sec) + 6 + 12 * s for sec in sections)
+
+    body = f"{topic_html}\n{secs_html}"
     return f"""
 {_sheet_head(data, title, primary, instructions)}
-{topic_html}
-{secs_html}
+{_grown(body, _type_scale(data, height))}
 """
 
 
@@ -1974,13 +2007,21 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
     row_pictures = [p if p and not p.several else None for p in row_pictures]
     most = max([int(r.get("symbols") or 0) for r in rows if isinstance(r, dict)] or [0])
     drawn = min(58, 400 // max(1, len(rows)) - 12, 540 // max(1, most) - 4)
+    fitted: tuple[float, float] | None = None
     if any(row_pictures) and (room := _room_px(data)) is not None:
         asked = sum(
             24 * math.ceil(len(q.get("prompt", "")) / 72) + 31 * int(q.get("response_lines", 1)) + 9
             for q in questions
         )
         each = (room - 44 - 50 - asked) / max(1, len(rows)) - 14
-        drawn = int(max(28, min(96, each, 550 // max(1, most) - 5)))
+        # Without their squares' margins, and as wide as the longest row allows. Every mark in the
+        # graph takes the same width, so a longer row always means more.
+        found = [art.ink(p) for p in row_pictures if p]
+        mark_high = max(28.0, min(80.0, each))
+        widest = max(w / h for _x, _y, w, h in found) * mark_high
+        mark_wide = min(550 / max(1, most) - 5, 120.0, widest)
+        mark_high = min(mark_high, max(mark_wide * h / w for _x, _y, w, h in found))
+        fitted = (mark_wide, mark_high)
     row_symbols = {r.get("symbol") for r in rows if isinstance(r, dict) and r.get("symbol")}
     shown = "picture" if row_symbols or any(row_pictures) else symbol  # rows' own symbols
     key_text = f"Key:  each {shown} = {per_disp}"
@@ -2002,7 +2043,10 @@ def _render_pictograph(data: dict, primary: str, light: str) -> str:
             symbols_html = cells
         else:
             mark = (row.get("symbol") if isinstance(row, dict) else None) or symbol
-            one = art.image(row_picture, drawn) if row_picture else _h(mark)
+            if row_picture and fitted:
+                one = art.trimmed(row_picture, *fitted, cls="pg-pic")
+            else:
+                one = art.image(row_picture, drawn) if row_picture else _h(mark)
             symbols_html = one * int(count)
         rows_html += (
             f'<div class="pg-row">'
@@ -2074,29 +2118,41 @@ def _render_cut_line(data: dict, primary: str, light: str) -> str:
     return '<div class="fx-cutline"></div>'
 
 
-def _task_scale(data: dict, tasks: list) -> float:
-    """How much larger than its plain size a page of tasks prints for a child up to grade 5: the
-    most that keeps it on the sheet. 1 when a task holds a figure, whose height isn't known."""
+def _type_scale(data: dict, height: Callable[[float], float]) -> float:
+    """How much larger than its plain size a page's type prints for a child up to grade 5: the
+    most at which ``height`` (of the page below its instructions) keeps it on the sheet."""
     grade, room = data.get("grade"), _room_px(data, roomy=False)
-    if grade is None or grade > 5 or room is None or any(t.get("figure") for t in tasks):
+    if grade is None or grade > 5 or room is None:
+        return 1.0
+    sizes = [1.5, 1.4, 1.3, 1.2, 1.1] if grade <= 2 else [1.3, 1.2, 1.1]
+    return next((s for s in sizes if height(s) + 18 <= room), 1.0)  # 18: larger instructions
+
+
+def _text_rows(text: str, size: float, wide: float) -> int:
+    return math.ceil(picture_pages.text_width(text, size) * 1.06 / wide) if text else 0
+
+
+def _grown(body: str, scale: float) -> str:
+    return f'<div class="grown" style="--s:{scale:g}">{body}</div>' if scale > 1 else body
+
+
+def _task_scale(data: dict, tasks: list) -> float:
+    """``_type_scale`` of a page of tasks. 1 when one holds a figure, whose height isn't known."""
+    if any(t.get("figure") for t in tasks):
         return 1.0
     wide = 720 - 34
 
-    def rows(text: str, size: float) -> int:
-        return math.ceil(picture_pages.text_width(text, size) * 1.06 / wide) if text else 0
-
     def height(s: float) -> float:
         prompt, detail = 13.34 * s, 12.67 * s
-        return 30 + sum(
-            max(25, rows(t.get("prompt", ""), prompt * 1.08) * prompt * 1.35 + 4)
-            + (rows(t.get("detail", ""), detail) * detail * 1.4 + 4 if t.get("detail") else 0)
+        return 12 + sum(
+            max(25, _text_rows(t.get("prompt", ""), prompt * 1.08, wide) * prompt * 1.35 + 4)
+            + (_text_rows(t["detail"], detail, wide) * detail * 1.4 + 4 if t.get("detail") else 0)
             + (float(t["drawing_height_in"]) * 96 + 10 if t.get("drawing_height_in") else 0)
             + int(t.get("response_lines") or 0) * (22 * s + 3) + 6 + 11 * s
             for t in tasks
         )  # fmt: skip
 
-    sizes = [1.5, 1.4, 1.3, 1.2, 1.1] if grade <= 2 else [1.3, 1.2, 1.1]
-    return next((s for s in sizes if height(s) <= room), 1.0)
+    return _type_scale(data, height)
 
 
 def _render_task_list(data: dict, primary: str, light: str) -> str:

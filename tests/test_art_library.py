@@ -252,3 +252,24 @@ def test_the_moon_pictures_are_the_eight_phases():
 def test_the_licence_and_the_credit_ship_with_the_drawings():
     assert "Attribution-ShareAlike 4.0" in (art.ART_DIR / "LICENSE-CC-BY-SA-4.0.txt").read_text()
     assert "OpenMoji" in art.CREDIT and "CC BY-SA 4.0" in art.CREDIT
+
+
+def test_every_drawing_has_its_ink_measured():
+    for picture in art.pictures().values():
+        x, y, wide, high = art.ink(picture)
+        assert 0 <= x < x + wide <= 72 and 0 <= y < y + high <= 72, picture.id
+
+
+def test_the_measured_ink_matches_the_drawings():
+    pytest.importorskip("playwright")
+    from authoring.page_check import chromium_measurer
+
+    if chromium_measurer() is None:
+        pytest.skip("Playwright with Chromium is not installed")
+    spec = importlib.util.spec_from_file_location(
+        "measure_art", ROOT / "scripts" / "measure_art.py"
+    )
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    for name, box in script.measure().items():
+        assert box == pytest.approx(art.ink(art.pictures()[name]), abs=0.6), name

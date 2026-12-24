@@ -60,6 +60,7 @@ Pictures: [OpenMoji](https://openmoji.org), CC BY-SA 4.0, changed: cleaned and s
 |---|---|
 | `venv/bin/python -I scripts/build_art_library.py <downloads>` | Cleans downloaded OpenMoji files into the library: an allowlist of shapes and attributes; anything else stops it |
 | `venv/bin/python scripts/draw_art.py` | Draws the entries without a `code` |
+| `venv/bin/python scripts/measure_art.py` | Measures how much of its square each outline fills (`ink.json`), after a drawing is added or redrawn |
 
 ### Names the library lacks
 
@@ -121,12 +122,13 @@ keeps the page on one sheet is used; a page too full for the smallest prints at 
 | 3 to 5 | 13.5 to 15.5 px | 120 to 210 px | 25 to 31 px |
 | 6 to 8 | 12.7 px | 104 px | 22 px |
 
-`taskList` pages in a week for a single grade print their tasks larger too, as far as the sheet has
-room: up to 1.5 times up to grade 2 and 1.3 times in grades 3 to 5. A page whose task holds a figure
+`taskList`, `causeEffectWorksheet` and `writingScaffoldWorksheet` pages in a week for a single grade
+print larger too, as far as the sheet has room: up to 1.5 times up to grade 2 and 1.3 times in grades 3 to 5. A page whose task holds a figure
 keeps its size.
 
 Drawings, tiles, boxes and rows on matching, sorting, sequencing and pictograph pages also grow with
-the room left on the sheet.
+the room left on the sheet. A picture graph prints its drawings without their empty margins, every mark
+as wide as the longest row allows.
 
 ## Checks
 
