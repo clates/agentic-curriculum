@@ -21,7 +21,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from .kinds import ItemRef, KindData, PageHead, PictureName, register
+from .kinds import ExtraPicture, ItemRef, KindData, PageHead, register
 from .kinds_comprehension import Text
 from .kinds_math import TwoOperandData, _two_operand_items
 
@@ -96,7 +96,7 @@ class PictographRow(KindData):
     symbols: Annotated[int, Field(ge=0, le=15)] | None = None
     # A row's own symbol, for rows whose things look different (a red bird for cardinals).
     symbol: _Symbol | None = None
-    picture: PictureName | None = None  # drawn instead of the symbol
+    picture: ExtraPicture = None  # drawn instead of the symbol
 
 
 class PictographData(KindData):
@@ -105,7 +105,7 @@ class PictographData(KindData):
     symbol: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8)] = (
         "⭐"
     )
-    picture: PictureName | None = Field(
+    picture: ExtraPicture = Field(
         default=None, description="id of the picture every row uses instead of symbol"
     )
     per_symbol: Annotated[int, Field(ge=1, le=100)] = 1

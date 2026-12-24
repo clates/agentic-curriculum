@@ -10,7 +10,7 @@ from typing import Annotated
 
 from pydantic import Field, StringConstraints, model_validator
 
-from .kinds import ItemRef, KindData, PictureName, register
+from .kinds import ExtraPicture, ItemRef, KindData, register
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Lines = Annotated[int, Field(ge=0, le=10)]
@@ -36,7 +36,7 @@ class ReadingData(KindData):
     passage_title: str = ""
     instructions: str | None = None
     passage: Text
-    picture: PictureName | None = Field(
+    picture: ExtraPicture = Field(
         default=None, description="id of a picture to color, printed beside the passage"
     )
     vocabulary: list[VocabEntry] = Field(default_factory=list)

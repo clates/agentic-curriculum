@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Annotated, Any, Callable
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
 
 class UnknownKindError(ValueError):
@@ -47,8 +47,14 @@ _HeadText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 # not an id prints the closest match, or the word itself, and the gate warns about it.
 PictureName = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=60),
+    BeforeValidator(lambda v: v.strip()[:60].strip() if isinstance(v, str) else v),
+    StringConstraints(min_length=1, max_length=60),
     Field(description="id from PICTURES"),
+]
+# The same where a picture is only an extra: a blank name means none, never a rejected week.
+ExtraPicture = Annotated[
+    PictureName | None,
+    BeforeValidator(lambda v: None if isinstance(v, str) and not v.strip() else v),
 ]
 # The data fields that hold picture names, alone or in a list.
 PICTURE_FIELDS = frozenset({"picture", "also", "left_pictures", "right_pictures", "tile_pictures"})

@@ -37,7 +37,7 @@ from typing import Annotated, Any, Literal, Union
 
 from pydantic import Discriminator, Field, StringConstraints, Tag, TypeAdapter, model_validator
 
-from .kinds import ItemRef, KindData, PictureName, register
+from .kinds import ExtraPicture, ItemRef, KindData, register
 from .kinds_classification import _unique
 from .kinds_comprehension import Text
 
@@ -53,7 +53,7 @@ class VisualData(KindData):
     @classmethod
     def _no_nulls(cls, values: Any) -> Any:
         if isinstance(values, dict):
-            bad = [k for k, v in values.items() if v is None]
+            bad = [k for k, v in values.items() if v is None and k != "picture"]
             if bad:
                 raise ValueError(f"omit {', '.join(bad)} instead of setting it to null")
         return values
@@ -294,7 +294,7 @@ Emoji = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 
 
 class PictureStep(VisualData):
-    picture: PictureName | None = Field(default=None, description="id from PICTURES; best")
+    picture: ExtraPicture = Field(default=None, description="id from PICTURES; best")
     emoji: Emoji | None = Field(default=None, description="only when no picture fits")
     text: Text
 

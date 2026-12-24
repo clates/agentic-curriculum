@@ -301,6 +301,17 @@ def test_an_unknown_picture_never_fails_a_week_and_is_reported():
     render_packet(week, "Zoe")
 
 
+def test_a_blank_or_overlong_extra_picture_never_fails_a_week():
+    reading = {"title": "R", "passage": "Hi.", "picture": " ", "questions": [{"prompt": "Who?"}]}
+    w = _week("readingWorksheet", reading, picture="")
+    w["picture"] = "a very long description of a picture that nobody has ever drawn " * 3
+    w["days"][0]["worksheets"][-1]["answers"] = [{"item_ref": "questions.0", "answer": "Me"}]
+    week = WeekDoc.model_validate(w)
+    assert week.days[0].worksheets[-1].picture is None and len(week.picture) <= 60
+    assert completeness_problems(week, allowed_standards=set(STANDARDS)) == []
+    assert "#art-" not in render_packet(week, "Zoe")
+
+
 def test_pictures_too_alike_to_tell_apart_go_back_to_the_author():
     data = scene(things=[pic("duck", "ducks", count=2), pic("goose", "geese", count=3)], questions=[{"ask": "most"}])  # fmt: skip
     week = WeekDoc.model_validate(_week("sceneCountWorksheet", data))

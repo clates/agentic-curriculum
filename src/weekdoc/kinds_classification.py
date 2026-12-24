@@ -14,7 +14,7 @@ from .kinds import ItemRef, KindData, PictureName, register
 from .kinds_comprehension import Text
 
 # Pictures for a list of items, in the same order; "" (or a shorter list) for none.
-Pictures = Annotated[list[PictureName | Literal[""]], Field(max_length=12)]
+Pictures = Annotated[list[PictureName | Literal[""] | None], Field(max_length=60)]
 
 
 def _unique(values: list[str], what: str) -> None:
