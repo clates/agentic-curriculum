@@ -5,7 +5,7 @@ send it, or only the days with problems, back to the model with feedback; the fo
 
 | Check | Where | What it catches | What happens |
 |---|---|---|---|
-| Plan shape | `src/authoring/plan.py` | Unknown or hidden kinds, fewer than 2 or more than 3 printed pages a day, missing `story_facts`, `watch_facts`, `responds_by` or `fills` | The plan goes back for a rewrite |
+| Plan shape | `src/authoring/plan.py` | Unknown or hidden kinds, fewer than 2 or more than 3 printed pages a day, missing `story_facts`, `watch_facts`, `responds_by` or `fills`; when the week is written one day at a time, also a standard no day teaches, a page the plan already makes too big, more than one card a day, and a missing style sheet | The plan goes back to the plan model for a rewrite |
 | Gate | `src/authoring/gate.py` | Missing answers, wrong arithmetic and clock answers, matching rows that show their own answer, a page with no title or instructions, a drawing page whose labels have no clue, pages too big by count (reading words and answer lines, ten-frame problems), standards, prep checks, guide callouts, placeholder text | The days with problems go back for a rewrite, or the whole week (see below) |
 | Page check | `src/authoring/page_check.py` | A sheet that runs past one Letter page or printed with no day bar or name line (measured in headless Chromium); sheets under 35% full are warnings | The days with overflow or missing heads go back for a rewrite, or the whole week (see below); how full each sheet is goes on the run record |
 | Review | `src/authoring/review.py` | False or misleading facts, numbers that differ between pages, story events that can't happen, answer keys that don't answer their question, readings that give their answers away; and, from pictures of the sheets, labels that point at nothing, pictures that contradict the words, nowhere to write | Flags on the run record's warnings, which the admin review screen lists; the week is saved as written |
@@ -17,6 +17,9 @@ send it, or only the days with problems, back to the model with feedback; the fo
 | `AUTHOR_PAGE_CHECK` | `auto` (runs when Playwright and Chromium are installed, records `unavailable` otherwise), `off` | `auto` |
 | `AUTHOR_REVIEW` | `flag` (facts and page pictures), `facts` (text only), `off` | `flag` |
 | `AUTHOR_REPAIR_SCOPE` | `day` (repair only the days with problems when it can), `week` (always repair the whole week) | `day` |
+| `AUTHOR_PIPELINE` | `week` (one call writes the whole week), `days` (each day is written by its own call, side by side) | `week` |
+| `AUTHOR_DAY_WORKERS` | how many calls of a `days` week run at once | `6` |
+| `LLM_MODEL_PLAN` | any OpenRouter model id; plans the week in both pipelines | `openai/gpt-6.2-sol`, falling back to `z-ai/glm-5.3` (`src/llm/models.json`) |
 | `LLM_MODEL_REVIEW` | any OpenRouter model id that reads images | `anthropic/claude-haiku-5.5` (`src/llm/models.json`) |
 
 The page check and the page pictures need Playwright with Chromium on the machine that writes
@@ -25,7 +28,7 @@ production image yet. The run record says whether each check ran (`page_check`, 
 `review_errors`).
 
 Tests run with the page check and review off, and with `AUTHOR_REPAIR_SCOPE=week`, unless a test
-turns one on (`tests/conftest.py`).
+turns one on (`tests/conftest.py`). `AUTHOR_PIPELINE` is unset, so they use `week`.
 
 ## Why a rejected week is repaired one day at a time
 
@@ -55,18 +58,50 @@ The run record lists every call of the week step under `attempts`, with its scop
 `repair-day-4` for `days[4]`, or `repair-week`), tokens, cost and seconds. `AUTHOR_REPAIR_SCOPE=week`
 turns the day repair off without a deploy.
 
-## Trying a lower author temperature
+## Why a week can be written one day at a time
 
-The author model runs at its maker's recommended temperature (1.0 for `z-ai/glm-5.3`). For long
-structured output a lower one may need fewer repairs and fewer hand edits. To compare, write the
-same sample week five or more times at each setting and count repairs (run record) and the
-review's flags:
+Repairing one day at a time still starts from a week written in one long call: about 75,000
+output tokens and five minutes before the first check can run. With `AUTHOR_PIPELINE=days` the
+week is written coarse to fine instead, each step finished before the next starts.
 
-```bash
-cd src
-LLM_TEMPERATURE_AUTHOR=0.6 CURRICULUM_DB_PATH=/tmp/std.db ../venv/bin/python -m authoring \
-  --student-json child.json --topic "Frogs: from egg to tadpole to frog" \
-  --standards <ids from the sample's README> --no-save --out-dir /tmp/frogs-t06
-```
+First a stronger model plans the week. The plan is small, so a frontier model costs a few cents
+there, and the plan is where a wrong choice costs most: a standard left out or a page planned too
+big shows up in every day written from it. Besides the days and pages, the plan holds a short
+style sheet (the narrator's voice, person and tense, reading level, recurring phrases, the names
+of everyone in the story) and the callbacks between days. Those let five writers who never see
+each other's days write one week. The plan is checked before any day is written, and a fault
+goes back to the plan model, not to the days.
 
-Keep the default unless the lower setting is clearly better over those runs.
+Then each day is written by its own call to the author model, all at once. Every call opens with
+the same messages, byte for byte: the brief, the plan with its style sheet, and the schemas. Only
+a last short message names the day. A provider that caches prompts can serve that opening from
+its cache for the second day onward. Each reply is one day, checked on its own against its plan,
+and a day that fails is written again alone. One more small call writes what belongs to no day
+(the title and the guide's summary). Code joins the rest: a thing two days gather goes on the
+week's list, and the narrator, the arc and the guide's details come from the plan.
+
+The repairs run from the coarsest to the finest. A standard that no written day teaches is a
+fault of the plan, so the plan model revises the plan and only the days whose plan changed are
+written again. Then the gate and the page check run, and their problems go to the days they are
+on, as above. A problem of the whole week that days can fix goes to those days: too few prep
+checks in all goes to each day with fewer than two. Last comes the fact repair, which runs only
+on a week whose structure is clean, so a later structural rewrite can never undo a corrected
+fact. Its hook exists; the fact bank that will drive it does not yet.
+
+If the days cannot be written (a day or the week's own parts keep failing, the plan keeps its
+faults, or the days do not make a valid week), the run writes the whole week in one call, as
+`week` does, and the run record says why under `fallback`. The repair limit, the run's spending
+cap and the family's monthly cap cover every call. Calls running side by side are each checked
+against the cap before they start, so a run can pass its cap by the cost of the calls already in
+flight.
+
+The run record lists every call under `calls`, with its rung (`plan`, `plan-repair`, `day-2`,
+`week-parts`, `repair-day-2`, `repair-week`), model, tokens, cached tokens, cost and seconds.
+
+The days pipeline is not cheaper yet. In its first trial (a grade 2 week, December 2026) the
+five days together wrote about 131,000 output tokens where one call writes about 75,000, because
+each day's call reasons through the whole brief on its own; the run cost about two and a half
+times a `week` run and finished nearly a third sooner. No input was served from a cache. The
+calls start together, so no cache exists yet when they arrive, and on OpenRouter `z-ai/glm-5.3`
+charges almost the same for a cached token as for a fresh one anyway. Models that discount
+cached input heavily would gain from writing one day first and the rest after it.

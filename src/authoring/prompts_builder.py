@@ -22,6 +22,9 @@ ASSET_FILES = (
     "rules.md",
     "plan_task.md",
     "week_task.md",
+    "plan_ladder_task.md",
+    "day_task.md",
+    "week_parts_task.md",
     "reference_intro.md",
     "reference_example.json",
     "kind_purposes.json",
@@ -104,10 +107,26 @@ class Prompts:
     version: str
     hash: str
 
-    def plan_messages(self) -> list[dict[str, str]]:
+    def plan_messages(self, by_day: bool = False) -> list[dict[str, str]]:
+        """The plan brief. ``by_day`` adds what a week written one day at a time needs from
+        its plan: the style sheet, the callbacks, and every standard placed on a day."""
+        extra = f"\n\n{_read('plan_ladder_task.md')}" if by_day else ""
         user = (
             f"{self.common}\n\nKIND MENU (the only kinds that exist; one line each):\n"
-            f"{catalog.kind_menu()}\n\n{_read('plan_task.md')}"
+            f"{catalog.kind_menu()}\n\n{_read('plan_task.md')}{extra}"
+        )
+        return [{"role": "system", "content": self.system}, {"role": "user", "content": user}]
+
+    def day_messages(
+        self, plan_json: str, kinds: list[str], student: ModelStudentContext
+    ) -> list[dict[str, str]]:
+        """The brief every day of a day-by-day week shares, word for word: system, student,
+        standards, reference, rules, the plan (with its style sheet) and the kinds' schemas.
+        Each day's call adds only ``day_ask`` after it, so a provider can cache all of this."""
+        task = _read("day_task.md").replace("<<grade_label>>", student.grade_label)
+        user = (
+            f"{self.common}\n\nYOUR PLAN FROM STEP 1 (follow it):\n{plan_json}\n\n"
+            f"SCHEMAS for the kinds in your plan:\n{catalog.kind_blocks(kinds)}\n\n{task}"
         )
         return [{"role": "system", "content": self.system}, {"role": "user", "content": user}]
 
@@ -120,6 +139,22 @@ class Prompts:
             f"SCHEMAS for the kinds in your plan:\n{catalog.kind_blocks(kinds)}\n\n{task}"
         )
         return [{"role": "system", "content": self.system}, {"role": "user", "content": user}]
+
+
+def day_ask(day: str, note: str | None = None) -> dict[str, str]:
+    """The one message that differs between the days' calls: which day to write."""
+    text = f"Write {day} now: the day, its guide day and its two prep checks, for {day} only."
+    if note:
+        text += f"\n\nYour last reply for {day} was rejected: {note}. Write {day} again."
+    return {"role": "user", "content": text}
+
+
+def week_parts_ask(schema_hint: str | None = None) -> dict[str, str]:
+    """The message that asks for the week's own parts (title, guide summary...)."""
+    text = _read("week_parts_task.md")
+    if schema_hint:
+        text += f"\n\nThe reply matches this JSON Schema:\n{schema_hint}"
+    return {"role": "user", "content": text}
 
 
 def build_prompts(student: ModelStudentContext, topic: str, standards: list[Standard]) -> Prompts:

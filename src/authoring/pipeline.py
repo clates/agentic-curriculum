@@ -24,15 +24,16 @@ from db_utils import get_db_path
 from llm import LLMClient, default_client
 from llm.errors import CostCapExceeded, LLMError, StructuredOutputError
 from llm.ledger import RunBudget, UsageContext
-from llm.structured import generate_structured
+from llm.structured import generate_structured, parse_structured
 from weekdoc import WeekDoc
 
 from .context import ModelStudentContext, Tenant
 from .day_repair import write_week
+from .ladder import CannotProceed, FactRepair, Ladder, day_workers, pipeline_mode
 from .gate import Problem, completeness_warnings, located_problems, make_week_check
 from .page_check import PageReport, check_pages, chromium_measurer, chromium_screenshotter
 from .review import review_mode, review_week
-from .plan import WeekPlan, make_plan_check
+from .plan import WeekPlan, make_ladder_plan_check, make_plan_check
 from .prompts_builder import build_prompts
 from .standards import Standard, UnknownStandardsError, load_standards
 
@@ -90,6 +91,14 @@ class RunRecord:
     warnings: list[str] = field(default_factory=list)  # gate warnings; never fail the week
     page_check: str = ""  # "ran", "unavailable" or "off" (see PAGE_CHECK_MODES)
     repair_scope: str = ""  # "day" or "week" (see REPAIR_SCOPES)
+    pipeline: str = ""  # "week" (one call writes the week) or "days" (ladder.py)
+    plan_model: str = ""
+    fallback: str = ""  # why a "days" run wrote the whole week instead; empty when it did not
+    fact_repair: str = ""  # "days" only: "none" (no hook), "ran" or "rejected" (ladder.py)
+    ladder_notes: list[str] = field(default_factory=list)  # "days" only: retries and passes
+    # Every call of the run, in the order they finished: rung, model, tokens, cached tokens,
+    # cost and seconds (see call_entry).
+    calls: list[dict] = field(default_factory=list)
     review: str = ""  # second-model review: "ran", "partial", "failed" or "off" (review.py)
     review_errors: list[str] = field(default_factory=list)
     sheets: list[dict] = field(default_factory=list)  # per printed sheet: label and share filled
@@ -111,6 +120,10 @@ class RunRecord:
     def completion_tokens(self) -> int:
         return sum(s.completion_tokens for s in self.steps)
 
+    @property
+    def cached_tokens(self) -> int:
+        return sum(c.get("cached_tokens", 0) for c in self.calls)
+
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d.update(
@@ -118,6 +131,7 @@ class RunRecord:
             cost_usd=self.cost_usd,
             prompt_tokens=self.prompt_tokens,
             completion_tokens=self.completion_tokens,
+            cached_tokens=self.cached_tokens,
         )
         return d
 
@@ -165,23 +179,23 @@ def repair_scope_mode(value: str | None) -> str:
     return mode if mode in REPAIR_SCOPES else "day"
 
 
-def _attempts(budget: RunBudget, start: int, scopes: list[str]) -> list[dict]:
-    """Each call of a step with its scope. Calls ``scopes`` does not name are the draft and
-    then whole-week repairs (what ``generate_structured`` makes)."""
-    calls = budget.calls[start:]
-    labels = scopes + ["repair-week"] * len(calls)
-    if not scopes:
-        labels[0:0] = ["draft"]
-    return [
-        {
-            "scope": scope,
-            "prompt_tokens": c["prompt_tokens"],
-            "completion_tokens": c["completion_tokens"],
-            "cost_usd": c["cost_usd"],
-            "wall_s": round(c["latency_s"] or 0.0, 2),
-        }
-        for scope, c in zip(labels, calls, strict=False)
-    ]
+def call_entry(c: dict) -> dict:
+    """One call of the run budget as the run record lists it: its rung (where in the run it was
+    made), tokens, cached tokens, cost and seconds."""
+    return {
+        "scope": c["rung"],
+        "model": c["model"],
+        "prompt_tokens": c["prompt_tokens"],
+        "completion_tokens": c["completion_tokens"],
+        "cached_tokens": c.get("cached_tokens", 0),
+        "cost_usd": c["cost_usd"],
+        "wall_s": round(c["latency_s"] or 0.0, 2),
+    }
+
+
+def _attempts(budget: RunBudget, start: int) -> list[dict]:
+    """Each call of a step with its scope: the rung its call was labelled with."""
+    return [call_entry(c) for c in budget.calls[start:]]
 
 
 def author_week(
@@ -205,6 +219,8 @@ def author_week(
     review: str | None = None,
     review_screenshotter: Any = None,
     repair_scope: str | None = None,
+    pipeline: str | None = None,
+    fact_repair: FactRepair | None = None,
 ) -> AuthorResult:
     """Author, validate and (given a ``student_id``) save one week. Never raises for model or
     validation failures; those come back as ``AuthorResult(status=..., errors=[...])``.
@@ -214,7 +230,9 @@ def author_week(
     "facts" or "off", default from AUTHOR_REVIEW) controls the second-model review, whose
     findings are warnings only; ``review_screenshotter`` replaces Chromium's page pictures.
     ``repair_scope`` ("day" or "week", default from AUTHOR_REPAIR_SCOPE) says whether a rejected
-    week is repaired day by day where it can, or always as a whole."""
+    week is repaired day by day where it can, or always as a whole. ``pipeline`` ("week" or
+    "days", default from AUTHOR_PIPELINE) says whether one call writes the week or each day is
+    written on its own (``ladder.py``); ``fact_repair`` is the days pipeline's fact-repair hook."""
     started = time.monotonic()
     run = RunRecord(
         run_id="run_" + uuid.uuid4().hex[:12],
@@ -224,8 +242,12 @@ def author_week(
         started_at=datetime.now(UTC).isoformat(),
     )
 
+    budget: RunBudget | None = None
+
     def finish(status: str, **kw: Any) -> AuthorResult:
         run.status = status
+        if budget is not None:
+            run.calls = [call_entry(c) for c in budget.calls]
         run.wall_s = round(time.monotonic() - started, 2)
         result = AuthorResult(status=status, run=run, errors=run.final_errors, **kw)
         if persist_run:
@@ -258,6 +280,9 @@ def author_week(
     allowed = set(run.standards)
     client = client or default_client()
     run.model = client.config("author").model
+    run.plan_model = client.config("plan").model
+    run.pipeline = pipeline_mode(pipeline)
+    by_day = run.pipeline == "days"
     budget = RunBudget(
         max_cost_usd
         if max_cost_usd is not None
@@ -265,29 +290,34 @@ def author_week(
     )
     usage = UsageContext(family_id=tenant.family_id, student_id=student_id, budget=budget)
 
-    def run_step(name, messages, model_cls, check, write=None, scopes=None):
-        """One step. ``write`` replaces generate_structured; ``scopes`` (one label per call)
-        puts each call on the step's ``attempts``."""
+    def run_step(name, messages, model_cls, check, write=None, task="author", rungs=None):
+        """One step. ``write`` replaces generate_structured; ``rungs`` labels the first call
+        and its repairs, and puts each call on the step's ``attempts``."""
         start, t0 = len(budget.calls), time.monotonic()
         try:
             if write is not None:
                 res = write()
             else:
                 res = generate_structured(
-                    "author",
+                    task,
                     messages,
                     model_cls,
                     client=client,
                     max_repairs=max_repairs,
                     usage=usage,
                     check=check,
+                    rungs=rungs,
                 )
-        except LLMError as exc:
+        except (LLMError, CannotProceed) as exc:
             step = _step_from_budget(name, budget, start, time.monotonic() - t0)
-            if scopes is not None:
-                step.attempts = _attempts(budget, start, scopes)
+            if rungs is not None:
+                step.attempts = _attempts(budget, start)
             run.steps.append(step)
+            if isinstance(exc, CannotProceed):
+                step.errors = [str(exc)]
+                return None, "cannot_proceed"
             if isinstance(exc, StructuredOutputError):
+                failed_raw[:] = [exc.raw]
                 step.errors = list(exc.errors)
                 run.final_errors = list(exc.errors)
                 return None, "validation"
@@ -300,20 +330,41 @@ def author_week(
         step.ok = True
         step.errors = list(res.errors)
         step.finish_reasons = [c.finish_reason for c in res.completions]
-        if scopes is not None:
-            step.attempts = _attempts(budget, start, scopes)
+        if rungs is not None:
+            step.attempts = _attempts(budget, start)
         run.steps.append(step)
         return res.parsed, None
 
-    # ── step 1: plan ──
-    plan, fail = run_step("plan", prompts.plan_messages(), WeekPlan, make_plan_check(allowed))
+    failed_raw: list[str] = []  # the last reply of a step whose repairs ran out
+
+    # ── step 1: plan (the "plan" task) ──
+    weak_check = make_plan_check(allowed)
+    if by_day:  # every fault a day writer cannot work around goes back to the plan model now
+        strong = make_ladder_plan_check(allowed)
+        plan_check = lambda p: weak_check(p) or strong(p)  # noqa: E731
+    else:
+        plan_check = weak_check
+    plan, fail = run_step(
+        "plan",
+        prompts.plan_messages(by_day=by_day),
+        WeekPlan,
+        plan_check,
+        task="plan",
+        rungs=("plan", "plan-repair"),
+    )
+    if plan is None and by_day and fail == "validation" and failed_raw:
+        # The plan never met the day writer's needs, but may still do for the whole week.
+        fallback_plan, _why = parse_structured(failed_raw[0], WeekPlan, weak_check)
+        if fallback_plan is not None:
+            plan, run.fallback, run.final_errors = (
+                fallback_plan,
+                "the plan kept faults the days cannot work around: " + run.steps[-1].errors[-1],
+                [],
+            )
+            by_day = False
     if plan is None:
         return finish({"validation": PLAN_FAILED}.get(fail, fail))
 
-    # ── step 2: the week ──
-    week_msgs = prompts.week_messages(
-        json.dumps(plan.model_dump(mode="json"), ensure_ascii=False), plan.kinds(), student
-    )
     gate_check = make_week_check(allowed_standards=allowed)
     measurer = None
     mode = (page_check or os.environ.get("AUTHOR_PAGE_CHECK") or "auto").strip().lower()
@@ -341,9 +392,38 @@ def author_week(
         last_report[:] = [report]
         return report.located
 
+    week: WeekDoc | None = None
+    if by_day:
+        ladder = Ladder(
+            prompts=prompts,
+            student=student,
+            plan=plan,
+            allowed=allowed,
+            client=client,
+            usage=usage,
+            find_problems=week_problems,
+            max_repairs=max_repairs,
+            workers=day_workers(),
+            fact_repair=fact_repair,
+        )
+        week, fail = run_step("days", None, WeekDoc, None, write=ladder.write, rungs=())
+        step = run.steps[-1]
+        step.repairs = sum(1 for a in step.attempts if a["scope"].startswith(("repair", "plan-")))
+        plan, run.ladder_notes = ladder.plan, ladder.notes
+        run.fact_repair = ladder.fact_repair_status
+        if week is None and fail == "cannot_proceed":
+            run.fallback = step.errors[-1]
+        elif week is None:
+            return finish({"validation": WEEK_FAILED}.get(fail, fail), plan=plan)
+
+    # ── step 2: the week in one call (the "week" pipeline, or a "days" run's fallback) ──
+    week_msgs = prompts.week_messages(
+        json.dumps(plan.model_dump(mode="json"), ensure_ascii=False), plan.kinds(), student
+    )
     run.repair_scope = repair_scope_mode(repair_scope)
-    scopes: list[str] = []
-    if run.repair_scope == "day":
+    if week is not None:
+        pass  # the days pipeline wrote it
+    elif run.repair_scope == "day":
         write = lambda: write_week(  # noqa: E731
             week_msgs,
             plan,
@@ -351,11 +431,13 @@ def author_week(
             client=client,
             usage=usage,
             max_repairs=max_repairs,
-            scopes=scopes,
         )
     else:
         write = None  # generate_structured: every repair is the whole week
-    week, fail = run_step("week", week_msgs, WeekDoc, week_check, write=write, scopes=scopes)
+    if week is None:
+        week, fail = run_step(
+            "week", week_msgs, WeekDoc, week_check, write=write, rungs=("draft", "repair-week")
+        )
     if week is None:
         return finish({"validation": WEEK_FAILED}.get(fail, fail), plan=plan)
 

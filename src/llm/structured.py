@@ -9,7 +9,7 @@ Nothing is ever swallowed: exhausting the repairs raises StructuredOutputError.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -162,13 +162,19 @@ def generate_structured(
     max_repairs: int | None = None,
     usage: UsageContext | None = None,
     check: Callable[[T], str | None] | None = None,
+    rungs: tuple[str, str] | None = None,
 ) -> StructuredResult[T]:
+    """``rungs`` labels the first call and the repairs on the run budget ("plan",
+    "plan-repair"); without it each call is labelled with its task."""
     client = client or default_client()
+    first_usage = repair_usage = usage
+    if rungs and usage is not None:
+        first_usage, repair_usage = replace(usage, rung=rungs[0]), replace(usage, rung=rungs[1])
     budget = configured_max_repairs(client._env) if max_repairs is None else max_repairs
     cfg = client.config(task)
     msgs, response_format = structured_request(task, messages, model_cls, client)
 
-    completions = [client.complete(task, msgs, response_format=response_format, usage=usage)]
+    completions = [client.complete(task, msgs, response_format=response_format, usage=first_usage)]
     parsed, error = _try_parse(completions[0].text, model_cls, check)
     errors: list[str] = []
     while parsed is None:
@@ -190,7 +196,7 @@ def generate_structured(
                 repair_messages,
                 config_task=task,  # same model and sampling as the author call it repairs
                 response_format=response_format,
-                usage=usage,
+                usage=repair_usage,
                 max_tokens=cfg.max_tokens,
             )
         )

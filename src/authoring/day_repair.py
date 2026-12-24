@@ -1,6 +1,8 @@
 """Day-scoped repair of a written week (``AUTHOR_REPAIR_SCOPE=day``, the default).
 
-The week step writes the whole week in one call. When the gate or the page check rejects it,
+``write_week`` writes the whole week in one call, then ``repair_week`` repairs it; the
+day-by-day pipeline (``ladder.py``) calls ``repair_week`` on the week it assembled, with the
+days' shared opening as the prefix. When the gate or the page check rejects a week,
 a whole-week repair resends the brief and the entire previous week and gets the entire week
 back, so a problem on Friday makes the model rewrite Monday to Thursday too. Here, when every
 problem is on one day or another, each such day is repaired alone:
@@ -21,11 +23,14 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from typing import Any, Callable
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from llm import LLMClient
+from llm.config import structured_mode
 from llm.ledger import UsageContext
 from llm.structured import (
     StructuredResult,
@@ -35,6 +40,7 @@ from llm.structured import (
     response_format_for,
     structured_request,
 )
+from llm.types import Completion, Usage
 from weekdoc import WeekDoc
 from weekdoc.models import Day, GuideDay, PrepCheck
 
@@ -121,14 +127,17 @@ def day_repair_messages(
     week: WeekDoc,
     i: int,
     problems: list[str],
+    schema_hint: str | None = None,
 ) -> list[dict[str, Any]]:
-    """The original messages, unchanged, and one message asking for day ``i`` alone."""
+    """The messages the day was written from (``prefix``, unchanged: the whole-week brief or the
+    shared per-day brief) and one message asking for day ``i`` alone. ``schema_hint`` is the
+    DayUnit schema, for a model in json_object mode whose prefix does not carry it."""
     name = week.days[i].day
     planned = next((d for d in plan.days if d.day == name), None)
     dumps = lambda x: json.dumps(x, ensure_ascii=False)  # noqa: E731
     unit = day_unit(week, i).model_dump(mode="json")
     ask = (
-        f"REPAIR ONE DAY. You wrote the whole week; it was checked and {name} has problems. "
+        f"REPAIR ONE DAY. The week was written and checked, and {name} has problems. "
         f"Rewrite {name} alone. The other days are kept exactly as they are.\n\n"
         f"PROBLEMS ON {name.upper()} (fix every one):\n"
         + "\n".join(f"- {p}" for p in problems)
@@ -147,81 +156,106 @@ def day_repair_messages(
         'GuideDay) and "prep_checks" (a list of PrepCheck), as in the schema, for '
         f"{name} only. Keep its worksheet ids and everything that was already correct. Ids must "
         "not repeat ids the other days use."
+        + (f"\n\nThe reply matches this JSON Schema:\n{schema_hint}" if schema_hint else "")
     )
     return [*prefix, {"role": "user", "content": ask}]
 
 
-def write_week(
-    messages: list[dict[str, Any]],
+def _labelled(usage: UsageContext | None, rung: str) -> UsageContext:
+    return replace(usage or UsageContext(), rung=rung)
+
+
+def repair_week(
+    week: WeekDoc | None,
+    error: str | None,
+    previous: str,
+    *,
+    day_prefix: list[dict[str, Any]],
+    week_msgs: list[dict[str, Any]],
     plan: WeekPlan,
     find_problems: Callable[[WeekDoc], list[Problem]],
-    *,
     client: LLMClient,
     usage: UsageContext | None,
     max_repairs: int,
-    scopes: list[str],
+    completions: list[Completion] | None = None,
+    cut_off: bool = False,
+    unit_schema_in_prefix: bool = False,
+    max_day_attempts: int = MAX_DAY_ATTEMPTS,
+    workers: int = 1,
 ) -> StructuredResult[WeekDoc]:
-    """Write the week and repair it day by day where it can. ``scopes`` gets one label per
-    call made, in order: "draft", "repair-day-<index into days>" or "repair-week". Raises
-    StructuredOutputError when the repairs run out, and whatever the client raises (the run
-    budget's CostCapExceeded among them)."""
+    """Repair a week that exists (or a draft that did not parse: ``week`` None and ``error``),
+    day by day where it can, else as a whole. Every call's ``rung`` on the run budget is
+    "repair-day-<index into days>" or "repair-week".
+
+    ``day_prefix`` starts each day repair (the brief the day was written from); ``week_msgs``
+    starts a whole-week repair, with ``previous`` (the last whole week as text) as the model's
+    earlier answer. ``completions`` are earlier calls that count toward the error report but
+    not toward ``max_repairs``. ``workers`` > 1 asks for the failing days side by side; they
+    are swapped in one at a time, in day order. Raises StructuredOutputError when the repairs
+    run out, and whatever the client raises (the run budget's CostCapExceeded among them)."""
     task = "author"
     cfg = client.config(task)
-    msgs, week_format = structured_request(task, messages, WeekDoc, client)
+    week_format = response_format_for(task, WeekDoc, client)
     unit_format = response_format_for(task, DayUnit, client)
-
-    def call(label: str, request: list[dict[str, Any]], fmt: dict[str, Any], first=False):
-        if first:
-            comp = client.complete(task, request, response_format=fmt, usage=usage)
-        else:
-            comp = client.complete(
-                "repair",
-                request,
-                config_task=task,  # same model and sampling as the author call it repairs
-                response_format=fmt,
-                usage=usage,
-                max_tokens=cfg.max_tokens,
-            )
-        scopes.append(label)
-        completions.append(comp)
-        return comp
-
-    completions: list = []
-    comp = call("draft", msgs, week_format, first=True)
-    week, error = parse_structured(comp.text, WeekDoc)
-    previous = comp.text  # what a whole-week repair shows as the model's previous output
+    hint = None
+    if structured_mode(cfg.model, client._env) == "json_object" and not unit_schema_in_prefix:
+        hint = json.dumps(DayUnit.model_json_schema())
+    calls: list[Completion] = list(completions or [])
+    made = 0  # repair calls made here
     errors: list[str] = []
     tries: Counter[int] = Counter()
     notes: dict[int, list[str]] = {}  # why a day's last reply was rejected
+
+    def call(rung: str, request: list[dict[str, Any]], fmt: dict[str, Any]) -> Completion:
+        nonlocal made
+        comp = client.complete(
+            "repair",
+            request,
+            config_task=task,  # same model and sampling as the author call it repairs
+            response_format=fmt,
+            usage=_labelled(usage, rung),
+            max_tokens=cfg.max_tokens,
+        )
+        made += 1
+        calls.append(comp)
+        return comp
+
     while True:
         located: list[Problem] = []
         if week is not None:
             located = find_problems(week)
             if not located:
-                return StructuredResult(parsed=week, completions=completions, errors=errors)
+                return StructuredResult(parsed=week, completions=calls, errors=errors)
             error = f"incomplete: {describe(located)}"
         errors.append(error or "unknown")
-        left = max_repairs - (len(completions) - 1)
+        left = max_repairs - made
         if left <= 0:
-            raise exhausted(task, WeekDoc, completions, errors)
+            raise exhausted(task, WeekDoc, calls or [_EMPTY], errors)
         days = sorted({p.scope for p in located if p.scope is not None})
         scoped = (
             week is not None
             and all(p.scope is not None for p in located)
             and len(days) <= left
-            and all(tries[i] < MAX_DAY_ATTEMPTS for i in days)
+            and all(tries[i] < max_day_attempts for i in days)
             and all(_guide_index(week, week.days[i].day) is not None for i in days)
         )
         if scoped:
+            requests = {}
             for i in days:
                 tries[i] += 1
                 mine = [p.text for p in located if p.scope == i] + notes.pop(i, [])
-                comp = call(
-                    f"repair-day-{i}",
-                    day_repair_messages(msgs, plan, week, i, mine),
-                    unit_format,
-                )
-                unit, why = parse_structured(comp.text, DayUnit)
+                requests[i] = day_repair_messages(day_prefix, plan, week, i, mine, hint)
+            if workers > 1 and len(days) > 1:
+                with ThreadPoolExecutor(max_workers=min(workers, len(days))) as pool:
+                    futures = {
+                        i: pool.submit(call, f"repair-day-{i}", requests[i], unit_format)
+                        for i in days
+                    }
+                    replies = {i: f.result() for i, f in futures.items()}
+            else:
+                replies = {i: call(f"repair-day-{i}", requests[i], unit_format) for i in days}
+            for i in days:
+                unit, why = parse_structured(replies[i].text, DayUnit)
                 if unit is not None and unit.day.day != week.days[i].day:
                     unit, why = None, f"the reply is for {unit.day.day}, not {week.days[i].day}"
                 if unit is not None:
@@ -235,12 +269,46 @@ def write_week(
                     errors.append(f"repair-day-{i}: {why}")
                     notes[i] = [f"Your last reply for this day was rejected: {why}"]
             previous = json.dumps(week.model_dump(mode="json"), ensure_ascii=False)
+            cut_off = False
             continue
-        cut_off = scopes[-1] in ("draft", "repair-week") and comp.finish_reason == "length"
         comp = call(
             "repair-week",
-            full_repair_messages(msgs, previous, error or "unknown", cut_off),
+            full_repair_messages(week_msgs, previous, error or "unknown", cut_off),
             week_format,
         )
         week, error = parse_structured(comp.text, WeekDoc)
         previous = comp.text
+        cut_off = comp.finish_reason == "length"
+
+
+_EMPTY = Completion(text="", model="", usage=Usage(), latency_s=0.0)
+
+
+def write_week(
+    messages: list[dict[str, Any]],
+    plan: WeekPlan,
+    find_problems: Callable[[WeekDoc], list[Problem]],
+    *,
+    client: LLMClient,
+    usage: UsageContext | None,
+    max_repairs: int,
+) -> StructuredResult[WeekDoc]:
+    """Write the whole week in one call (rung "draft"), then ``repair_week`` it."""
+    task = "author"
+    msgs, week_format = structured_request(task, messages, WeekDoc, client)
+    comp = client.complete(task, msgs, response_format=week_format, usage=_labelled(usage, "draft"))
+    week, error = parse_structured(comp.text, WeekDoc)
+    return repair_week(
+        week,
+        error,
+        comp.text,
+        day_prefix=msgs,
+        week_msgs=msgs,
+        plan=plan,
+        find_problems=find_problems,
+        client=client,
+        usage=usage,
+        max_repairs=max_repairs,
+        completions=[comp],
+        cut_off=comp.finish_reason == "length",
+    )

@@ -28,6 +28,13 @@
       "temperature": 0.7,
       "max_tokens": 3000
     },
+    "plan": {
+      "model": "openai/gpt-6.2-sol",
+      "fallback_model": "z-ai/glm-5.3",
+      "max_tokens": "model_max",
+      "max_tokens_ceiling": 32000,
+      "timeout_s": 900
+    },
     "author": {
       "model": "z-ai/glm-5.3",
       "fallback_model": "z-ai/glm-5.3-flash",
@@ -97,6 +104,10 @@
     "meta/muse-ember": {
       "temperature": null,
       "max_output_tokens": 943718
+    },
+    "openai/gpt-6.2-sol": {
+      "temperature": null,
+      "max_output_tokens": 128000
     }
   }
 }
