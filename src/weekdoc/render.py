@@ -184,7 +184,12 @@ def packet_pages(doc: dict[str, Any]) -> list[tuple[str, str]]:
 
 def packet_sheet_labels(week: WeekDoc) -> list[str]:
     """What each printed sheet is called, in print order (see ``packet_sheets``)."""
-    return [label for _day, _html, label in packet_sheets(_prepared(week, None))]
+    return [label for _day, _html, label in packet_sheet_days(week)]
+
+
+def packet_sheet_days(week: WeekDoc) -> list[tuple[str, str, str]]:
+    """Each printed sheet as (day, html, label), in print order (see ``packet_sheets``)."""
+    return packet_sheets(_prepared(week, None))
 
 
 def render_packet(week: WeekDoc, student_name: str | None = None) -> str:

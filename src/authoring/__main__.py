@@ -74,6 +74,11 @@ def main(argv: list[str] | None = None) -> int:
             f"  step {s.name:<5} ok={s.ok} calls={s.calls} repairs={s.repairs} "
             f"tokens={s.prompt_tokens}/{s.completion_tokens} cost=${s.cost_usd:.4f} wall={s.wall_s}s"
         )
+        for a in s.attempts:
+            print(
+                f"    {a['scope']:<13} tokens={a['prompt_tokens']}/{a['completion_tokens']} "
+                f"cost=${a['cost_usd'] or 0:.4f} wall={a['wall_s']}s"
+            )
     print(f"total:         repairs={r.repairs} cost=${r.cost_usd:.4f} wall={r.wall_s}s")
     if result.week:
         w = result.week

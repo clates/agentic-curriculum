@@ -17,7 +17,6 @@ from .retry import RetryPolicy, complete_with_retry
 from .settings import ProviderSettings
 from .types import Completion, CompletionRequest, Provider, Usage
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -85,14 +84,18 @@ class LLMClient:
         policy = self._policy or RetryPolicy.from_env(env)
         try:
             result = complete_with_retry(
-                self.provider, request, policy, fallback_model=cfg.fallback_model, sleep=self._sleep,
+                self.provider,
+                request,
+                policy,
+                fallback_model=cfg.fallback_model,
+                sleep=self._sleep,
                 request_for=request_for,
             )
         except LLMError as exc:
             self._record(ctx, task, exc.model or cfg.model, Usage(), 0.0, "error")
             raise
         if ctx.budget is not None:
-            ctx.budget.add(task, result.model, result.usage)
+            ctx.budget.add(task, result.model, result.usage, result.latency_s)
         self._record(ctx, task, result.model, result.usage, result.latency_s, "ok")
         return result
 

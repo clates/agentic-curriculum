@@ -1,7 +1,10 @@
 """Completeness gate (M3.4): what the schema allows but a printable, teachable week cannot lack.
 
-``completeness_problems`` returns every problem found; ``make_week_check`` wraps it as the
-``check`` hook of ``generate_structured`` so each problem list becomes repair feedback.
+``located_problems`` returns every problem found, each with where it is: one day of the week
+(an index into ``week.days``) or the week as a whole. A day-scoped repair (``day_repair.py``)
+sends back only the days with problems. ``completeness_problems`` is the same list as text;
+``make_week_check`` wraps it as the ``check`` hook of ``generate_structured`` so each problem
+list becomes repair feedback.
 ``completeness_warnings`` lists gaps worth a look that never fail a week (the run record keeps
 them for the review screen). All checks are deterministic.
 """
@@ -9,6 +12,7 @@ them for the review screen). All checks are deterministic.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Any, Callable
 
 from weekdoc import HEADLESS_PAGE_KINDS, WeekDoc, is_page, item_refs
@@ -48,6 +52,22 @@ _PLACEHOLDER = re.compile(
     r"|\bplaceholder\b|\bTODO\b|\bX{3,}\b|\bfill in later\b",
     re.I,
 )
+
+
+@dataclass(frozen=True)
+class Problem:
+    """One reason a week goes back. ``scope`` is the index of the day in ``week.days`` it is on,
+    or None for the week as a whole (the day list, the number of prep checks, the guide's day
+    list, the week's own fields)."""
+
+    text: str
+    scope: int | None = None
+
+
+def describe(problems: list[Problem]) -> str:
+    """Problems as one line of repair feedback, as the gate has always written it."""
+    extra = f" (+{len(problems) - MAX_REPORTED} more)" if len(problems) > MAX_REPORTED else ""
+    return "; ".join(p.text for p in problems[:MAX_REPORTED]) + extra
 
 
 def _strings(x: Any, path: str = "") -> list[tuple[str, str]]:
@@ -202,64 +222,92 @@ def completeness_problems(
     *,
     allowed_standards: set[str] | None = None,
 ) -> list[str]:
-    problems: list[str] = []
+    return [p.text for p in located_problems(week, allowed_standards=allowed_standards)]
+
+
+def _path_scope(week: WeekDoc, path: str, day_index: dict[str, int]) -> int | None:
+    """The day a dumped field belongs to, from its path ("days.2.…", "teacher_guide.days.1.…",
+    "prep_checks.4.…"), or None for the week's own fields."""
+    parts = path.split(".")
+    try:
+        if parts[0] == "days":
+            return int(parts[1])
+        if parts[0] == "teacher_guide" and parts[1] == "days":
+            return day_index.get(week.teacher_guide.days[int(parts[2])].day)
+        if parts[0] == "prep_checks":
+            return day_index.get(week.prep_checks[int(parts[1])].day)
+    except (IndexError, ValueError):
+        return None
+    return None
+
+
+def located_problems(
+    week: WeekDoc,
+    *,
+    allowed_standards: set[str] | None = None,
+) -> list[Problem]:
+    problems: list[Problem] = []
+    day_index = {d.day: i for i, d in enumerate(week.days)}
+
+    def add(text: str, scope: int | None = None) -> None:
+        problems.append(Problem(text, scope))
+
     if [d.day for d in week.days] != DAYS:
-        problems.append(
-            "days must be exactly Monday, Tuesday, Wednesday, Thursday, Friday in order"
-        )
-    for d in week.days:
+        add("days must be exactly Monday, Tuesday, Wednesday, Thursday, Friday in order")
+    for i, d in enumerate(week.days):
         pages = [ws for ws in d.worksheets if is_page(ws.kind)]
         if len(pages) < MIN_PAGES_PER_DAY:
-            problems.append(
+            add(
                 f"{d.day} has {len(pages)} printed page(s); need at least {MIN_PAGES_PER_DAY} "
-                "(a doingCard or note is not a page)"
+                "(a doingCard or note is not a page)",
+                i,
             )
         for n, ws in enumerate(pages, 1):
             if ws.kind in HEADLESS_PAGE_KINDS:
                 missing = [f for f in ("title", "instructions") if not ws.data.get(f)]
                 if missing:
-                    problems.append(
+                    add(
                         f"{d.day} page {n} ({ws.kind}) has no {' or '.join(missing)}; every page "
-                        "needs a title and one sentence telling the child what to do"
+                        "needs a title and one sentence telling the child what to do",
+                        i,
                     )
         if not d.standards:
-            problems.append(f"{d.day} lists no standards")
-        problems += [p for ws in d.worksheets for p in _worksheet_problems(d.day, ws)]
+            add(f"{d.day} lists no standards", i)
+        for ws in d.worksheets:
+            for text in _worksheet_problems(d.day, ws):
+                add(text, i)
     if len(week.prep_checks) < MIN_PREP_CHECKS:
-        problems.append(
-            f"only {len(week.prep_checks)} prep checks; need at least {MIN_PREP_CHECKS} (about 10)"
-        )
+        add(f"only {len(week.prep_checks)} prep checks; need at least {MIN_PREP_CHECKS} (about 10)")
     checked_days = {c.day for c in week.prep_checks}
     for day in DAYS:
         if day not in checked_days:
-            problems.append(f"no prep check on {day}")
+            add(f"no prep check on {day}", day_index.get(day))
     if [g.day for g in week.teacher_guide.days] != DAYS:
-        problems.append(
-            "teacher_guide must have exactly one entry for each of Monday..Friday in order"
-        )
+        add("teacher_guide must have exactly one entry for each of Monday..Friday in order")
     for g in week.teacher_guide.days:
         styles = {b.style for b in g.blocks if b.style}
         for need in GUIDE_CALLOUTS:
             if need not in styles:
-                problems.append(f"teacher_guide {g.day} lacks a '{need}' callout block")
+                add(f"teacher_guide {g.day} lacks a '{need}' callout block", day_index.get(g.day))
     if allowed_standards is not None:
-        for d in week.days:
+        for i, d in enumerate(week.days):
             bad = [s for s in d.standards if s not in allowed_standards]
             if bad:
-                problems.append(
-                    f"{d.day} uses standards not in the STANDARDS list: {', '.join(bad)}"
-                )
+                add(f"{d.day} uses standards not in the STANDARDS list: {', '.join(bad)}", i)
         for c in week.prep_checks:
             if c.standard_id not in allowed_standards:
-                problems.append(
-                    f"prep check {c.id} standard_id {c.standard_id} is not in the STANDARDS list"
+                add(
+                    f"prep check {c.id} standard_id {c.standard_id} is not in the STANDARDS list",
+                    day_index.get(c.day),
                 )
     placeholder_hits = 0
     for path, text in _strings(week.model_dump(mode="json", by_alias=True)):
         if _PLACEHOLDER.search(text) or text.strip() in ("...", "…"):
             placeholder_hits += 1
             if placeholder_hits <= 2:
-                problems.append(f"placeholder text at {path}: {text[:60]!r}")
+                add(
+                    f"placeholder text at {path}: {text[:60]!r}", _path_scope(week, path, day_index)
+                )
     return problems
 
 
@@ -290,10 +338,7 @@ def make_week_check(*, allowed_standards: set[str] | None) -> Callable[[WeekDoc]
     """The ``check`` hook for generate_structured."""
 
     def check(week: WeekDoc) -> str | None:
-        problems = completeness_problems(week, allowed_standards=allowed_standards)
-        if not problems:
-            return None
-        extra = f" (+{len(problems) - MAX_REPORTED} more)" if len(problems) > MAX_REPORTED else ""
-        return "; ".join(problems[:MAX_REPORTED]) + extra
+        problems = located_problems(week, allowed_standards=allowed_standards)
+        return describe(problems) if problems else None
 
     return check
