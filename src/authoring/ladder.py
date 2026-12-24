@@ -87,6 +87,7 @@ class WeekParts(BaseModel):
     theme: str
     subject: str
     guide_title: str
+    picture: str | None = None  # the week's topic, from PICTURES
     summary: GuideSummary
 
 
@@ -175,6 +176,7 @@ def assemble(
         "grade_band": grade_label,
         "narrator": plan.narrator,
         "arc": plan.arc,
+        "picture": (parts.picture or "").strip()[:60] or None,
         "materials": [first[k] for k in shared],
         "days": days,
         "prep_checks": checks,

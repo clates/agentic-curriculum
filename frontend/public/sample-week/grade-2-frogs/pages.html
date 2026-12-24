@@ -43,14 +43,30 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* Day header bar */
+  /* Page head: the day, the title and, where the week names one, a picture. Without a picture it
+     is no taller than the bar and title that older weeks were fitted to. */
   .day-header {
-    padding: 5px 10px 5px 12px;
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 6px;
-    color: white;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 12px; padding: 6px 16px 7px 14px; margin-bottom: 8px;
+    break-inside: avoid;
   }
-  .day-header-label { font-size: 11pt; font-weight: bold; }
+  .day-header-text { min-width: 0; }
+  .day-header-label {
+    display: inline-block; border-radius: 12px; padding: 0 11px;
+    font-size: 10pt; font-weight: bold; line-height: 1.45; color: white;
+  }
+  .day-header .ws-title {
+    font-size: 17pt; line-height: 1.15; border: 0; padding: 0; margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .day-header .ws-title.long { font-size: 14.5pt; }
+  .day-header-pic { flex: 0 0 auto; display: block; margin: -2px 0 -3px; }
+  .day-header.roomy { padding: 11px 20px 12px 20px; border-radius: 16px; min-height: 104px; }
+  .day-header.roomy .day-header-label { font-size: 12pt; padding: 1px 13px; }
+  .day-header.roomy .ws-title { font-size: 25pt; margin-top: 4px; }
+  .day-header.roomy .ws-title.long { font-size: 19pt; }
+  .day-header.roomy ~ .name-date-row { font-size: 11.5pt; }
+  .day-header.roomy ~ .ws-instructions { font-size: 14pt; line-height: 1.35; color: #111; }
 
   /* Title / instructions / name-date */
   .ws-title {
@@ -62,9 +78,9 @@
     line-height: 1.2;
   }
   .ws-instructions {
-    font-size: 9.5pt;
-    color: #555;
-    font-style: italic;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.45;
     margin-bottom: 8px;
   }
   .name-date-row {
@@ -90,6 +106,7 @@
     margin-bottom: 9px;
   }
   .passage p { margin-bottom: 6px; }
+  .passage-pic { float: right; margin: 0 0 4px 12px; }
   .passage p:last-child { margin-bottom: 0; }
   .questions-section h3 {
     font-size: 10pt; font-weight: bold;
@@ -174,6 +191,14 @@
   }
   .matching-line { flex: 0 0 60px; border-bottom: 1px solid #888; height: 1px; position: relative; }
   .matching-number { font-size: 9pt; font-weight: bold; color: #666; flex: 0 0 18px; text-align: right; }
+  .matching-row.drawn { align-items: stretch; }
+  .matching-row.drawn > * { align-self: center; font-size: 12pt; line-height: 1.3; }
+  .matching-row.drawn > .matching-left, .matching-row.drawn > .matching-right {
+    align-self: stretch; display: flex; align-items: center; border-radius: 8px; background: #fff;
+  }
+  .matching-row.drawn > .matching-number { font-size: 10pt; flex-basis: 20px; }
+  .with-pic { display: flex; align-items: center; gap: 10px; }
+  .with-pic svg { flex: 0 0 auto; }
   /* Geography-style matching (lettered right column) */
   .matching-columns { display: flex; gap: 0; }
   .matching-left-col, .matching-right-col { flex: 1; }
@@ -220,6 +245,10 @@
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile-drawn {
+    display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
+    font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
+  }
   /* Writing scaffold */
   .scaffold-section { margin-bottom: 12px; }
   .scaffold-part-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
@@ -262,6 +291,8 @@
     padding: 4px 10px; border-radius: 4px; margin: 4px 0 10px;
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
+  .pg-drawn .pg-label { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 12pt; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
@@ -313,6 +344,10 @@
   }
   .pseq-emoji { font-size: 26pt; line-height: 1; margin-bottom: 4px; }
   .pseq-text { font-size: 9pt; line-height: 1.25; }
+  .pseq-drawn { flex: 1 1 2.1in; padding: 12px 10px 14px; background: #fff; border-radius: 12px; }
+  .pseq-drawn .pseq-number-box { width: 40px; height: 40px; }
+  .pseq-drawn .pseq-text { font-size: 13pt; }
+  .pseq-pic { display: block; margin: 0 auto 6px; }
 
   /* Mirror message */
   .mm-intro-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 6px; margin-bottom: 10px; }
@@ -517,18 +552,6 @@
     .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  .sm-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .sm-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .sm-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   .sm-story-title {
     display: flex; align-items: flex-end; gap: 6px;
     margin: 4px 0 12px; font-size: 12pt;
@@ -568,18 +591,6 @@
   .nl-svg .nl-blank { fill: none; stroke: #6b7280; stroke-width: 1.2; }
   .nl-svg .nl-mark { fill: #dc3232; }
 
-  .ld-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .ld-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .ld-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   /* Diagram box: image or placeholder with numbered callout dots */
   .ld-diagram {
     position: relative;
@@ -1009,24 +1020,21 @@
 </head>
 <body>
 <div class="page">
-<div class="day-header" style="background:#1d4ed8;"><div class="day-header-label">Monday</div></div>
-<div class="ws-title" style="color:#1d4ed8;border-bottom-color:#1d4ed8;">Eggs in the Jelly</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e8effd;"><div class="day-header-text"><div class="day-header-label" style="background:#1d4ed8;">Monday</div><div class="ws-title" style="color:#1d4ed8;">Eggs in the Jelly</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, slide six paper circles together to make a model of an egg clump. Stay indoors for this model, and only go near pond water with a grown-up.</div>
 <div class="passage-title">A Clump at Fern Pool</div>
 <div class="passage"><p>Meet Mara. That’s me! I like to draw things that wiggle. Today I have a blank field journal. It’s a book for notes and pictures of what I find outdoors.</p><p>It’s spring. Aunt Jo and I stop on dry ground beside Fern Pool. Plip! A drop falls from a fern. Just under the water is a soft-looking lump. I almost miss it. It looks like one big blob until the light hits it.</p><p>“Pencil clue!” I whisper. The blob is a clump, a group of little round shapes stuck together. Each round shape has a dark dot inside. The clear stuff around each dot looks like jelly.</p><p>Aunt Jo opens her frog book. She finds a page about wood frogs. I see a drawing of round eggs packed together. The words say a wood frog starts growing inside the jelly of an egg. I look back and forth. The book and the pool seem to tell the same story.</p><p>I make one sketch of the whole clump. Then I make one circle big enough to show the dot and the jelly around it. I leave room for what comes next.</p></div>
 <div class="questions-section"><h3>Questions</h3><div class="question"><div class="question-prompt">1. Who helps Mara check what she sees, and what does that person use?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. What is probably growing at each dark dot? Give one clue from the pool or the book.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. Why does Mara make one circle much bigger in her second sketch?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. LET&#x27;S DISCUSS: The egg clump is hard to see from where you and your grown-up stand. How could you look without moving the eggs or stepping into the water?</div><div class="answer-lines"></div></div></div>
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">journal:</span> <span class="vocab-def">a book for notes and pictures</span></div><div class="vocab-item"><span class="vocab-term">clump:</span> <span class="vocab-def">a group of things stuck close together</span></div><div class="vocab-item"><span class="vocab-term">jelly:</span> <span class="vocab-def">the clear, soft layer around the growing frog</span></div></div></div>
 </div>
-<div class="page"><div class="day-header" style="background:#1d4ed8;"><div class="day-header-label">Monday</div></div>
-<div class="ws-title" style="color:#1d4ed8;border-bottom-color:#1d4ed8;">Sketch the Eggs Three Ways</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="page"><div class="day-header" style="background:#e8effd;"><div class="day-header-text"><div class="day-header-label" style="background:#1d4ed8;">Monday</div><div class="ws-title" style="color:#1d4ed8;">Sketch the Eggs Three Ways</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Use Mara’s story to draw what she sees in each box, then write a few words about each sketch.</div>
 <div class="fx-task"><div class="fx-badge" style="background:#1d4ed8;">1</div><div class="fx-task-body"><div class="fx-task-prompt">Draw the edge of Fern Pool and the clump just under the water.</div><div class="fx-task-detail">Write where the clump is.</div><div class="fx-draw" style="height:2in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div><div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#1d4ed8;">2</div><div class="fx-task-body"><div class="fx-task-prompt">Zoom in: Draw several eggs as one clump.</div><div class="fx-task-detail">Write how the eggs sit together.</div><div class="fx-draw" style="height:2in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div><div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#1d4ed8;">3</div><div class="fx-task-body"><div class="fx-task-prompt">Zoom in again: Draw just one egg with its dark dot and jelly.</div><div class="fx-task-detail">Write what you see inside the jelly.</div><div class="fx-draw" style="height:2in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div><div class="answer-lines"><div class="answer-line"></div></div></div></div></div>
 <div class="page">
-<div class="day-header" style="background:#15803d;"><div class="day-header-label">Tuesday</div></div>
-<div class="ws-title" style="color:#15803d;border-bottom-color:#15803d;">Out of the Egg</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e6f4ea;"><div class="day-header-text"><div class="day-header-label" style="background:#15803d;">Tuesday</div><div class="ws-title" style="color:#15803d;">Out of the Egg</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, make a loop of yarn on the table and slide a paper tadpole out of it. Keep the model for later.</div>
 <div class="passage-title">A Tail Slips Free</div>
 <div class="passage"><p>Aunt Jo and I are back at Fern Pool. I open my journal to my big drawing of one egg. A dark dot sits inside a ring of jelly in the picture. Today I can still see dark dots in some eggs. In others, the dark shape looks curved, like a tiny comma.</p><p>Then one curved shape wiggles. I hold still. A dark head slips out of the jelly. A thin tail follows it. Flick! The little swimmer wiggles free and rests beside the clump. I put a quick mark in my journal so I won’t forget what I saw.</p><p>I’ve just watched a wood frog hatch. To hatch is to come out of an egg. At this stage, or part of its life, the frog is called a tadpole. Its tail sweeps from side to side as it swims.</p><p>A tadpole has gills. Gills take in oxygen from the water. It needs oxygen to live, just as I do. I take a big breath and look back down. More tails flick near the clump. Pencil clue! My egg sketch needs a page beside it.</p></div>
@@ -1034,9 +1042,8 @@
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">hatch:</span> <span class="vocab-def">to come out of an egg</span></div><div class="vocab-item"><span class="vocab-term">stage:</span> <span class="vocab-def">one part of a living thing’s life</span></div><div class="vocab-item"><span class="vocab-term">tadpole:</span> <span class="vocab-def">a young frog that lives in water before it changes into a frog with legs</span></div><div class="vocab-item"><span class="vocab-term">gills:</span> <span class="vocab-def">body parts that take in oxygen from water</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#15803d;"><div class="day-header-label">Tuesday</div></div>
-<div class="ws-title" style="color:#15803d;border-bottom-color:#15803d;">Sort the Egg and Tadpole Clues</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e6f4ea;"><div class="day-header-text"><div class="day-header-label" style="background:#15803d;">Tuesday</div><div class="ws-title" style="color:#15803d;">Sort the Egg and Tadpole Clues</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">With a grown-up, cut out the clues and place each one under Eggs in a Clump or Free-Swimming Tadpoles.</div>
 <div class="word-sort-categories" style="grid-template-columns:repeat(2,1fr);">
 <div class="ws-category ws-category-cut" style="border-color:#15803d;min-height:4.05in;"><div class="ws-category-label" style="color:#15803d;">Eggs in a Clump</div></div><div class="ws-category ws-category-cut" style="border-color:#15803d;min-height:4.05in;"><div class="ws-category-label" style="color:#15803d;">Free-Swimming Tadpoles</div></div>
@@ -1047,24 +1054,21 @@
 </div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#9f1239;"><div class="day-header-label">Wednesday</div></div>
-<div class="ws-title" style="color:#9f1239;border-bottom-color:#9f1239;">Back Legs and a Field Bag</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fbe9ee;"><div class="day-header-text"><div class="day-header-label" style="background:#9f1239;">Wednesday</div><div class="ws-title" style="color:#9f1239;">Back Legs and a Field Bag</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, add two paper back legs to your paper tadpole and slide it across the table.</div>
 <div class="passage-title">Two Little Bends</div>
 <div class="passage"><p>On a later visit, Aunt Jo and I spot a tadpole in a clear patch of Fern Pool. Its tail flicks, just like the tails I drew before. But two little bends stick out near the base of its tail. I wait for the tadpole to turn. Now I can see a bend on each side.</p><p>“Pencil clue!” I sketch the bends. They are back legs. I look near the head, too. I don’t see any front legs yet. In wood frogs, back legs show up first. This tadpole still swims with its tail. It has more changes ahead before it’s a young frog.</p><p>I want to keep coming back to see what changes next. On the walk home, my hands are full. My journal starts to slip. Aunt Jo catches it just in time.</p><p>At home I set out two bags. I make an estimate, or a close guess, about how long my journal is in inches. Then I measure it. I want room for my book, but I don’t want a heavy load. There’s room in my journal for a bag test, too.</p></div>
 <div class="questions-section"><h3>Questions</h3><div class="question"><div class="question-prompt">1. Where on the tadpole does Mara spot the two little bends?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. How does Mara’s new sketch show that the tadpole has changed but still has more growing to do?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. What problem on the walk home makes a bag useful to Mara?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. LET&#x27;S DISCUSS: A friend sees a swimmer with a long tail and two back legs and calls it a grown frog. What would you say, and what change might you look for on a later visit with a grown-up?</div><div class="answer-lines"></div></div></div>
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">base:</span> <span class="vocab-def">the place where the tail joins the body</span></div><div class="vocab-item"><span class="vocab-term">estimate:</span> <span class="vocab-def">a close guess</span></div><div class="vocab-item"><span class="vocab-term">inches:</span> <span class="vocab-def">units used to measure length</span></div></div></div>
 </div>
-<div class="page"><div class="day-header" style="background:#9f1239;"><div class="day-header-label">Wednesday</div></div>
-<div class="ws-title" style="color:#9f1239;border-bottom-color:#9f1239;">Measure Two Field Bags</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="page"><div class="day-header" style="background:#fbe9ee;"><div class="day-header-text"><div class="day-header-label" style="background:#9f1239;">Wednesday</div><div class="ws-title" style="color:#9f1239;">Measure Two Field Bags</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Name your bags A and B, write each guess before you measure, and use your results to pick a bag for the journal.</div>
 <div class="fx-task"><div class="fx-badge" style="background:#9f1239;">1</div><div class="fx-task-body"><div class="fx-task-prompt">Guess the length of the journal in inches. Measure its long side.</div><div class="fx-task-detail">Start at zero on the ruler. Write your guess and the nearest whole inch.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">2</div><div class="fx-task-body"><div class="fx-task-prompt">Guess how much room Bag A has across the inside. Then measure it.</div><div class="fx-task-detail">Lay the bag flat. Measure across the space where the journal’s long side would go. Write your guess and the nearest whole inch.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">3</div><div class="fx-task-body"><div class="fx-task-prompt">Put some small books in Bag A. Guess its packed weight in pounds, then weigh it.</div><div class="fx-task-detail">Check that the empty scale reads zero first. Write your guess and the nearest whole pound.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">4</div><div class="fx-task-body"><div class="fx-task-prompt">Put the same books in Bag B. Guess its packed weight in pounds, then weigh it.</div><div class="fx-task-detail">Check zero again. Write your guess and the nearest whole pound.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">5</div><div class="fx-task-body"><div class="fx-task-prompt">Use your inch numbers to guess if the journal will fit in Bag A. Then try it in both bags.</div><div class="fx-task-detail">Write which bag or bags the journal fits in without bending.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">6</div><div class="fx-task-body"><div class="fx-task-prompt">Which bag is lighter to the nearest pound, or do they round to the same weight?</div><div class="fx-task-detail">Use the fit test and weight results to pick a bag and tell why.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div></div>
 <div class="page">
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ws-title" style="color:#c2410c;border-bottom-color:#c2410c;">From Swimming to Hopping</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">From Swimming to Hopping</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, wiggle one finger like a swimming tail, then make two fingers hop across the table.</div>
 <div class="passage-title">A Hop into the Leaves</div>
 <div class="passage"><p>My journal fits in the bag I picked. I bring it when Aunt Jo and I go back to Fern Pool. I flip to my sketch of two back legs and a long tail. What changed?</p><p>A tadpole rests in the shallows, where the water is not deep. This one has front legs as well as back legs. There’s still a tail, so I draw it. Aunt Jo holds the bag while I finish my sketch.</p><p>On another visit, I see four legs and just a little tail stub. A stub is a short bit that is left. The tail does not snap off. It shrinks. The frog’s body breaks down the tail and uses what it is made of as the frog grows.</p><p>Then, near the edge of the pool, I see a young wood frog with no tail at all. It pushes with its back legs. Hop! It lands in damp leaves. The leaves are a little wet, not dry and crisp.</p><p>Back legs. Four legs. A stub. No tail. I turn my pages in order. There’s a whole change in my hand!</p></div>
@@ -1072,9 +1076,6 @@
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">shallows:</span> <span class="vocab-def">places where the water is not deep</span></div><div class="vocab-item"><span class="vocab-term">stub:</span> <span class="vocab-def">a short bit that is left</span></div><div class="vocab-item"><span class="vocab-term">shrinks:</span> <span class="vocab-def">gets smaller</span></div><div class="vocab-item"><span class="vocab-term">damp:</span> <span class="vocab-def">a little wet</span></div></div></div>
 </div>
 <div class="page"><style>
-  .ld-title { font-size: 15pt; font-weight: bold; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 2.5px solid; line-height: 1.2; }
-  .ld-name-date-row { display: flex; justify-content: space-between; font-size: 10pt; margin: 6px 0 4px; }
-  .ld-instructions { font-style: italic; font-size: 10.5pt; margin-bottom: 10px; }
   .ld-diagram { position: relative; border: 2px solid #555; border-radius: 6px; min-height: 2.5in; margin: 8px 0 12px; overflow: hidden; }
   .ld-diagram img { width: 100%; display: block; }
   .ld-diagram-placeholder { color: #aaa; font-size: 16pt; text-align: center; padding: 1.2in 0; }
@@ -1093,22 +1094,17 @@
   .ld-draw-how { font-size: 10.5pt; margin: 0 0 4px; }
   .ld-label-clue { flex: 0 1 auto; color: #555; font-size: 10pt; }
 </style>
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ld-title" style="color:#c2410c;border-bottom-color:#c2410c;">Draw and Label a Changing Wood Frog</div>
-<div class="ld-name-date-row">
-  <span>Name:&nbsp;&nbsp;_______________________________________</span>
-  <span>Date:&nbsp;&nbsp;_______________</span>
-</div>
-<div class="ld-instructions">Draw a wood frog with four legs and a short tail stub, then use the clues to write each part’s name on its line and put its number on your drawing.</div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">Draw and Label a Changing Wood Frog</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
+<div class="ws-instructions">Draw a wood frog with four legs and a short tail stub, then use the clues to write each part’s name on its line and put its number on your drawing.</div>
 <div class="ld-draw-how">Write each number on your drawing, next to the part its clue tells about.</div>
 <div class="ld-diagram ld-draw"></div>
 
 <div class="ld-labels"><div class="ld-label-slot"><span class="ld-label-number">1.</span><span class="ld-label-clue">the pair near the head that shows up after the other pair:</span><span class="ld-label-blank"></span></div><div class="ld-label-slot"><span class="ld-label-number">2.</span><span class="ld-label-clue">the short bit left after the long swimmer’s tail has shrunk:</span><span class="ld-label-blank"></span></div><div class="ld-label-slot"><span class="ld-label-number">3.</span><span class="ld-label-clue">the pair near the tail that shows up first:</span><span class="ld-label-blank"></span></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">Eggs Again at Fern Pool</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Eggs Again at Fern Pool</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, flip through your egg sketches, then place your paper tadpole and frog drawing in the order that shows how the frog changes.</div>
 <div class="passage-title">A New Page That Looks Like the First</div>
 <div class="passage"><p>It’s spring again, much later than the day I drew my first clump. Aunt Jo and I hear little quacks at Fern Pool. Not ducks this time. Wood frogs! Along the edge, I spot round eggs with dark dots in clear jelly.</p><p>“Pencil clue!” I open my journal. The first page has a clump that looks like this one. Then I turn to the page with the little frog that hopped into the damp leaves. It had finished its change from a tadpole, but it was still young.</p><p>A young wood frog needs time to grow into an adult, or a fully grown frog. When adult wood frogs come to pools to breed, the females lay eggs. I don’t know which frogs left these eggs. I do know the little frog I drew in the leaves was not ready to breed then.</p><p>I start a fresh sketch of the eggs. I set it beside my very first drawing. Two clumps, two different springs. I draw an arrow from my frog page to the new egg page. My journal has a spot for the next turn of the cycle.</p></div>
@@ -1123,21 +1119,20 @@
   .seq-num { flex: 0 0 auto; width: 34px; height: 34px; border: 2px solid #3c3c3c; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 13pt; font-weight: bold; }
   .seq-num-answer { color: #c81e1e; }
   .seq-image { flex: 0 0 auto; width: 0.7in; height: 0.7in; object-fit: contain; }
+  .seq-picture { flex: 0 0 auto; }
   .seq-text { font-size: 12pt; font-weight: bold; line-height: 1.35; }
   @media print { .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;">Put the Wood Frog Stages in Order</div>
-<div class="ws-name-date">Name: ______________________ &nbsp;&nbsp; Date: ____________</div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Put the Wood Frog Stages in Order</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Write the numbers 1 through 8 to show what happens, starting with the first egg clump and ending with a new clump.</div>
 <div class="seq-activity" style="color:#0f766e;">Activity: From One Egg Clump to the Next</div>
 
 <div class="seq-cards"><div class="seq-card seq-card-number" style="border-color:#0f766e44;border-style:solid;"><div class="seq-num"></div><div class="seq-text">Front legs appear. The wood frog has four legs and still has a tail.</div></div><div class="seq-card seq-card-number" style="border-color:#0f766e44;border-style:solid;"><div class="seq-num"></div><div class="seq-text">A tiny wood frog grows inside the jelly of one egg.</div></div><div class="seq-card seq-card-number" style="border-color:#0f766e44;border-style:solid;"><div class="seq-num"></div><div class="seq-text">The young frog grows up. In a later spring, a female from this group lays a new clump of eggs.</div></div><div class="seq-card seq-card-number" style="border-color:#0f766e44;border-style:solid;"><div class="seq-num"></div><div class="seq-text">The tadpole swims away from the clump, sweeping its tail from side to side.</div></div><div class="seq-card seq-card-number" style="border-color:#0f766e44;border-style:solid;"><div class="seq-num"></div><div class="seq-text">An adult wood frog lays the first clump of eggs in the pool.</div></div><div class="seq-card seq-card-number" style="border-color:#0f766e44;border-style:solid;"><div class="seq-num"></div><div class="seq-text">The tail finishes shrinking. A young frog with no tail hops into damp leaves.</div></div><div class="seq-card seq-card-number" style="border-color:#0f766e44;border-style:solid;"><div class="seq-num"></div><div class="seq-text">The tadpole hatches and slips out of the jelly.</div></div><div class="seq-card seq-card-number" style="border-color:#0f766e44;border-style:solid;"><div class="seq-num"></div><div class="seq-text">Back legs appear on the tadpole. It still swims with its long tail.</div></div></div>
 </div>
 <div class="page last-page">
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">Write a Pond Discovery Story</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Write a Pond Discovery Story</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Tell your story aloud first, then use the starters to write one short sentence in each part. In your story, the child goes to the pool with a grown-up, just as you would.</div>
 <div style="font-size:11pt;font-weight:bold;margin-bottom:8px;color:#0f766e;">Topic: A child and a grown-up find a clue about a wood frog.</div>
 <div class="scaffold-section"><div class="scaffold-part-label" style="color:#0f766e;">First: Who goes to the pool?</div><div class="scaffold-starter">First,</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="scaffold-section"><div class="scaffold-part-label" style="color:#0f766e;">Next: What frog clue do they see?</div><div class="scaffold-starter">Next,</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="scaffold-section"><div class="scaffold-part-label" style="color:#0f766e;">Then: What does someone do to look more closely or make sense of the clue?</div><div class="scaffold-starter">Then,</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="scaffold-section"><div class="scaffold-part-label" style="color:#0f766e;">Last: What do they learn, and how does the visit end?</div><div class="scaffold-starter">Last,</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div>

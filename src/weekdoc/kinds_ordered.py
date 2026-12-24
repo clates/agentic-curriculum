@@ -15,7 +15,7 @@ from typing import Annotated, Any, Literal, Union
 
 from pydantic import Discriminator, Field, Tag, model_validator
 
-from .kinds import ItemRef, KindData, register
+from .kinds import ItemRef, KindData, PictureName, register
 from .kinds_classification import _unique
 from .kinds_comprehension import Text
 
@@ -25,6 +25,7 @@ from .kinds_comprehension import Text
 class SeqStep(KindData):
     text: Text
     correct_order: Annotated[int, Field(ge=1, le=12)]
+    picture: PictureName | None = None
 
 
 class SequencingData(KindData):

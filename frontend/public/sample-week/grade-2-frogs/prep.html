@@ -43,14 +43,30 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* Day header bar */
+  /* Page head: the day, the title and, where the week names one, a picture. Without a picture it
+     is no taller than the bar and title that older weeks were fitted to. */
   .day-header {
-    padding: 5px 10px 5px 12px;
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 6px;
-    color: white;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 12px; padding: 6px 16px 7px 14px; margin-bottom: 8px;
+    break-inside: avoid;
   }
-  .day-header-label { font-size: 11pt; font-weight: bold; }
+  .day-header-text { min-width: 0; }
+  .day-header-label {
+    display: inline-block; border-radius: 12px; padding: 0 11px;
+    font-size: 10pt; font-weight: bold; line-height: 1.45; color: white;
+  }
+  .day-header .ws-title {
+    font-size: 17pt; line-height: 1.15; border: 0; padding: 0; margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .day-header .ws-title.long { font-size: 14.5pt; }
+  .day-header-pic { flex: 0 0 auto; display: block; margin: -2px 0 -3px; }
+  .day-header.roomy { padding: 11px 20px 12px 20px; border-radius: 16px; min-height: 104px; }
+  .day-header.roomy .day-header-label { font-size: 12pt; padding: 1px 13px; }
+  .day-header.roomy .ws-title { font-size: 25pt; margin-top: 4px; }
+  .day-header.roomy .ws-title.long { font-size: 19pt; }
+  .day-header.roomy ~ .name-date-row { font-size: 11.5pt; }
+  .day-header.roomy ~ .ws-instructions { font-size: 14pt; line-height: 1.35; color: #111; }
 
   /* Title / instructions / name-date */
   .ws-title {
@@ -62,9 +78,9 @@
     line-height: 1.2;
   }
   .ws-instructions {
-    font-size: 9.5pt;
-    color: #555;
-    font-style: italic;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.45;
     margin-bottom: 8px;
   }
   .name-date-row {
@@ -90,6 +106,7 @@
     margin-bottom: 9px;
   }
   .passage p { margin-bottom: 6px; }
+  .passage-pic { float: right; margin: 0 0 4px 12px; }
   .passage p:last-child { margin-bottom: 0; }
   .questions-section h3 {
     font-size: 10pt; font-weight: bold;
@@ -174,6 +191,14 @@
   }
   .matching-line { flex: 0 0 60px; border-bottom: 1px solid #888; height: 1px; position: relative; }
   .matching-number { font-size: 9pt; font-weight: bold; color: #666; flex: 0 0 18px; text-align: right; }
+  .matching-row.drawn { align-items: stretch; }
+  .matching-row.drawn > * { align-self: center; font-size: 12pt; line-height: 1.3; }
+  .matching-row.drawn > .matching-left, .matching-row.drawn > .matching-right {
+    align-self: stretch; display: flex; align-items: center; border-radius: 8px; background: #fff;
+  }
+  .matching-row.drawn > .matching-number { font-size: 10pt; flex-basis: 20px; }
+  .with-pic { display: flex; align-items: center; gap: 10px; }
+  .with-pic svg { flex: 0 0 auto; }
   /* Geography-style matching (lettered right column) */
   .matching-columns { display: flex; gap: 0; }
   .matching-left-col, .matching-right-col { flex: 1; }
@@ -220,6 +245,10 @@
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile-drawn {
+    display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
+    font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
+  }
   /* Writing scaffold */
   .scaffold-section { margin-bottom: 12px; }
   .scaffold-part-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
@@ -262,6 +291,8 @@
     padding: 4px 10px; border-radius: 4px; margin: 4px 0 10px;
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
+  .pg-drawn .pg-label { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 12pt; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
@@ -313,6 +344,10 @@
   }
   .pseq-emoji { font-size: 26pt; line-height: 1; margin-bottom: 4px; }
   .pseq-text { font-size: 9pt; line-height: 1.25; }
+  .pseq-drawn { flex: 1 1 2.1in; padding: 12px 10px 14px; background: #fff; border-radius: 12px; }
+  .pseq-drawn .pseq-number-box { width: 40px; height: 40px; }
+  .pseq-drawn .pseq-text { font-size: 13pt; }
+  .pseq-pic { display: block; margin: 0 auto 6px; }
 
   /* Mirror message */
   .mm-intro-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 6px; margin-bottom: 10px; }
@@ -517,18 +552,6 @@
     .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  .sm-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .sm-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .sm-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   .sm-story-title {
     display: flex; align-items: flex-end; gap: 6px;
     margin: 4px 0 12px; font-size: 12pt;
@@ -568,18 +591,6 @@
   .nl-svg .nl-blank { fill: none; stroke: #6b7280; stroke-width: 1.2; }
   .nl-svg .nl-mark { fill: #dc3232; }
 
-  .ld-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .ld-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .ld-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   /* Diagram box: image or placeholder with numbered callout dots */
   .ld-diagram {
     position: relative;

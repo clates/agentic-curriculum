@@ -1,0 +1,47 @@
+{
+ "id": "wed-2",
+ "kind": "pictureStagesWorksheet",
+ "picture": "apple",
+ "data": {
+  "title": "From Orchard to Table",
+  "instructions": "Name each step with words from the box.",
+  "shape": "line",
+  "stages": [
+   {
+    "picture": "farmer",
+    "name": "pick"
+   },
+   {
+    "picture": "van",
+    "name": "drive"
+   },
+   {
+    "picture": "store",
+    "name": "sell"
+   },
+   {
+    "picture": "cook",
+    "name": "bake"
+   }
+  ],
+  "questions": [
+   {
+    "prompt": "Which step comes right after the farmer picks the apples?"
+   },
+   {
+    "prompt": "What could go wrong if the van broke down?",
+    "lines": 2
+   }
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "questions.0",
+   "answer": "Drive: the van takes the apples to the store."
+  },
+  {
+   "item_ref": "questions.1",
+   "answer": "Answers vary: the apples reach the store late, or go bad."
+  }
+ ]
+}

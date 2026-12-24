@@ -1,0 +1,494 @@
+{
+ "schema_version": 1,
+ "title": "Run the Bean-Wrap Truck",
+ "packet_title": "Run the Bean-Wrap Truck for {{student_name}}",
+ "theme": "Food truck",
+ "subject": "Science, math and reading",
+ "grade_band": "7",
+ "narrator": "Rosa",
+ "picture": "food-truck",
+ "materials": [
+  "crayons or colored pencils",
+  "scissors",
+  "a glue stick"
+ ],
+ "days": [
+  {
+   "day": "Monday",
+   "title": "What Lunch Sold",
+   "standards": [
+    "VA.MATH.7.7.PFA.1"
+   ],
+   "worksheets": [
+    {
+     "id": "mon-1",
+     "kind": "pictographWorksheet",
+     "data": {
+      "title": "Read the Lunch Orders",
+      "instructions": "Each picture stands for 6 orders sold on Saturday. Use the key to answer.",
+      "picture": "burrito",
+      "per_symbol": 6,
+      "unit_label": "orders",
+      "rows": [
+       {
+        "label": "Bean wraps",
+        "symbols": 8
+       },
+       {
+        "label": "Tacos",
+        "symbols": 5,
+        "picture": "taco"
+       },
+       {
+        "label": "Rice bowls",
+        "symbols": 3,
+        "picture": "rice"
+       },
+       {
+        "label": "Lemonades",
+        "symbols": 9,
+        "picture": "cup-with-straw"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How many bean wraps did the truck sell?"
+       },
+       {
+        "prompt": "What is the ratio of tacos to rice bowls in simplest form?"
+       },
+       {
+        "prompt": "A bean wrap sells for $7.50. How much money did bean wraps bring in?"
+       },
+       {
+        "prompt": "What percent of all orders were lemonades?"
+       }
+      ]
+     },
+     "picture": "taco",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "48"
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "5 to 3"
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "$360"
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "36%"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "title": "Follow the Bean",
+   "standards": [
+    "VA.MATH.7.7.PFA.1"
+   ],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "pictureStagesWorksheet",
+     "data": {
+      "title": "From Field to Window",
+      "instructions": "Label each step of the supply chain. Then follow the money.",
+      "shape": "line",
+      "stages": [
+       {
+        "picture": "farmer",
+        "name": "grow"
+       },
+       {
+        "picture": "factory",
+        "name": "can"
+       },
+       {
+        "picture": "van",
+        "name": "deliver"
+       },
+       {
+        "picture": "shopping-cart",
+        "name": "buy supplies"
+       },
+       {
+        "picture": "cook",
+        "name": "prepare"
+       },
+       {
+        "picture": "food-truck",
+        "name": "sell"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "Which step does Rosa pay for each hour someone works on the truck?"
+       },
+       {
+        "prompt": "The delivery price goes up 10%. Which later steps feel it, and how?",
+        "lines": 2
+       }
+      ]
+     },
+     "picture": "van",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "Prepare (and sell)."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Buying supplies costs more, so each wrap costs more to prepare. Rosa earns less per sale or raises the price."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "Fixed or Variable?",
+   "standards": [
+    "VA.MATH.7.7.PFA.1"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "wordSortWorksheet",
+     "data": {
+      "title": "Sort Rosa's Costs",
+      "instructions": "Write each cost in the box where it belongs. A fixed cost stays the same however many wraps are sold.",
+      "categories": [
+       "Fixed cost",
+       "Variable cost"
+      ],
+      "tiles": [
+       "corn and tomatoes",
+       "parking permit",
+       "cheese",
+       "truck payment",
+       "cups and straws",
+       "insurance bill"
+      ],
+      "tile_pictures": [
+       "corn",
+       "",
+       "cheese",
+       "food-truck",
+       "cup-with-straw",
+       "receipt"
+      ],
+      "columns": 2
+     },
+     "picture": "receipt",
+     "answers": [
+      {
+       "item_ref": "tiles.0",
+       "answer": "Variable cost"
+      },
+      {
+       "item_ref": "tiles.1",
+       "answer": "Fixed cost"
+      },
+      {
+       "item_ref": "tiles.2",
+       "answer": "Variable cost"
+      },
+      {
+       "item_ref": "tiles.3",
+       "answer": "Fixed cost"
+      },
+      {
+       "item_ref": "tiles.4",
+       "answer": "Variable cost"
+      },
+      {
+       "item_ref": "tiles.5",
+       "answer": "Fixed cost"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Thursday",
+   "title": "Who Does What",
+   "standards": [
+    "VA.MATH.7.7.PFA.1"
+   ],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "matchingWorksheet",
+     "data": {
+      "title": "Match the Choice to Its Trade-Off",
+      "instructions": "Draw a line from each choice to what Rosa gives up.",
+      "left_items": [
+       "Buy a second grill",
+       "Open an hour earlier",
+       "Use cheaper beans",
+       "Park by the stadium"
+      ],
+      "left_pictures": [
+       "fire",
+       "alarm-clock",
+       "beans",
+       "food-truck"
+      ],
+      "right_items": [
+       "some of the flavor customers like",
+       "the regular customers downtown",
+       "an hour of paid prep time",
+       "cash she was saving for repairs"
+      ]
+     },
+     "picture": "balance-scale",
+     "answers": [
+      {
+       "item_ref": "left_items.0",
+       "answer": "cash she was saving for repairs"
+      },
+      {
+       "item_ref": "left_items.1",
+       "answer": "an hour of paid prep time"
+      },
+      {
+       "item_ref": "left_items.2",
+       "answer": "some of the flavor customers like"
+      },
+      {
+       "item_ref": "left_items.3",
+       "answer": "the regular customers downtown"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "Rosa Decides",
+   "standards": [
+    "VA.MATH.7.7.PFA.1"
+   ],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "taskList",
+     "data": {
+      "title": "Find the Break-Even Point",
+      "instructions": "The truck costs $240 a day to run. Each wrap brings in $7.50 and uses $2.70 of food. Show your work.",
+      "tasks": [
+       {
+        "prompt": "How much does each wrap earn after food?",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Write an inequality for the number of wraps, w, that at least covers the day's $240.",
+        "response_lines": 2
+       },
+       {
+        "prompt": "Solve it. What is the smallest number of wraps that covers the day?",
+        "response_lines": 3
+       },
+       {
+        "prompt": "On Saturday Rosa sold 72 wraps. What was her profit?",
+        "response_lines": 3
+       },
+       {
+        "prompt": "Graph your solution on a number line.",
+        "drawing_height_in": 1.2
+       }
+      ]
+     },
+     "picture": "paper-money",
+     "answers": [
+      {
+       "item_ref": "tasks.0",
+       "answer": "$4.80"
+      },
+      {
+       "item_ref": "tasks.1",
+       "answer": "4.80w ≥ 240"
+      },
+      {
+       "item_ref": "tasks.2",
+       "answer": "50 wraps"
+      },
+      {
+       "item_ref": "tasks.3",
+       "answer": "$105.60"
+      },
+      {
+       "item_ref": "tasks.4",
+       "answer": "A closed dot at 50 with the line going right."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "prep_checks": [
+  {
+   "id": "mon-chk-1",
+   "day": "Monday",
+   "standard_id": "VA.MATH.7.7.PFA.1",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about food truck today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "tue-chk-1",
+   "day": "Tuesday",
+   "standard_id": "VA.MATH.7.7.PFA.1",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about food truck today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "wed-chk-1",
+   "day": "Wednesday",
+   "standard_id": "VA.MATH.7.7.PFA.1",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about food truck today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "thu-chk-1",
+   "day": "Thursday",
+   "standard_id": "VA.MATH.7.7.PFA.1",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about food truck today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "fri-chk-1",
+   "day": "Friday",
+   "standard_id": "VA.MATH.7.7.PFA.1",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about food truck today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  }
+ ],
+ "teacher_guide": {
+  "title": "Teacher Guide: Run the Bean-Wrap Truck",
+  "meta": [
+   [
+    "Grade",
+    "7"
+   ]
+  ],
+  "days": [
+   {
+    "day": "Monday",
+    "title": "What Lunch Sold",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "Follow the Bean",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "Fixed or Variable?",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "Who Does What",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "Rosa Decides",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

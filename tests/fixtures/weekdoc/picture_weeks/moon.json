@@ -1,0 +1,493 @@
+{
+ "schema_version": 1,
+ "title": "Mission: Moon Base",
+ "packet_title": "Mission: Moon Base for {{student_name}}",
+ "theme": "The Moon",
+ "subject": "Science, math and reading",
+ "grade_band": "4",
+ "narrator": "Commander Vega",
+ "picture": "crescent-moon",
+ "materials": [
+  "crayons or colored pencils",
+  "scissors",
+  "a glue stick"
+ ],
+ "days": [
+  {
+   "day": "Monday",
+   "title": "See the Moon From Earth",
+   "standards": [
+    "VA.SCIENCE.4.4.6.a"
+   ],
+   "worksheets": [
+    {
+     "id": "mon-1",
+     "kind": "moonPhasesWorksheet",
+     "data": {
+      "title": "See the Moon From Earth",
+      "instructions": "The Sun lights half the Moon. Pretend you stand on Earth and look at each Moon.",
+      "moons": 4,
+      "questions": [
+       {
+        "prompt": "At which letters do the Sun, Earth and Moon line up?"
+       }
+      ]
+     },
+     "picture": "crescent-moon",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "A and C."
+      }
+     ]
+    },
+    {
+     "id": "mon-2",
+     "kind": "sceneCountWorksheet",
+     "data": {
+      "title": "Traffic Above the Base",
+      "instructions": "Mission control needs a count. Find each thing and color one box for each.",
+      "place": "space",
+      "things": [
+       {
+        "picture": "satellite",
+        "name": "satellites",
+        "count": 6
+       },
+       {
+        "picture": "rocket",
+        "name": "rockets",
+        "count": 4
+       },
+       {
+        "picture": "meteor",
+        "name": "meteors",
+        "count": 7
+       },
+       {
+        "picture": "astronaut",
+        "name": "astronauts",
+        "count": 3
+       }
+      ],
+      "also": [
+       "ringed-planet"
+      ],
+      "questions": [
+       {
+        "ask": "how_many_more",
+        "of": [
+         "meteors",
+         "astronauts"
+        ]
+       },
+       {
+        "ask": "how_many_in_all",
+        "of": [
+         "satellites",
+         "rockets",
+         "astronauts"
+        ]
+       },
+       {
+        "ask": "own",
+        "prompt": "Which things here were built by people? What share of the count is that?"
+       }
+      ]
+     },
+     "picture": "rocket",
+     "answers": [
+      {
+       "item_ref": "questions.2",
+       "answer": "Satellites and rockets: 10 of the 20."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "title": "All Eight Phases",
+   "standards": [
+    "VA.SCIENCE.4.4.6.a"
+   ],
+   "worksheets": [
+    {
+     "id": "tue-1",
+     "kind": "moonPhasesWorksheet",
+     "data": {
+      "title": "All Eight Phases",
+      "instructions": "Half of every Moon is lit. How much of that half can you see from Earth?",
+      "moons": 8,
+      "questions": [
+       {
+        "prompt": "Which letters show a Moon that is getting brighter each night?"
+       }
+      ]
+     },
+     "picture": "telescope",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "B, C and D."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "title": "Name That Moon",
+   "standards": [
+    "VA.SCIENCE.4.4.6.a"
+   ],
+   "worksheets": [
+    {
+     "id": "wed-1",
+     "kind": "matchingWorksheet",
+     "data": {
+      "title": "Match Each Moon to Its Clue",
+      "instructions": "Draw a line from each Moon to what an astronaut's log says about it.",
+      "left_items": [
+       "new moon",
+       "waxing crescent",
+       "first quarter",
+       "full moon",
+       "waning gibbous",
+       "third quarter"
+      ],
+      "left_pictures": [
+       "moon-new",
+       "moon-waxing-crescent",
+       "moon-first-quarter",
+       "moon-full",
+       "moon-waning-gibbous",
+       "moon-third-quarter"
+      ],
+      "right_items": [
+       "The left half is lit.",
+       "The right half is lit.",
+       "A thin sliver on the right is lit.",
+       "No lit part faces Earth.",
+       "The whole face is lit.",
+       "Most of the face is lit, and the light is shrinking."
+      ]
+     },
+     "picture": "moon-first-quarter",
+     "answers": [
+      {
+       "item_ref": "left_items.0",
+       "answer": "No lit part faces Earth."
+      },
+      {
+       "item_ref": "left_items.1",
+       "answer": "A thin sliver on the right is lit."
+      },
+      {
+       "item_ref": "left_items.2",
+       "answer": "The right half is lit."
+      },
+      {
+       "item_ref": "left_items.3",
+       "answer": "The whole face is lit."
+      },
+      {
+       "item_ref": "left_items.4",
+       "answer": "Most of the face is lit, and the light is shrinking."
+      },
+      {
+       "item_ref": "left_items.5",
+       "answer": "The left half is lit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Thursday",
+   "title": "From New to Full",
+   "standards": [
+    "VA.SCIENCE.4.4.6.a"
+   ],
+   "worksheets": [
+    {
+     "id": "thu-1",
+     "kind": "pictureStagesWorksheet",
+     "data": {
+      "title": "Two Weeks of Moon Watching",
+      "instructions": "The base camera took these five pictures over about two weeks. Name each phase.",
+      "shape": "line",
+      "stages": [
+       {
+        "picture": "moon-new",
+        "name": "new moon"
+       },
+       {
+        "picture": "moon-waxing-crescent",
+        "name": "waxing crescent"
+       },
+       {
+        "picture": "moon-first-quarter",
+        "name": "first quarter"
+       },
+       {
+        "picture": "moon-waxing-gibbous",
+        "name": "waxing gibbous"
+       },
+       {
+        "picture": "moon-full",
+        "name": "full moon"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "What happens to the lit part from the first picture to the last?",
+        "lines": 2
+       },
+       {
+        "prompt": "Which phase comes about a week after the full moon?"
+       }
+      ]
+     },
+     "picture": "moon-waxing-gibbous",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "It grows, from the right side toward the left."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "Third quarter."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": "Friday",
+   "title": "Ready for Launch",
+   "standards": [
+    "VA.SCIENCE.4.4.6.a"
+   ],
+   "worksheets": [
+    {
+     "id": "fri-1",
+     "kind": "readingWorksheet",
+     "data": {
+      "title": "One Face of the Moon",
+      "instructions": "Before you read, walk in a circle around a chair and keep facing it the whole time.",
+      "passage_title": "Log of the Earth Window",
+      "picture": "astronaut",
+      "passage": "Commander Vega here, at the Earth Window. I have watched our home planet for thirty days, and it has not set once. It hangs in the same part of the black sky, day after day.\n\nWhy? The Moon turns, but slowly. It spins around once in the same time that it takes to travel around Earth once. That takes about 27 days. So the same side of the Moon always faces Earth.\n\nYou can feel how this works. Walk around a chair and keep your face toward it. When you get back to the start, you have also turned all the way around once.\n\nPeople on Earth never see the far side from home. Our base sits on the near side, so we never lose sight of Earth. A base on the far side would never see it at all. That crew would need a satellite to pass its calls along.",
+      "vocabulary": [
+       {
+        "term": "near side",
+        "definition": "the half of the Moon that always faces Earth"
+       },
+       {
+        "term": "far side",
+        "definition": "the half of the Moon that never faces Earth"
+       },
+       {
+        "term": "satellite",
+        "definition": "an object that travels around a planet or moon"
+       }
+      ],
+      "questions": [
+       {
+        "prompt": "How long does the Moon take to spin around once?"
+       },
+       {
+        "prompt": "Why do people on Earth always see the same side of the Moon?"
+       },
+       {
+        "prompt": "Why would a far side base need a satellite to talk to Earth?"
+       },
+       {
+        "prompt": "LET'S DISCUSS: Is the far side of the Moon always dark? What makes you think so?",
+        "response_lines": 0
+       }
+      ]
+     },
+     "picture": "astronaut",
+     "answers": [
+      {
+       "item_ref": "questions.0",
+       "answer": "About 27 days."
+      },
+      {
+       "item_ref": "questions.1",
+       "answer": "It spins once in the time it goes around Earth once."
+      },
+      {
+       "item_ref": "questions.2",
+       "answer": "It has no straight view of Earth."
+      },
+      {
+       "item_ref": "questions.3",
+       "answer": "No. The Sun lights it for about half of each month."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "prep_checks": [
+  {
+   "id": "mon-chk-1",
+   "day": "Monday",
+   "standard_id": "VA.SCIENCE.4.4.6.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about the moon today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "tue-chk-1",
+   "day": "Tuesday",
+   "standard_id": "VA.SCIENCE.4.4.6.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about the moon today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "wed-chk-1",
+   "day": "Wednesday",
+   "standard_id": "VA.SCIENCE.4.4.6.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about the moon today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "thu-chk-1",
+   "day": "Thursday",
+   "standard_id": "VA.SCIENCE.4.4.6.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about the moon today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  },
+  {
+   "id": "fri-chk-1",
+   "day": "Friday",
+   "standard_id": "VA.SCIENCE.4.4.6.a",
+   "kind": "oral",
+   "prompt": "Ask: what did you find out about the moon today?",
+   "pass_criteria": "Names one true thing from the day's page."
+  }
+ ],
+ "teacher_guide": {
+  "title": "Teacher Guide: Mission: Moon Base",
+  "meta": [
+   [
+    "Grade",
+    "4"
+   ]
+  ],
+  "days": [
+   {
+    "day": "Monday",
+    "title": "See the Moon From Earth",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "title": "All Eight Phases",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "title": "Name That Moon",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "title": "From New to Full",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "title": "Ready for Launch",
+    "blocks": [
+     {
+      "heading": "What to say"
+     },
+     {
+      "style": "say",
+      "paragraphs": [
+       "Start: “Get your crayons. Today's page is for coloring, too.”"
+      ]
+     },
+     {
+      "style": "discuss",
+      "paragraphs": [
+       "Ask which picture was the hardest to name, and why."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

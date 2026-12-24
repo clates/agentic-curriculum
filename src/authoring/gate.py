@@ -15,7 +15,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from weekdoc import HEADLESS_PAGE_KINDS, WeekDoc, is_page, item_refs
+from weekdoc import HEADLESS_PAGE_KINDS, WeekDoc, art, is_page, item_refs
+from weekdoc.kinds_pictures import PICTURE_KINDS, picture_names, settle, told_apart, too_alike
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 GUIDE_CALLOUTS = ("answer", "misconception", "extension", "discuss")
@@ -36,6 +37,9 @@ OPEN_RESPONSE_KINDS = {
 # mixed orders); a longer page may keep none.
 SHORT_MATCHING_ROWS = 3
 MAX_REPORTED = 12
+PICTURE_DAYS_3_TO_5 = 3  # days a week with a page that works with pictures; every day in K-2
+# Answer lines under the eight-Moon page, which is the fullest picture page there is.
+EIGHT_MOONS_MAX_LINES = 2
 
 # What fits on one Letter page, from the four sample weeks (December 2026): reading pages of up
 # to 300 passage words plus a 60-word warm-up fitted; the food truck week's pages ran over at
@@ -144,6 +148,13 @@ def _size_problems(where: str, kind: str, data: dict[str, Any]) -> list[str]:
             f"{where}: {len(data['problems'])} ten-frame problems run past one page; use at most "
             f"{TEN_FRAME_MAX_PROBLEMS}"
         )
+    if kind == "moonPhasesWorksheet" and data.get("moons") == 8:
+        lines = sum(int(q.get("lines", 1)) for q in data.get("questions", []))
+        if lines > EIGHT_MOONS_MAX_LINES:
+            out.append(
+                f"{where}: with 8 moons the questions have room for {EIGHT_MOONS_MAX_LINES} answer "
+                f"lines, not {lines}"
+            )
     return out
 
 
@@ -164,6 +175,11 @@ def _worksheet_problems(day: str, ws: Any) -> list[str]:
     if ws.kind == "readClockWorksheet":
         out += _clock_problems(where, ws.data, answers)
     out += _size_problems(where, ws.kind, ws.data)
+    for clash in too_alike(ws.kind, ws.data):
+        out.append(
+            f"{where}: a child can't tell these pictures apart on one page: {clash}; use a "
+            "different picture for each thing"
+        )
     if ws.kind == "labeledDiagramWorksheet":
         bare = [str(lb.get("number")) for lb in ws.data.get("labels", []) if not lb.get("hint")]
         if bare:
@@ -324,6 +340,53 @@ def _unused_vocabulary(data: dict[str, Any]) -> list[str]:
     return out
 
 
+def _pictures_do_a_job(ws: Any) -> bool:
+    """Whether the child works with the page's pictures (counts, names, sorts, orders, matches or
+    traces them). A picture beside a title or a passage is not that."""
+    if ws.kind in PICTURE_KINDS:
+        return True
+    return ws.kind != "readingWorksheet" and any(picture_names(ws.data))
+
+
+def _grade(week: WeekDoc) -> int | None:
+    m = re.match(r"\s*(?:grade\s*)?(k\b|kindergarten|\d{1,2}\b)", week.grade_band, re.I)
+    return None if not m else 0 if m.group(1)[0] in "kK" else int(m.group(1))
+
+
+def picture_warnings(week: WeekDoc) -> list[str]:
+    """Pictures the library doesn't have (the page prints the closest one, or the word), and too
+    few picture pages for a young child. Neither ever sends a week back."""
+    known, out = art.pictures(), []
+
+    def missing(where: str, name: str, got: art.Picture | None) -> None:
+        instead = f"“{got.name}” is printed" if got else "no picture is printed"
+        line = f"{where} asks for a picture called “{name}”, which the library lacks; {instead}"
+        if line not in out:
+            out.append(line)
+
+    if week.picture and week.picture not in known:
+        missing("The week", week.picture, art.find(week.picture))
+    for d in week.days:
+        for ws in d.worksheets:
+            where = f"{d.day} “{ws.data.get('title') or 'card'}”"
+            if ws.picture and ws.picture not in known:
+                missing(where, ws.picture, art.find(ws.picture))
+            printed = {}
+            for group in told_apart(ws.kind, ws.data):
+                printed |= dict(zip(group, settle(group), strict=True))
+            for name in picture_names(ws.data):
+                if name not in known:
+                    missing(where, name, printed[name] if name in printed else art.find(name))
+    grade = _grade(week)
+    days = [d.day for d in week.days if any(map(_pictures_do_a_job, d.worksheets))]
+    if grade is not None and grade <= 2 and len(days) < len(week.days):
+        without = [d.day for d in week.days if d.day not in days]
+        out.append(f"No page works with pictures on {', '.join(without)}")
+    elif grade is not None and 3 <= grade <= 5 and len(days) < PICTURE_DAYS_3_TO_5:
+        out.append(f"Only {len(days)} day(s) have a page that works with pictures")
+    return out
+
+
 def completeness_warnings(week: WeekDoc) -> list[str]:
     """Gaps a parent would notice but that do not stop the week: they never trigger a repair.
 
@@ -352,7 +415,7 @@ def completeness_warnings(week: WeekDoc) -> list[str]:
     for g in week.teacher_guide.days:
         if not any(b.style == "say" for b in g.blocks):
             warnings.append(f"{g.day}'s guide has no script for what to say")
-    return warnings
+    return warnings + picture_warnings(week)
 
 
 def make_week_check(*, allowed_standards: set[str] | None) -> Callable[[WeekDoc], str | None]:

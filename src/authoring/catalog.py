@@ -103,7 +103,14 @@ def example(kind: str) -> dict[str, Any] | None:
 
 def kind_block(kind: str) -> str:
     patterns = _ref_patterns().get(kind, [])
-    if patterns:
+    if HOSTED_KINDS[kind].compute is not None:
+        own = "questions.N" in patterns
+        ref_line = "Answers: code makes them from the data" + (
+            '; you answer only your own questions, as questions.N (scene questions: only "own" ones)'
+            if own
+            else "; write none"
+        )
+    elif patterns:
         ref_line = f"Answer item_refs look like: {', '.join(patterns)} (N = zero-based index)"
     elif HOSTED_KINDS[kind].enumerate is None:
         ref_line = "Answer item_refs: none (this kind carries no answers)"

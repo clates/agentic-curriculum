@@ -43,14 +43,30 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* Day header bar */
+  /* Page head: the day, the title and, where the week names one, a picture. Without a picture it
+     is no taller than the bar and title that older weeks were fitted to. */
   .day-header {
-    padding: 5px 10px 5px 12px;
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 6px;
-    color: white;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 12px; padding: 6px 16px 7px 14px; margin-bottom: 8px;
+    break-inside: avoid;
   }
-  .day-header-label { font-size: 11pt; font-weight: bold; }
+  .day-header-text { min-width: 0; }
+  .day-header-label {
+    display: inline-block; border-radius: 12px; padding: 0 11px;
+    font-size: 10pt; font-weight: bold; line-height: 1.45; color: white;
+  }
+  .day-header .ws-title {
+    font-size: 17pt; line-height: 1.15; border: 0; padding: 0; margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .day-header .ws-title.long { font-size: 14.5pt; }
+  .day-header-pic { flex: 0 0 auto; display: block; margin: -2px 0 -3px; }
+  .day-header.roomy { padding: 11px 20px 12px 20px; border-radius: 16px; min-height: 104px; }
+  .day-header.roomy .day-header-label { font-size: 12pt; padding: 1px 13px; }
+  .day-header.roomy .ws-title { font-size: 25pt; margin-top: 4px; }
+  .day-header.roomy .ws-title.long { font-size: 19pt; }
+  .day-header.roomy ~ .name-date-row { font-size: 11.5pt; }
+  .day-header.roomy ~ .ws-instructions { font-size: 14pt; line-height: 1.35; color: #111; }
 
   /* Title / instructions / name-date */
   .ws-title {
@@ -62,9 +78,9 @@
     line-height: 1.2;
   }
   .ws-instructions {
-    font-size: 9.5pt;
-    color: #555;
-    font-style: italic;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.45;
     margin-bottom: 8px;
   }
   .name-date-row {
@@ -90,6 +106,7 @@
     margin-bottom: 9px;
   }
   .passage p { margin-bottom: 6px; }
+  .passage-pic { float: right; margin: 0 0 4px 12px; }
   .passage p:last-child { margin-bottom: 0; }
   .questions-section h3 {
     font-size: 10pt; font-weight: bold;
@@ -174,6 +191,14 @@
   }
   .matching-line { flex: 0 0 60px; border-bottom: 1px solid #888; height: 1px; position: relative; }
   .matching-number { font-size: 9pt; font-weight: bold; color: #666; flex: 0 0 18px; text-align: right; }
+  .matching-row.drawn { align-items: stretch; }
+  .matching-row.drawn > * { align-self: center; font-size: 12pt; line-height: 1.3; }
+  .matching-row.drawn > .matching-left, .matching-row.drawn > .matching-right {
+    align-self: stretch; display: flex; align-items: center; border-radius: 8px; background: #fff;
+  }
+  .matching-row.drawn > .matching-number { font-size: 10pt; flex-basis: 20px; }
+  .with-pic { display: flex; align-items: center; gap: 10px; }
+  .with-pic svg { flex: 0 0 auto; }
   /* Geography-style matching (lettered right column) */
   .matching-columns { display: flex; gap: 0; }
   .matching-left-col, .matching-right-col { flex: 1; }
@@ -220,6 +245,10 @@
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile-drawn {
+    display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
+    font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
+  }
   /* Writing scaffold */
   .scaffold-section { margin-bottom: 12px; }
   .scaffold-part-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
@@ -262,6 +291,8 @@
     padding: 4px 10px; border-radius: 4px; margin: 4px 0 10px;
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
+  .pg-drawn .pg-label { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 12pt; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
@@ -313,6 +344,10 @@
   }
   .pseq-emoji { font-size: 26pt; line-height: 1; margin-bottom: 4px; }
   .pseq-text { font-size: 9pt; line-height: 1.25; }
+  .pseq-drawn { flex: 1 1 2.1in; padding: 12px 10px 14px; background: #fff; border-radius: 12px; }
+  .pseq-drawn .pseq-number-box { width: 40px; height: 40px; }
+  .pseq-drawn .pseq-text { font-size: 13pt; }
+  .pseq-pic { display: block; margin: 0 auto 6px; }
 
   /* Mirror message */
   .mm-intro-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 6px; margin-bottom: 10px; }
@@ -517,18 +552,6 @@
     .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  .sm-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .sm-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .sm-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   .sm-story-title {
     display: flex; align-items: flex-end; gap: 6px;
     margin: 4px 0 12px; font-size: 12pt;
@@ -568,18 +591,6 @@
   .nl-svg .nl-blank { fill: none; stroke: #6b7280; stroke-width: 1.2; }
   .nl-svg .nl-mark { fill: #dc3232; }
 
-  .ld-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .ld-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .ld-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   /* Diagram box: image or placeholder with numbered callout dots */
   .ld-diagram {
     position: relative;
@@ -1009,9 +1020,8 @@
 </head>
 <body>
 <div class="page">
-<div class="day-header" style="background:#1d4ed8;"><div class="day-header-label">Monday</div></div>
-<div class="ws-title" style="color:#1d4ed8;border-bottom-color:#1d4ed8;">Choose How to Use a Prep Hour</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e8effd;"><div class="day-header-text"><div class="day-header-label" style="background:#1d4ed8;">Monday</div><div class="ws-title" style="color:#1d4ed8;">Choose How to Use a Prep Hour</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, use six counters as ten-minute blocks and try to give four blocks to each of two jobs.</div>
 <div class="passage-title">The Slip That Got Away</div>
 <div class="passage"><p>Meet Rosa Vega, the owner of the Corner Wrap Truck.</p><p>I tap my order clip twice. Two taps. Window open. A ball thumps on the court. A gust sneaks through the truck window and sends a loose order slip skittering across the counter. I catch it just before it slips behind a bin. Nice save. I’d rather not make that move during Saturday’s neighborhood basketball tournament.</p><p>I have one free prep hour. I can use it to test a ticket rack that holds slips in order, or I can develop a new topping for my bean wraps. Either job takes the whole hour. Scarcity means there isn’t enough of a resource to meet every want at once. I have time, just not enough for both jobs. I put the rack on my work list. The recipe stays as it is.</p><p>When I make a choice, I ask, “What do we give up?” The opportunity cost is the value of the next-best thing I could have chosen. That’s true for more than the person behind the counter.</p><p>As a producer, I make and sell food. At the window, a customer has enough money for a wrap or a fruit cup, but not both. He picks the wrap. Then I see a note from the city. It can mark one last space by the gym for either a vendor or a bike rack. It chooses the bike rack. Three decisions, three tight limits. I clip the city note firmly to the board. One flying piece of paper is enough for today.</p></div>
@@ -1019,46 +1029,40 @@
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">resource:</span> <span class="vocab-def">something useful, such as time, money, or space</span></div><div class="vocab-item"><span class="vocab-term">scarcity:</span> <span class="vocab-def">not having enough resources to meet every want at once</span></div><div class="vocab-item"><span class="vocab-term">opportunity cost:</span> <span class="vocab-def">the value of the next-best option given up</span></div><div class="vocab-item"><span class="vocab-term">producer:</span> <span class="vocab-def">a person or business that makes goods or provides services</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#1d4ed8;"><div class="day-header-label">Monday</div></div>
-<div class="ws-title" style="color:#1d4ed8;border-bottom-color:#1d4ed8;">Trace Six Choices and Their Costs</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e8effd;"><div class="day-header-text"><div class="day-header-label" style="background:#1d4ed8;">Monday</div><div class="ws-title" style="color:#1d4ed8;">Trace Six Choices and Their Costs</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">For each choice, write the benefit the person or group gives up by not taking the next-best option.</div>
 <div class="cause-effect-pair"><div class="ce-cause"><div class="ce-label">Cause</div><div class="ce-text">A fan can afford a wrap or a fruit cup, but not both. The fan picks the wrap.</div></div><div class="ce-arrow">&#8594;</div><div class="ce-effect"><div class="ce-label">Effect (write your answer)</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="cause-effect-pair"><div class="ce-cause"><div class="ce-label">Cause</div><div class="ce-text">A player has one break and can either buy lunch or get autographs before the guests leave. The player buys lunch.</div></div><div class="ce-arrow">&#8594;</div><div class="ce-effect"><div class="ce-label">Effect (write your answer)</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="cause-effect-pair"><div class="ce-cause"><div class="ce-label">Cause</div><div class="ce-text">Rosa uses her only free prep hour to test the ticket rack instead of developing a new topping.</div></div><div class="ce-arrow">&#8594;</div><div class="ce-effect"><div class="ce-label">Effect (write your answer)</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="cause-effect-pair"><div class="ce-cause"><div class="ce-label">Cause</div><div class="ce-text">Rosa has one storage slot left. She fills it with extra napkins instead of backup cups.</div></div><div class="ce-arrow">&#8594;</div><div class="ce-effect"><div class="ce-label">Effect (write your answer)</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="cause-effect-pair"><div class="ce-cause"><div class="ce-label">Cause</div><div class="ce-text">The city uses its last marked space by the gym for a bike rack instead of a vendor spot.</div></div><div class="ce-arrow">&#8594;</div><div class="ce-effect"><div class="ce-label">Effect (write your answer)</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="cause-effect-pair"><div class="ce-cause"><div class="ce-label">Cause</div><div class="ce-text">The city can pay for one improvement. It repairs a water fountain instead of adding a bench by the court.</div></div><div class="ce-arrow">&#8594;</div><div class="ce-effect"><div class="ce-label">Effect (write your answer)</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#15803d;"><div class="day-header-label">Tuesday</div></div>
-<div class="ws-title" style="color:#15803d;border-bottom-color:#15803d;">Scale the Bean-Wrap Recipe</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e6f4ea;"><div class="day-header-text"><div class="day-header-label" style="background:#15803d;">Tuesday</div><div class="ws-title" style="color:#15803d;">Scale the Bean-Wrap Recipe</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, make three groups of two counters and say how the total changes as you add each group.</div>
 <div class="passage-title">Same Bite, Bigger Batch</div>
 <div class="passage"><p>Two taps. Window open. The first customer takes a bite and nods. Good. That’s the wrap I want to serve at Saturday’s tournament. I keep the same recipe because I chose the ticket rack over a new topping. Now I need to know how much to prepare if the line stretches past the end of the counter.</p><p>One batch makes 8 bean wraps and uses 2 cups of beans. A batch is the amount I make from one run of the recipe. The ratio of cups of beans to wraps is 2 to 8. I can also think of it as 1 cup for every 4 wraps. That smaller pair is handy when I don’t need a whole batch.</p><p>Suppose I need 16 wraps. That’s twice as many as 8, so my scale factor is 2. A scale factor tells me what number to multiply by. I multiply the beans by 2, too. That gives me 4 cups. I scale the other ingredients the same way so each serving keeps the same mix.</p><p>An order slip flutters. Someone’s coming back for another wrap. I reach for my recipe card, not my biggest scoop. A bigger scoop alone won’t help if it changes the amount of beans in each wrap. And if I have fewer beans than I need, I can work backward: start with the cups I have, then use the ratio to plan how many wraps I can make. The recipe works in either direction.</p></div>
 <div class="questions-section"><h3>Questions</h3><div class="question"><div class="question-prompt">1. How many cups of beans does Rosa need for 12 wraps? Show how you know.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. How many wraps can Rosa make with 5 cups of beans if she has enough of everything else? Show your calculation.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. A helper plans 24 wraps but measures only 4 cups of beans. Explain the mistake and give the correct amount.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. LET&#x27;S DISCUSS: Rosa has 7 cups of beans and an order for 30 wraps. If she won’t change the recipe, how many wraps can she promise from her stock, and what could she tell the customer?</div><div class="answer-lines"></div></div></div>
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">batch:</span> <span class="vocab-def">the amount made in one run of a recipe</span></div><div class="vocab-item"><span class="vocab-term">ratio:</span> <span class="vocab-def">a comparison of two amounts</span></div><div class="vocab-item"><span class="vocab-term">scale factor:</span> <span class="vocab-def">the number used to multiply each amount when scaling</span></div><div class="vocab-item"><span class="vocab-term">serving:</span> <span class="vocab-def">a portion meant for one person</span></div></div></div>
 </div>
-<div class="page"><div class="day-header" style="background:#15803d;"><div class="day-header-label">Tuesday</div></div>
-<div class="ws-title" style="color:#15803d;border-bottom-color:#15803d;">Calculate Wraps, Beans, and Packages</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="page"><div class="day-header" style="background:#e6f4ea;"><div class="day-header-text"><div class="day-header-label" style="background:#15803d;">Tuesday</div><div class="ws-title" style="color:#15803d;">Calculate Wraps, Beans, and Packages</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Use 2 cups of beans for every 8 wraps, show your work, and label each final amount.</div>
 <div class="fx-task"><div class="fx-badge" style="background:#15803d;">1</div><div class="fx-task-body"><div class="fx-task-prompt">How many cups of beans does Rosa need for 24 wraps?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#15803d;">2</div><div class="fx-task-body"><div class="fx-task-prompt">How many cups of beans does Rosa need for 40 wraps?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#15803d;">3</div><div class="fx-task-body"><div class="fx-task-prompt">Rosa has 7 cups of beans and plenty of the other ingredients. How many wraps can she make?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#15803d;">4</div><div class="fx-task-body"><div class="fx-task-prompt">Rosa needs only 6 wraps. How many cups of beans should she use to make part of a batch?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#15803d;">5</div><div class="fx-task-body"><div class="fx-task-prompt">Rosa needs 32 wraps and has 3 cups of beans. How many more cups does she need?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#15803d;">6</div><div class="fx-task-body"><div class="fx-task-prompt">Rosa needs 44 wraps and has no beans in stock. Each package holds 3 cups of beans. How many whole packages must she buy?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div></div></div>
 <div class="page">
-<div class="day-header" style="background:#9f1239;"><div class="day-header-label">Wednesday</div></div>
-<div class="ws-title" style="color:#9f1239;border-bottom-color:#9f1239;">Find the Break-Even Sales Target</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fbe9ee;"><div class="day-header-text"><div class="day-header-label" style="background:#9f1239;">Wednesday</div><div class="ws-title" style="color:#9f1239;">Find the Break-Even Sales Target</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, push six counters forward for one sale, slide two aside for its cost, and set the rest next to a paper slip marked event costs.</div>
 <div class="passage-title">The Cost Sheet Lands</div>
 <div class="passage"><p>The cost sheet lands beside my order clip. Slap. Two taps. Window open. Yesterday’s recipe tells me how much to make. This sheet asks a different question: how much do I need to sell before I cover my costs?</p><p>A wrap sells for $6. That money is revenue, the money brought in by sales. For this plan, I count $2 in variable cost for each wrap sold. That cost changes with the number I sell. Each sale leaves $4 to put toward my fixed cost. That’s the cost that stays the same no matter how many wraps I sell. For this event it’s $96 at either court.</p><p>A vendor at the next window sells lemonade. She shows me her numbers. After paying the cost of each cup, she has $3 per sale to put toward her $18 fixed cost. She wants $6 in profit, the money left after all costs. If x is the number of cups sold, she writes 3x − 18 = 6. She adds 18 to both sides to get 3x = 24, then divides both sides by 3. She checks: 3 times 8 minus 18 really is 6.</p><p>My first goal is to break even. That means I cover all my costs with no profit or loss. I can use the same steps with my wrap numbers and set my profit goal to zero. A loud cheer comes from the court. I’ll save mine until I’ve checked my answer.</p></div>
 <div class="questions-section"><h3>Questions</h3><div class="question"><div class="question-prompt">1. If Rosa sells 9 wraps, what is her revenue? Show the calculation.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. If Rosa sells 10 wraps, what is her profit or loss? Show what you subtract.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. Write a two-step equation for Rosa to earn $20 in profit, and say what x stands for.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. LET&#x27;S DISCUSS: At the tournament, a helper counts $180 in wrap sales. Before calling any of it profit, what else should the helper check, and why?</div><div class="answer-lines"></div></div></div>
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">revenue:</span> <span class="vocab-def">money brought in by sales before costs are taken out</span></div><div class="vocab-item"><span class="vocab-term">variable cost:</span> <span class="vocab-def">a cost that changes with the number of items made or sold</span></div><div class="vocab-item"><span class="vocab-term">fixed cost:</span> <span class="vocab-def">a cost that stays the same as the number of items sold changes in this plan</span></div><div class="vocab-item"><span class="vocab-term">break even:</span> <span class="vocab-def">bring in exactly enough revenue to cover all costs</span></div></div></div>
 </div>
-<div class="page"><div class="day-header" style="background:#9f1239;"><div class="day-header-label">Wednesday</div></div>
-<div class="ws-title" style="color:#9f1239;border-bottom-color:#9f1239;">Solve and Check Five Sales Targets</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="page"><div class="day-header" style="background:#fbe9ee;"><div class="day-header-text"><div class="day-header-label" style="background:#9f1239;">Wednesday</div><div class="ws-title" style="color:#9f1239;">Solve and Check Five Sales Targets</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">For each case, use x for wraps sold, write a two-step equation, solve it, and check by putting your answer back into the equation.</div>
 <div class="fx-task"><div class="fx-badge" style="background:#9f1239;">1</div><div class="fx-task-body"><div class="fx-task-prompt">Original plan: Wraps sell for $6, cost $2 each, and fixed costs are $96. How many wraps must Rosa sell to break even?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">2</div><div class="fx-task-body"><div class="fx-task-prompt">Original plan: How many wraps must Rosa sell to earn $32 in profit?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">3</div><div class="fx-task-body"><div class="fx-task-prompt">What if fixed costs were $120? Keep the $6 price and $2 cost per wrap. How many wraps would Rosa need to sell to break even?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">4</div><div class="fx-task-body"><div class="fx-task-prompt">What if Rosa charged $7 per wrap? Keep the $2 cost per wrap and $96 fixed cost. How many wraps would she need to sell to earn $54 in profit?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">5</div><div class="fx-task-body"><div class="fx-task-prompt">What if each wrap cost $3 to make and serve? Keep the $6 price and $96 fixed cost. How many wraps would Rosa need to sell to earn $12 in profit?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div></div>
 <div class="page">
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ws-title" style="color:#c2410c;border-bottom-color:#c2410c;">Compare Who Decides and What Raises Output</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">Compare Who Decides and What Raises Output</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, number six slips, mix them up, and then put them in order as if they were lunch tickets.</div>
 <div class="passage-title">A Better Line, a Limited Lot</div>
 <div class="passage"><p>Two taps. Window open. Today I try the rack I picked over the topping. Its slots hold our slips in order. No more fishing for ticket number three under ticket number five.</p><p>In our trial, the same crew finishes 12 wraps in 30 minutes without the rack and 18 wraps in 30 minutes with it. The rack is simple technology, a tool that helps us do a job. Using it to improve our way of working is an innovation. To judge productivity, I count output for the same input. Here that means wraps per labor hour, counting the time of everyone on the crew. Practice helps, too. When my crew learns to read tickets faster, they build human capital, the skills and knowledge people bring to work.</p><p>Then a city notice rattles on the clip. Only so many trucks fit by the courts. Who gets a spot? In a free-market model, owners and buyers make most choices. Owners can offer spaces at prices vendors agree to pay. Someone who can’t afford the price may miss out. People generally choose what work to pursue instead of being assigned jobs.</p><p>In a command model, government planners make most choices. They could assign spaces and decide what gets sold there, giving a vendor less say over location or menu. A mixed economy combines market choices and government decisions. The city might set aside some spaces for new vendors while letting owners rent the rest at market prices. Those rules could open a spot for a first-time seller. The notice doesn’t make the lot bigger. It makes me look at who gets in.</p></div>
@@ -1066,31 +1070,27 @@
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">technology:</span> <span class="vocab-def">tools and methods people use to do work</span></div><div class="vocab-item"><span class="vocab-term">innovation:</span> <span class="vocab-def">a new or improved way to do something</span></div><div class="vocab-item"><span class="vocab-term">productivity:</span> <span class="vocab-def">output made for each unit of input</span></div><div class="vocab-item"><span class="vocab-term">human capital:</span> <span class="vocab-def">knowledge and skills people bring to work</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ws-title" style="color:#c2410c;border-bottom-color:#c2410c;">Match Decisions to Their Effects</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">Match Decisions to Their Effects</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Draw one line from each case to its most direct effect, using each effect once.</div>
 <div class="matching-row"><div class="matching-number">1.</div><div class="matching-left">Free market: A lot owner rents the last event spot to the highest bidder.</div><div class="matching-line"></div><div class="matching-right">The crew fills more orders per labor hour.</div></div><div class="matching-row"><div class="matching-number">2.</div><div class="matching-left">Free market: Private lots compete for vendors by cutting rents.</div><div class="matching-line"></div><div class="matching-right">The worker builds skills that make order handling easier.</div></div><div class="matching-row"><div class="matching-number">3.</div><div class="matching-left">Command: Planners assign trucks to courts based on where they want meals served.</div><div class="matching-line"></div><div class="matching-right">Only a seller who serves soup can fill that opening, even if a wrap seller offers more rent.</div></div><div class="matching-row"><div class="matching-number">4.</div><div class="matching-left">Command: Planners reserve the last open spot for a soup vendor.</div><div class="matching-line"></div><div class="matching-right">The ability to pay the most decides who gets the last space.</div></div><div class="matching-row"><div class="matching-number">5.</div><div class="matching-left">Mixed: The city reserves some spaces for first-time vendors and rents the rest at market rates.</div><div class="matching-line"></div><div class="matching-right">The worker chooses a different occupation.</div></div><div class="matching-row"><div class="matching-number">6.</div><div class="matching-left">Mixed: Private owners set rents, but the city limits each vendor to one space.</div><div class="matching-line"></div><div class="matching-right">Lower rents make space affordable to more vendors.</div></div><div class="matching-row"><div class="matching-number">7.</div><div class="matching-left">New tool: The same crew fills more orders in the same time with a rack.</div><div class="matching-line"></div><div class="matching-right">No single vendor can rent several places and crowd out other vendors.</div></div><div class="matching-row"><div class="matching-number">8.</div><div class="matching-left">Practice: A worker learns to read order slips quickly.</div><div class="matching-line"></div><div class="matching-right">Truck owners have less say over which court they serve.</div></div><div class="matching-row"><div class="matching-number">9.</div><div class="matching-left">Job choice: A worker leaves stocking shelves to cook for a truck.</div><div class="matching-line"></div><div class="matching-right">A beginner can get in without competing for every spot at the going rent.</div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">Recommend a Court for the Truck</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Recommend a Court for the Truck</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before you read, label two slips East Court and West Court, then move one counter between them to stand for the truck’s only booking.</div>
 <div class="passage-title">Two Courts, One Booking</div>
 <div class="passage"><p>Two taps. Window open. I have two court slips under my clip, but I can book only one space for Saturday’s neighborhood basketball tournament. The event organizer wants my choice today. Shoes squeak on the gym floor behind us. I slide the slips apart.</p><p>East Court has an uncovered line and a sales estimate of 36 wraps. At West Court, the line is under cover, but the sales estimate is 20 wraps. An estimate is a best guess, not a promise. At the same $6 price, East Court is expected to have higher demand, which here means more wraps that fans are willing and able to buy. Either booking gives me one hour to serve.</p><p>I tap yesterday’s trial notes. With the rack, my crew finishes 18 wraps in 30 minutes. That rate helps me project our capacity, the most we can serve in the time if that pace holds. Even if people line up for more, I can’t count sales above that limit. And just because I can make a wrap doesn’t mean someone will buy it.</p><p>I lay out the rest of my notes: 2 cups of beans for every 8 wraps, $2 in cost for each wrap sold, and $96 in fixed event costs at either court. I want to cover my costs and choose a spot where the crew can keep up. But a dry place to wait matters, too. What do we give up? I have room for just one slip under the clip. Make the case for the one I should keep.</p></div>
 <div class="questions-section"><h3>Questions</h3><div class="question"><div class="question-prompt">1. If 40 people show up at East Court and each wants one wrap, why shouldn’t Rosa count all 40 as sales in advance?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. If West Court’s line moves quickly but is often empty, what is likely limiting sales: demand or capacity? Explain.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. If rain is likely, which court has an advantage for people waiting, and how could that advantage change sales?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. LET&#x27;S DISCUSS: Suppose Rosa picks East Court, but the actual crowd there wants fewer wraps than West Court’s estimate. Does that alone prove she made a poor choice when she booked? Why or why not?</div><div class="answer-lines"></div></div></div>
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">estimate:</span> <span class="vocab-def">a reasonable guess based on what is known now</span></div><div class="vocab-item"><span class="vocab-term">demand:</span> <span class="vocab-def">how much buyers are willing and able to buy at a given price</span></div><div class="vocab-item"><span class="vocab-term">rate:</span> <span class="vocab-def">a comparison of amounts with different units, such as wraps per minute</span></div><div class="vocab-item"><span class="vocab-term">capacity:</span> <span class="vocab-def">the most the crew can serve in the time at the planned pace</span></div></div></div>
 </div>
-<div class="page"><div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">Calculate the Evidence for Both Courts</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="page"><div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Calculate the Evidence for Both Courts</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Show your work using Rosa’s notes in Two Courts, One Booking, and keep these results for your recommendation.</div>
 <div class="fx-task"><div class="fx-badge" style="background:#0f766e;">1</div><div class="fx-task-body"><div class="fx-task-prompt">At 18 wraps in 30 minutes, what is the crew’s maximum output in the one-hour window if the rate holds?</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#0f766e;">2</div><div class="fx-task-body"><div class="fx-task-prompt">How many cups of beans does Rosa need for the higher sales estimate? Use 2 cups for every 8 wraps.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#0f766e;">3</div><div class="fx-task-body"><div class="fx-task-prompt">Use x for wraps sold. Write, solve, and check the two-step equation for the number of wraps Rosa must sell to break even.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#0f766e;">4</div><div class="fx-task-body"><div class="fx-task-prompt">Use 36 sales for East Court and 20 for West Court. Work out and label both results after costs. On the last line, record West Court’s result as a signed number.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#0f766e;">5</div><div class="fx-task-body"><div class="fx-task-prompt">By how many dollars is East Court’s result higher than West Court’s? Also name one benefit Rosa gives up if she chooses East Court.</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div></div></div>
 <div class="page last-page">
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">Write Rosa a Court Recommendation</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Write Rosa a Court Recommendation</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Write a short note to Rosa in four parts, using the starters if they help.</div>
 <div style="font-size:11pt;font-weight:bold;margin-bottom:8px;color:#0f766e;">Topic: Which court should the Corner Wrap Truck book for Saturday?</div>
 <div class="scaffold-section"><div class="scaffold-part-label" style="color:#0f766e;">Claim: Name your court and your main reason.</div><div class="scaffold-starter">Rosa, I recommend booking</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="scaffold-section"><div class="scaffold-part-label" style="color:#0f766e;">Evidence: Group the sales, capacity, and money figures that support your claim.</div><div class="scaffold-starter">The numbers that matter most are</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="scaffold-section"><div class="scaffold-part-label" style="color:#0f766e;">Reasoning: Explain how your numbers fit Rosa’s goals.</div><div class="scaffold-starter">This matters because your crew</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div><div class="scaffold-section"><div class="scaffold-part-label" style="color:#0f766e;">Trade-off: Give the other court credit for one real benefit, then explain why you still prefer your choice.</div><div class="scaffold-starter">The other court offers</div><div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div>

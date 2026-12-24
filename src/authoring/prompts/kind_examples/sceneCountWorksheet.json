@@ -1,0 +1,58 @@
+{
+ "id": "tue-2",
+ "kind": "sceneCountWorksheet",
+ "picture": "hen",
+ "data": {
+  "title": "Morning at the Farm",
+  "instructions": "Find each kind of animal. Color one box for each one you count.",
+  "place": "farm",
+  "things": [
+   {
+    "picture": "hen",
+    "name": "hens",
+    "count": 6
+   },
+   {
+    "picture": "pig",
+    "name": "pigs",
+    "count": 3
+   },
+   {
+    "picture": "goat",
+    "name": "goats",
+    "count": 4
+   },
+   {
+    "picture": "cow",
+    "name": "cows",
+    "count": 2
+   }
+  ],
+  "also": [
+   "barn",
+   "sun"
+  ],
+  "questions": [
+   {
+    "ask": "most"
+   },
+   {
+    "ask": "how_many_more",
+    "of": [
+     "goats",
+     "cows"
+    ]
+   },
+   {
+    "ask": "own",
+    "prompt": "Two more pigs come to the farm. How many pigs are there now?"
+   }
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "questions.2",
+   "answer": "5 pigs."
+  }
+ ]
+}

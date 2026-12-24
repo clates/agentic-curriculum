@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Annotated, Any, Callable
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 
 class UnknownKindError(ValueError):
@@ -41,6 +41,17 @@ class KindData(BaseModel):
 
 
 _HeadText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+
+
+# A picture from the library, by id (``weekdoc.art``). Any short text is accepted: a name that is
+# not an id prints the closest match, or the word itself, and the gate warns about it.
+PictureName = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=60),
+    Field(description="id from PICTURES"),
+]
+# The data fields that hold picture names, alone or in a list.
+PICTURE_FIELDS = frozenset({"picture", "also", "left_pictures", "right_pictures", "tile_pictures"})
 
 
 class PageHead(KindData):
@@ -91,6 +102,9 @@ class HostedKind:
     model: type[KindData]
     enumerate: Enumerator | None = None
     waiver: str | None = None
+    # Answers the data itself settles (a count, a phase): item_ref -> answer. They replace
+    # whatever the author wrote for those refs, so that part of the key cannot be wrong.
+    compute: Callable[[Any], dict[str, str]] | None = None
 
     def __post_init__(self) -> None:
         if (self.enumerate is None) == (self.waiver is None):
@@ -105,10 +119,11 @@ def register(
     model: type[KindData],
     enumerate: Enumerator | None = None,  # noqa: A002 - mirrors the dataclass field
     waiver: str | None = None,
+    compute: Callable[[Any], dict[str, str]] | None = None,
 ) -> HostedKind:
     if kind in HOSTED_KINDS:
         raise ValueError(f"kind {kind!r} is already registered")
-    entry = HostedKind(kind, model, enumerate, waiver)
+    entry = HostedKind(kind, model, enumerate, waiver, compute)
     HOSTED_KINDS[kind] = entry
     return entry
 
@@ -131,6 +146,12 @@ def item_refs(kind: str, data: dict[str, Any]) -> list[ItemRef]:
     entry = get_kind(kind)
     parsed = entry.model.model_validate(data)  # typing is enforced even for waived kinds
     return [] if entry.enumerate is None else entry.enumerate(parsed)
+
+
+def computed_answers(kind: str, data: dict[str, Any]) -> dict[str, str]:
+    """The answers code works out from the data, by item_ref (none for most kinds)."""
+    entry = get_kind(kind)
+    return {} if entry.compute is None else entry.compute(entry.model.model_validate(data))
 
 
 # ── Narration blocks ────────────────────────────────────────────────────────

@@ -27,7 +27,9 @@ except ImportError:  # scripts put src/ on sys.path
     import worksheet_html_renderer as _r  # type: ignore
     from print_fonts import font_face_css, font_stack  # type: ignore
 
-from .kinds import HEADLESS_PAGE_KINDS, is_page
+from . import art
+from .kinds import HEADLESS_PAGE_KINDS, computed_answers, is_page, item_refs
+from .kinds_pictures import PICTURE_KINDS
 from .models import WeekDoc
 
 DEFAULT_NAME = "your child"
@@ -169,7 +171,20 @@ def _writes_fractions(data: dict[str, Any], foot: list[dict[str, Any]]) -> bool:
     return -(-len(data["grids"]) // per_row) * (size + 0.62) <= room
 
 
-def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> str:
+def _picture_room_px(data: dict[str, Any], foot: list[dict[str, Any]]) -> float:
+    """The height a picture page may fill, in CSS pixels: the sheet less its taller head, its
+    instructions and the day's attached blocks. The blocks may print on another page of the
+    day; allowing for them here costs a little space and never a second sheet."""
+    head = 158 + 28 * _lines(data.get("instructions") or " ", 74)
+    if len(str(data.get("title", ""))) > 52:
+        head += 30
+    blocks = sum(40 + 22 * _lines(b["data"].get("text"), 85) for b in foot)
+    return _SHEET_IN * 96 - head - blocks - 12
+
+
+def _render_worksheet(
+    kind: str, data: dict[str, Any], day: str, ws_id: str, picture: str | None = None
+) -> str:
     state = random.getstate()
     random.seed(zlib.crc32(ws_id.encode()))
     try:
@@ -181,9 +196,11 @@ def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> 
             fragment = _r.render_worksheet_html(kind, body, day)
             if fragment and fragment.strip():
                 instructions = data.get("instructions") or _DEFAULT_INSTRUCTIONS.get(kind)
-                head = _r.page_head_html(day, data.get("title"), instructions)
+                head = _r.page_head_html(day, data.get("title"), instructions, picture or "")
                 fragment = f"{head}\n{fragment}"
         else:
+            if picture and is_page(kind):
+                data = {**data, "head_picture": picture}
             fragment = _r.render_worksheet_html(kind, data, day)
     finally:
         random.setstate(state)
@@ -214,7 +231,10 @@ def packet_sheets(doc: dict[str, Any]) -> list[tuple[str, str, str]]:
                 data = {**data, "row_height_in": _t_chart_row_in(data, foot)}
             elif ws["kind"] == "fractionArea":
                 data = {**data, "write_in": _writes_fractions(data, foot)}
-            fragment = _render_worksheet(ws["kind"], data, name, ws["id"])
+            elif ws["kind"] in PICTURE_KINDS:
+                data = {**data, "room_px": _picture_room_px(data, foot)}
+            picture = ws.get("picture") or doc.get("picture")
+            fragment = _render_worksheet(ws["kind"], data, name, ws["id"], picture)
             if is_page(ws["kind"]):
                 pages.append([fragment] + [_r.attached_html(b) for b in waiting])
                 waiting = []
@@ -226,7 +246,7 @@ def packet_sheets(doc: dict[str, Any]) -> list[tuple[str, str, str]]:
             else:
                 waiting.append(fragment)
         if waiting:  # no page that day to hold them
-            head = _r.page_head_html(name, day.get("title"), None)
+            head = _r.page_head_html(name, day.get("title"), None, doc.get("picture") or "")
             pages.append([head] + [_r.attached_html(b) for b in waiting])
             labels.append(f"{name} page {len(pages)}")
         sheets += [
@@ -250,9 +270,17 @@ def packet_sheet_days(week: WeekDoc) -> list[tuple[str, str, str]]:
     return packet_sheets(_prepared(week, None))
 
 
+# The drawings' licence asks for a credit: one quiet line on the last sheet, one in the guide.
+_CREDIT_STYLE = "font-size:7pt;line-height:1.2;color:#777;margin-top:8px"
+
+
 def render_packet(week: WeekDoc, student_name: str | None = None) -> str:
     doc = _prepared(week, student_name)
-    return _r.build_print_packet_html(packet_pages(doc), packet_title=doc["packet_title"])
+    pages = packet_pages(doc)
+    if any(art.uses_art(page) for _day, page in pages):
+        day, last = pages[-1]
+        pages[-1] = (day, f'{last}\n<p style="{_CREDIT_STYLE}">{html.escape(art.CREDIT)}</p>')
+    return _r.build_print_packet_html(pages, packet_title=doc["packet_title"])
 
 
 # ── Parent prep sheet ───────────────────────────────────────────────────────
@@ -382,10 +410,33 @@ def _gather_line(label: str, items: list[str]) -> str:
     return f'  <p class="gather"><strong>{label}:</strong> {", ".join(map(_text, items))}</p>'
 
 
+def _picture_key(day: dict[str, Any], cls: str) -> list[str]:
+    """The answers code worked out for the day's picture pages. They print beside the author's
+    own answers because they come from the page's data, so they always match the page."""
+    out = []
+    for ws in day["worksheets"]:
+        settled = computed_answers(ws["kind"], ws["data"])
+        if not settled:
+            continue
+        asked = {r.ref: r.prompt for r in item_refs(ws["kind"], ws["data"])}
+        said = []
+        for ref, answer in settled.items():
+            ask = asked[ref]
+            said.append(f"{_text(ask)}{'' if ask[-1:] in '?.!:' else ':'} {_text(answer)}")
+        end = [a if a.endswith((".", "!", "?")) else f"{a}." for a in said]
+        title = _text(str(ws["data"].get("title", "")))
+        out.append(f"    <p><strong>{title}:</strong> {' '.join(end)}</p>")
+    if not out:
+        return []
+    box = "answer-box" + (f" {cls}" if cls else "")
+    return ["  <h3>Answers for the picture pages</h3>", f'  <div class="{box}">', *out, "  </div>"]
+
+
 def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
     doc = _prepared(week, student_name)
     g = _name_pages(doc["teacher_guide"], doc["days"])
     materials = {d["day"]: d.get("materials") or [] for d in doc["days"]}
+    sheets = {d["day"]: d for d in doc["days"]}
     says = False
     pages: list[list[str]] = []
     for i, day in enumerate(g["days"]):
@@ -410,6 +461,8 @@ def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
             else:
                 lines += [f"    <p>{_text(p)}</p>" for p in block["paragraphs"]]
             lines.append("  </div>")
+        if day["day"] in sheets:
+            lines += _picture_key(sheets[day["day"]], cls)
         pages[-1].append("\n".join(lines))
 
     head = [f"  <h1>{_text(g['title'])}</h1>"]
@@ -435,6 +488,9 @@ def render_teacher_guide(week: WeekDoc, student_name: str | None = None) -> str:
         if summary["closing"]:
             parts.append(f'  <p style="margin-top: 10px;">{_text(summary["closing"])}</p>')
         pages[-1].append("\n".join(parts))
+
+    if any(art.uses_art(page) for _day, page in packet_pages(doc)):
+        pages[-1].append(f'  <p style="{_CREDIT_STYLE}">{html.escape(art.CREDIT)}</p>')
 
     body = "\n\n".join('<div class="page">\n' + "\n\n".join(page) + "\n</div>" for page in pages)
     title = _text(g["html_title"] or g["title"])

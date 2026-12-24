@@ -62,6 +62,7 @@ Stick strictly to **CVC** (Cat, Pig), **CCVC** (Snow, Frog), and **CVCC** (Raft,
 | `ten_frame` | `tenFrameWorksheet` |
 | — | `letterWorksheet` |
 | — | `readClockWorksheet` |
+| — | `sceneCountWorksheet`, `pictureStagesWorksheet`, `picturePracticeWorksheet`, `moonPhasesWorksheet`: picture pages, see `docs/reference/pictures.md` |
 
 ### `letterWorksheet` (HTML-only)
 A letter the student reads, a frame for writing back, or both, plus an optional cut-and-fold
@@ -125,7 +126,7 @@ HTML string, so the two cannot circularly depend on each other.
 
 | Layout | Look |
 |--------|------|
-| `classic` | The historical style: solid day-colour bar naming the day, then the title once, then content. A leading "Monday: " in a worksheet's title is dropped when the bar already says it. **Default everywhere.** |
+| `classic` | A tinted head with the day, the title once and an optional picture, then content. A leading "Monday: " in a worksheet's title is dropped when the head already says it. **Default everywhere.** |
 | `journal` | Vertical day-coloured spine rail, single title with subtitle, five progress pips, optional running status strip. Used by the fractions week. |
 
 ```python

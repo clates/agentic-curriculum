@@ -216,21 +216,28 @@ def warnings(week: dict):
     return completeness_warnings(WeekDoc.model_validate(week))
 
 
+# The fixture is a grade 2 week with no picture page, which is a warning of its own.
+NO_PICTURES = "No page works with pictures on Monday, Tuesday, Wednesday, Thursday, Friday"
+
+
 def test_a_hands_on_day_without_materials_warns_but_does_not_fail():
     week = mutate(lambda w: (_hands_on(w), _with_say(w)))
     assert problems(week) == []
-    assert warnings(week) == ["Tuesday has a hands-on card (“Try it”) but nothing to gather for it"]
+    assert warnings(week) == [
+        "Tuesday has a hands-on card (“Try it”) but nothing to gather for it",
+        NO_PICTURES,
+    ]
     week = mutate(lambda w: (_hands_on(w, ["A cup of water"]), _with_say(w)))
-    assert warnings(week) == []
+    assert warnings(week) == [NO_PICTURES]
     # a week-wide list counts: the things may be gathered once for the week
     week = mutate(lambda w: (_hands_on(w), _with_say(w), w.update(materials=["A cup"])))
-    assert warnings(week) == []
+    assert warnings(week) == [NO_PICTURES]
 
 
 def test_a_guide_day_without_a_say_script_warns():
     assert problems(good_week()) == []
     warned = warnings(good_week())
-    assert len(warned) == 5
+    assert len(warned) == 6 and warned[-1] == NO_PICTURES
     assert warned[0] == "Monday's guide has no script for what to say"
 
 

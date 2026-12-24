@@ -28,6 +28,7 @@ from tests.test_weekdoc_kinds_graphs import CASES as GRAPHS
 from tests.test_weekdoc_kinds_handwriting import CASES as HANDWRITING
 from tests.test_weekdoc_kinds_math import CASES as MATH
 from tests.test_weekdoc_kinds_ordered import CASES as ORDERED
+from tests.test_weekdoc_kinds_pictures import CASES as PICTURES
 from tests.test_weekdoc_kinds_visual import SAMPLES as VISUAL
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,6 +98,7 @@ def test_a_week_using_every_hosted_kind_validates_against_the_schema_and_renders
         **COMPREHENSION,
         **CLASSIFICATION,
         **ORDERED,
+        **PICTURES,
         **MATH,
         **BLOCKS,
         **FRACTIONS,

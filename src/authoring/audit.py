@@ -49,6 +49,8 @@ from llm.structured import (
     structured_request,
 )
 from weekdoc import WeekDoc
+from weekdoc.kinds import PICTURE_FIELDS
+from weekdoc.kinds_pictures import page_in_words, picture_words
 from weekdoc.models import STUDENT_NAME_TOKEN
 
 from . import audit_findings as af
@@ -151,13 +153,24 @@ _NOT_READ = {
 
 
 def reader_text(doc: dict[str, Any]) -> str:
-    """Every word and number of the week, one line per field, each after its JSON pointer."""
+    """Every word and number of the week, one line per field, each after its JSON pointer. A
+    picture is given in words, and so is what code draws on a picture page: the auditor sees no
+    page, and a picture can be as wrong as a sentence."""
 
     def walk(o: Any, path: str) -> Iterator[str]:
         if isinstance(o, dict):
             for k, v in o.items():
-                if k not in _NOT_READ:
+                if k in PICTURE_FIELDS:
+                    for i, name in enumerate(v if isinstance(v, list) else [v]):
+                        if name:
+                            at = f"{path}/{k}/{i}" if isinstance(v, list) else f"{path}/{k}"
+                            yield f"{at}: [{picture_words(name)}]"
+                elif k not in _NOT_READ:
                     yield from walk(v, f"{path}/{k}")
+            if isinstance(o.get("kind"), str) and isinstance(o.get("data"), dict):
+                drawn = page_in_words(o["kind"], o["data"])
+                if drawn:
+                    yield f"{path}/data: [{drawn}]"
         elif isinstance(o, list):
             for i, v in enumerate(o):
                 yield from walk(v, f"{path}/{i}")

@@ -40,14 +40,30 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* Day header bar */
+  /* Page head: the day, the title and, where the week names one, a picture. Without a picture it
+     is no taller than the bar and title that older weeks were fitted to. */
   .day-header {
-    padding: 5px 10px 5px 12px;
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 6px;
-    color: white;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 12px; padding: 6px 16px 7px 14px; margin-bottom: 8px;
+    break-inside: avoid;
   }
-  .day-header-label { font-size: 11pt; font-weight: bold; }
+  .day-header-text { min-width: 0; }
+  .day-header-label {
+    display: inline-block; border-radius: 12px; padding: 0 11px;
+    font-size: 10pt; font-weight: bold; line-height: 1.45; color: white;
+  }
+  .day-header .ws-title {
+    font-size: 17pt; line-height: 1.15; border: 0; padding: 0; margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .day-header .ws-title.long { font-size: 14.5pt; }
+  .day-header-pic { flex: 0 0 auto; display: block; margin: -2px 0 -3px; }
+  .day-header.roomy { padding: 11px 20px 12px 20px; border-radius: 16px; min-height: 104px; }
+  .day-header.roomy .day-header-label { font-size: 12pt; padding: 1px 13px; }
+  .day-header.roomy .ws-title { font-size: 25pt; margin-top: 4px; }
+  .day-header.roomy .ws-title.long { font-size: 19pt; }
+  .day-header.roomy ~ .name-date-row { font-size: 11.5pt; }
+  .day-header.roomy ~ .ws-instructions { font-size: 14pt; line-height: 1.35; color: #111; }
 
   /* Title / instructions / name-date */
   .ws-title {
@@ -59,9 +75,9 @@
     line-height: 1.2;
   }
   .ws-instructions {
-    font-size: 9.5pt;
-    color: #555;
-    font-style: italic;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.45;
     margin-bottom: 8px;
   }
   .name-date-row {
@@ -87,6 +103,7 @@
     margin-bottom: 9px;
   }
   .passage p { margin-bottom: 6px; }
+  .passage-pic { float: right; margin: 0 0 4px 12px; }
   .passage p:last-child { margin-bottom: 0; }
   .questions-section h3 {
     font-size: 10pt; font-weight: bold;
@@ -171,6 +188,14 @@
   }
   .matching-line { flex: 0 0 60px; border-bottom: 1px solid #888; height: 1px; position: relative; }
   .matching-number { font-size: 9pt; font-weight: bold; color: #666; flex: 0 0 18px; text-align: right; }
+  .matching-row.drawn { align-items: stretch; }
+  .matching-row.drawn > * { align-self: center; font-size: 12pt; line-height: 1.3; }
+  .matching-row.drawn > .matching-left, .matching-row.drawn > .matching-right {
+    align-self: stretch; display: flex; align-items: center; border-radius: 8px; background: #fff;
+  }
+  .matching-row.drawn > .matching-number { font-size: 10pt; flex-basis: 20px; }
+  .with-pic { display: flex; align-items: center; gap: 10px; }
+  .with-pic svg { flex: 0 0 auto; }
   /* Geography-style matching (lettered right column) */
   .matching-columns { display: flex; gap: 0; }
   .matching-left-col, .matching-right-col { flex: 1; }
@@ -217,6 +242,10 @@
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile-drawn {
+    display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
+    font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
+  }
   /* Writing scaffold */
   .scaffold-section { margin-bottom: 12px; }
   .scaffold-part-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
@@ -259,6 +288,8 @@
     padding: 4px 10px; border-radius: 4px; margin: 4px 0 10px;
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
+  .pg-drawn .pg-label { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 12pt; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
@@ -310,6 +341,10 @@
   }
   .pseq-emoji { font-size: 26pt; line-height: 1; margin-bottom: 4px; }
   .pseq-text { font-size: 9pt; line-height: 1.25; }
+  .pseq-drawn { flex: 1 1 2.1in; padding: 12px 10px 14px; background: #fff; border-radius: 12px; }
+  .pseq-drawn .pseq-number-box { width: 40px; height: 40px; }
+  .pseq-drawn .pseq-text { font-size: 13pt; }
+  .pseq-pic { display: block; margin: 0 auto 6px; }
 
   /* Mirror message */
   .mm-intro-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 6px; margin-bottom: 10px; }
@@ -514,18 +549,6 @@
     .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  .sm-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .sm-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .sm-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   .sm-story-title {
     display: flex; align-items: flex-end; gap: 6px;
     margin: 4px 0 12px; font-size: 12pt;
@@ -565,18 +588,6 @@
   .nl-svg .nl-blank { fill: none; stroke: #6b7280; stroke-width: 1.2; }
   .nl-svg .nl-mark { fill: #dc3232; }
 
-  .ld-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .ld-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .ld-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   /* Diagram box: image or placeholder with numbered callout dots */
   .ld-diagram {
     position: relative;
@@ -745,8 +756,15 @@
     line-height: 1;
     margin-right: 26px;
   }
-  .abc-spacing-row { padding: 0 14px; color: #777; font-size: 16pt; font-weight: bold; }
-  .abc-spacing-row span { margin-right: 34px; white-space: nowrap; }
+  .abc-spacing-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 14px;
+    color: #777;
+    font-size: 16pt;
+    font-weight: bold;
+  }
+  .abc-spacing-row span { white-space: nowrap; }
   .abc-words { margin-top: 12px; }
   .abc-words-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .abc-words-col { border: 2px solid; border-radius: 6px; padding: 7px 10px; }
@@ -810,6 +828,7 @@
   .fx-story p:last-child { margin-bottom: 0; }
 
   /* Hands-on card */
+  .fx-attached { margin-top: 14px; break-inside: avoid; page-break-inside: avoid; }
   .fx-doing {
     border: 2px dashed #b9b9b9; border-radius: 6px;
     padding: 8px 11px 8px 34px; position: relative; background: #fafafa;
@@ -896,6 +915,7 @@
   .fx-strips { margin-bottom: 10px; }
   .fx-strip-row { display: flex; align-items: center; gap: 8px; margin-bottom: 0.09in; }
   .fx-strip-label { font-size: 8.5pt; color: #555; flex: 0 0 0.85in; text-align: right; }
+  .fx-strip-blank { flex: 0 0 0.55in; height: 0.3in; border-bottom: 1.5px solid #111; }
   .fx-strip { display: flex; border: 1.5px solid #111; break-inside: avoid; }
   .fx-strip > span {
     flex: 1 1 0; border-right: 1px dashed #444;
@@ -997,9 +1017,8 @@
 </head>
 <body>
 <div class="page">
-<div class="day-header" style="background:#1d4ed8;"><div class="day-header-label">Monday</div></div>
-<div class="ws-title" style="color:#1d4ed8;border-bottom-color:#1d4ed8;">The Sun — Our Nearest Star</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e8effd;"><div class="day-header-text"><div class="day-header-label" style="background:#1d4ed8;">Monday</div><div class="ws-title" style="color:#1d4ed8;">The Sun — Our Nearest Star</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before reading: Go outside and look at the sky. Feel the warmth on your skin. Is it warm in the sun and cooler in the shade? Come inside and share what you felt.</div>
 <div class="passage-title">Meet Luna — and the Great Ball of Fire!</div>
 <div class="passage"><p>Meet Luna the Little Owl! Luna has soft brown feathers, enormous golden eyes, and a tiny curved beak. Every single night — and even during the day — Luna watches the sky. &#x27;The sky is always changing,&#x27; Luna hoots to herself. &#x27;Something up there is always moving or glowing or making a shadow!&#x27;</p><p>The most important object in our sky is the Sun. The Sun is a star — a giant ball of burning gas that glows with incredible light and heat. It is so big that more than one million Earths could fit inside it! But it looks small in our sky because it is very, very far away. Even so, the Sun is the closest star to Earth, which is why it looks so much bigger and brighter than any other star we see.</p><p>The Sun gives Earth two very important things: light and warmth. Sunlight travels from the Sun all the way to Earth in about eight minutes — even though the Sun is so far away! When sunlight reaches Earth, it warms the land, the water, and the air. Without the Sun, our planet would be a frozen, dark ball in space. There would be no plants, no animals, and no people.</p><p>&#x27;I am so grateful for the Sun,&#x27; Luna hooted, blinking her golden eyes in the morning light. &#x27;Even I, a night owl, need the Sun to keep our world alive. Every living thing on Earth depends on it!&#x27;</p></div>
@@ -1007,9 +1026,8 @@
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">Sun:</span> <span class="vocab-def">A star — a giant ball of burning gas — that gives Earth light and warmth.</span></div><div class="vocab-item"><span class="vocab-term">star:</span> <span class="vocab-def">A giant ball of burning gas in space that makes its own light and heat.</span></div><div class="vocab-item"><span class="vocab-term">light:</span> <span class="vocab-def">Energy from the Sun that lets us see during the day and helps plants grow.</span></div><div class="vocab-item"><span class="vocab-term">warmth:</span> <span class="vocab-def">Heat energy from the Sun that warms Earth&#x27;s land, water, and air.</span></div><div class="vocab-item"><span class="vocab-term">energy:</span> <span class="vocab-def">The power that makes things work — the Sun sends light and heat energy to Earth.</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#1d4ed8;"><div class="day-header-label">Monday</div></div>
-<div class="ws-title" style="color:#1d4ed8;border-bottom-color:#1d4ed8;">What Does the Sun Do? — Feature Matrix</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e8effd;"><div class="day-header-text"><div class="day-header-label" style="background:#1d4ed8;">Monday</div><div class="ws-title" style="color:#1d4ed8;">What Does the Sun Do? — Feature Matrix</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Put a check mark in every box that is true for each object. Think carefully — not every box will be checked!</div>
 <div class="feature-matrix-wrapper">
 <table class="feature-matrix">
@@ -1019,9 +1037,8 @@
 </div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#15803d;"><div class="day-header-label">Tuesday</div></div>
-<div class="ws-title" style="color:#15803d;border-bottom-color:#15803d;">Shadows and the Sun&#x27;s Journey</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e6f4ea;"><div class="day-header-text"><div class="day-header-label" style="background:#15803d;">Tuesday</div><div class="ws-title" style="color:#15803d;">Shadows and the Sun&#x27;s Journey</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before reading: Go outside in the morning. Stand in the sunshine and look at your shadow. Which direction does it point? If you can, check your shadow again at noon. Is it longer or shorter?</div>
 <div class="passage-title">Why Do Shadows Change? Luna Investigates!</div>
 <div class="passage"><p>Luna was curious about shadows. One morning, she stood on a fence post and noticed her shadow stretching out long behind her. &#x27;Why is my shadow so long now but short at lunchtime?&#x27; she wondered.</p><p>A shadow forms when something blocks the Sun&#x27;s light. When an object — like a tree, a building, or an owl on a fence — stands in sunlight, it blocks some of the light from passing through. The dark area on the other side of the object, where the light cannot reach, is the shadow. The shadow is always on the opposite side of the object from the Sun.</p><p>Here is something fascinating: the Sun does not stay in the same place in the sky! In the morning, the Sun is low in the east. It slowly moves across the sky and is highest at noon — right in the middle of the day. By evening, the Sun is low in the west. Because the Sun changes its position, shadows change too.</p><p>In the morning and evening, when the Sun is low, shadows are LONG. At noon, when the Sun is high overhead, shadows are SHORT — almost straight under your feet! &#x27;So my shadow is like a clock!&#x27; Luna hooted happily. She also noticed something else: objects standing in sunlight feel WARM, but objects in the shadow feel COOLER. Sunlight carries heat energy — shade blocks that energy from reaching the ground.</p></div>
@@ -1029,9 +1046,8 @@
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">shadow:</span> <span class="vocab-def">A dark area made when an object blocks the Sun&#x27;s light from reaching a surface.</span></div><div class="vocab-item"><span class="vocab-term">blocks:</span> <span class="vocab-def">When an object stops light from passing through, creating a shadow.</span></div><div class="vocab-item"><span class="vocab-term">position:</span> <span class="vocab-def">Where the Sun is in the sky — low in the east in the morning, high at noon, low in the west at night.</span></div><div class="vocab-item"><span class="vocab-term">east:</span> <span class="vocab-def">The direction where the Sun rises each morning.</span></div><div class="vocab-item"><span class="vocab-term">west:</span> <span class="vocab-def">The direction where the Sun sets each evening.</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#15803d;"><div class="day-header-label">Tuesday</div></div>
-<div class="ws-title" style="color:#15803d;border-bottom-color:#15803d;">Sun vs. Shade — T-Chart</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e6f4ea;"><div class="day-header-text"><div class="day-header-label" style="background:#15803d;">Tuesday</div><div class="ws-title" style="color:#15803d;">Sun vs. Shade — T-Chart</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Write or draw ideas in the correct column. Think about temperature, light, shadows, and plants. Use the word bank below to get started — add your own ideas too!</div>
 <div class="t-chart-word-bank"><div class="t-chart-word-bank-label">Word Bank:</div><div class="ws-tiles" style="margin-top:4px;"><span class="ws-tile">Warm</span><span class="ws-tile">Cool</span><span class="ws-tile">Bright light</span><span class="ws-tile">Dark shadow</span><span class="ws-tile">Long shadow</span><span class="ws-tile">Short shadow</span><span class="ws-tile">Shadow disappears</span><span class="ws-tile">Feels hot to touch</span><span class="ws-tile">Good place to rest</span></div></div>
 <table class="t-chart">
@@ -1040,9 +1056,8 @@
 </table>
 </div>
 <div class="page">
-<div class="day-header" style="background:#9f1239;"><div class="day-header-label">Wednesday</div></div>
-<div class="ws-title" style="color:#9f1239;border-bottom-color:#9f1239;">The Moon — Our Nighttime Neighbor</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fbe9ee;"><div class="day-header-text"><div class="day-header-label" style="background:#9f1239;">Wednesday</div><div class="ws-title" style="color:#9f1239;">The Moon — Our Nighttime Neighbor</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Read about the Moon with Luna. Then answer the questions below.
 
 Outdoor activity: Tonight, go outside after dark and look for the Moon. Is it a full circle, a half circle, or just a thin sliver? Draw what you see in the space on your worksheet.</div>
@@ -1052,16 +1067,14 @@ Outdoor activity: Tonight, go outside after dark and look for the Moon. Is it a 
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">Moon:</span> <span class="vocab-def">A large ball of rock that travels around Earth and reflects sunlight.</span></div><div class="vocab-item"><span class="vocab-term">reflected light:</span> <span class="vocab-def">Light that bounces off a surface — the Moon glows because it reflects sunlight.</span></div><div class="vocab-item"><span class="vocab-term">orbit:</span> <span class="vocab-def">To travel around another object in a curved path — the Moon orbits Earth.</span></div><div class="vocab-item"><span class="vocab-term">phase:</span> <span class="vocab-def">One of the different shapes the Moon appears to have as it orbits Earth.</span></div><div class="vocab-item"><span class="vocab-term">full moon:</span> <span class="vocab-def">When we can see the entire lit side of the Moon — it looks like a bright circle.</span></div><div class="vocab-item"><span class="vocab-term">crescent:</span> <span class="vocab-def">A thin curved sliver shape — the Moon looks like this when only a small part of its lit side faces Earth.</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#9f1239;"><div class="day-header-label">Wednesday</div></div>
-<div class="ws-title" style="color:#9f1239;border-bottom-color:#9f1239;">Moon Phases — Matching</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fbe9ee;"><div class="day-header-text"><div class="day-header-label" style="background:#9f1239;">Wednesday</div><div class="ws-title" style="color:#9f1239;">Moon Phases — Matching</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Draw a line from each moon phase name on the left to its correct description on the right.</div>
 <div class="matching-row"><div class="matching-number">1.</div><div class="matching-left">Full Moon</div><div class="matching-line"></div><div class="matching-right">The whole lit side faces Earth — a bright circle</div></div><div class="matching-row"><div class="matching-number">2.</div><div class="matching-left">New Moon</div><div class="matching-line"></div><div class="matching-right">The lit side faces away — barely visible</div></div><div class="matching-row"><div class="matching-number">3.</div><div class="matching-left">Crescent Moon</div><div class="matching-line"></div><div class="matching-right">A thin curved sliver of the Moon is visible</div></div><div class="matching-row"><div class="matching-number">4.</div><div class="matching-left">Half Moon</div><div class="matching-line"></div><div class="matching-right">Half of the lit side faces Earth</div></div><div class="matching-row"><div class="matching-number">5.</div><div class="matching-left">Reflected light</div><div class="matching-line"></div><div class="matching-right">Sunlight bouncing off the Moon&#x27;s rocky surface</div></div><div class="matching-row"><div class="matching-number">6.</div><div class="matching-left">Orbit</div><div class="matching-line"></div><div class="matching-right">The Moon&#x27;s path as it travels around Earth</div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ws-title" style="color:#c2410c;border-bottom-color:#c2410c;">Stars and the Night Sky</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">Stars and the Night Sky</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Read about stars with Luna. Then answer the questions below.
 
 Nighttime activity: On a clear night, go outside after dark with a grown-up. Count how many stars you can see in a small patch of sky. Can you find a group of stars that makes a pattern or picture?</div>
@@ -1071,16 +1084,14 @@ Nighttime activity: On a clear night, go outside after dark with a grown-up. Cou
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">stars:</span> <span class="vocab-def">Giant balls of burning gas very far away in space — our Sun is a star.</span></div><div class="vocab-item"><span class="vocab-term">constellation:</span> <span class="vocab-def">A group of stars that form a pattern or picture in the night sky.</span></div><div class="vocab-item"><span class="vocab-term">Big Dipper:</span> <span class="vocab-def">A famous constellation that looks like a big ladle or spoon.</span></div><div class="vocab-item"><span class="vocab-term">navigation:</span> <span class="vocab-def">Finding your way from one place to another — sailors used stars to navigate at sea.</span></div><div class="vocab-item"><span class="vocab-term">rise:</span> <span class="vocab-def">When the Sun, Moon, or stars appear to come up in the east part of the sky.</span></div><div class="vocab-item"><span class="vocab-term">set:</span> <span class="vocab-def">When the Sun, Moon, or stars appear to sink down in the west part of the sky.</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ws-title" style="color:#c2410c;border-bottom-color:#c2410c;">Sky Objects — Odd One Out</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">Sky Objects — Odd One Out</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Look at each row of sky words. Circle the one that does NOT belong with the others. Write or tell a grown-up why!</div>
 <div class="oo-group"><div class="oo-number">Row 1</div><div class="oo-items-row"><div class="oo-item" style="border-color:#c2410c;">The Sun</div><div class="oo-item" style="border-color:#c2410c;">The Moon</div><div class="oo-item" style="border-color:#c2410c;">A Rock on the Ground</div><div class="oo-item" style="border-color:#c2410c;">A Star</div></div><div class="oo-answer-row">Circle the one that does NOT belong.&nbsp; Why?<div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="oo-group"><div class="oo-number">Row 2</div><div class="oo-items-row"><div class="oo-item" style="border-color:#c2410c;">Full Moon</div><div class="oo-item" style="border-color:#c2410c;">Crescent Moon</div><div class="oo-item" style="border-color:#c2410c;">Half Moon</div><div class="oo-item" style="border-color:#c2410c;">The Sun</div></div><div class="oo-answer-row">Circle the one that does NOT belong.&nbsp; Why?<div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="oo-group"><div class="oo-number">Row 3</div><div class="oo-items-row"><div class="oo-item" style="border-color:#c2410c;">Makes its own light</div><div class="oo-item" style="border-color:#c2410c;">Reflects sunlight</div><div class="oo-item" style="border-color:#c2410c;">Is a star</div><div class="oo-item" style="border-color:#c2410c;">Burns gas</div></div><div class="oo-answer-row">Circle the one that does NOT belong.&nbsp; Why?<div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="oo-group"><div class="oo-number">Row 4</div><div class="oo-items-row"><div class="oo-item" style="border-color:#c2410c;">Big Dipper</div><div class="oo-item" style="border-color:#c2410c;">Orion</div><div class="oo-item" style="border-color:#c2410c;">The Moon</div><div class="oo-item" style="border-color:#c2410c;">Constellation</div></div><div class="oo-answer-row">Circle the one that does NOT belong.&nbsp; Why?<div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="oo-group"><div class="oo-number">Row 5</div><div class="oo-items-row"><div class="oo-item" style="border-color:#c2410c;">Rises in the east</div><div class="oo-item" style="border-color:#c2410c;">Sets in the west</div><div class="oo-item" style="border-color:#c2410c;">Stays still all day</div><div class="oo-item" style="border-color:#c2410c;">Moves across the sky</div></div><div class="oo-answer-row">Circle the one that does NOT belong.&nbsp; Why?<div class="answer-lines"><div class="answer-line"></div></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">Day and Night — Why Does the Sky Change?</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Day and Night — Why Does the Sky Change?</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Read the capstone passage with Luna. Then answer all the questions.
 
 Capstone activity: Use a flashlight and a globe or round ball. Shine the flashlight on one side of the ball — that side is &#x27;day.&#x27; Slowly spin the ball — watch as the lit side (day) and dark side (night) rotate. That is exactly what happens on Earth every 24 hours!</div>
@@ -1090,9 +1101,8 @@ Capstone activity: Use a flashlight and a globe or round ball. Shine the flashli
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">rotation:</span> <span class="vocab-def">Earth spinning on its axis — one full rotation takes 24 hours and causes day and night.</span></div><div class="vocab-item"><span class="vocab-term">day:</span> <span class="vocab-def">The time when your part of Earth faces the Sun — bright, warm, and light outside.</span></div><div class="vocab-item"><span class="vocab-term">night:</span> <span class="vocab-def">The time when your part of Earth faces away from the Sun — dark and cooler outside.</span></div><div class="vocab-item"><span class="vocab-term">sunrise:</span> <span class="vocab-def">When Earth rotates so your area turns toward the Sun — the Sun appears in the east.</span></div><div class="vocab-item"><span class="vocab-term">sunset:</span> <span class="vocab-def">When Earth rotates so your area turns away from the Sun — the Sun disappears in the west.</span></div><div class="vocab-item"><span class="vocab-term">pattern:</span> <span class="vocab-def">Something that repeats in a predictable way — day and night follow a 24-hour pattern.</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">The Sky — Tree Map Capstone</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">The Sky — Tree Map Capstone</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Sort each sky word from the word bank into the correct branch. Each word belongs in only one branch — think carefully!</div>
 <div class="tm-root-row">
   <div class="tm-root" style="border-color:#0f766e;color:#0f766e;">Things in the Sky</div>
@@ -1103,9 +1113,8 @@ Capstone activity: Use a flashlight and a globe or round ball. Shine the flashli
 <div class="ctm-word-bank" style="margin-top:10px;"><div class="ctm-wb-label">Word Bank — write each word in the correct branch above:</div><div class="ctm-wb-tiles"><span class="ctm-wb-tile">Makes its own light</span><span class="ctm-wb-tile">Reflects sunlight</span><span class="ctm-wb-tile">Giant ball of burning gas</span><span class="ctm-wb-tile">Has phases (shapes)</span><span class="ctm-wb-tile">Our nearest star</span><span class="ctm-wb-tile">Constellations</span><span class="ctm-wb-tile">Orbits Earth</span><span class="ctm-wb-tile">Warms Earth&#x27;s surface</span><span class="ctm-wb-tile">Can only be seen at night</span><span class="ctm-wb-tile">Rises in the east</span><span class="ctm-wb-tile">Used for navigation</span><span class="ctm-wb-tile">Makes shadows on Earth</span></div></div>
 </div>
 <div class="page last-page">
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">End-of-Week Parent Feedback — Sky and Space Week</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title long" style="color:#0f766e;">End-of-Week Parent Feedback — Sky and Space Week</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Please complete this feedback sheet after the week wraps up. Your notes help shape next week&#x27;s lessons.</div>
 <div class="passage-title">Week Summary &amp; Teaching Notes for the Parent</div>
 <div class="passage"><p>This week followed a causal arc through the sky and space. Monday established the Sun as our nearest star and the source of Earth&#x27;s light and warmth. Tuesday explored how the Sun&#x27;s changing position creates shadows of different lengths, and how objects in sunlight are warmer than objects in shade. Wednesday introduced the Moon — a rocky body that reflects sunlight and orbits Earth, showing changing phases over a month. Thursday zoomed out to the wider night sky: stars as distant suns, constellations as patterns people have named, and the shared east-to-west motion of all sky objects. Friday unified everything with Earth&#x27;s rotation — the reason day follows night every 24 hours, shadows change direction, and the Sun appears to move across the sky.</p><p>Luna the Little Owl appeared throughout the week as a curious narrator watching the sky from dusk to dawn, giving Christopher a character who experiences the sky from a unique bird&#x27;s-eye perspective.</p><p>Key concepts to check for genuine understanding — not just recall:

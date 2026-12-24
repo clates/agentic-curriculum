@@ -43,14 +43,30 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* Day header bar */
+  /* Page head: the day, the title and, where the week names one, a picture. Without a picture it
+     is no taller than the bar and title that older weeks were fitted to. */
   .day-header {
-    padding: 5px 10px 5px 12px;
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 6px;
-    color: white;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 12px; padding: 6px 16px 7px 14px; margin-bottom: 8px;
+    break-inside: avoid;
   }
-  .day-header-label { font-size: 11pt; font-weight: bold; }
+  .day-header-text { min-width: 0; }
+  .day-header-label {
+    display: inline-block; border-radius: 12px; padding: 0 11px;
+    font-size: 10pt; font-weight: bold; line-height: 1.45; color: white;
+  }
+  .day-header .ws-title {
+    font-size: 17pt; line-height: 1.15; border: 0; padding: 0; margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .day-header .ws-title.long { font-size: 14.5pt; }
+  .day-header-pic { flex: 0 0 auto; display: block; margin: -2px 0 -3px; }
+  .day-header.roomy { padding: 11px 20px 12px 20px; border-radius: 16px; min-height: 104px; }
+  .day-header.roomy .day-header-label { font-size: 12pt; padding: 1px 13px; }
+  .day-header.roomy .ws-title { font-size: 25pt; margin-top: 4px; }
+  .day-header.roomy .ws-title.long { font-size: 19pt; }
+  .day-header.roomy ~ .name-date-row { font-size: 11.5pt; }
+  .day-header.roomy ~ .ws-instructions { font-size: 14pt; line-height: 1.35; color: #111; }
 
   /* Title / instructions / name-date */
   .ws-title {
@@ -62,9 +78,9 @@
     line-height: 1.2;
   }
   .ws-instructions {
-    font-size: 9.5pt;
-    color: #555;
-    font-style: italic;
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.45;
     margin-bottom: 8px;
   }
   .name-date-row {
@@ -90,6 +106,7 @@
     margin-bottom: 9px;
   }
   .passage p { margin-bottom: 6px; }
+  .passage-pic { float: right; margin: 0 0 4px 12px; }
   .passage p:last-child { margin-bottom: 0; }
   .questions-section h3 {
     font-size: 10pt; font-weight: bold;
@@ -174,6 +191,14 @@
   }
   .matching-line { flex: 0 0 60px; border-bottom: 1px solid #888; height: 1px; position: relative; }
   .matching-number { font-size: 9pt; font-weight: bold; color: #666; flex: 0 0 18px; text-align: right; }
+  .matching-row.drawn { align-items: stretch; }
+  .matching-row.drawn > * { align-self: center; font-size: 12pt; line-height: 1.3; }
+  .matching-row.drawn > .matching-left, .matching-row.drawn > .matching-right {
+    align-self: stretch; display: flex; align-items: center; border-radius: 8px; background: #fff;
+  }
+  .matching-row.drawn > .matching-number { font-size: 10pt; flex-basis: 20px; }
+  .with-pic { display: flex; align-items: center; gap: 10px; }
+  .with-pic svg { flex: 0 0 auto; }
   /* Geography-style matching (lettered right column) */
   .matching-columns { display: flex; gap: 0; }
   .matching-left-col, .matching-right-col { flex: 1; }
@@ -220,6 +245,10 @@
   .ws-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .ws-tile { border: 1px solid #555; border-radius: 3px; padding: 2px 8px; font-size: 9.5pt; background: white; white-space: nowrap; }
 
+  .ws-tile-drawn {
+    display: inline-flex; align-items: center; min-height: 66px; margin: 3px;
+    font-size: 13pt; padding: 4px 14px 4px 10px; border-radius: 8px;
+  }
   /* Writing scaffold */
   .scaffold-section { margin-bottom: 12px; }
   .scaffold-part-label { font-size: 10pt; font-weight: bold; color: #666; margin-bottom: 2px; }
@@ -262,6 +291,8 @@
     padding: 4px 10px; border-radius: 4px; margin: 4px 0 10px;
   }
   .pg-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 6px 0; min-height: 34px; }
+  .pg-drawn .pg-label { font-size: 13pt; }
+  .pg-drawn ~ .graph-questions .question-prompt { font-size: 12pt; }
   .pg-label { flex: 0 0 1.7in; font-weight: bold; font-size: 10pt; padding-right: 8px; }
   .pg-symbols { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15pt; line-height: 1; }
   .pg-cell { width: 22px; height: 22px; border: 1px dashed #bbb; border-radius: 3px; }
@@ -313,6 +344,10 @@
   }
   .pseq-emoji { font-size: 26pt; line-height: 1; margin-bottom: 4px; }
   .pseq-text { font-size: 9pt; line-height: 1.25; }
+  .pseq-drawn { flex: 1 1 2.1in; padding: 12px 10px 14px; background: #fff; border-radius: 12px; }
+  .pseq-drawn .pseq-number-box { width: 40px; height: 40px; }
+  .pseq-drawn .pseq-text { font-size: 13pt; }
+  .pseq-pic { display: block; margin: 0 auto 6px; }
 
   /* Mirror message */
   .mm-intro-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 6px; margin-bottom: 10px; }
@@ -517,18 +552,6 @@
     .seq-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  .sm-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .sm-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .sm-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   .sm-story-title {
     display: flex; align-items: flex-end; gap: 6px;
     margin: 4px 0 12px; font-size: 12pt;
@@ -568,18 +591,6 @@
   .nl-svg .nl-blank { fill: none; stroke: #6b7280; stroke-width: 1.2; }
   .nl-svg .nl-mark { fill: #dc3232; }
 
-  .ld-title {
-    font-size: 15pt; font-weight: bold; line-height: 1.2;
-    padding-bottom: 4px; margin-bottom: 4px;
-    border-bottom: 2.5px solid currentColor;
-  }
-  .ld-name-date-row {
-    display: flex; justify-content: space-between;
-    font-size: 10pt; margin: 6px 0 4px;
-  }
-  .ld-instructions {
-    font-style: italic; font-size: 10.5pt; margin-bottom: 10px;
-  }
   /* Diagram box: image or placeholder with numbered callout dots */
   .ld-diagram {
     position: relative;
@@ -1009,24 +1020,21 @@
 </head>
 <body>
 <div class="page">
-<div class="day-header" style="background:#1d4ed8;"><div class="day-header-label">Monday</div></div>
-<div class="ws-title" style="color:#1d4ed8;border-bottom-color:#1d4ed8;">What Birds Need</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e8effd;"><div class="day-header-text"><div class="day-header-label" style="background:#1d4ed8;">Monday</div><div class="ws-title" style="color:#1d4ed8;">What Birds Need</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before we read, reach for pretend food, tuck your wings close, and stretch them wide again.</div>
 <div class="passage-title">From the Feeder to the Shrub</div>
 <div class="passage"><p>Meet Kit! That’s me. I watch birds from my kitchen window. I keep a pad close by. When a bird comes, I like to draw it fast.</p><p>Tap! A bird lands on the backyard feeder. “Well, hello!” I whisper. It cracks a seed. Then off it goes! It zips into a shrub, a low, bushy plant. Now I see just a tail. Now I see nothing.</p><p>“Look again,” I tell myself. The thick leaves give the bird shelter, a place to hide or stay out of the wind. In the yard next door, a bird sips from a shallow dish of water.</p><p>I add leaves and a dish to my sketch. I leave space, or room, for a bird to fly. What about air? Birds breathe air, just like I do. I can’t see it, but it’s all around my bird.</p></div>
 <div class="questions-section"><h3>Questions</h3><div class="question"><div class="question-prompt">1. A gust of wind comes. Where might the feeder bird tuck itself?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. A bird has found food, but it is thirsty. What should it look for?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. A bird flies out from the leaves. What does it still need to breathe?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. LET&#x27;S DISCUSS: A yard has a full feeder but no cover and nothing to drink. Why might a bird leave?</div><div class="answer-lines"></div></div></div>
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">feeder:</span> <span class="vocab-def">a place people put food for birds</span></div><div class="vocab-item"><span class="vocab-term">shrub:</span> <span class="vocab-def">a low, bushy plant</span></div><div class="vocab-item"><span class="vocab-term">shelter:</span> <span class="vocab-def">a place that gives cover or keeps a bird out of the wind</span></div><div class="vocab-item"><span class="vocab-term">space:</span> <span class="vocab-def">room to move</span></div></div></div>
 </div>
-<div class="page"><div class="day-header" style="background:#1d4ed8;"><div class="day-header-label">Monday</div></div>
-<div class="ws-title" style="color:#1d4ed8;border-bottom-color:#1d4ed8;">Draw What a Bird Needs</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="page"><div class="day-header" style="background:#e8effd;"><div class="day-header-text"><div class="day-header-label" style="background:#1d4ed8;">Monday</div><div class="ws-title" style="color:#1d4ed8;">Draw What a Bird Needs</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Make a small sketch in each box and tell your grown-up how it helps a bird.</div>
 <div class="fx-task"><div class="fx-badge" style="background:#1d4ed8;">1</div><div class="fx-task-body"><div class="fx-task-prompt">Draw something a bird could eat.</div><div class="fx-draw" style="height:1.5in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#1d4ed8;">2</div><div class="fx-task-body"><div class="fx-task-prompt">Draw a place where a bird could get a drink.</div><div class="fx-draw" style="height:1.5in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#1d4ed8;">3</div><div class="fx-task-body"><div class="fx-task-prompt">Draw a place a bird could tuck into when the wind blows.</div><div class="fx-draw" style="height:1.5in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#1d4ed8;">4</div><div class="fx-task-body"><div class="fx-task-prompt">Draw a bird with room to fly.</div><div class="fx-task-detail">Point to the open space and tell what the bird breathes there.</div><div class="fx-draw" style="height:1.5in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div></div></div></div>
 <div class="page">
-<div class="day-header" style="background:#15803d;"><div class="day-header-label">Tuesday</div></div>
-<div class="ws-title" style="color:#15803d;border-bottom-color:#15803d;">Hear the First Sound</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e6f4ea;"><div class="day-header-text"><div class="day-header-label" style="background:#15803d;">Tuesday</div><div class="ws-title" style="color:#15803d;">Hear the First Sound</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before we read, say “beak” and “seed” with your grown-up and tap your knee as each word starts.</div>
 <div class="passage-title">Kit’s Mixed-Up Sketches</div>
 <div class="passage"><p>Tap! A bird lands on the feeder. “Well, hello!” I whisper from the kitchen window. I find two sketches I made. A sketch is a quick drawing. One shows the bird’s beak, the hard part it uses to pick up food. One shows a seed. Then the papers slip. My two sketches are all mixed up. Which little shape is which?</p><p>I look back at the bird. It picks up a seed. Now I can tell which shape is the seed, and which shape is the beak that holds it.</p><p>I say “beak.” I hear a quick /b/ at the start. I put the letter B by that sketch. I say “seed.” I hear a long, soft /s/ at the start. I put S by that sketch. Now if the papers slip, my letters can give me a clue.</p></div>
@@ -1034,9 +1042,8 @@
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">sketch:</span> <span class="vocab-def">a quick drawing</span></div><div class="vocab-item"><span class="vocab-term">beak:</span> <span class="vocab-def">the hard part of a bird’s mouth</span></div><div class="vocab-item"><span class="vocab-term">seed:</span> <span class="vocab-def">a small part of a plant that can grow into a new plant</span></div><div class="vocab-item"><span class="vocab-term">clue:</span> <span class="vocab-def">a hint that helps you work something out</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#15803d;"><div class="day-header-label">Tuesday</div></div>
-<div class="ws-title" style="color:#15803d;border-bottom-color:#15803d;">Sort Words by First Sound</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e6f4ea;"><div class="day-header-text"><div class="day-header-label" style="background:#15803d;">Tuesday</div><div class="ws-title" style="color:#15803d;">Sort Words by First Sound</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Cut out the tiles with your grown-up, then listen to each word and put it under B or S for the sound you hear first.</div>
 <div class="word-sort-categories" style="grid-template-columns:repeat(2,1fr);">
 <div class="ws-category ws-category-cut" style="border-color:#15803d;min-height:2.61in;"><div class="ws-category-label" style="color:#15803d;">B</div></div><div class="ws-category ws-category-cut" style="border-color:#15803d;min-height:2.61in;"><div class="ws-category-label" style="color:#15803d;">S</div></div>
@@ -1047,24 +1054,21 @@
 </div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#9f1239;"><div class="day-header-label">Wednesday</div></div>
-<div class="ws-title" style="color:#9f1239;border-bottom-color:#9f1239;">Count Each Landing</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fbe9ee;"><div class="day-header-text"><div class="day-header-label" style="background:#9f1239;">Wednesday</div><div class="ws-title" style="color:#9f1239;">Count Each Landing</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before we read, make one hand your bird and touch it to your other hand to land, then lift it to fly away.</div>
 <div class="passage-title">Back So Soon?</div>
 <div class="passage"><p>I sit at the kitchen window with my sketch pad. There’s my letter B by the beak. Today I want a number in my notes, too.</p><p>Tap! A bird lands on the feeder. “Well, hello!” Up it goes. Then a bird lands. “Back so soon?” I whisper. But wait. Is that the same bird? Its back looks just as brown. That does not tell me for sure.</p><p>I can count what I see. A landing is each time a bird comes down onto the feeder. I make one dot each time that happens. A bird hops along the edge. Its feet spring up and down, but it stays at the feeder. I keep my pencil still. Off it flies!</p><p>I touch each dot as I count. My total tells how many landings I saw, not how many different birds came.</p></div>
 <div class="questions-section"><h3>Questions</h3><div class="question"><div class="question-prompt">1. A bird lands, flies off, and comes back to land. How many dots do you make?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. You have 3 dots. A bird already on the feeder hops to a seed. How many dots do you have now?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. You have 2 dots. Another bird flies in and lands. How many dots do you have now?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. LET&#x27;S DISCUSS: Your notes show 4 landings. Could just one bird have made all 4? How?</div><div class="answer-lines"></div></div></div>
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">landing:</span> <span class="vocab-def">a bird coming down onto a place</span></div><div class="vocab-item"><span class="vocab-term">count:</span> <span class="vocab-def">say one number for each thing</span></div><div class="vocab-item"><span class="vocab-term">dot:</span> <span class="vocab-def">a small round mark</span></div><div class="vocab-item"><span class="vocab-term">total:</span> <span class="vocab-def">how many there are in all</span></div></div></div>
 </div>
-<div class="page"><div class="day-header" style="background:#9f1239;"><div class="day-header-label">Wednesday</div></div>
-<div class="ws-title" style="color:#9f1239;border-bottom-color:#9f1239;">Make Dots for Landings</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="page"><div class="day-header" style="background:#fbe9ee;"><div class="day-header-text"><div class="day-header-label" style="background:#9f1239;">Wednesday</div><div class="ws-title" style="color:#9f1239;">Make Dots for Landings</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Say each number, make one dot for each landing, count your dots aloud, and write how many on the line.</div>
 <div class="fx-task"><div class="fx-badge" style="background:#9f1239;">1</div><div class="fx-task-body"><div class="fx-task-prompt">0 landings</div><div class="fx-task-detail">Leave the box empty and write the number on the line.</div><div class="fx-draw" style="height:1.25in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div><div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">2</div><div class="fx-task-body"><div class="fx-task-prompt">6 landings</div><div class="fx-draw" style="height:1.25in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div><div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">3</div><div class="fx-task-body"><div class="fx-task-prompt">13 landings</div><div class="fx-draw" style="height:1.25in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div><div class="answer-lines"><div class="answer-line"></div></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#9f1239;">4</div><div class="fx-task-body"><div class="fx-task-prompt">20 landings</div><div class="fx-draw" style="height:1.25in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div><div class="answer-lines"><div class="answer-line"></div></div></div></div></div>
 <div class="page">
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ws-title" style="color:#c2410c;border-bottom-color:#c2410c;">Show the Landing Counts</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">Show the Landing Counts</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before we read, tap once each time your grown-up says “land,” and keep your hands still when you hear “fly by.”</div>
 <div class="passage-title">Five Slips of Paper</div>
 <div class="passage"><p>I sit at the kitchen window for five short feeder watches. Each watch lasts one minute. I count one landing each time a bird comes down onto the feeder. I put each watch number and its total on a slip of paper.</p><p>Whoosh! My elbow sweeps the slips into a heap. Watch 5 is on top. Watch 1 is under my pad. I want to find each total without digging through the heap.</p><p>I make a table with two columns, or strips that go down the page. Each row goes across. A watch number and its total go on the same row. I start with Watch 1.</p><p>I can turn those totals into rows of dots, too. One dot stands for one landing. My picture graph lets me see the busy watches without looking through the slips again.</p></div>
@@ -1072,9 +1076,8 @@
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">watch:</span> <span class="vocab-def">a set time to look and keep track</span></div><div class="vocab-item"><span class="vocab-term">table:</span> <span class="vocab-def">a way to put notes in rows and columns</span></div><div class="vocab-item"><span class="vocab-term">row:</span> <span class="vocab-def">a line that goes across</span></div><div class="vocab-item"><span class="vocab-term">graph:</span> <span class="vocab-def">a picture or chart that helps show and compare counts</span></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ws-title" style="color:#c2410c;border-bottom-color:#c2410c;">Put the Watch Notes in Order</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">Put the Watch Notes in Order</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Listen to Kit’s notes and fill the table from Watch 1 to Watch 5, keeping each watch with its landing count.</div>
 <div class="t-chart-word-bank"><div class="t-chart-word-bank-label">Word Bank:</div><div class="ws-tiles" style="margin-top:4px;"><span class="ws-tile">Watch 4: 5 landings</span><span class="ws-tile">Watch 1: 4 landings</span><span class="ws-tile">Watch 5: 3 landings</span><span class="ws-tile">Watch 3: 0 landings</span><span class="ws-tile">Watch 2: 2 landings</span></div></div>
 <table class="t-chart">
@@ -1084,27 +1087,24 @@
 
 <div class="fx-attached"><div class="fx-doing"><span class="fx-doing-label">Make Rows with Blocks</span>Make five rows, one for each watch, all starting at the same edge. Use one block for each landing and leave a space for the empty row. Check the rows against your table, then point to the longest row and the empty row.</div></div></div>
 <div class="page">
-<div class="day-header" style="background:#c2410c;"><div class="day-header-label">Thursday</div></div>
-<div class="ws-title" style="color:#c2410c;border-bottom-color:#c2410c;">Read the Landing Graph</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#fdeee4;"><div class="day-header-text"><div class="day-header-label" style="background:#c2410c;">Thursday</div><div class="ws-title" style="color:#c2410c;">Read the Landing Graph</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Use the key and count the dots in the rows to answer with your grown-up.</div>
 <div class="pg-key" style="background:#ffedd5;color:#c2410c;">Key:  each ● = 1 landing</div>
 <div class="pg-table"><div class="pg-row"><div class="pg-label">Watch 1</div><div class="pg-symbols">●●●●</div></div><div class="pg-row"><div class="pg-label">Watch 2</div><div class="pg-symbols">●●</div></div><div class="pg-row"><div class="pg-label">Watch 3</div><div class="pg-symbols"></div></div><div class="pg-row"><div class="pg-label">Watch 4</div><div class="pg-symbols">●●●●●</div></div><div class="pg-row"><div class="pg-label">Watch 5</div><div class="pg-symbols">●●●</div></div></div>
 <div class="graph-questions"><h3>Read the Graph</h3><div class="question"><div class="question-prompt">1. How many landings did Kit see in Watch 5?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. Which watch had zero landings?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. Which watch had the most landings?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. Which had fewer landings: Watch 1 or Watch 2?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">5. How many more landings did Watch 4 have than Watch 5?</div><div class="answer-lines"><div class="answer-line"></div></div></div></div>
 </div>
 <div class="page">
-<div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">Make a Backyard Bird Guide</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Make a Backyard Bird Guide</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Before we read, stay inside and look out a window, then hold still and listen for a few breaths.</div>
 <div class="passage-title">A Chirp with No Landing</div>
 <div class="passage"><p>My bird guide is almost done. A guide helps someone know what to look for. I sit at the kitchen window and turn to my graph. I run my finger across Watch 3. Not one dot.</p><p>Chirp! I look at the backyard feeder. It’s empty. The sound seems to come from the shrub. A leaf twitches. A head peeks out. “Well, hello!” I whisper. The bird slips back between the thick leaves without coming to the feeder.</p><p>“Look again,” I tell myself. I set my notes by my sketch of the yard. The graph shows landings at one spot. My sketch can show more places for a bird to go. I add the shrub beside the feeder. I leave room for a bird to fly between them. Now my guide has more than just a feeder in it.</p></div>
 <div class="questions-section"><h3>Questions</h3><div class="question"><div class="question-prompt">1. A bird has open room to fly, but a cold wind blows. What could you add to the guide to show where it could go?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">2. Look at Read the Landing Graph. How many landings were there in Watch 4?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">3. A bird stays in the shrub for a whole feeder watch. How many landings does that bird add to the feeder count?</div><div class="answer-lines"><div class="answer-line"></div></div></div><div class="question"><div class="question-prompt">4. LET&#x27;S DISCUSS: If every row of a feeder graph showed zero, what would you know? Could birds still be nearby?</div><div class="answer-lines"></div></div></div>
 <div class="vocab-section"><h3>Words to Know</h3><div class="vocab-grid"><div class="vocab-item"><span class="vocab-term">guide:</span> <span class="vocab-def">something that helps you know what to look for</span></div><div class="vocab-item"><span class="vocab-term">chirp:</span> <span class="vocab-def">a short sound a bird makes</span></div><div class="vocab-item"><span class="vocab-term">empty:</span> <span class="vocab-def">with nothing in it or, here, no birds on it</span></div><div class="vocab-item"><span class="vocab-term">graph:</span> <span class="vocab-def">a picture or chart that helps show and compare counts</span></div></div></div>
 </div>
-<div class="page last-page"><div class="day-header" style="background:#0f766e;"><div class="day-header-label">Friday</div></div>
-<div class="ws-title" style="color:#0f766e;border-bottom-color:#0f766e;">Draw and Share a Bird Guide</div>
-<div class="name-date-row"><span>Name:&nbsp;&nbsp;_______________________________________</span><span class="short">Date:&nbsp;&nbsp;_______________</span></div>
+<div class="page last-page"><div class="day-header" style="background:#e2f3f1;"><div class="day-header-text"><div class="day-header-label" style="background:#0f766e;">Friday</div><div class="ws-title" style="color:#0f766e;">Draw and Share a Bird Guide</div></div></div>
+<div class="name-date-row"><span>Name:</span><span class="short">Date:</span></div>
 <div class="ws-instructions">Use the four boxes to make a bird guide, then show it to your grown-up.</div>
 <div class="fx-task"><div class="fx-badge" style="background:#0f766e;">1</div><div class="fx-task-body"><div class="fx-task-prompt">Draw food and a place to drink.</div><div class="fx-task-detail">Point to each and tell how it helps a bird.</div><div class="fx-draw" style="height:1.5in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#0f766e;">2</div><div class="fx-task-body"><div class="fx-task-prompt">Draw a place to hide or get out of the wind.</div><div class="fx-task-detail">Tell how it gives a bird shelter.</div><div class="fx-draw" style="height:1.5in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#0f766e;">3</div><div class="fx-task-body"><div class="fx-task-prompt">Draw a bird with space to fly.</div><div class="fx-task-detail">Show the space with your finger and tell what the bird breathes.</div><div class="fx-draw" style="height:1.5in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div></div></div><div class="fx-task"><div class="fx-badge" style="background:#0f766e;">4</div><div class="fx-task-body"><div class="fx-task-prompt">Use Read the Landing Graph: write the landing counts for Watch 3, then Watch 4, in the box.</div><div class="fx-task-detail">Tell what the zero means and where a bird could be instead.</div><div class="fx-draw" style="height:1.5in;border:1.5px solid #888;border-radius:4px;margin:4px 0 6px;"></div></div></div></div>
 </body>

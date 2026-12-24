@@ -9,6 +9,7 @@ reads a file or touches the network. Every picture on these kinds is one of:
 * procedural inline SVG/HTML that the renderer draws from structured, bounded data
   (shapes by enum name, clocks from hour/minute, dot arrays from rows/cols, fraction wedges
   from a part count, Venn circles from labels); or
+* a drawing of the bundled library, named by id (``weekdoc.art``); or
 * text, including emoji characters, which are glyphs and not image files.
 
 Colours are restricted to ``#rrggbb`` because the renderer writes them into SVG attributes
@@ -18,8 +19,8 @@ Hosted with a limit
     labeledDiagramWorksheet: the renderer's ``image_path`` is NOT a hosted field. The page
     prints an empty drawing box and one numbered line per label with the label's hint as its
     clue. No number is printed in the box: the child draws the picture and writes each number
-    next to the part its clue names, so the answer key holds whichever way the drawing faces. A vetted bundled asset library (resolve an id to an inline SVG before render)
-    is the extension point if the product wants pre-drawn diagrams; none ships today.
+    next to the part its clue names, so the answer key holds whichever way the drawing faces. Pages of
+    ready-made drawings are in ``kinds_pictures.py``.
 
 Not hosted
     Anything needing a raster image (generated art, photos, logos, ``image_path`` on the
@@ -36,7 +37,7 @@ from typing import Annotated, Any, Literal, Union
 
 from pydantic import Discriminator, Field, StringConstraints, Tag, TypeAdapter, model_validator
 
-from .kinds import ItemRef, KindData, register
+from .kinds import ItemRef, KindData, PictureName, register
 from .kinds_classification import _unique
 from .kinds_comprehension import Text
 
@@ -293,11 +294,16 @@ Emoji = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 
 
 class PictureStep(VisualData):
-    emoji: Emoji
+    picture: PictureName | None = Field(default=None, description="id from PICTURES; best")
+    emoji: Emoji | None = Field(default=None, description="only when no picture fits")
     text: Text
 
     @model_validator(mode="after")
     def _emoji(self) -> "PictureStep":
+        if self.emoji is None:
+            if self.picture is None:
+                raise ValueError("a step needs a picture or an emoji")
+            return self
         # an emoji is a glyph, not an image file; ASCII letters would make it a word
         if any(c.isascii() and c.isalpha() for c in self.emoji):
             raise ValueError("emoji must be emoji characters, not words")

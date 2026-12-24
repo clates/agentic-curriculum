@@ -1,0 +1,21 @@
+{
+ "id": "thu-2",
+ "kind": "moonPhasesWorksheet",
+ "picture": "telescope",
+ "data": {
+  "title": "Four Views of the Moon",
+  "instructions": "The Sun lights half of the Moon. Pretend you stand on Earth and look at each Moon.",
+  "moons": 4,
+  "questions": [
+   {
+    "prompt": "At which letter is the Moon between Earth and the Sun?"
+   }
+  ]
+ },
+ "answers": [
+  {
+   "item_ref": "questions.0",
+   "answer": "A"
+  }
+ ]
+}

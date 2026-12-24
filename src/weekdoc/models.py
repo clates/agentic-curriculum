@@ -17,7 +17,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from .kinds import item_refs
+from .kinds import PictureName, computed_answers, item_refs
 
 SCHEMA_VERSION = 1
 STUDENT_NAME_TOKEN = "{{student_name}}"
@@ -54,6 +54,7 @@ class Worksheet(_Strict):
     id: StableId = Field(description="Stable within the packet; item refs and checks hang off it.")
     kind: Text = Field(description="Renderer kind, camelCase, e.g. 'readingWorksheet'.")
     data: dict[str, Any] = Field(description="Renderer data dict for this kind.")
+    picture: PictureName | None = None  # beside the page's title, in color
     answers: list[Answer] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -68,6 +69,11 @@ class Worksheet(_Strict):
                 raise ValueError(
                     f"worksheet {self.id!r}: answer for unknown item_ref {a.item_ref!r}"
                 )
+        settled = computed_answers(self.kind, self.data)
+        if settled:
+            self.answers = [Answer(item_ref=r, answer=t) for r, t in settled.items()] + [
+                a for a in self.answers if a.item_ref not in settled
+            ]
         return self
 
 
@@ -147,6 +153,7 @@ class WeekDoc(_Strict):
     grade_band: Text
     narrator: Text | None = None
     arc: Text | None = None
+    picture: PictureName | None = None  # the week's topic, for pages with no picture of their own
     materials: list[Text] = Field(
         default_factory=list,
         description="Things the parent gathers once for the whole week.",

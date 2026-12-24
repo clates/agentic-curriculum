@@ -6,12 +6,15 @@ does not match the blanks, mismatched matching columns, duplicate tiles.
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from .kinds import ItemRef, KindData, register
+from .kinds import ItemRef, KindData, PictureName, register
 from .kinds_comprehension import Text
+
+# Pictures for a list of items, in the same order; "" (or a shorter list) for none.
+Pictures = Annotated[list[PictureName | Literal[""]], Field(max_length=12)]
 
 
 def _unique(values: list[str], what: str) -> None:
@@ -32,6 +35,7 @@ class WordSortData(KindData):
     instructions: str | None = None
     categories: Annotated[list[SortCategory | Text], Field(min_length=2, max_length=4)]
     tiles: Annotated[list[Text], Field(min_length=2)]
+    tile_pictures: Pictures = Field(default_factory=list, description="ids, one per tile")
     columns: Annotated[int, Field(ge=1, le=4)] | None = None
 
     @model_validator(mode="after")
@@ -169,6 +173,8 @@ class MatchingData(KindData):
     instructions: str | None = None
     left_items: Annotated[list[Text], Field(min_length=2, max_length=10)]
     right_items: Annotated[list[Text], Field(min_length=2, max_length=10)]
+    left_pictures: Pictures = Field(default_factory=list, description="ids, one per left item")
+    right_pictures: Pictures = Field(default_factory=list, description="ids, one per right item")
 
     @model_validator(mode="after")
     def _checks(self) -> "MatchingData":

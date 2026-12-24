@@ -70,8 +70,9 @@ def test_success_path_plans_then_writes_validates_and_saves(env):
     saved = json.loads(next((env / "runs").glob("*.json")).read_text())
     assert saved["status"] == "success" and saved["packet_id"] == res.packet_id
     assert "Ada" not in json.dumps(saved)  # no student name in the run record
-    # the gate's warnings (no say script in the fixture guide) ride along without failing
-    assert saved["warnings"] == res.run.warnings and len(res.run.warnings) == 5
+    # the gate's warnings (no say script in the fixture guide, no picture page) ride along
+    # without failing
+    assert saved["warnings"] == res.run.warnings and len(res.run.warnings) == 6
 
 
 def test_a_child_removed_while_its_week_was_written_does_not_come_back(env):
