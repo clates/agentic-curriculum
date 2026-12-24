@@ -41,10 +41,10 @@ The child is made up. `child.json` held only the allowlisted fields:
 | | |
 |---|---|
 | Runs | One run with prompt `2026-12-24.3`. The version before it, from the same model and prompt `2026-12-24.2`, left too much of its sheets empty |
-| Prompt | Written with `2026-12-24.3`, not the app's current `2026-12-24.4`. The only change since is the wording of rule 23, on when to say "go with a grown-up" |
+| Prompt | Written with `2026-12-24.3`, not the app's current `2026-12-24.5`. Three rules have been reworded since: when to say "go with a grown-up" (rule 23), how full a reading page may be and the longest reading in grades 6 to 8, now 270 words (rule 21), and one large drawing box to a page (rule 24) |
 | This run | $0.18 on OpenRouter, 2 minutes 51 seconds, no repairs |
 | Gate | `completeness_problems`: none |
-| Page check | Ran. 11 sheets, each on one Letter page (45% to 97% full, 71% on average). No warnings |
+| Page check | Ran. 11 sheets, each on one Letter page (57% to 97% full, 72% on average). No warnings |
 | Fact audits | Claude Opus 5.6: 24 claims, no findings. Gemini 4 Hydrogen: 18 claims, no findings |
 | Printed | 11 child's sheets, each one Letter sheet in Chromium's print to PDF; the teacher guide and prep sheet run over several pages |
 | Phone | No sideways scroll at 360px on any of the three pages |
