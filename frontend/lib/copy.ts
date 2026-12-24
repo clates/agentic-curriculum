@@ -86,14 +86,10 @@ export const copy = {
         body: 'It lists what to gather before Monday and a few quick checks to do with your child.',
       },
     ],
-    // The strip of page pictures under "What you print each week": the Grade 2 Frogs sample.
-    stripWeek: 'Grade 2: Frogs',
-    stripDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-    stripGuide: 'Your teacher guide',
-    stripAlt: (what: string) => `${what}, from the Grade 2 Frogs sample week`,
-    heroPagesAlt:
-      'A child\u2019s page from the Grade 2 Frogs sample week: Monday, Eggs in the Jelly',
-    heroGuideAlt: 'The teacher guide from the same sample week',
+    // Pictures of real sheets from the sample weeks; which ones: lib/sampleSheets.json.
+    sheetAlt: (sample: string, title: string) =>
+      `A child\u2019s page from the ${sample.replace(':', '')} sample week: ${title}`,
+    guideAlt: 'Your teacher guide, from the Grade 2 Frogs sample week',
     sampleTitle: 'Sample weeks',
     sampleBody:
       'Each sample is a week the app wrote for a made-up child, so feel free to open the pages to read or print them.',

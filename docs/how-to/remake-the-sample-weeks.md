@@ -2,7 +2,8 @@
 
 The front page links four sample weeks in `frontend/public/sample-week/<slug>/`. Each holds
 `week.json`, the three printed pages made from it (`pages.html`, `guide.html`, `prep.html`), an
-`EDITS.md` and a `README.md` with a fact check. Follow these steps when the renderer changes,
+`EDITS.md`, a `README.md` with a fact check, and `sheets/`, the pictures of its sheets that the front
+page shows. Follow these steps when the renderer changes,
 when the author model or prompt changes, or when a sample is wrong.
 
 ## After a renderer change
@@ -19,7 +20,9 @@ when the author model or prompt changes, or when a sample is wrong.
    names any that runs past one Letter page or lost its day bar and name line (needs Playwright with
    Chromium; the script says how to install it). Then open the changed pages in a browser and
    check a 360px-wide window (no sideways scroll).
-3. Commit the new pages with the renderer change.
+3. Take the front page's pictures again: `venv/bin/python scripts/shoot_sample_sheets.py` (needs
+   Playwright with Chromium too).
+4. Commit the new pages and pictures with the renderer change.
 
 ## After an author model or prompt change
 
@@ -34,10 +37,11 @@ uses.
 
 2. Write the week with the made-up child, topic and standards listed in the sample's
    `README.md`. Never use a real child's profile. Don't pass `--model`, so the run uses the app's
-   own author model:
+   own author model. Set what the hosted app sets, so the week is audited as a family's is:
 
    ```bash
    cd src
+   AGENTIC_HOSTED=1 AUTHOR_AUDIT=repair AUTHOR_REVIEW=off \
    CURRICULUM_DB_PATH=/tmp/std.db ../venv/bin/python -m authoring --student-json child.json \
      --topic "Backyard Birds" --standards <ids from README.md> --no-save --out-dir /tmp/birds
    ```
@@ -46,12 +50,23 @@ uses.
    keeps the model's own version.
 4. Review the week against the checklist in the front-page hand-off: grade fit, every factual
    sentence against a named source, answer keys, the gather list and scripts, nothing from the
-   machinery, and one Letter page per sheet.
+   machinery, and one Letter page per sheet. Look at every sheet as a picture, too. The four narrators
+   need four different names; a test checks it.
 5. Fix only small things, in `week.json`, and list each one in `EDITS.md`. If a week needs more
    than about five edits, or a factual or answer-key error got past the gate, fix the cause in
    the pipeline and write the week again instead.
 6. Update the fact-check table and the run details in `README.md`.
-7. Run `venv/bin/python scripts/render_sample_weeks.py`, check the pages as above, and commit.
+7. Run `venv/bin/python scripts/render_sample_weeks.py` and check the pages as above.
+8. Change the front page's sheets as below, since the new week has new titles, and commit.
+
+## Change which sheets the front page shows
+
+1. Edit `frontend/lib/sampleSheets.json`. Each sheet is named by its sample's folder and the title
+   printed on it: three under `hero` (the last one is in front), four under `row`, and the teacher guide.
+2. Run `venv/bin/python scripts/shoot_sample_sheets.py`. It takes the pictures and removes the ones no
+   longer listed.
+3. Look at the front page at 390, 768 and 1440 px wide, and commit the list with the pictures.
+   `tests/test_sample_weeks.py` fails when a title is no longer in its week or a picture is missing.
 
 ## Add or remove a sample
 

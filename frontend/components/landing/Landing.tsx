@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { copy } from '@/lib/copy';
+import sheets from '@/lib/sampleSheets.json';
 import { BrandName } from '@/components/ui/BrandName';
 import { linkClass, primaryButton, secondaryButton } from '@/components/parent/classes';
 import { InviteRequestForm } from '@/components/landing/InviteRequestForm';
@@ -14,19 +15,29 @@ const sampleFiles = (slug: string) => [
   { href: `/sample-week/${slug}/prep.html`, label: t.samplePrep },
 ];
 
-/** Pictures of the Grade 2 Frogs sample: one page from each day, then the teacher guide.
- * Screenshots of the live pages (480 by 621, letter shape); see that week's README. */
-const THUMBS = '/sample-week/grade-2-frogs/thumbs';
-const strip = [
-  ...['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].map((file, i) => ({
-    src: `${THUMBS}/${file}.jpg`,
-    label: t.stripDays[i],
-  })),
-  { src: `${THUMBS}/teacher-guide.jpg`, label: t.stripGuide },
-];
+type Sheet = { slug: string; title: string };
+
+/** A picture of one Letter sheet, taken by scripts/shoot_sample_sheets.py from the sample's pages. */
+const sheetPicture = ({ slug, title }: Sheet) =>
+  `/sample-week/${slug}/sheets/${title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')}.webp`;
+const SHEET_SIZE = { width: 1224, height: 1584 };
+
+const sampleTitle = (slug: string) => t.samples.find((s) => s.slug === slug)?.title ?? '';
 
 /** A printed page shown on screen: white paper, a thin edge, letter-shaped. */
-const paper = 'block h-auto rounded-sm border border-neutral-300 bg-white';
+const paper = 'block h-auto w-full rounded-sm border border-neutral-300 bg-white';
+const sheetLink =
+  'group focus-visible:outline-accent-600 rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4';
+
+/** The three sheets beside the headline: two fanned behind, one upright in front. */
+const fan = [
+  { place: 'top-[9%] left-0 w-[47%] -rotate-6', sizes: '(min-width: 1152px) 277px, 44vw' },
+  { place: 'top-[9%] right-0 w-[47%] rotate-6', sizes: '(min-width: 1152px) 277px, 44vw' },
+  { place: 'top-0 left-[23%] w-[54%]', sizes: '(min-width: 1152px) 318px, 50vw' },
+];
 
 /** The page's width, shared by the header, every band and the footer. */
 const wrap = 'mx-auto max-w-6xl px-4';
@@ -70,7 +81,7 @@ export function Landing() {
 
       <main id="main">
         <div
-          className={`${wrap} grid gap-10 py-10 sm:py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-center`}
+          className={`${wrap} grid gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center`}
         >
           <div>
             <h1 className="text-foreground text-3xl leading-tight font-semibold sm:text-5xl">
@@ -87,61 +98,74 @@ export function Landing() {
             </div>
             <p className="mt-3 text-neutral-700">{t.smallGroup}</p>
           </div>
-          <div className="flex max-w-md items-start gap-4">
-            <Image
-              src={strip[0].src}
-              alt={t.heroPagesAlt}
-              width={480}
-              height={621}
-              priority
-              className={`${paper} w-[52%] min-w-0`}
-            />
-            <Image
-              src={strip[5].src}
-              alt={t.heroGuideAlt}
-              width={480}
-              height={621}
-              priority
-              className={`${paper} mt-12 w-[44%] min-w-0`}
-            />
+          <div className="relative mx-auto aspect-[10/7] w-full max-w-xl">
+            {sheets.hero.map((sheet, i) => (
+              <a
+                key={sheet.title}
+                href={`/sample-week/${sheet.slug}/pages.html`}
+                className={`${sheetLink} absolute focus-visible:z-10 ${fan[i].place}`}
+              >
+                <Image
+                  src={sheetPicture(sheet)}
+                  alt={t.sheetAlt(sampleTitle(sheet.slug), sheet.title)}
+                  {...SHEET_SIZE}
+                  sizes={fan[i].sizes}
+                  priority
+                  className={`${paper} group-hover:border-primary-500`}
+                />
+              </a>
+            ))}
           </div>
         </div>
 
         <div className="border-y border-neutral-200 bg-white">
           <Section id="print" title={t.printTitle} className={`${wrap} py-12`}>
-            <p id="strip-week" className="text-foreground mt-5 font-semibold">
-              {t.stripWeek}
-            </p>
-            {/* On a phone the strip scrolls sideways; tabIndex lets a keyboard reach and scroll it. */}
-            <div
-              role="region"
-              aria-labelledby="strip-week"
-              tabIndex={0}
-              className="focus-visible:outline-accent-600 mt-3 overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              <ul className="flex gap-4">
-                {strip.map((page) => (
-                  <li key={page.src} className="w-36 shrink-0 sm:w-40">
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+              {sheets.row.map((sheet) => (
+                <li key={sheet.title}>
+                  <a
+                    href={`/sample-week/${sheet.slug}/pages.html`}
+                    className={`${sheetLink} block`}
+                  >
                     <Image
-                      src={page.src}
-                      alt={t.stripAlt(page.label)}
-                      width={480}
-                      height={621}
-                      className={`${paper} w-full`}
+                      src={sheetPicture(sheet)}
+                      alt={t.sheetAlt(sampleTitle(sheet.slug), sheet.title)}
+                      {...SHEET_SIZE}
+                      sizes="(min-width: 1152px) 262px, (min-width: 1024px) 23vw, 46vw"
+                      className={`${paper} group-hover:border-primary-500`}
                     />
-                    <p className="mt-2 text-neutral-700">{page.label}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <dl className="mt-8 grid gap-6 sm:grid-cols-3">
-              {t.printed.map((doc) => (
-                <div key={doc.title}>
-                  <dt className="text-foreground text-lg font-semibold">{doc.title}</dt>
-                  <dd className="mt-1 text-neutral-700">{doc.body}</dd>
-                </div>
+                    <span className="text-foreground mt-3 block font-semibold">
+                      {sampleTitle(sheet.slug)}
+                    </span>
+                    <span className="block text-neutral-700 group-hover:underline">
+                      {sheet.title}
+                    </span>
+                  </a>
+                </li>
               ))}
-            </dl>
+            </ul>
+            <div className="mt-10 grid gap-8 border-t border-neutral-200 pt-10 sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-center sm:gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
+              <a
+                href={`/sample-week/${sheets.guide.slug}/guide.html`}
+                className={`${sheetLink} mx-auto block w-full max-w-64 sm:max-w-none`}
+              >
+                <Image
+                  src={sheetPicture(sheets.guide)}
+                  alt={t.guideAlt}
+                  {...SHEET_SIZE}
+                  sizes="(min-width: 1024px) 288px, 256px"
+                  className={`${paper} group-hover:border-primary-500`}
+                />
+              </a>
+              <dl className="grid max-w-2xl gap-6">
+                {t.printed.map((doc) => (
+                  <div key={doc.title}>
+                    <dt className="text-foreground text-lg font-semibold">{doc.title}</dt>
+                    <dd className="mt-1 text-neutral-700">{doc.body}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
             <div id="sample" className="mt-10 scroll-mt-4 border-t border-neutral-200 pt-8">
               <h3 className="text-foreground text-xl font-semibold">{t.sampleTitle}</h3>
               <p className="mt-1 max-w-3xl text-neutral-700">{t.sampleBody}</p>

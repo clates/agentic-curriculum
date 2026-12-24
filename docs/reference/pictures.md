@@ -121,6 +121,10 @@ keeps the page on one sheet is used; a page too full for the smallest prints at 
 | 3 to 5 | 13.5 to 15.5 px | 120 to 210 px | 25 to 31 px |
 | 6 to 8 | 12.7 px | 104 px | 22 px |
 
+`taskList` pages in a week for a single grade print their tasks larger too, as far as the sheet has
+room: up to 1.5 times up to grade 2 and 1.3 times in grades 3 to 5. A page whose task holds a figure
+keeps its size.
+
 Drawings, tiles, boxes and rows on matching, sorting, sequencing and pictograph pages also grow with
 the room left on the sheet.
 
@@ -133,6 +137,7 @@ the room left on the sheet.
 | A page that can't be drawn | Back to the author |
 | An eight-Moon page with more than 2 answer lines | Back to the author |
 | A name the library lacks | Warning |
+| A plan with too few days of picture pages (`picture_fault` in `src/authoring/plan.py`; same rule as the next row) | Back to the planner, once; then the week is written from it |
 | No page that works with pictures on some day (kindergarten to grade 2), or on fewer than 3 days (grades 3 to 5) | Warning |
 
 The fact audit reads each picture as its name and note, and each picture page as a description of
