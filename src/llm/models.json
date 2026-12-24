@@ -65,7 +65,7 @@
     "openai/gpt-5-nano"
   ],
   "model_profiles": {
-    "_comment": "Per-model sampling (vendor-published, looked up 2026-11-21) and max output tokens (OpenRouter top_provider.max_completion_tokens; refresh with scripts/refresh_model_limits.py). A temperature of null means send none. top_p/top_k go in the request body.",
+    "_comment": "Per-model sampling (vendor-published, looked up 2026-11-21) and max output tokens (OpenRouter top_provider.max_completion_tokens; refresh with scripts/refresh_model_limits.py). A temperature of null means send none. timeout_s, where given, replaces the task's: a model that hangs hands over to the fallback sooner. top_p/top_k go in the request body.",
     "tencent/hy4": {
       "temperature": 0.9,
       "top_p": 1.0,
@@ -107,6 +107,7 @@
     },
     "openai/gpt-6.2-sol": {
       "temperature": null,
+      "timeout_s": 600,
       "max_output_tokens": 128000
     }
   }

@@ -15,6 +15,7 @@ import json
 import os
 import time
 import uuid
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -80,7 +81,7 @@ class RunRecord:
     prompt_version: str
     prompt_hash: str
     status: str = ""
-    model: str = ""
+    model: str = ""  # the model that wrote the week; the configured author when none did
     standards: list[str] = field(default_factory=list)
     topic: str = ""
     steps: list[StepRecord] = field(default_factory=list)
@@ -198,6 +199,23 @@ def _attempts(budget: RunBudget, start: int) -> list[dict]:
     return [call_entry(c) for c in budget.calls[start:]]
 
 
+def _writer_model(calls: list[dict], configured: list[str | None]) -> str | None:
+    """The model that wrote the week as it stands: the one behind the last call that wrote the
+    whole week, else the one that wrote most of its days. Repairs of single days don't count.
+    A provider's dated name for a model is given as the id in the config. None: nothing written.
+    """
+    whole = [c for c in calls if c["rung"] in ("draft", "repair-week")]
+    if whole:
+        wrote = whole[-1]["model"]
+    else:
+        days = Counter(c["model"] for c in calls if c["rung"].startswith("day-"))
+        if not days:
+            return None
+        wrote = days.most_common(1)[0][0]
+    known = [m for m in configured if m and wrote.startswith(m)]
+    return max(known, key=len) if known else wrote
+
+
 def _ladder_repairs(attempts: list[dict]) -> int:
     """The repairs of a days step: every repair call, and every write of a day (or of the
     week's parts) after its first."""
@@ -261,6 +279,9 @@ def author_week(
         run.status = status
         if budget is not None:
             run.calls = [call_entry(c) for c in budget.calls]
+            author = client.config("author")
+            wrote = _writer_model(budget.calls, [author.model, author.fallback_model])
+            run.model = wrote or run.model  # the fallback, when it wrote the week
         run.wall_s = round(time.monotonic() - started, 2)
         result = AuthorResult(status=status, run=run, errors=run.final_errors, **kw)
         if persist_run:

@@ -13,6 +13,7 @@ import pytest
 from authoring import author_week
 from authoring.day_repair import DayUnit
 from authoring.ladder import WeekParts
+from authoring.pipeline import _writer_model
 from authoring.plan import WeekPlan
 from llm import Completion, LLMClient, LLMServerError, Usage
 from llm.config import structured_mode, task_config
@@ -156,3 +157,36 @@ def test_a_fallback_that_reads_a_schema_keeps_the_request_as_it_was(env):
     assert author_week(TENANT, STUDENT, "Weather", STANDARDS, client=client, save=False).ok
     (draft,) = provider.to("openai/other")
     assert_sol_form(draft, WeekDoc)
+
+
+# ── the run record names the model that wrote the week ──
+
+
+def test_the_run_names_the_fallback_when_it_wrote_the_week(env):
+    res = go(SolDown(scripted(text(good_plan()), text(good_week())), up=1))
+    assert res.ok and (res.run.plan_model, res.run.model) == (SOL, GLM)
+
+
+def test_the_run_names_the_author_when_the_fallback_only_repaired_a_day(env):
+    res = go(SolDown(scripted(text(good_plan()), bad_friday(), unit(4)), up=2))
+    assert res.ok and res.run.model == SOL
+
+
+def test_the_run_names_the_model_that_rewrote_the_whole_week(env):
+    res = go(SolDown(scripted(text(good_plan()), "{not json", text(good_week())), up=2))
+    assert res.ok and res.run.model == GLM
+
+
+@pytest.mark.parametrize(
+    "calls, name",
+    [
+        ([("plan", SOL)], None),
+        ([("draft", "openai/gpt-6.2-sol-20261101")], SOL),
+        ([("draft", "z-ai/glm-5.3-flash-1201")], "z-ai/glm-5.3-flash"),
+        ([("day-0", SOL), ("day-1", GLM), ("day-2", GLM), ("week-parts", SOL)], GLM),
+        ([("draft", "other/model")], "other/model"),
+    ],
+)
+def test_the_writer_is_read_from_the_calls(calls, name):
+    made = [{"rung": rung, "model": model} for rung, model in calls]
+    assert _writer_model(made, [SOL, GLM, "z-ai/glm-5.3-flash"]) == name
