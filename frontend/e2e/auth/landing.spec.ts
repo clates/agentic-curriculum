@@ -455,7 +455,7 @@ test.describe('From request to account', () => {
         request('refused@example.com', 'failed', 'recipient'),
         request('sent@example.com', 'sent', null, true),
         request('before@example.com', 'unknown', null, true),
-        request('resent@example.com', 'retrying', 'connect', true),
+        request('second@example.com', 'retrying', 'connect', true),
       ],
     };
     await page.goto('/admin');
@@ -470,8 +470,8 @@ test.describe('From request to account', () => {
     await expect(row('sent@')).toContainText(/Invite sent \d/);
     await expect(row('before@')).toContainText('no record of whether the email was sent');
     // A new invite that isn't out yet: the date of an earlier one must not read as "sent".
-    await expect(row('resent@')).toContainText('Not sent yet.');
-    await expect(row('resent@')).not.toContainText('Invite sent');
+    await expect(row('second@')).toContainText('Not sent yet.');
+    await expect(row('second@')).not.toContainText('Invite sent');
     await expect(page.getByText('about 2 waiting families weren’t sent')).toBeVisible();
     await expectNoViolations(page);
     await expectNoBannedWords(page);
