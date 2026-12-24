@@ -4,7 +4,8 @@
         --topic "Weather and seasons" --standards VA.SCIENCE.2.2.6.a,VA.SCIENCE.2.2.6.b \\
         [--model z-ai/glm-5.3] [--pipeline week|days] [--out-dir DIR] [--no-save]
 
-``--out-dir`` gets week.json, plan.json and run.json.
+``--out-dir`` gets week.json, plan.json and run.json; with ``AUTHOR_FACTS`` on, also bank.json
+and week-before-facts.json, the week as it stood before the fact checks changed it.
     cd src && ../venv/bin/python -m authoring --find-standards --grade 2 --subject Science
 
 ``child.json`` holds the allowlisted fields only: first_name, grade, reading_level, interests,
@@ -93,6 +94,16 @@ def main(argv: list[str] | None = None) -> int:
                 f"{call['completion_tokens']} cached={call.get('cached_tokens', 0)} "
                 f"cost=${call['cost_usd'] or 0:.4f} wall={call['wall_s']}s"
             )
+    if r.facts.get("bank"):
+        f = r.facts
+        print(
+            f"facts:         {f['mode']}, {f['status']}; {f['bank']['verified']} facts in the bank"
+        )
+        for counts in f["checks"]:
+            print(f"    check: {counts}")
+        for fix in f["repairs"]:
+            print(f"    repair {fix['round']}: {len(fix['sent'])} sent, {fix['outcome']}")
+        print(f"    cost: {f['cost_usd']}")
     print(f"total:         repairs={r.repairs} cost=${r.cost_usd:.4f} wall={r.wall_s}s")
     if result.week:
         w = result.week
@@ -120,6 +131,14 @@ def main(argv: list[str] | None = None) -> int:
             (out / "week.json").write_text(result.week.model_dump_json(indent=1))
         if result.plan:
             (out / "plan.json").write_text(result.plan.model_dump_json(indent=1))
+        if result.week_before_facts:
+            (out / "week-before-facts.json").write_text(
+                result.week_before_facts.model_dump_json(indent=1)
+            )
+        if result.bank:
+            (out / "bank.json").write_text(
+                json.dumps(result.bank.to_dict(), indent=1, ensure_ascii=False)
+            )
     return 0 if result.ok else 1
 
 
