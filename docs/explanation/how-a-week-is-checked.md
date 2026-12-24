@@ -132,16 +132,16 @@ cached input heavily would gain from writing one day first and the rest after it
 A false fact reaching a child is the worst thing a week can do, and no rule in the gate can see
 one. The writer can't be asked to check itself: it wrote the sentence because it believed it. So a
 different, strong model reads the whole week once it is otherwise finished. It gets the week's
-text and the grade. The child's first name is taken out first, because a fact-checker has no use
-for it.
+text and the grade. The child's first name is replaced by a placeholder first, because a
+fact-checker has no use for it.
 
 The auditor was chosen by trial, on weeks with planted errors and on clean ones. It found every
 planted error and raised no alarm on clean weeks. It isn't perfect: on one week it read past a
 real error and caught it only on the second read. The audit makes a false fact much less likely to
 reach a child; it doesn't rule one out. Its backups are there for the day it fails: the
 first is the better reader, and the second runs at another provider, so one outage can't take out
-all three. An answer that claims to have found no facts to check, or that lists more than 30
-errors, is a model that didn't do the job, and the next one is asked.
+all three. An answer that found neither facts nor errors, or that lists more than 30 errors, is a
+model that didn't do the job, and the next one is asked.
 
 ### What goes back to the writer
 
@@ -161,11 +161,16 @@ above; if that fails too, the changes on that day are dropped and the others sta
 ### Why "fixed" is decided by the text
 
 An auditor that finds an error once can miss it the next time, so its silence is not proof. A
-finding counts as fixed only when every sentence that held the wrong words reads differently, in
-every place, and the next audit didn't raise it. Changing the sentence beside it doesn't count.
+finding counts as fixed only when the wrong words are gone from every place that had them and the
+next audit didn't raise it. Whatever is unclear stays open. Changing the sentence beside it
+doesn't count, nor does new punctuation, nor a longer sentence with the same words still in it.
 Short answers such as "7" are the exception, since the same answer can be right on the next page:
-those have to change where the auditor pointed. A guide note that names a wrong idea so the parent
-can watch for it may stay. A contradiction can also be settled by changing its other side.
+those have to change where the auditor pointed. When the auditor describes a sentence instead of
+quoting it, the field it named has to change. A guide note that names a wrong idea so the parent
+can watch for it may stay.
+
+A contradiction can be settled by changing its other side, and the writer can keep a sentence that
+the next audit then passes over. Neither is proof, so both stay on the review as warnings.
 
 A fix is a new sentence nobody has checked. If no auditor can read the changed week, the fix is
 undone and the week goes back to the text that was last audited, with its findings still open.
@@ -174,8 +179,8 @@ undone and the week goes back to the text that was last audited, with its findin
 
 When something false is still open at the end, the auditor and the writer disagree, or the money
 or the model ran out first. A person should decide, and the family shouldn't get the week in the
-meantime. The same goes for something on the child's own pages that the auditor is sure is
-misleading. The one exception is a false finding the auditor had little confidence in and the
+meantime. The same goes for something the child reads, or hears the parent read out, that the
+auditor is sure is misleading. The one exception is a false finding the auditor had little confidence in and the
 writer rejected with a reason: that is only a warning.
 
 A held week is saved, but its plan stays at the authoring step with the attention flag up, the
@@ -187,6 +192,8 @@ it.
 A week no auditor could read is different. Nothing is known to be wrong, and an outage at a model
 provider shouldn't leave every family without a week. That week goes out, but the console marks
 it "facts not checked" on the child's card and in the list of weeks, and the worker logs a warning.
+If one of the models did call something false, in an answer that couldn't be used as an audit, the
+week is held instead and the review lists what it said.
 
 The audit counts toward the run's spending cap like any other call. Two fifths of the cap is kept
 for it, because a week that needed many repairs is the last one that should skip its fact check.

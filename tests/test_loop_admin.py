@@ -323,6 +323,42 @@ def test_a_held_week_behind_newer_ones_can_still_be_settled(api, conn, held_plan
     assert not after.needs_attention
 
 
+def test_release_and_dismiss_cannot_both_win(conn, held_plan):
+    """Each was asked for while the week was held; the second finds it settled."""
+    import loop_admin
+
+    def packet():
+        return conn.execute("SELECT status FROM weekly_packets").fetchone()[0]
+
+    loop_admin._dismiss(conn, FAM, held_plan)
+    with pytest.raises(ls.IllegalTransition):
+        loop_admin._release(conn, FAM, held_plan)
+    assert packet() == "held" and wp.get_plan(conn, FAM, held_plan.plan_id).status == "expired"
+
+
+def test_a_released_week_cannot_be_dismissed(conn, held_plan):
+    import loop_admin
+
+    loop_admin._release(conn, FAM, held_plan)
+    with pytest.raises(ls.IllegalTransition):
+        loop_admin._dismiss(conn, FAM, held_plan)
+    done = wp.get_plan(conn, FAM, held_plan.plan_id)
+    assert (done.status, done.needs_attention) == ("ready", False)
+    assert conn.execute("SELECT status FROM weekly_packets").fetchone()[0] == "ready"
+
+
+def test_a_release_that_fails_half_way_changes_nothing(conn, held_plan):
+    import loop_admin
+
+    conn.execute(
+        "CREATE TRIGGER no_ready BEFORE UPDATE ON weekly_packets "
+        "BEGIN SELECT RAISE(ABORT, 'disk'); END"
+    )
+    with pytest.raises(Exception, match="disk"):
+        loop_admin._release(conn, FAM, held_plan)
+    assert wp.get_plan(conn, FAM, held_plan.plan_id).held
+
+
 def test_a_week_nobody_fact_checked_is_badged(api, conn, held_plan):
     import json as _json
     import os

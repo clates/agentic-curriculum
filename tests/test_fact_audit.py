@@ -32,6 +32,7 @@ def false_week() -> dict:
     def fn(w):
         w["days"][0]["worksheets"][0]["data"]["passage"] = f"Nova looks at the sky.\n\n{FALSE}"
         w["prep_checks"][0]["prompt"] = "Say: the Sun is a planet. Ask what the sky looks like."
+        w["teacher_guide"]["days"][0]["blocks"][1]["paragraphs"] = ["Q1 Nova sings."]
 
     return mutate(fn)
 
@@ -181,7 +182,10 @@ GUIDE = "/teacher_guide/days/0/blocks/1/paragraphs/0"
     [
         (finding(type_="misleading", confidence="high"), "held"),
         (finding(type_="misleading", confidence="medium"), "ready"),
-        (finding("Q1 Nova.", "misleading", "high", where=GUIDE), "ready"),  # the parent reads it
+        (
+            finding("Q1 Nova sings.", "misleading", "high", where=GUIDE),
+            "ready",
+        ),  # the parent reads it
         (finding(type_="inconsistent", confidence="high"), "ready"),
         (finding(confidence="medium"), "held"),
         (finding(confidence="low"), "ready"),  # false, but barely sure, and the writer disagrees
@@ -252,11 +256,72 @@ def test_an_edit_beside_the_false_sentence_is_not_a_fix(env, old, new):  # noqa:
     assert res.run.audit["findings"][0]["outcome"] == "not_fixed" and stored(res)[1] == "held"
 
 
-def test_adding_to_the_false_sentence_can_fix_it(env):  # noqa: F811
-    """The words still stand, but not as the sentence they were."""
-    longer = "The Sun is a planet in this story only, and really a star."
-    res, _ = go(audit(finding()), fix(edit(new=longer), FIX_CHECK), audit())
-    assert res.run.audit["findings"][0]["outcome"] == "fixed"
+SPIDERS = "Spiders are insects."
+KEY0 = "/days/0/worksheets/1/answers/0/answer"
+TUESDAY = "/days/1/worksheets/0/data/passage"
+
+
+def outcome_after(found: dict, *edits, week=None) -> tuple[str, str]:
+    """What becomes of one finding when these edits are made and the next audit says nothing."""
+    res, _ = go(audit(found), fix(*edits), audit(), fix(), week=week)
+    [f] = res.run.audit["findings"]
+    return f["outcome"], stored(res)[1]
+
+
+def with_passages(*passages) -> dict:
+    def fn(w):
+        for d, p in enumerate(passages):
+            w["days"][d]["worksheets"][0]["data"]["passage"] = p
+
+    return mutate(fn)
+
+
+@pytest.mark.parametrize("quote", [SPIDERS, "spiders are insects", "Penguins fly."])
+def test_a_short_whole_sentence_must_change_everywhere(env, quote):  # noqa: F811
+    said = f"{quote[0].upper()}{quote[1:].rstrip('.')}."
+    week = with_passages(f"Nova looks up. {said}", f"Nova reads. {said}")
+    one, two = edit(old=said, new="Nova waves."), edit(TUESDAY, said, "Nova waves.")
+    assert outcome_after(finding(quote), one, week=week) == ("not_fixed", "held")
+    assert outcome_after(finding(quote), one, two, week=week) == ("fixed", "ready")
+
+
+@pytest.mark.parametrize(
+    "new",
+    [
+        "The Sun is a planet and grins.",
+        "Remember: the Sun is a planet!",
+        "the sun is a  planet",  # case, spacing and punctuation only
+        "The Sun, is a planet...",
+    ],
+)
+def test_the_false_words_still_standing_are_not_a_fix(env, new):  # noqa: F811
+    assert outcome_after(finding(), edit(new=new), FIX_CHECK) == ("not_fixed", "held")
+
+
+def test_a_paraphrased_finding_needs_its_own_field_to_change(env):  # noqa: F811
+    """The auditor did not copy the words, so only the field it names can tell."""
+    loose = "The passage says our star is one of the planets"
+    away = edit(PROMPT, "Ask what the sky looks like.", "Ask about the sky.")
+    assert outcome_after(finding(loose), away) == ("not_fixed", "held")
+    assert outcome_after(finding(loose), edit(new=FALSE.lower())) == ("not_fixed", "held")
+    assert outcome_after(finding(loose), edit()) == ("fixed", "ready")
+    assert outcome_after(finding(loose, where="Monday"), edit()) == ("not_fixed", "held")
+
+
+def test_a_short_quote_in_several_places_nobody_can_tell_apart_stays_open(env):  # noqa: F811
+    week = mutate(lambda w: w["days"][0]["worksheets"][1]["answers"][0].update(answer="7 "))
+    vague = finding("7", where="somewhere")
+    assert outcome_after(vague, edit(KEY0, "7", "7.0"), week=week)[0] == "not_fixed"
+
+
+def test_symbols_that_carry_the_meaning_count_as_a_change():
+    from authoring.text_edits import bare
+
+    assert bare("Bones: |||| |") != bare("Bones: ||||| |")
+    assert bare("7.5 cm") != bare("75 cm") and bare("1/2") != bare("12")
+    assert bare("$2.00") != bare("$20.0") and bare("-5") != bare("5")
+    assert bare("3,000 eggs!") == bare("3000 eggs") and bare("well-known") == bare("Well known")
+    assert not has_quote("||||| |", "|||| |") and has_quote("Teeth: |||| |", "|||| |")
 
 
 def test_a_short_wrong_answer_must_change_only_where_the_auditor_says():
@@ -267,14 +332,14 @@ def test_a_short_wrong_answer_must_change_only_where_the_auditor_says():
     doc = good_week()
     monday, tuesday = (f"/days/{d}/worksheets/1/answers/0/answer" for d in (0, 1))
     raw = {**finding("7", where=f"Monday answer key ({monday})"), "audit": 1}
-    found = af.merge([], [af.report_from(doc, dict(text_fields(doc)), raw)], doc, {}, set())
+    found = af.merge([], [af.report_from(doc, dict(text_fields(doc)), raw)], doc, {}, set(), set())
 
     def after(day, answer):
         new = good_week()
         new["days"][day]["worksheets"][1]["answers"][0]["answer"] = answer
         copy = [{**f, "outcome": "changed"} for f in found]
-        fields = dict(text_fields(new))
-        return af.merge(copy, [], new, fields, {id(copy[0])})[0]["outcome"]
+        where = f"/days/{day}/worksheets/1/answers/0/answer"
+        return af.merge(copy, [], new, dict(text_fields(new)), {where}, set())[0]["outcome"]
 
     assert found[0]["at"] == [monday] and tuesday not in found[0]["at"]
     assert after(0, "8") == "fixed" and after(0, "17") == "fixed"
@@ -287,19 +352,39 @@ def test_an_edit_elsewhere_does_not_count_as_the_fix(env):  # noqa: F811
     assert res.run.audit["findings"][0]["outcome"] == "not_fixed" and stored(res)[1] == "held"
 
 
-def test_a_contradiction_settled_by_changing_its_other_side_is_fixed(env):  # noqa: F811
-    clash = finding("Q1 Nova.", "inconsistent", where=GUIDE)
+def test_a_contradiction_settled_on_its_other_side_stays_as_a_warning(env):  # noqa: F811
+    clash = finding("Q1 Nova sings.", "inconsistent", where=GUIDE)
     keep = [{"finding": 2, "reason": "It matches now."}]
     res, _ = go(audit(finding(), clash), fix(edit(), FIX_CHECK, kept=keep), audit())
-    assert [f["outcome"] for f in res.run.audit["findings"]] == ["fixed", "fixed"]
-    assert res.run.audit["findings"][1]["note"] == "It matches now."  # its reason stays recorded
-    assert res.run.audit["status"] == "passed" and stored(res)[1] == "ready"
+    assert [f["outcome"] for f in res.run.audit["findings"]] == ["fixed", "warning"]
+    assert "Q1 Nova sings." in res.run.warnings[0] and "It matches now." in res.run.warnings[0]
+    assert stored(res)[1] == "ready"
+
+
+def test_a_kept_misleading_finding_whose_words_went_stays_as_a_warning(env):  # noqa: F811
+    doubt = finding("Owls hum loudly at noon.", "misleading", "high")
+    keep = [{"finding": 2, "reason": "Some owls do."}]
+    both = f"Owls hum loudly at noon. {FALSE}"
+    change = fix(edit(old=both, new="The Sun is a star."), kept=keep)
+    res, _ = go(audit(finding(), doubt), change, audit(), week=with_passages(both))
+    assert [f["outcome"] for f in res.run.audit["findings"]] == ["fixed", "warning"]
+    assert "Some owls do." in res.run.warnings[0] and stored(res)[1] == "ready"
+
+
+def test_a_kept_misleading_finding_whose_words_stand_is_not_lost(env):  # noqa: F811
+    for sure, status in (("medium", "ready"), ("high", "held")):
+        doubt = finding("Owls hum loudly at noon.", "misleading", sure)
+        keep = [{"finding": 2, "reason": "Some owls do."}]
+        week = with_passages(f"Owls hum loudly at noon. {FALSE}")
+        res, _ = go(audit(finding(), doubt), fix(edit(), kept=keep), audit(), week=week)
+        assert res.run.audit["findings"][1]["outcome"] == "kept" and stored(res)[1] == status
+        assert "Some owls do." in res.run.warnings[0]
 
 
 def test_a_kept_false_statement_stays_open_even_if_the_next_audit_misses_it(env):  # noqa: F811
-    other = finding("Q1 Nova.", where=GUIDE)
+    other = finding("Q1 Nova sings.", where=GUIDE)
     half = fix(
-        edit(GUIDE, "Q1 Nova.", "Q1 Nova the owl.", 2),
+        edit(GUIDE, "Q1 Nova sings.", "Q1 Nova the owl hums.", 2),
         kept=[{"finding": 1, "reason": "It is a story."}],
     )
     res, _ = go(audit(finding(), other), half, audit())
@@ -310,12 +395,12 @@ def test_a_kept_false_statement_stays_open_even_if_the_next_audit_misses_it(env)
 def test_a_statement_found_twice_is_not_fixed_because_a_third_audit_misses_it(env):  # noqa: F811
     """Round 1 changes the sentence and it is still false; round 2 changes only something else."""
     worse = "The Sun is a planet, a big one."
-    other = finding("Q1 Nova.", where=GUIDE)
+    other = finding("Q1 Nova sings.", where=GUIDE)
     res, provider = go(
         audit(finding()),
         fix(edit(new=worse), FIX_CHECK),
         audit(finding(worse), other),
-        fix(edit(GUIDE, "Q1 Nova.", "Q1 Nova the owl.", 2)),
+        fix(edit(GUIDE, "Q1 Nova sings.", "Q1 Nova the owl hums.", 2)),
         audit(),
     )
     assert not provider.script
@@ -456,7 +541,7 @@ def test_the_writing_cannot_spend_what_the_audit_needs(env):  # noqa: F811
         [LLMServerError("503")] * 3,
         ["not json", "still not json"],
         [json.dumps({"claims": 0, "findings": []})] * 2,  # it read nothing
-        [audit(*[finding()] * 31)],  # it lists everything, right or wrong
+        [audit(*[finding(type_="misleading")] * 31)],  # it lists everything, right or wrong
         [RuntimeError("bug")],
     ],
     ids=["404", "auth", "down", "unparseable", "no claims", "too many", "bug"],
@@ -485,6 +570,54 @@ def test_the_last_backup_reads_the_week_when_the_first_fails_too(env):  # noqa: 
 def test_a_week_every_model_fails_on_is_not_audited(env):  # noqa: F811
     res, _ = go(*[LLMAuthError("no")] * 3, models=BACKUP)
     assert res.run.audit["status"] == "not_audited" and stored(res)[1] == "ready"
+
+
+def test_findings_count_even_without_a_claims_number(env):  # noqa: F811
+    bare_reply = json.dumps({"findings": [finding()]})
+    res, provider = go(bare_reply, FIX_BOTH, audit())
+    assert not provider.script and res.run.audit["findings"][0]["outcome"] == "fixed"
+
+
+def many(n=31, type_="false"):
+    return audit(*[finding(f"{FALSE} {i}", type_) for i in range(n - 1)], finding(type_=type_))
+
+
+def broken_json_type():
+    return json.dumps({"claims": 3, "findings": [finding(confidence="certain")]})
+
+
+@pytest.mark.parametrize(
+    "replies",
+    [
+        [many(), LLMAuthError("no"), LLMAuthError("no")],
+        [LLMAuthError("no"), many(), LLMAuthError("no")],
+        [*[broken_json_type()] * 2, LLMAuthError("no"), LLMAuthError("no")],
+    ],
+    ids=["first", "second", "wrong shape"],
+)
+def test_what_an_unusable_audit_called_false_holds_the_week(env, replies):  # noqa: F811
+    """No model gave an answer to trust, but one said something is false: a person looks."""
+    res, provider = go(*replies, models=BACKUP)
+    assert not provider.script and res.ok
+    assert res.run.audit["status"] == "not_audited" and stored(res)[1] == "held"
+    assert res.run.warnings[0].startswith("Fact check did not run")
+    assert any(f"“{FALSE}” That is false." in w for w in res.run.warnings)
+    assert len([w for w in res.run.warnings if w.startswith("Fact check")]) <= 32
+
+
+def test_an_unusable_audit_with_nothing_false_does_not_hold(env):  # noqa: F811
+    res, _ = go(many(type_="misleading"))
+    assert res.run.audit["status"] == "not_audited" and stored(res)[1] == "ready"
+
+
+def test_an_unusable_audit_is_forgotten_when_a_backup_answers(env):  # noqa: F811
+    res, _ = go(many(), audit(), models=BACKUP)
+    assert res.run.audit["status"] == "passed" and stored(res)[1] == "ready"
+
+
+def test_an_unusable_audit_holds_when_the_money_runs_out_after_it(env):  # noqa: F811
+    res, _ = go(many(), models=BACKUP, cost=1.0, max_cost_usd=3)
+    assert stored(res)[1] == "held"
 
 
 def test_an_unusable_answer_is_asked_for_once_more(env):  # noqa: F811
@@ -518,6 +651,58 @@ def test_the_name_is_hidden_and_the_fix_lands_in_the_real_text(env):  # noqa: F8
     assert res.week.days[0].title == "Ada’s Monday, with Adams"
     assert res.run.audit["findings"][0]["outcome"] == "fixed"
     assert "Ada" not in json.dumps(res.run.audit)
+
+
+@pytest.mark.parametrize("typed", ["will", "Will", "WILL"])
+def test_a_name_that_is_also_a_word(typed):
+    from authoring.audit import NameMask
+
+    text = "Will looks up. WILL it rain? It will. Willow, Will’s dog, will bark."
+    token = "{{student_name}}"
+    assert NameMask(typed).hide(text) == (
+        f"{token} looks up. {token} it rain? It will. Willow, {token}’s dog, will bark."
+    )
+    assert NameMask(typed).show(f"{token} waves.") == "Will waves."
+
+
+def test_the_name_mask_knows_two_part_names():
+    from authoring.audit import NameMask
+
+    for typed in ("mary-jane", "Mary-jane", "Mary-Jane"):
+        assert NameMask(typed).hide("Mary-Jane and MARY-JANE") == (
+            "{{student_name}} and {{student_name}}"
+        )
+
+
+def test_the_auditor_is_told_what_the_placeholder_is(env):  # noqa: F811
+    _res, provider = go(audit())
+    sent = provider.requests[2].messages[1]["content"]
+    assert '"{{student_name}}" stands for a child\'s first name' in sent
+
+
+# ── what the child reads or hears ──
+
+
+def test_what_counts_as_text_the_child_sees():
+    from authoring.audit_findings import report_from
+    from authoring.text_edits import text_fields
+
+    doc = good_week()
+    doc["title"] = "The Sun is a planet week"
+    doc["teacher_guide"]["days"][0]["blocks"][1] = {
+        "style": "say", "paragraphs": ["Whales are big fish."],
+    }  # fmt: skip
+    doc["teacher_guide"]["days"][1]["blocks"][1]["paragraphs"] = ["Frogs are birds."]
+    doc["prep_checks"][0]["prompt"] = "Sit down.\nSay: “Bats are blind.” Bees are flies."
+    doc["prep_checks"][1]["prompt"] = "Listen for this: snakes are worms."
+
+    def seen(quote, where=""):
+        raw = {**finding(quote, "misleading", where=where), "audit": 1}
+        return report_from(doc, dict(text_fields(doc)), raw)["child_sees"]
+
+    assert seen("The Sun is a planet week") and seen("Whales are big fish.")
+    assert seen("Bats are blind.") and seen("Nova looks at the sky.")
+    assert not seen("Frogs are birds.") and not seen("snakes are worms")
 
 
 # ── the writer's reply ──
@@ -573,12 +758,13 @@ def test_short_answers_match_whole_words_only():
     assert not has_quote("It is 7.5 cm", "7") and has_quote("It is “7”.", "7")
     doc = good_week()
     at = "/days/0/worksheets/1/answers/0/answer"
-    assert locate(doc, "7", f"Monday key ({at})") == ([at], True)
-    assert locate(doc, "7", f"Monday key ({at[1:]}, also elsewhere)") == ([at], True)
-    assert locate(doc, "7", "Monday worksheet 2 answer key") == ([at], True)
-    everywhere, every = locate(doc, "7", "somewhere")
-    assert len(everywhere) == len(places_quoting(doc, "7")) == 5 and not every
-    assert is_statement("The Moon formed first.") and not is_statement("1 hour 25 minutes")
+    assert locate(doc, "7", f"Monday key ({at})") == [at]
+    assert locate(doc, "7", f"Monday key ({at[1:]}, also elsewhere)") == [at]
+    assert locate(doc, "7", "Monday worksheet 2 answer key") == [at]
+    assert len(locate(doc, "7", "somewhere")) == len(places_quoting(doc, "7")) == 5
+    fields = {"/p": f"Look! {SPIDERS}", "/days/0/worksheets/0/answers/0/answer": "the red bird"}
+    assert is_statement(SPIDERS, fields) and not is_statement("1 hour 25 minutes", fields)
+    assert not is_statement("the red bird", fields) and not is_statement("Look", fields)
 
 
 def test_a_wrong_idea_the_guide_warns_about_need_not_change():
@@ -586,8 +772,8 @@ def test_a_wrong_idea_the_guide_warns_about_need_not_change():
     spot = "/teacher_guide/days/0/blocks/2/paragraphs/0"
     doc["teacher_guide"]["days"][0]["blocks"][2]["paragraphs"] = [f"Some say: {FALSE}"]
     doc["days"][0]["worksheets"][0]["data"]["passage"] = FALSE
-    assert locate(doc, FALSE, "Monday passage") == ([PASSAGE], True)
-    assert locate(doc, FALSE, f"{PASSAGE} and {spot}") == ([PASSAGE, spot], True)
+    assert locate(doc, FALSE, "Monday passage") == [PASSAGE]
+    assert locate(doc, FALSE, f"{PASSAGE} and {spot}") == [PASSAGE, spot]
 
 
 def test_two_findings_with_the_same_short_words_stay_two(env):  # noqa: F811

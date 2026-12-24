@@ -346,7 +346,7 @@ function HeldNotice({
       role="group"
       aria-label={`Held week of ${week.week_start}`}
       data-testid="loop-held"
-      className="space-y-2 rounded-md border border-primary-600 p-3 text-sm text-neutral-800"
+      className="space-y-2 border-t border-neutral-200 pt-3 text-sm text-neutral-800"
     >
       <p className="font-medium text-primary-700">
         The week of {week.week_start} is written but held: the fact check found a wrong statement

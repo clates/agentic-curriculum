@@ -126,11 +126,26 @@ def label(doc: dict[str, Any], ptr: str) -> str:
     return ptr.split("/")[1].replace("_", " ")
 
 
+_PROSE_MARKS = re.compile(
+    r"[!?\"()\[\]…*]|[.,;:](?!\d)|(?<=\w)-(?=[a-z])|-(?![\w|])"  # not "7.5", "3:30", "-5", "||||"
+)
+
+
+def bare(text: str) -> str:
+    """``normalise`` without the punctuation of prose, so that only a change of words, numbers or
+    symbols that mean something ("$", "/", tally marks) is a change."""
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", normalise(text)).replace("'", "")
+    return " ".join(_PROSE_MARKS.sub(" ", text).split())
+
+
 def has_quote(text: str, quote: str) -> bool:
-    """Whether ``text`` holds ``quote`` as whole words: "7" is not in "17"."""
-    want = quote_key(quote)
+    """Whether ``text`` holds the words of ``quote``, whole: "7" is not in "17" or "7.5"."""
+    want = bare(quote)
     return bool(want) and bool(
-        re.search(rf"(?<![\w.]){re.escape(want)}(?!\w|\.\d)", normalise(text))
+        re.search(
+            rf"(?<![\w|])(?<!\d[.,:/]){re.escape(want)}(?![\w|]|[.,:/]\d)",
+            bare(text),
+        )
     )
 
 

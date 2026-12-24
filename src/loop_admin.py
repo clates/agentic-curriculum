@@ -774,22 +774,22 @@ def _dismiss(conn: sqlite3.Connection, family: str, plan: wp.WeekPlan) -> None:
 
 
 def _release(conn: sqlite3.Connection, family: str, plan: wp.WeekPlan) -> None:
-    """Hand a held week to the family as it is: the admin has read it. The flag comes down last,
-    so a release that stops half-way can be pressed again."""
+    """Hand a held week to the family as it is: the admin has read it. The plan moves first and
+    the packet with it, so of a release and a dismiss at once only one takes effect."""
     packet_id = wp.packet_id_for(plan.plan_id)
-    conn.execute(
-        "UPDATE weekly_packets SET status='ready' "
-        "WHERE family_id=? AND student_id=? AND packet_id=?",
-        (family, plan.student_id, packet_id),
+
+    def give_packet(c: sqlite3.Connection) -> None:
+        c.execute(
+            "UPDATE weekly_packets SET status='ready' "
+            "WHERE family_id=? AND student_id=? AND packet_id=?",
+            (family, plan.student_id, packet_id),
+        )
+
+    done = loop_state.Event(
+        "authoring_done", key=f"authored:{plan.plan_id}", payload={"packet_id": packet_id}
     )
-    conn.commit()
-    for event in (
-        loop_state.Event(
-            "authoring_done", key=f"authored:{plan.plan_id}", payload={"packet_id": packet_id}
-        ),
-        loop_state.Event("clear_attention"),
-    ):
-        loop_state.advance(conn, family, plan.plan_id, event)
+    loop_state.advance(conn, family, plan.plan_id, done, also=give_packet)
+    loop_state.advance(conn, family, plan.plan_id, loop_state.Event("clear_attention"))
 
 
 def _reset(conn: sqlite3.Connection, family: str, student_id: str) -> None:

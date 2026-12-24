@@ -22,7 +22,8 @@ audit did not raise it again (``audit_findings.py``). Everything else stays open
 to the family until an admin releases it (``job_handlers_real``, ``loop_admin``).
 
 When the auditor fails for any reason but the spending cap, the task's backup models are tried in
-turn. Only when all fail is the week "not_audited". Nothing here can lose a week.
+turn. Only when all fail is the week "not_audited"; if one of them still called something false, the week
+is held for a person to look at. Nothing here can lose a week.
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ from llm import LLMClient
 from llm.errors import CostCapExceeded, LLMError, StructuredOutputError
 from llm.ledger import UsageContext
 from llm.structured import (
+    extract_json,
     full_repair_messages,
     parse_structured,
     response_format_for,
@@ -73,7 +75,7 @@ TASK = """Below is all the reader-facing text of a printable homeschool week for
 - "misleading": would leave a child of this age with a wrong idea, beyond the ordinary simplification a good published children's book would use;
 - "inconsistent": contradicts another part of the same week (numbers, names, sequence);
 - "gives_away": a reading passage that states outright the answer to a question asking the child to infer, predict or explain it. A question that only asks the child to find or recall a detail is fine.
-Rules: made-up characters, prices and story events are not errors. A fair simplification is not an error. Wrong ideas that the text itself presents as wrong are not errors. Recompute every sum. Report the same error once and give the number of places it appears. Don't pad the list; an empty list is a good answer.
+Rules: made-up characters, prices and story events are not errors. A fair simplification is not an error. Wrong ideas that the text itself presents as wrong are not errors. Recompute every sum. "{{{{student_name}}}}" stands for a child's first name, which can also be an ordinary word at the start of a sentence; it is never an error, and a quote copies it as it is. Report the same error once and give the number of places it appears. Don't pad the list; an empty list is a good answer.
 Also count the distinct real-world factual claims the week teaches (rough integer), as "claims".
 Reply with only JSON: {{"claims": int, "findings": [{{"type": "false|misleading|inconsistent|gives_away", "quote": exact words, "where": short location, "places": int, "why": what is true and how you know, "confidence": "high|medium|low", "audience": "child|parent"}}]}}
 
@@ -90,6 +92,7 @@ RULES
 - "old" is one or more whole sentences copied character for character from that field, or the whole field when it is a short label or answer. Everything else in the field stays as it is.
 - The new text must be true, in the same voice, tense and reading level and at about the same length. Add no new facts beyond what the fix needs.
 - OTHER PLACES lists text elsewhere in the week that may say the same thing. Change those that repeat the wrong idea, and any question, answer, word bank or guide note that no longer matches your fix. Leave the ones that are already right alone.
+- The wrong words must go. Don't leave the quoted sentence standing inside a longer one.
 - Never leave a question whose answer is no longer on its page, and never change the story or the layout of a page.
 - The fact-checker can be wrong. If a statement is true as written, keep it: put it in "kept" with your reason and make no edit for it."""
 
@@ -166,10 +169,14 @@ def reader_text(doc: dict[str, Any]) -> str:
 
 @dataclass(frozen=True)
 class NameMask:
-    """The child's first name out of a text and back in. A name that is also a word ("Rose",
-    "Will") is masked wherever it is written with its capital."""
+    """The child's first name out of a text and back in, however the parent typed it: with its
+    capital, or all in capitals. In small letters it may be a word ("will", "may") and stays."""
 
-    name: str = ""
+    typed: str = ""
+
+    @property
+    def name(self) -> str:
+        return re.sub(r"(?:^|(?<=[\s'’-]))\w", lambda m: m.group().upper(), self.typed.strip())
 
     def hide(self, value: Any) -> Any:
         if isinstance(value, dict):
@@ -178,11 +185,31 @@ class NameMask:
             return [self.hide(v) for v in value]
         if not isinstance(value, str) or not self.name:
             return value
-        forms = {r"\s+".join(map(re.escape, n.split())) for n in (self.name, self.name.upper())}
-        return re.sub(rf"(?<!\w)(?:{'|'.join(sorted(forms))})(?!\w)", STUDENT_NAME_TOKEN, value)
+        ways = {self.name, self.name.upper(), self.name.capitalize()}
+        ways |= {w.capitalize() if w.isupper() else w for w in ways}
+        forms = sorted((r"\s+".join(map(re.escape, w.split())) for w in ways), key=len)
+        return re.sub(rf"(?<!\w)(?:{'|'.join(forms)})(?!\w)", STUDENT_NAME_TOKEN, value)
 
     def show(self, text: str) -> str:
-        return text.replace(STUDENT_NAME_TOKEN, self.name) if self.name else text
+        name = self.name.title() if self.name.isupper() else self.name
+        return text.replace(STUDENT_NAME_TOKEN, name) if name else text
+
+
+def _false_in(text: str) -> list[Reported]:
+    """What an answer calls false, even one that is not usable as an audit."""
+    try:
+        found = extract_json(text).get("findings")
+    except (ValueError, AttributeError):
+        return []
+    out = []
+    for f in found if isinstance(found, list) else []:
+        if isinstance(f, dict) and f.get("type") == "false" and str(f.get("quote") or "").strip():
+            sure = f["confidence"] if f.get("confidence") in af.SURE else "medium"
+            where, why = str(f.get("where") or ""), str(f.get("why") or "")
+            out.append(
+                Reported(type="false", quote=str(f["quote"]), where=where, why=why, confidence=sure)
+            )
+    return out
 
 
 def _day_of(week: WeekDoc, pointer: str) -> int | None:
@@ -224,7 +251,9 @@ class AuditStage:
     refused_edits: list[dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
-        self.mask = NameMask(self.first_name.strip())
+        self.mask = NameMask(self.first_name)
+        self._distrusted: list[Reported] = []  # called false in answers not usable as an audit
+        self._touched: set[str] = set()  # fields edited in the week as it stands
 
     # ── results ──
 
@@ -262,8 +291,9 @@ class AuditStage:
 
     def warnings(self) -> list[str]:
         """What the admin should know, in plain words, the worst first."""
+        out = []
         if self.status == "not_audited":
-            return [
+            out = [
                 f"Fact check did not run, because {self.stopped}. Nobody has checked this week's "
                 "facts: read it before the child does."
             ]
@@ -277,17 +307,24 @@ class AuditStage:
             "open": "It was not fixed.",
             "kept": "The writer kept it:",
             "not_fixed": "It was not fixed:",
-            "warning": "It was left as it is.",
+            "warning": "",
         }
         rows = sorted(
             [f for f in self.findings if f["outcome"] != "fixed"],
-            key=lambda f: (not af.holds_week(f), not f["needs_fix"], af.TYPES.index(f["type"])),
+            key=lambda f: (
+                not af.holds_week(f),
+                not f["needs_fix"],
+                not f["at"],
+                af.TYPES.index(f["type"]),
+            ),
         )
-        return [
-            f"Fact check: {f['label']}: “{f['quote']}” {is_a[f['type']]}. {f['why']} "
-            f"{fate[f['outcome']]} {f['note']}".strip()
-            for f in rows
-        ]
+        for f in rows[:MAX_FINDINGS]:
+            note = f["note"] or ("It was left as it is." if f["outcome"] == "warning" else "")
+            said = f"“{f['quote']}” {is_a[f['type']]}. {f['why']} {fate[f['outcome']]} {note}"
+            out.append(f"Fact check: {f['label']}: {' '.join(said.split())}")
+        if len(rows) > MAX_FINDINGS:
+            out.append(f"Fact check: {len(rows) - MAX_FINDINGS} more are in the run record.")
+        return out
 
     # ── the run ──
 
@@ -303,6 +340,8 @@ class AuditStage:
                 logger.exception("fact audit failed")
             self.errors.append(f"{type(exc).__name__}: {exc}")
             self.stopped = _plain_error(exc)
+            if not self.audits:
+                self._take_distrusted()
             for f in self.open:
                 if f["outcome"] == "open":
                     f["outcome"] = "not_fixed"
@@ -321,7 +360,7 @@ class AuditStage:
             if not todo:
                 return
             self.rounds += 1
-            before = copy.deepcopy(self.findings)
+            before, touched = copy.deepcopy(self.findings), set(self._touched)
             changed = self._fix(todo)
             if changed is None:
                 continue
@@ -329,8 +368,21 @@ class AuditStage:
                 self._audit(changed, {id(f) for f in todo if f["outcome"] == "changed"})
             except Exception as exc:
                 self._undo(before, _plain_error(exc))
+                self._touched = touched
                 raise
             self._week = changed
+
+    def _take_distrusted(self) -> None:
+        """No model gave an audit to trust. What one of them called false is still worth a
+        person's look, so it stays open, which holds the week."""
+        doc = self.mask.hide(self._week.model_dump(mode="json"))
+        fields = dict(text_fields(doc))
+        reports = [
+            af.report_from(doc, fields, {**r.model_dump(), "audit": 0}) for r in self._distrusted
+        ]
+        self.findings = af.merge([], reports, doc, fields, set(), set())
+        for f in self.findings:
+            f["note"] = "The model that said so did not give a usable fact check."
 
     def _undo(self, before: list[af.Finding], why: str) -> None:
         """Nobody could audit the last changes: the week stays as last audited, and the changes
@@ -361,10 +413,11 @@ class AuditStage:
             if reply is not None and len(reply.findings) > MAX_FINDINGS:
                 why = f"{len(reply.findings)} findings is more than any real week has"
                 break  # it lists what is right too, and would again
-            if reply is not None and reply.claims > 0:
+            if reply is not None and (reply.findings or reply.claims > 0):
                 return reply
             why = error or "claims is 0, but every week teaches real-world facts: read all of it"
             msgs = full_repair_messages(messages, text, why, comp.finish_reason == "length")
+        self._distrusted += _false_in(text)
         raise StructuredOutputError(f"{model}: {why}", raw=text, errors=[why], model=model)
 
     def _read(self, messages: list[dict[str, Any]]) -> AuditReply:
@@ -401,7 +454,7 @@ class AuditStage:
             af.report_from(doc, fields, {**f.model_dump(), "audit": self.audits})
             for f in reply.findings
         ]
-        self.findings = af.merge(self.findings, reports, doc, fields, edited)
+        self.findings = af.merge(self.findings, reports, doc, fields, self._touched, edited)
 
     def _fix(self, todo: list[af.Finding]) -> WeekDoc | None:
         """One round of fixes: the changed week when it still passes the checks, else None."""
@@ -469,6 +522,7 @@ class AuditStage:
                     return None
             changed = fixed
         doc = self.mask.hide(self._week.model_dump(mode="json"))
+        self._touched |= {e["where"] for e in applied.done}
         for n, f in enumerate(todo, 1):
             if n in done:
                 f["outcome"], f["note"] = "changed", ""

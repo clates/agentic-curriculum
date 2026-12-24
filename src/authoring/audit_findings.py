@@ -5,7 +5,7 @@ A *finding* is one claim that is wrong. Each time an audit reports it, that repo
 ``type``, ``confidence`` and the rest are those of its strongest report.
 
 ``outcome``: "open", "fixed", "kept" (the writer says it is right), "not_fixed", "changed" (by the
-writer, not audited yet) or "warning" (never needed a fix).
+writer, not audited yet) or "warning" (nothing more to do, but the admin should know).
 """
 
 from __future__ import annotations
@@ -13,7 +13,16 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .text_edits import has_quote, label, normalise, places_quoting, quote_key, sentences
+from .text_edits import (
+    bare,
+    has_quote,
+    label,
+    normalise,
+    places_quoting,
+    quote_key,
+    sentences,
+    text_fields,
+)
 
 TYPES = ("false", "misleading", "inconsistent", "gives_away")  # the strongest first
 SURE = ("high", "medium", "low")
@@ -32,11 +41,23 @@ def needs_fix(report: Report) -> bool:
 # ── where the words are ──
 
 
-def is_statement(quote: str) -> bool:
-    """A sentence or most of one, which says the same wrong thing wherever it stands. "7" or
-    "1 hour 25 minutes" is not: it can be right on the next page."""
-    n = len(quote.split())
-    return n >= 5 or (n == 4 and quote.rstrip(" \"'”’").endswith((".", "!", "?")))
+def is_statement(quote: str, fields: dict[str, str]) -> bool:
+    """A sentence or most of one, which says the same wrong thing wherever it stands: five words
+    or more, or a whole sentence of a field ("Spiders are insects."). "7", "1 hour 25 minutes" or
+    a short answer is not: it can be right on the next page."""
+    words, want = len(quote.split()), bare(quote)
+    if words >= 5:
+        return True
+    for p, text in fields.items():
+        for s in sentences(text):
+            if bare(s) != want:
+                continue
+            ends = s.rstrip(" \"'”’)").endswith((".", "!", "?"))
+            if words >= 2 and ends and not re.fullmatch(r"[\d\W]+", want):
+                return True
+            if words >= 3 and not re.search(r"\d", want) and "/answers/" not in p:
+                return True
+    return False
 
 
 def _told_as_wrong(doc: dict[str, Any], pointer: str) -> bool:
@@ -54,64 +75,86 @@ def _named(pointer: str, where: str) -> bool:
 
 
 def _fits(where: str, name: str) -> int:
-    """How well a place in words ("Thursday worksheet 1 answer key") fits a field's label."""
+    """How well a place in words ("Thursday worksheet 1 answer key") fits a field's label; 0 or
+    less when it does not say."""
     where, name = where.casefold(), name.casefold()
     days = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
     score = sum(1 for d in days if d in where and d in name)
     kinds = (("key", "answer key"), ("guide", "teacher guide"), ("prep", "prep check"))
-    return score + sum(1 for said, known in kinds if (said in where) == (known in name))
+    return score + sum(1 if known in name else -1 for said, known in kinds if said in where)
 
 
-def locate(doc: dict[str, Any], quote: str, where: str) -> tuple[list[str], bool]:
-    """The fields a report is about, and whether every one of them has to change.
+def locate(doc: dict[str, Any], quote: str, where: str) -> list[str]:
+    """The fields a report is about: every one of them has to change.
 
     A statement is wrong in every field that holds it. A short quote is wrong only where the
-    auditor says; when that leaves several fields and no way to tell, changing one is enough."""
-    hits = [p for p, _ in places_quoting(doc, quote)]
+    auditor says; when that does not single one out, all of them count. A quote that is nowhere
+    was not copied exactly: then it is the fields ``where`` names, if any."""
+    fields = dict(text_fields(doc))
+    hits = [p for p in fields if has_quote(fields[p], quote)]
+    if not hits:
+        return [p for p in fields if _named(p, where)]
     named = [p for p in hits if _named(p, where)]
-    if is_statement(quote):
+    if is_statement(quote, fields):
         said = [p for p in hits if p in named or not _told_as_wrong(doc, p)]
-        return said or hits, True
-    if named or len(hits) < 2:
-        return named or hits, True
+        return said or hits
+    if named:
+        return named
     fit = {p: _fits(where, label(doc, p)) for p in hits}
-    best = [p for p in hits if fit[p] == max(fit.values())]
-    return best, len(best) == 1
+    best = [p for p in hits if fit[p] == max(fit.values()) > 0]
+    return best if len(best) == 1 else hits
 
 
-def _holders(text: str, quote: str) -> list[str]:
-    """The sentences of ``text`` that hold ``quote``; the whole text when no single one does."""
-    if not has_quote(text, quote):
-        return []
-    found = [normalise(s) for s in sentences(text) if has_quote(s, quote)]
-    return found or [normalise(text)]
+def _reaches_child(doc: dict[str, Any], pointer: str, quote: str) -> bool:
+    """Whether the child reads these words, or hears the parent read them out."""
+    if re.match(r"/((packet_)?title$|days/\d+/(title$|worksheets/\d+/data/))", pointer):
+        return True
+    m = re.match(r"/teacher_guide/days/(\d+)/blocks/(\d+)/", pointer)
+    if m:
+        block = doc["teacher_guide"]["days"][int(m.group(1))]["blocks"][int(m.group(2))]
+        return block.get("style") == "say"
+    if pointer.startswith("/prep_checks/"):
+        lines = dict(text_fields(doc))[pointer].splitlines()
+        read_out = [ln[m.start() :] for ln in lines if (m := re.search(r"\bsay:", ln, re.I))]
+        return any(has_quote(ln, quote) for ln in read_out)
+    return False
 
 
 def report_from(doc: dict[str, Any], fields: dict[str, str], raw: dict[str, Any]) -> Report:
-    """An auditor's finding with its place: ``at`` (the fields), ``every`` (see ``locate``),
-    ``stood`` (the sentences that held the words, to see later whether they changed) and
-    ``spared`` (fields that hold them but do not need to change)."""
-    at, every = locate(doc, raw["quote"], raw["where"])
-    stood = sorted({s for p in at for s in _holders(fields[p], raw["quote"])})
-    spared = [p for p, _ in places_quoting(doc, raw["quote"]) if p not in at]
-    return {**raw, "at": at, "every": every, "stood": stood, "spared": spared}
+    """An auditor's finding with what tells later whether its words are gone: ``at`` (see
+    ``locate``), ``quoted`` (False when the words are not in the week as given), ``statement``,
+    ``was`` (those fields' text) and ``spared`` (fields that hold the words but need not change);
+    and ``child_sees``."""
+    at = locate(doc, raw["quote"], raw["where"])
+    holding = [p for p in fields if has_quote(fields[p], raw["quote"])]
+    heard = any(_reaches_child(doc, p, raw["quote"]) for p in at)
+    return {
+        **raw,
+        "at": at,
+        "quoted": bool(holding),
+        "statement": is_statement(raw["quote"], fields),
+        "was": {p: bare(fields[p]) for p in at},
+        "spared": [p for p in holding if p not in at],
+        "child_sees": heard if at else raw["audience"] == "child",
+    }
 
 
-def words_changed(report: Report, fields: dict[str, str], edited: bool) -> bool:
-    """Whether the words a report is about are gone: every sentence that held them reads
-    differently now, in every place. An edit beside them does not count. Words that could not be
-    found in the week count as changed when the writer changed something for them."""
+def words_gone(report: Report, fields: dict[str, str], touched: set[str]) -> bool:
+    """Whether the words a report is about are out of the week, in every place. Punctuation, case
+    and spacing are no change, nor is a longer sentence around the same words. ``touched``: the
+    fields the writer has edited. Whatever is unclear is not gone."""
     if not report["at"]:
-        return edited
-
-    def stands(text: str) -> bool:
-        return any(s in report["stood"] for s in _holders(text, report["quote"]))
-
-    if is_statement(report["quote"]):
+        return False
+    if report["quoted"] and report["statement"]:
         # Anywhere, not only where it was: a repaired day can move its fields.
-        return not any(stands(t) for p, t in fields.items() if p not in report["spared"])
-    gone = [not stands(fields.get(p, "")) for p in report["at"]]
-    return all(gone) if report["every"] else any(gone)
+        return not any(
+            has_quote(t, report["quote"]) for p, t in fields.items() if p not in report["spared"]
+        )
+    if not set(report["at"]) <= touched & fields.keys():
+        return False  # a short quote or a paraphrase: only an edit of its own fields can tell
+    if report["quoted"]:
+        return not any(has_quote(fields[p], report["quote"]) for p in report["at"])
+    return all(bare(fields[p]) != report["was"][p] for p in report["at"])
 
 
 # ── one finding from several reports ──
@@ -145,7 +188,15 @@ def same_claim(a: Report, b: Report, fields: dict[str, str]) -> bool:
 
 def refresh(f: Finding, doc: dict[str, Any]) -> None:
     """Set the finding's own fields from its strongest report."""
-    top = min(f["said"], key=lambda r: (TYPES.index(r["type"]), SURE.index(r["confidence"])))
+    top = min(  # the latest, of two as strong: it quotes the words as they stand
+        f["said"],
+        key=lambda r: (
+            TYPES.index(r["type"]),
+            SURE.index(r["confidence"]),
+            -r["audit"],
+            not r["quoted"],
+        ),
+    )
     f.update({k: top[k] for k in ("type", "confidence", "audience", "quote", "where", "why")})
     f["at"] = sorted({p for r in f["said"] for p in r["at"]})
     f["label"] = label(doc, top["at"][0]) if top["at"] else top["where"] or "somewhere in the week"
@@ -157,13 +208,12 @@ def merge(
     reports: list[Report],
     doc: dict[str, Any],
     fields: dict[str, str],
+    touched: set[str],
     edited: set[int],
 ) -> list[Finding]:
-    """The findings after one more audit. ``edited`` holds the ``id()`` of each finding the
-    writer changed something for since the last one."""
-    changed = {
-        id(f): all(words_changed(r, fields, id(f) in edited) for r in f["said"]) for f in findings
-    }
+    """The findings after one more audit. ``touched``: the fields the writer has edited so far.
+    ``edited``: the ``id()`` of each finding it changed something for since the last audit."""
+    gone = {id(f): all(words_gone(r, fields, touched) for r in f["said"]) for f in findings}
     raised: set[int] = set()
     out = list(findings)
     for r in reports:
@@ -171,7 +221,7 @@ def merge(
         if f is None:
             f = {"audit": r["audit"], "said": [r], "outcome": "", "note": "", "changes": []}
             out.append(f)
-        elif changed.pop(id(f), False):
+        elif gone.pop(id(f), False):
             f["said"], f["outcome"] = [r], "open"  # new words: the verdict on the old is past
         else:
             f["said"].append(r)
@@ -184,18 +234,23 @@ def merge(
     for f in findings:
         if id(f) in raised or f["outcome"] in ("fixed", "warning"):
             continue
-        # A contradiction can be settled on its other side, when the writer saw to it.
-        other_side = f["type"] == "inconsistent" and (id(f) in edited or f["outcome"] == "kept")
-        if changed[id(f)] or other_side:
-            f["note"] = f["note"] if f["outcome"] == "kept" else ""
-            f["outcome"] = "fixed"
+        kept, false = f["outcome"] == "kept", f["type"] == "false"
+        if kept and not false and (gone[id(f)] or f["type"] == "inconsistent"):
+            f["outcome"], f["note"] = "warning", f"The writer kept it: {f['note']}"
+        elif gone[id(f)]:
+            f["outcome"], f["note"] = "fixed", ""
+        elif f["type"] == "inconsistent" and id(f) in edited:
+            f["outcome"], f["note"] = "warning", "The writer changed another place to match it."
         elif f["outcome"] == "changed":
             f["outcome"], f["note"] = "not_fixed", "Some of its words still stand in the week."
     # A doubt about words that are gone is no longer worth a look.
     return [
         f
         for f in out
-        if f["outcome"] != "warning" or id(f) in raised or places_quoting(doc, f["quote"])
+        if f["outcome"] != "warning"
+        or f["needs_fix"]
+        or id(f) in raised
+        or places_quoting(doc, f["quote"])
     ]
 
 
@@ -203,23 +258,17 @@ def merge(
 
 
 def is_open(f: Finding) -> bool:
-    return f["needs_fix"] and f["outcome"] != "fixed"
-
-
-def _child_sees(report: Report) -> bool:
-    if not report["at"]:
-        return report["audience"] == "child"
-    return any(re.match(r"/days/\d+/(title|worksheets/\d+/data)", p) for p in report["at"])
+    return f["needs_fix"] and f["outcome"] not in ("fixed", "warning")
 
 
 def holds_week(f: Finding) -> bool:
     """Whether an open finding keeps the week from the family: anything false, and anything the
-    child reads that is surely misleading. A false one the auditor had only low confidence in,
+    child reads or hears that is surely misleading. A false one the auditor had only low confidence in,
     and that the writer kept with a reason, does not."""
     if not is_open(f):
         return False
     if any(
-        r["type"] == "misleading" and r["confidence"] == "high" and _child_sees(r)
+        r["type"] == "misleading" and r["confidence"] == "high" and r["child_sees"]
         for r in f["said"]
     ):
         return True

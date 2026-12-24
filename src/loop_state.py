@@ -22,7 +22,7 @@ import os
 import sqlite3
 import sys
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 try:  # Prefer package-relative import when available
     from .week_plan import PlanNotFound, WeekPlan, get_plan, utc_now  # type: ignore
@@ -125,8 +125,16 @@ def _validate(plan: WeekPlan, event: Event) -> tuple[str, dict[str, Any]]:
     return target, updates
 
 
-def advance(conn: sqlite3.Connection, family_id: str, plan_id: str, event: Event) -> AdvanceResult:
-    """Apply ``event`` to the plan as a compare-and-set. See the module docstring for the rules."""
+def advance(
+    conn: sqlite3.Connection,
+    family_id: str,
+    plan_id: str,
+    event: Event,
+    also: Callable[[sqlite3.Connection], object] | None = None,
+) -> AdvanceResult:
+    """Apply ``event`` to the plan as a compare-and-set. See the module docstring for the rules.
+    ``also`` writes something that must change with the plan: it runs after the plan has moved,
+    in the same transaction, and not on a replay."""
     if event.type not in EVENT_TYPES:
         raise IllegalTransition("?", event.type, "Unknown event.")
     for _ in range(MAX_CAS_ATTEMPTS):
@@ -147,6 +155,8 @@ def advance(conn: sqlite3.Connection, family_id: str, plan_id: str, event: Event
             to_status, updates = _validate(plan, event)
 
         sets = {"status": to_status, "updated_at": utc_now(), **updates}
+        if also is not None and not conn.in_transaction:
+            conn.execute("BEGIN IMMEDIATE")  # the queue's connections commit each statement
         assignments = ", ".join(f"{col}=?" for col in sets)
         try:
             cur = conn.execute(
@@ -173,6 +183,12 @@ def advance(conn: sqlite3.Connection, family_id: str, plan_id: str, event: Event
             conn.rollback()  # same key committed by someone else between our check and insert
             continue
         if cur.rowcount == 1:
+            if also is not None:
+                try:
+                    also(conn)
+                except BaseException:
+                    conn.rollback()
+                    raise
             conn.commit()
             return AdvanceResult(get_plan(conn, family_id, plan_id), applied=True)
         conn.rollback()  # lost the race; re-read and re-decide
