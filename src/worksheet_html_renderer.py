@@ -1604,6 +1604,8 @@ def _render_writing_scaffold(data: dict, primary: str, light: str) -> str:
 
 
 def _render_t_chart(data: dict, primary: str, light: str) -> str:
+    """Two or three headed columns of blank rows. ``row_height_in`` makes the rows taller than the
+    default 0.25 in (the packet sets it when the sheet has room)."""
     title = data.get("title", "T-Chart")
     columns = data.get("columns", ["Column A", "Column B"])
     row_count = data.get("row_count", 8)
@@ -1620,9 +1622,9 @@ def _render_t_chart(data: dict, primary: str, light: str) -> str:
         )
 
     col_headers = "".join(f'<th style="background:{primary};">{_h(c)}</th>' for c in columns)
-    rows = "".join(
-        "<tr>" + "".join("<td></td>" for _ in columns) + "</tr>" for _ in range(row_count)
-    )
+    tall = data.get("row_height_in")
+    cell = f'<td style="height:{float(tall):g}in;"></td>' if tall else "<td></td>"
+    rows = "".join("<tr>" + cell * len(columns) + "</tr>" for _ in range(row_count))
 
     instructions = _h(data.get("instructions", "Fill in the T-Chart."))
 
@@ -2021,6 +2023,9 @@ def _render_fraction_area(data: dict, primary: str, light: str) -> str:
     into the right *number* of parts that are deliberately **not** equal — the
     distractors needed to test whether a student is checking for equal parts rather
     than just counting pieces.
+
+    ``write_in`` prints a short blank by the caption of each shaded grid, for a page that asks
+    the child to write its fraction (the packet sets it from the page's instructions).
     """
     grids = data.get("grids", [])
     size_in = float(data.get("size_in", 1.9))
@@ -2052,6 +2057,12 @@ def _render_fraction_area(data: dict, primary: str, light: str) -> str:
             for i in range(cols * rows)
         )
         cap = f'<div class="fx-caption">{_h(caption)}</div>' if caption else ""
+        if data.get("write_in") and shaded and "__" not in str(caption):
+            cap = (
+                '<div class="fx-caption" style="display:flex;align-items:flex-end;gap:6px;">'
+                f'<span>{_h(caption)}</span> <span class="fx-area-blank" style="width:0.8in;'
+                'height:0.32in;border-bottom:1.5px solid #111;"></span></div>'
+            )
         cells.append(
             f"<div>"
             f'<div class="fx-area" style="width:{size_in}in;height:{size_in}in;'

@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from weekdoc.kinds import parse_data
+from weekdoc.render import packet_sheets
 from worksheet_html_renderer import render_worksheet_html
 
 TILES = ["soil", "beak", "bird", "sun", "seed", "bush"]
@@ -99,3 +100,87 @@ def test_a_drawing_box_is_a_size_that_fits_a_page():
     for bad in (0.2, 9):
         with pytest.raises(ValidationError):
             parse_data("taskList", {"tasks": [{**task, "drawing_height_in": bad}]})
+
+
+# ── rows and blanks a child can write in ──
+
+
+def packet_sheet(kind: str, data: dict, *foot: tuple[str, dict]) -> str:
+    """The one sheet a page and the blocks after it print on, through the hosted renderer."""
+    page = {"title": "A page", "instructions": "Fill it in.", **data}
+    blocks = [(kind, page), *foot]
+    worksheets = [{"id": f"mon-{i}", "kind": k, "data": d} for i, (k, d) in enumerate(blocks)]
+    ((_day, html, _label),) = packet_sheets({"days": [{"day": "Monday", "worksheets": worksheets}]})
+    return html
+
+
+def row_height(html: str) -> float | None:
+    m = re.search(r'<td style="height:([\d.]+)in;"></td>', html)
+    return float(m[1]) if m else None
+
+
+CHART = {"columns": ["Watch", "Landings"]}
+
+
+def test_t_chart_rows_are_tall_enough_for_a_kindergartner_when_there_is_room():
+    assert row_height(packet_sheet("tChartWorksheet", {**CHART, "row_count": 5})) == 0.5
+    card = ("doingCard", {"label": "Blocks", "text": "Make five rows of blocks. " * 8})
+    assert row_height(packet_sheet("tChartWorksheet", {**CHART, "row_count": 5}, card)) == 0.5
+
+
+def test_t_chart_rows_give_way_to_what_else_is_on_the_sheet():
+    words = [f"a fairly long clue to place, number {i}" for i in range(24)]
+    full = {**CHART, "row_count": 12, "word_bank": words}
+    cards = [("doingCard", {"label": "Try it", "text": "Count the birds again. " * 30})] * 2
+    alone, crowded = (
+        row_height(packet_sheet("tChartWorksheet", full, *foot)) for foot in ([], cards)
+    )
+    assert crowded is None  # the rows it always had: 0.25 in
+    assert 0.25 < alone < 0.5
+    # A block whose height can't be told from its words leaves the rows as they were.
+    ruler = ("calibrationRuler", {"inches": 6})
+    assert row_height(packet_sheet("tChartWorksheet", {**CHART, "row_count": 5}, ruler)) is None
+
+
+def test_a_t_chart_outside_a_hosted_week_prints_as_before():
+    html = render_worksheet_html("tChartWorksheet", {**CHART, "row_count": 3}, "Monday")
+    assert html.count("<td></td>") == 6 and row_height(html) is None
+
+
+GRIDS = {"grids": [{"cols": 2, "rows": 1, "shaded": [0], "caption": "A1"}, {"cols": 4, "rows": 1}]}
+BLANK = 'class="fx-area-blank"'
+
+
+def test_a_page_that_asks_for_the_fraction_prints_a_blank_by_each_shaded_grid():
+    ask = {**GRIDS, "instructions": "Write the shaded fraction of each same-size floor."}
+    html = packet_sheet("fractionArea", ask)
+    assert html.count(BLANK) == 1  # the unshaded grid is for the child to shade
+    assert re.search(r"A1</span>\s*<span " + BLANK, html)
+    no_caption = {**ask, "grids": [{"cols": 2, "rows": 1, "shaded": [0]}]}
+    assert packet_sheet("fractionArea", no_caption).count(BLANK) == 1
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {**GRIDS, "instructions": "Circle the shapes cut into equal parts."},
+        {
+            "instructions": "Write the fraction.",
+            "grids": [{"cols": 2, "rows": 1, "shaded": [0], "caption": "A ____"}],
+        },
+    ],
+)
+def test_no_blank_is_added_when_none_is_asked_for_or_the_caption_has_one(data):
+    assert BLANK not in packet_sheet("fractionArea", data)
+
+
+def test_blanks_never_cost_a_full_page_its_one_sheet():
+    grids = [{"cols": 2, "rows": 1, "shaded": [0], "caption": f"{i}"} for i in range(6)]
+    page = {"instructions": "Write the fraction.", "grids": grids}
+    assert packet_sheet("fractionArea", {**page, "size_in": 2}).count(BLANK) == 6
+    assert BLANK not in packet_sheet("fractionArea", {**page, "size_in": 2.7})
+
+
+def test_a_fraction_grid_outside_a_hosted_week_prints_as_before():
+    html = render_worksheet_html("fractionArea", GRIDS, "")
+    assert BLANK not in html and '<div class="fx-caption">A1</div>' in html

@@ -117,6 +117,58 @@ def _prepared(week: WeekDoc, name: str | None) -> dict[str, Any]:
 _DEFAULT_INSTRUCTIONS = {"comparePairs": "Write <, > or = in each box."}
 
 
+# T-chart rows: what they always were, and tall enough for a kindergartner's writing.
+_ROW_IN, _TALL_ROW_IN = 0.25, 0.5
+_SHEET_IN = 10.1  # a Letter sheet less its top and bottom margins
+
+
+def _lines(text: Any, per_line: int) -> int:
+    return -(-len(str(text or "")) // per_line)
+
+
+def _room_in(data: dict[str, Any], foot: list[dict[str, Any]]) -> float | None:
+    """The inches a page has under its head and above the day's attached blocks, estimated from
+    their words on the generous side; None when a block isn't words (a ruler, a picture)."""
+    if any(b["kind"] not in ("doingCard", "noteBox") for b in foot):
+        return None
+    head = 1.7 + 0.22 * _lines(data.get("instructions"), 90)  # and half an inch to spare
+    return _SHEET_IN - head - sum(0.6 + 0.22 * _lines(b["data"].get("text"), 85) for b in foot)
+
+
+def _t_chart_row_in(data: dict[str, Any], foot: list[dict[str, Any]]) -> float | None:
+    """How tall a T-chart's rows can be without a second sheet, or None to leave them as they
+    were. ``foot`` is the day's attached blocks."""
+    room = _room_in(data, foot)
+    if room is None:
+        return None
+    columns = data["columns"]
+    used = 0.15 + 0.22 * max(_lines(c, 80 // len(columns)) for c in columns)
+    if data.get("word_bank"):
+        used += 0.35
+        line = 0.0
+        for word in data["word_bank"]:  # tiles, wrapped at the width of the page
+            width = 0.35 + 0.085 * len(word)
+            if not line or line + width > 7.3:
+                used, line = used + 0.3, 0.0
+            line += width
+    row = min(_TALL_ROW_IN, (room - used) / data.get("row_count", 8))
+    return round(row, 2) if row >= _ROW_IN + 0.02 else None
+
+
+_WRITE_FRACTION = re.compile(r"\bwrite\b[^.;]*\bfractions?\b", re.I)
+
+
+def _writes_fractions(data: dict[str, Any], foot: list[dict[str, Any]]) -> bool:
+    """Whether a fraction-area page prints blanks: it asks the child to write the fractions, and
+    the blanks still leave it on one sheet."""
+    room = _room_in(data, foot)
+    if room is None or not _WRITE_FRACTION.search(data.get("instructions") or ""):
+        return False
+    size = float(data.get("size_in", 1.9))
+    per_row = max(1, int((7.5 + 0.18) / (size + 0.22)))
+    return -(-len(data["grids"]) // per_row) * (size + 0.62) <= room
+
+
 def _render_worksheet(kind: str, data: dict[str, Any], day: str, ws_id: str) -> str:
     state = random.getstate()
     random.seed(zlib.crc32(ws_id.encode()))
@@ -155,8 +207,14 @@ def packet_sheets(doc: dict[str, Any]) -> list[tuple[str, str, str]]:
         pages: list[list[str]] = []
         labels: list[str] = []
         waiting: list[str] = []  # blocks that came before the day's first page
+        foot = [ws for ws in day["worksheets"] if not is_page(ws["kind"])]
         for ws in day["worksheets"]:
-            fragment = _render_worksheet(ws["kind"], ws["data"], name, ws["id"])
+            data = ws["data"]
+            if ws["kind"] == "tChartWorksheet":
+                data = {**data, "row_height_in": _t_chart_row_in(data, foot)}
+            elif ws["kind"] == "fractionArea":
+                data = {**data, "write_in": _writes_fractions(data, foot)}
+            fragment = _render_worksheet(ws["kind"], data, name, ws["id"])
             if is_page(ws["kind"]):
                 pages.append([fragment] + [_r.attached_html(b) for b in waiting])
                 waiting = []
