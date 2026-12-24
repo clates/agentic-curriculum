@@ -105,4 +105,14 @@ for any plan in `outlining` or `authoring`; the shared key makes that a no-op if
 One attempt typically takes 6 to 12 minutes and costs about $0.10 to $0.35, capped by
 `AUTHOR_MAX_RUN_USD`. An author job gets 3 attempts. Each run writes a record to
 `authoring_runs/<packet_id>.json` next to the database (`/data/authoring_runs/` on the server;
-override with `AUTHORING_RUNS_DIR`): status, model, cost, time, rewrites and the skills left out.
+override with `AUTHORING_RUNS_DIR`): status, model, cost, time, rewrites, the skills left out and
+the fact audit's findings.
+
+| Fact audit result | Saved packet status | Plan status | What the parent sees |
+|---|---|---|---|
+| passed, turned off, or could not run | `ready` | `ready` | the week, ready to print |
+| a false statement is left | `held` | `authoring`, with `needs_attention` and the reason `fact_check` | "We’re taking a closer look at this one" |
+
+A held week's print, packet and check routes answer 404 to anyone without the `admin` permission.
+In the loop console the **Author now** button reads **Release to family** while a week is held.
+Running the author job again does not release it. No email is sent; the worker logs a warning.

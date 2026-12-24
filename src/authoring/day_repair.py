@@ -183,6 +183,7 @@ def repair_week(
     max_day_attempts: int = MAX_DAY_ATTEMPTS,
     workers: int = 1,
     by_day: bool = True,
+    whole_week: bool = True,
 ) -> StructuredResult[WeekDoc]:
     """Repair a week that exists (or a draft that did not parse: ``week`` None and ``error``),
     day by day where it can, else as a whole. Every call's ``rung`` on the run budget is
@@ -193,8 +194,9 @@ def repair_week(
     earlier answer. ``completions`` are earlier calls that count toward the error report but
     not toward ``max_repairs``. ``workers`` > 1 asks for the failing days side by side; they
     are swapped in one at a time, in day order. ``by_day`` False makes every repair a
-    whole-week one (``AUTHOR_REPAIR_SCOPE=week``). Raises StructuredOutputError when the repairs
-    run out, and whatever the client raises (the run budget's CostCapExceeded among them)."""
+    whole-week one (``AUTHOR_REPAIR_SCOPE=week``); ``whole_week`` False never makes one, and
+    gives up where one would be needed. Raises StructuredOutputError when the repairs run out, and whatever the client raises (the run budget's CostCapExceeded among them).
+    """
     task = "author"
     cfg = client.config(task)
     week_format = response_format_for(task, WeekDoc, client)
@@ -279,6 +281,8 @@ def repair_week(
             previous = json.dumps(week.model_dump(mode="json"), ensure_ascii=False)
             cut_off = False
             continue
+        if not whole_week:
+            raise exhausted(task, WeekDoc, calls or [_EMPTY], errors)
         comp = counted(
             call(
                 "repair-week",

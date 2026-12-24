@@ -190,7 +190,7 @@ def _actions(plan: wp.WeekPlan | None) -> list[dict[str, Any]]:
         _action("pick", "Pick", status == "awaiting_pick", "Only while the ideas are open."),
         _action(
             "author_now",
-            "Author now",
+            "Release to family" if plan and plan.held else "Author now",
             status == "authoring",
             "Only after an idea is picked and before the week is ready.",
         ),
@@ -262,6 +262,7 @@ def _plan_view(
         "picked_option": plan.picked_option,
         "packet_id": plan.packet_id,
         "needs_attention": plan.needs_attention,
+        "held": plan.held,
         "pick_deadline": plan.pick_deadline,
         "outlines": [_idea(o, info) for o in options],
         "jobs": _plan_jobs(conn, family, plan.plan_id, is_own),
@@ -315,7 +316,8 @@ def _weeks(
                 "week_start": p.week_start,
                 "status": p.status,
                 "picked_title": picked.title if picked else None,
-                "packet_id": p.packet_id,
+                "packet_id": p.written_packet_id,
+                "held": p.held,
             }
         )
     return out
@@ -527,11 +529,12 @@ def review(
             raise _refuse(404, "No such week.") from exc
         if plan.student_id != student_id:
             raise _refuse(404, "No such week.")
-        if not plan.packet_id:
+        packet_id = plan.written_packet_id
+        if not packet_id:
             raise _refuse(409, "This week has not been written yet.")
         import week_store  # at call time: it snapshots the database path when imported
 
-        week = week_store.get_week(student_id, plan.packet_id, family_id=family)
+        week = week_store.get_week(student_id, packet_id, family_id=family)
         if week is None:
             raise _refuse(404, "The written week could not be found.")
         idea = _picked_idea(plan)
@@ -542,14 +545,14 @@ def review(
             grade=_grade(conn, family, student_id) or 0,
             skills=_skill_info(conn, ids),
             planned=planned,
-            run=_run_record(plan.packet_id),
+            run=_run_record(packet_id),
         ).to_dict()
-        base = f"/api/students/{student_id}/weekly-packets/{plan.packet_id}/print?doc="
+        base = f"/api/students/{student_id}/weekly-packets/{packet_id}/print?doc="
         result.update(
             plan_id=plan.plan_id,
             week_start=plan.week_start,
             status=plan.status,
-            packet_id=plan.packet_id,
+            packet_id=packet_id,
             documents=[
                 {"doc": d, "label": label, "url": base + d}
                 for d, label in (
@@ -657,6 +660,9 @@ def _run(
         loop_integration.enqueue_author(conn, family, plan.plan_id, body.option)
     elif action == "author_now":
         plan = _require(plan, "authoring")
+        if plan.held:
+            _release(conn, family, plan)
+            return
         _ensure_job_runs(
             conn, loop_integration.enqueue_author(conn, family, plan.plan_id, plan.picked_option)
         )
@@ -667,6 +673,25 @@ def _run(
         _reset(conn, family, student_id)
     else:
         raise _refuse(404, "Unknown action.")
+
+
+def _release(conn: sqlite3.Connection, family: str, plan: wp.WeekPlan) -> None:
+    """Hand a held week to the family as it is: the admin has read it. The flag comes down last,
+    so a release that stops half-way can be pressed again."""
+    packet_id = wp.packet_id_for(plan.plan_id)
+    conn.execute(
+        "UPDATE weekly_packets SET status='ready' "
+        "WHERE family_id=? AND student_id=? AND packet_id=?",
+        (family, plan.student_id, packet_id),
+    )
+    conn.commit()
+    for event in (
+        loop_state.Event(
+            "authoring_done", key=f"authored:{plan.plan_id}", payload={"packet_id": packet_id}
+        ),
+        loop_state.Event("clear_attention"),
+    ):
+        loop_state.advance(conn, family, plan.plan_id, event)
 
 
 def _reset(conn: sqlite3.Connection, family: str, student_id: str) -> None:

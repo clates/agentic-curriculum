@@ -62,6 +62,24 @@ On `/loop`, find the week under **Recent weeks** and choose **Review this week**
 reading level and word count for each day, the skills covered, and anything worth fixing, and it
 links to the three printable documents.
 
+## Release a held week
+
+A week is held when the fact check left a false statement in it. The child's card on `/loop` says
+so, and the family can't see the week.
+
+1. Choose **Review this week**. The statements come first under **Things to check**, each with why
+   it is false and what the writer said.
+2. Open the three documents from there and read those places.
+3. If the week is fine as it is, choose **Release to family**. The parent can print it straight
+   away.
+
+If it isn't fine, don't release it. There is no way to edit a written week or have it written
+again from the console: **Reset this child's weeks** removes all of the child's weeks and starts
+over.
+
+To see why weeks are held, read
+[Why a week can be held](../explanation/how-a-week-is-checked.md#why-a-week-can-be-held).
+
 ## Set a family's timezone
 
 ```bash

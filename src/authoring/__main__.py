@@ -103,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         if r.uncovered_standards:
             print(f"uncovered standards: {', '.join(r.uncovered_standards)}")
+        if r.audit:
+            print(f"fact audit:    {r.audit['status']}{' (held)' if r.audit['held'] else ''}")
         for warning in r.warnings:
             print(f"warning:       {warning}")
     if result.packet_id:

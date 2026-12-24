@@ -11,6 +11,7 @@ import subprocess
 
 from agent import generate_weekly_plan
 from packet_store import (
+    HELD_STATUS,
     get_artifact_for_student,
     get_packet_feedback,
     get_weekly_packet,
@@ -45,6 +46,7 @@ from auth.web import (
     auth_gate,
     auth_required,
     current_family,
+    user_permissions,
     invalid_request_handler,
     router as auth_router,
 )
@@ -78,7 +80,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 from uuid import uuid4
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints
@@ -396,9 +398,21 @@ def read_this_week(family: str = Depends(current_family)):
         return this_week_cards(conn, family, datetime.now(UTC).date())
 
 
+def _shown_packet(
+    request: Request, student_id: str, packet_id: str, family: str
+) -> dict[str, Any] | None:
+    """The saved packet, or None when there is none or it is held and the caller is not an admin
+    (an admin opens a held week from the loop console to read it)."""
+    packet = get_weekly_packet(student_id, packet_id, family_id=family)
+    if packet and packet["status"] == HELD_STATUS and "admin" not in user_permissions(request):
+        return None
+    return packet
+
+
 @app.get("/students/{student_id}/weekly-packets/{packet_id}/checks")
 def read_packet_checks(
     packet_id: str,
+    request: Request,
     student_id: str = Depends(owned_student_id),
     family: str = Depends(current_family),
 ):
@@ -406,7 +420,7 @@ def read_packet_checks(
     profile = get_student_profile(student_id)
     if profile is None:
         raise HTTPException(status_code=404, detail="Student not found")
-    if get_weekly_packet(student_id, packet_id, family_id=family) is None:
+    if _shown_packet(request, student_id, packet_id, family) is None:
         raise HTTPException(status_code=404, detail="Packet not found")
     first = first_name_of(profile.get("metadata_blob"))
     return {"checks": check_cards(student_id, packet_id, first, family)}
@@ -415,11 +429,12 @@ def read_packet_checks(
 @app.get("/students/{student_id}/weekly-packets/{packet_id}/print-info")
 def read_print_info(
     packet_id: str,
+    request: Request,
     student_id: str = Depends(owned_student_id),
     family: str = Depends(current_family),
 ):
     """Which documents this week can print (structured weeks: packet, guide, prep; legacy: packet)."""
-    packet = get_weekly_packet(student_id, packet_id, family_id=family)
+    packet = _shown_packet(request, student_id, packet_id, family)
     if packet is None:
         raise HTTPException(status_code=404, detail="Packet not found")
     week = get_week(student_id, packet_id, family_id=family)
@@ -629,12 +644,13 @@ def list_student_weekly_packets(
 )
 def get_student_weekly_packet(
     packet_id: str,
+    request: Request,
     response: Response,
     student_id: str = Depends(owned_student_id),
     family: str = Depends(current_family),
 ):
     """Return the stored weekly packet payload."""
-    packet = get_weekly_packet(student_id, packet_id, family_id=family)
+    packet = _shown_packet(request, student_id, packet_id, family)
     if packet is None:
         raise HTTPException(status_code=404, detail="Weekly packet not found")
     response.headers["ETag"] = f'"{packet["etag"]}"'
@@ -791,6 +807,7 @@ def _student_first_name(student_id: str) -> str | None:
 )
 def print_weekly_packet(
     packet_id: str,
+    request: Request,
     student_id: str = Depends(owned_student_id),
     family: str = Depends(current_family),
     doc: Literal["packet", "guide", "prep"] | None = Query(
@@ -807,7 +824,7 @@ def print_weekly_packet(
     packet, the teacher guide or the parent prep sheet. Legacy packets ignore nothing: asking
     them for ``guide`` or ``prep`` is a 404.
     """
-    packet = get_weekly_packet(student_id, packet_id, family_id=family)
+    packet = _shown_packet(request, student_id, packet_id, family)
     if packet is None:
         raise HTTPException(status_code=404, detail="Packet not found")
 

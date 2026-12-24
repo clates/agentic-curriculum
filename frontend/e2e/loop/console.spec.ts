@@ -1,7 +1,7 @@
 /**
  * The loop console (/loop): see where each child's week is and push it one step.
  *
- * Real API and the static LLM stub; nothing is mocked. There is no worker in this suite, so a
+ * Real API and the static LLM stub; only the held week is a canned reply. There is no worker in this suite, so a
  * queued job stays queued: what is asserted is that the right step happened and the right job was
  * queued, through the same loop code the real loop uses.
  */
@@ -62,6 +62,32 @@ test.describe('Loop console', () => {
     expect([plan.status, plan.picked_option]).toEqual(['authoring', 'b']);
     expect(loopEvents(kid.id).some((e) => e.type === 'pick_made')).toBe(true);
     await shot(page, 'loop-console-authoring');
+  });
+
+  test('a held week says so and offers to release it', async ({ page, request }) => {
+    const kid = await pickChild(request, 'loopheld', { status: 'authoring' });
+    await page.route('**/api/loop-admin/overview', async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      for (const family of json.families)
+        for (const child of family.children)
+          if (child.student_id === kid.id) {
+            child.plan.held = true;
+            child.weeks[0].held = true;
+            child.actions.find((a: { id: string }) => a.id === 'author_now').label =
+              'Release to family';
+          }
+      await route.fulfill({ response, json });
+    });
+    await open(page, kid.id);
+    await expect(card(page, kid.id).getByTestId('loop-held')).toContainText(
+      'The family cannot see it.'
+    );
+    await expect(card(page, kid.id).getByText('held', { exact: true })).toBeVisible();
+    await expect(
+      card(page, kid.id).getByRole('button', { name: 'Release to family' })
+    ).toBeEnabled();
+    await expectNoViolations(page);
   });
 
   test('fresh ideas can be asked for past the parent cap', async ({ page, request }) => {

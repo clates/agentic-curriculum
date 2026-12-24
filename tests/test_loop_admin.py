@@ -16,6 +16,7 @@ from tests.test_loop_integration import (  # noqa: F401  (fixtures and helpers)
     SmartProvider,
     conn,
     db_path,
+    held_plan,
     ideas,
     kind_jobs,
     real_handlers,
@@ -255,6 +256,28 @@ def test_a_written_week_can_be_reviewed_with_its_run_record(api, conn, db_path, 
     act(api, "new_week", week="2026-01-19")
     newer = wp.latest_plan_for_student(conn, FAM, "kid")
     assert api.get(f"{BASE}/students/kid/weeks/{newer.plan_id}/review").status_code == 409
+
+
+def test_a_held_week_is_reviewed_and_released_from_the_console(api, conn, held_plan):
+    c = child(api)
+    button = next(a for a in c["actions"] if a["id"] == "author_now")
+    assert button["label"] == "Release to family" and button["enabled"]
+    assert c["plan"]["held"] and c["weeks"][0]["held"]
+    packet = c["weeks"][0]["packet_id"]
+    assert packet == f"pk_{held_plan.plan_id}" and c["plan"]["packet_id"] is None
+
+    body = api.get(f"{BASE}/students/kid/weeks/{held_plan.plan_id}/review").json()
+    first, second = (f["message"] for f in body["flags"][:2])
+    assert first.startswith("Fact check: this week is held.")
+    assert "“It is sunny.” That is false. The guide says it rains." in second
+    assert "The writer kept it: The story is sunny." in second
+    status = "SELECT status FROM weekly_packets WHERE packet_id=?"
+    assert conn.execute(status, (packet,)).fetchone()[0] == "held"
+
+    c = act(api, "author_now").json()["child"]
+    assert c["plan"]["status"] == "ready" and not c["plan"]["held"]
+    assert not c["plan"]["needs_attention"] and c["plan"]["packet_id"] == packet
+    assert conn.execute(status, (packet,)).fetchone()[0] == "ready"
 
 
 # --- login on: admin only; an admin sees every family, and each look at another is audited ------

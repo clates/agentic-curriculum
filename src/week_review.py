@@ -228,8 +228,22 @@ def review_week(
             flags.append(Flag("info", f"The author needed {run['repairs']} rewrite"
                                       f"{'s' if run['repairs'] != 1 else ''} to pass the checks."))  # fmt: skip
 
-    # Worst first.
-    flags.sort(key=lambda f: 0 if f.level == "warn" else 1)
+        audit = run.get("audit") or {}
+        fixed = sum(1 for f in audit.get("findings") or [] if f.get("outcome") == "fixed")
+        if audit.get("status") == "passed":
+            flags.append(Flag("info", "Fact check passed" + (
+                f" after {fixed} statement{'s were' if fixed != 1 else ' was'} corrected."
+                if fixed else ".")))  # fmt: skip
+        elif audit.get("status") == "off":
+            flags.append(Flag("info", "Fact check is turned off: nobody has checked this week's "
+                                      "facts."))  # fmt: skip
+        if audit.get("held"):
+            flags.append(Flag("warn", "Fact check: this week is held. A statement in it is still "
+                                      "false, so the family cannot see it until you release it."))  # fmt: skip
+
+    # Worst first, and a hold or a false fact before anything else.
+    flags.sort(key=lambda f: (f.level != "warn", not f.message.startswith("Fact check"),
+                              "is held" not in f.message))  # fmt: skip
     return Review(
         title=doc.get("title", ""),
         grade=grade,

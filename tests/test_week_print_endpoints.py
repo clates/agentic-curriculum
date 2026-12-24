@@ -93,3 +93,17 @@ def test_structured_week_also_appears_in_the_existing_list_and_get_endpoints(api
     listing = client.get("/students/stu_1/weekly-packets").json()
     assert listing["items"][0]["packet_id"] == "pk1"
     assert client.get("/students/stu_1/weekly-packets/pk1").json()["plan_id"] == "pk1"
+
+
+def test_a_held_week_opens_for_an_admin_only_and_is_in_no_list(api, monkeypatch):
+    client, ws, _ = api
+    ws.save_week("stu_1", "pk1", WEATHER, grade_level=0, week_of="2026-01-05", status="held")
+    base = "/students/stu_1/weekly-packets"
+    routes = [f"{base}/pk1{end}" for end in ("", "/print", "/print-info", "/checks")]
+    assert [client.get(r).status_code for r in routes] == [200] * 4  # login off: the admin
+    monkeypatch.setattr(sys.modules["main"], "user_permissions", lambda request: frozenset())
+    assert [client.get(r).status_code for r in routes] == [404] * 4
+    assert client.get(base).json()["items"] == []
+    ws.save_week("stu_1", "pk1", WEATHER, grade_level=0, week_of="2026-01-05")
+    assert [client.get(r).status_code for r in routes] == [200] * 4
+    assert len(client.get(base).json()["items"]) == 1

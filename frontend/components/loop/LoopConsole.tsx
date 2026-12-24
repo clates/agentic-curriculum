@@ -295,6 +295,7 @@ function RecentWeeks({ child }: { child: LoopChild }) {
             <div className="flex flex-wrap items-center gap-2 text-neutral-800">
               <span className="font-medium text-neutral-900">Week of {w.week_start}</span>
               <Badge variant="default">{w.status}</Badge>
+              {w.held && <Badge variant="warning">held</Badge>}
               {w.picked_title && <span>· {w.picked_title}</span>}
               {w.packet_id ? (
                 <Button
@@ -356,6 +357,14 @@ function ChildCard({ child }: { child: LoopChild }) {
       </div>
 
       <Stepper steps={child.steps} />
+
+      {plan?.held && (
+        <p role="status" data-testid="loop-held" className="font-medium text-primary-700">
+          This week is written but held: the fact check found a false statement that was not fixed.
+          The family cannot see it. Open “Review this week” below, then release it if it is fine as
+          it is.
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         {child.actions

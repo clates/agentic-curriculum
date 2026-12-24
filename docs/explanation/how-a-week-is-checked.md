@@ -1,33 +1,37 @@
 # How a written week is checked
 
-A week the author model writes goes through four checks before it is saved. The first three can
-send it, or only the days with problems, back to the model with feedback; the fourth only flags.
+A week the author model writes goes through five checks before it is saved. The first three can
+send it, or only the days with problems, back to the model with feedback; the fourth sends back
+single sentences; the fifth only flags.
 
 | Check | Where | What it catches | What happens |
 |---|---|---|---|
 | Plan shape | `src/authoring/plan.py` | Unknown or hidden kinds, fewer than 2 or more than 3 printed pages a day, missing `story_facts`, `watch_facts`, `responds_by` or `fills`; when the week is written one day at a time, also a standard no day teaches, a page the plan already makes too big, more than one card a day, and a missing style sheet | The plan goes back to the plan model for a rewrite |
 | Gate | `src/authoring/gate.py` | Missing answers, wrong arithmetic and clock answers, matching rows that show their own answer, a page with no title or instructions, a drawing page whose labels have no clue, pages too big by count (reading words and answer lines, ten-frame problems), standards, prep checks, guide callouts, placeholder text | The days with problems go back for a rewrite, or the whole week (see below) |
 | Page check | `src/authoring/page_check.py` | A sheet that runs past one Letter page or printed with no day bar or name line (measured in headless Chromium); sheets under 35% full are warnings | The days with overflow or missing heads go back for a rewrite, or the whole week (see below); how full each sheet is goes on the run record |
-| Review | `src/authoring/review.py` | False or misleading facts, numbers that differ between pages, story events that can't happen, answer keys that don't answer their question, readings that give their answers away; and, from pictures of the sheets, labels that point at nothing, pictures that contradict the words, nowhere to write | Flags on the run record's warnings, which the admin review screen lists; the week is saved as written |
+| Fact audit | `src/authoring/audit.py` | Statements that are false, misleading for the child's age, or contradict another part of the week; wrong answers in a key. A strong model that did not write the week reads all of its text | False statements, and others it is sure of, go back to the writer sentence by sentence; a week with a false statement left is held for an admin (see below). Doubts are warnings |
+| Page review | `src/authoring/review.py` | From pictures of the sheets: labels that point at nothing, pictures that contradict the words, nowhere to write | Flags on the run record's warnings, which the admin review screen lists; the week is saved as written |
 
 ## Switches
 
 | Setting | Values | Default |
 |---|---|---|
 | `AUTHOR_PAGE_CHECK` | `auto` (runs when Playwright and Chromium are installed, records `unavailable` otherwise), `off` | `auto` |
-| `AUTHOR_REVIEW` | `flag` (facts and page pictures), `facts` (text only), `off` | `flag` |
+| `AUTHOR_AUDIT` | `repair` (find and fix), `flag` (find only; a false statement still holds the week), `off` | `repair` |
+| `AUTHOR_REVIEW` | `flag` (page pictures), `off`. The old value `facts` now means `off`: the audit reads the facts | `flag` |
 | `AUTHOR_REPAIR_SCOPE` | `day` (repair only the days with problems when it can), `week` (always repair the whole week) | `day` |
 | `AUTHOR_PIPELINE` | `week` (one call writes the whole week), `days` (each day is written by its own call, side by side) | `week` |
 | `AUTHOR_DAY_WORKERS` | how many calls of a `days` week run at once | `6` |
 | `LLM_MODEL_PLAN` | any OpenRouter model id; plans the week in both pipelines (`LLM_MODEL_AUTHOR` and `--model` do not) | `openai/gpt-6.2-sol` (`src/llm/models.json`); after its retries run out on a rate limit, timeout, connection or server error, `z-ai/glm-5.3`. A refused request (4xx) does not fall back |
+| `LLM_MODEL_AUDIT` | any OpenRouter model id with a zero-retention endpoint, which the hosted app requires | `google/gemini-4-hydrogen` (`src/llm/models.json`); after its retries run out, `anthropic/claude-opus-5.5` |
 | `LLM_MODEL_REVIEW` | any OpenRouter model id that reads images | `anthropic/claude-haiku-5.5` (`src/llm/models.json`) |
 
 The page check and the page pictures need Playwright with Chromium on the machine that writes
 weeks: `pip install playwright && playwright install --with-deps chromium`. Neither is in the
-production image yet. The run record says whether each check ran (`page_check`, `review`,
-`review_errors`).
+production image yet. The run record says whether each check ran (`page_check`, `audit`,
+`review`, `review_errors`).
 
-Tests run with the page check and review off, and with `AUTHOR_REPAIR_SCOPE=week`, unless a test
+Tests run with the page check, audit and review off, and with `AUTHOR_REPAIR_SCOPE=week`, unless a test
 turns one on (`tests/conftest.py`). `AUTHOR_PIPELINE` is unset, so they use `week`.
 
 ## Why a rejected week is repaired one day at a time
@@ -88,7 +92,8 @@ the run there. Then the gate and the page check run, and their problems go to th
 on, as above (or, with `AUTHOR_REPAIR_SCOPE=week`, to a whole-week repair). A problem of the whole week that days can fix goes to those days: too few prep
 checks in all goes to each day with fewer than two. Last comes the fact repair, which runs only
 on a week whose structure is clean, so a later structural rewrite can never undo a corrected
-fact. Its hook exists; the fact bank that will drive it does not yet.
+fact. Its hook exists, but nothing drives it: facts are fixed after the fact audit, in
+both pipelines (see below).
 
 If the days cannot be written (a day or the week's own parts keep failing, the plan keeps its
 faults, or the days do not make a valid week), the run writes the whole week in one call, as
@@ -107,6 +112,48 @@ times a `week` run and finished nearly a third sooner. No input was served from 
 calls start together, so no cache exists yet when they arrive, and on OpenRouter `z-ai/glm-5.3`
 charges almost the same for a cached token as for a fresh one anyway. Models that discount
 cached input heavily would gain from writing one day first and the rest after it.
+
+## Why one strong model reads the finished week
+
+A false fact reaching a child is the worst thing a week can do, and no rule in the gate can see
+one. The writer can't be asked to check itself: it wrote the sentence because it believed it. So a
+different, strong model reads the whole week once it is otherwise finished, with the week's text
+and the grade and nothing else about the child. In trials on weeks with planted errors it found
+all of them, and it raised no alarm on clean weeks from the current writer. It replaced a small
+model's fact review, which only flagged.
+
+A finding goes back to the writer when it says something is false, or when the auditor is sure
+that something misleads or contradicts. The writer changes sentences, not pages: rewriting a page
+to fix one fact would put every other checked sentence on it at risk. A wrong fact in a reading
+usually comes back in a question, an answer key and the guide, so the writer is also shown the
+other places that seem to say the same thing. It may keep a sentence it believes is right, and its
+reason is recorded.
+
+Then the week is checked as if it were new: the gate, the page check, and the auditor again, for
+at most two rounds. A sentence that no longer fits its page gets the one-day repair described
+above; if that fails too, the change is dropped. A finding counts as fixed only when its text
+changed and the next audit didn't raise it. A contradiction can also be settled by changing its
+other side.
+
+### Why a week can be held
+
+When a false statement is still open at the end, the auditor and the writer disagree, or the money
+or the model ran out first. A person should decide, and the family shouldn't get the week in the
+meantime. So the week is saved but held: its plan stays at the authoring step with the attention
+flag up, the parent's card says someone is taking a closer look, and the week is missing from
+their past weeks. The loop console shows an admin the statement, why it is false and what the
+writer said, and the admin can release the week as it is.
+
+An audit that can't run at all is different. Nothing is known to be wrong, and an outage at a
+model provider shouldn't leave every family without a week. That week goes out, and its review in
+the console opens with a warning that nobody checked its facts.
+
+The audit counts toward the run's spending cap like any other call. A run that reaches the cap
+still saves its week: without an audit it goes out with that warning, and with a false statement
+found but not settled it is held.
+
+The run record keeps all of it under `audit`: each finding with its outcome and the text before
+and after, the rounds, the cost and the time.
 
 ## Trying a lower author temperature
 

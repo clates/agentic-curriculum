@@ -282,3 +282,73 @@ def test_seed_demo_and_start_week_are_safe_to_repeat_and_carry_no_real_data(conn
 def test_the_cli_exits_with_a_message_for_a_missing_child(db_path):
     with pytest.raises(SystemExit, match="no child 'nobody'"):
         loop_integration.main(["start-week", "nobody", "--week", "2026-01-12"])
+
+
+# ── a week the fact audit holds ──
+
+AUDIT_FALSE = json.dumps(
+    {
+        "claims": 3,
+        "findings": [
+            {
+                "type": "false",
+                "quote": "It is sunny.",
+                "where": "/days/0/worksheets/0/data/passage",
+                "places": 1,
+                "why": "The guide says it rains.",
+                "confidence": "high",
+                "audience": "child",
+            }
+        ],
+    }
+)
+KEEP = json.dumps({"edits": [], "kept": [{"finding": 1, "reason": "The story is sunny."}]})
+
+
+@pytest.fixture
+def held_plan(db_path, conn, real_handlers, monkeypatch):
+    """A picked week whose author job saved it held; the model has nothing left to say."""
+    monkeypatch.setenv("AUTHOR_AUDIT", "repair")
+    plan = plan_at(conn, "awaiting_pick")
+    provider = ScriptedProvider(text(good_plan()), text(good_week()), AUDIT_FALSE, KEEP)
+    use_model(real_handlers, monkeypatch, provider)
+    assert loop_integration.install()
+    pick_service.pick(conn, FAM, "kid", "b", plan.plan_id)
+    run_worker(db_path)
+    assert not provider.script
+    return wp.get_plan(conn, FAM, plan.plan_id)
+
+
+def test_a_week_with_a_false_statement_is_held_from_the_family(db_path, conn, held_plan):
+    from this_week import this_week_cards
+
+    assert held_plan.held and held_plan.status == "authoring" and held_plan.packet_id is None
+    assert stored_week(held_plan.written_packet_id) is not None  # the week is not lost
+    [card] = this_week_cards(conn, FAM, date(2026, 1, 12))["children"]
+    assert (card["next_action"], card["needs_attention"]) == ("writing", True)
+    assert card["packet_id"] is None and card["feedback_packet_id"] is None
+
+    # neither the scheduler nor a second run of the job lets it through or spends anything
+    scheduler.tick(utc(2026, 1, 12, 17, 0), conn)
+    conn.execute("UPDATE jobs SET state='queued' WHERE kind='author'")
+    conn.commit()
+    run_worker(db_path)
+    assert wp.get_plan(conn, FAM, held_plan.plan_id).held
+    assert jobs.status(conn)["counts"].get("dead", 0) == 0
+
+
+def test_an_unaudited_week_still_reaches_the_family(db_path, conn, real_handlers, monkeypatch):
+    from llm.errors import LLMAuthError
+
+    monkeypatch.setenv("AUTHOR_AUDIT", "repair")
+    plan = plan_at(conn, "awaiting_pick")
+    use_model(
+        real_handlers,
+        monkeypatch,
+        ScriptedProvider(text(good_plan()), text(good_week()), LLMAuthError("no")),
+    )
+    loop_integration.install()
+    pick_service.pick(conn, FAM, "kid", "b", plan.plan_id)
+    run_worker(db_path)
+    done = wp.get_plan(conn, FAM, plan.plan_id)
+    assert done.status == "ready" and not done.needs_attention

@@ -10,12 +10,13 @@ from __future__ import annotations
 import logging
 
 try:
-    from . import loop_state, pick_service, week_plan as wp, week_store  # type: ignore
+    from . import loop_state, packet_store, pick_service, week_plan as wp, week_store  # type: ignore
     from .authoring import Tenant, author_week  # type: ignore
     from .job_registry import JobContext, handler  # type: ignore
     from .model_context import build_model_context  # type: ignore
 except ImportError:
     import loop_state  # type: ignore
+    import packet_store  # type: ignore
     import pick_service  # type: ignore
     import week_plan as wp  # type: ignore
     import week_store  # type: ignore
@@ -48,8 +49,7 @@ def author_context(ctx) -> dict:
     }
 
 
-def packet_id_for(plan_id: str) -> str:
-    return f"pk_{plan_id}"
+packet_id_for = wp.packet_id_for
 
 
 @handler("outline")
@@ -67,7 +67,9 @@ def outline(ctx: JobContext) -> None:
 
 @handler("author")
 def author(ctx: JobContext) -> None:
-    """Write, validate and save the week for a picked idea, and move the plan to ready."""
+    """Write, validate and save the week for a picked idea, and move the plan to ready. A week
+    saved as held (the fact audit left a false statement in it) stays in authoring with the
+    attention flag up, until an admin releases it from the loop console."""
     family_id = ctx.job.family_id
     plan_id, option = ctx.job.payload["plan_id"], ctx.job.payload["option_id"]
     conn = ctx.connect()
@@ -99,6 +101,16 @@ def author(ctx: JobContext) -> None:
             )
             if not (result.ok and result.saved):
                 raise AuthoringFailed(result.status)
+        saved = packet_store.get_weekly_packet(plan.student_id, packet_id, family_id=family_id)
+        if saved is not None and saved["status"] == packet_store.HELD_STATUS:
+            loop_state.advance(
+                conn,
+                family_id,
+                plan_id,
+                loop_state.Event("flag_attention", payload={"reason": wp.HELD_BY_FACT_CHECK}),
+            )
+            logger.warning("author job %s: the week is held by the fact check", ctx.job.id)
+            return
         res = loop_state.advance(
             conn,
             family_id,

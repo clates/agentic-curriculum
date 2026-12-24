@@ -49,6 +49,8 @@ export interface LoopWeek {
   status: string;
   picked_title: string | null;
   packet_id: string | null;
+  /** Written, but the fact check left a false statement: an admin must release it. */
+  held: boolean;
 }
 
 export interface ReviewFlag {
@@ -97,6 +99,7 @@ export interface LoopPlan {
   status: string;
   picked_option: string | null;
   packet_id: string | null;
+  held: boolean;
   outlines: LoopIdea[];
   jobs: LoopJob[];
 }
