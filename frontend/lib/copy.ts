@@ -92,7 +92,7 @@ export const copy = {
     stripGuide: 'Your teacher guide',
     stripAlt: (what: string) => `${what}, from the Grade 2 Frogs sample week`,
     heroPagesAlt:
-      'A child\u2019s page from the Grade 2 Frogs sample week: Monday, Eggs in the Pond',
+      'A child\u2019s page from the Grade 2 Frogs sample week: Monday, Eggs in the Jelly',
     heroGuideAlt: 'The teacher guide from the same sample week',
     sampleTitle: 'Sample weeks',
     sampleBody:

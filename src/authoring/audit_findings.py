@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .audit_places import day_of, places_meant, pointers_named
 from .text_edits import (
     bare,
     has_quote,
@@ -69,40 +70,23 @@ def _told_as_wrong(doc: dict[str, Any], pointer: str) -> bool:
     return block.get("style") == "misconception"
 
 
-def _named(pointer: str, where: str) -> bool:
-    """Whether ``where`` names the field, with or without the pointer's leading slash."""
-    return bool(re.search(rf"(?<!\w)(?<!\w/){re.escape(pointer.lstrip('/'))}(?![\w/])", where))
-
-
-def _fits(where: str, name: str) -> int:
-    """How well a place in words ("Thursday worksheet 1 answer key") fits a field's label; 0 or
-    less when it does not say."""
-    where, name = where.casefold(), name.casefold()
-    days = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
-    score = sum(1 for d in days if d in where and d in name)
-    kinds = (("key", "answer key"), ("guide", "teacher guide"), ("prep", "prep check"))
-    return score + sum(1 if known in name else -1 for said, known in kinds if said in where)
-
-
-def locate(doc: dict[str, Any], quote: str, where: str) -> list[str]:
-    """The fields a report is about: every one of them has to change.
+def locate(doc: dict[str, Any], quote: str, where: str, places: int = 1) -> tuple[list[str], bool]:
+    """The fields a report is about, every one of which has to change, and whether that is clear.
 
     A statement is wrong in every field that holds it. A short quote is wrong only where the
-    auditor says; when that does not single one out, all of them count. A quote that is nowhere
-    was not copied exactly: then it is the fields ``where`` names, if any."""
+    auditor says (``audit_places``); when that does not single a field out, all it could mean
+    count; so they do when it counted more ``places`` than it named. A quote that is nowhere was not copied exactly: then it is the fields ``where`` names
+    by pointer, if any."""
     fields = dict(text_fields(doc))
     hits = [p for p in fields if has_quote(fields[p], quote)]
     if not hits:
-        return [p for p in fields if _named(p, where)]
-    named = [p for p in hits if _named(p, where)]
+        return pointers_named(fields, where), True
     if is_statement(quote, fields):
+        named = pointers_named(hits, where)
         said = [p for p in hits if p in named or not _told_as_wrong(doc, p)]
-        return said or hits
-    if named:
-        return named
-    fit = {p: _fits(where, label(doc, p)) for p in hits}
-    best = [p for p in hits if fit[p] == max(fit.values()) > 0]
-    return best if len(best) == 1 else hits
+        return said or hits, True
+    at, clear = places_meant(doc, hits, where)
+    return (hits, False) if places > len(at) and len(hits) > len(at) else (at, clear)
 
 
 def _reaches_child(doc: dict[str, Any], pointer: str, quote: str) -> bool:
@@ -122,15 +106,16 @@ def _reaches_child(doc: dict[str, Any], pointer: str, quote: str) -> bool:
 
 def report_from(doc: dict[str, Any], fields: dict[str, str], raw: dict[str, Any]) -> Report:
     """An auditor's finding with what tells later whether its words are gone: ``at`` (see
-    ``locate``), ``quoted`` (False when the words are not in the week as given), ``statement``,
+    ``locate``), ``clear`` (whether the auditor singled them out), ``quoted`` (False when the words are not in the week as given), ``statement``,
     ``was`` (those fields' text) and ``spared`` (fields that hold the words but need not change);
     and ``child_sees``."""
-    at = locate(doc, raw["quote"], raw["where"])
+    at, clear = locate(doc, raw["quote"], raw["where"], raw["places"])
     holding = [p for p in fields if has_quote(fields[p], raw["quote"])]
     heard = any(_reaches_child(doc, p, raw["quote"]) for p in at)
     return {
         **raw,
         "at": at,
+        "clear": clear,
         "quoted": bool(holding),
         "statement": is_statement(raw["quote"], fields),
         "was": {p: bare(fields[p]) for p in at},
@@ -155,6 +140,67 @@ def words_gone(report: Report, fields: dict[str, str], touched: set[str]) -> boo
     if report["quoted"]:
         return not any(has_quote(fields[p], report["quote"]) for p in report["at"])
     return all(bare(fields[p]) != report["was"][p] for p in report["at"])
+
+
+def copies(f: Finding, fields: dict[str, str]) -> list[str]:
+    """The other fields that hold a short answer the finding is or was about, as the week is now.
+    They may be right there, and nothing requires them to change."""
+    return [
+        p
+        for p, text in fields.items()
+        if p not in f["at"] and any(has_quote(text, words) for words in f.get("short", []))
+    ]
+
+
+def copies_left(f: Finding, doc: dict[str, Any], fields: dict[str, str]) -> str:
+    """The copies still on the day of a finding that is settled, named for the admin, each with
+    the writer's reason when it gave one; or ""."""
+    if is_open(f):
+        return ""
+    days = {day_of(doc, p) for p in f["at"]}
+    names = []
+    for p in copies(f, fields):
+        if day_of(doc, p) in days:
+            reason = f.get("left", {}).get(p)
+            names.append(label(doc, p) + (f" (the writer: {reason})" if reason else ""))
+    return "; ".join(dict.fromkeys(names))
+
+
+def explained(f: Finding, doc: dict[str, Any], fields: dict[str, str], touched: set[str]) -> str:
+    """For a short quote in several places when nobody can tell which is wrong: why the finding is
+    settled, or "". The writer must have changed at least one and given its reason for each of the
+    others (``left``)."""
+    if any(r["clear"] or r["statement"] or not r["quoted"] for r in f["said"]):
+        return ""
+    changed = {
+        p for p in f["at"]
+        if p in touched & fields.keys()
+        and not any(has_quote(fields[p], r["quote"]) for r in f["said"])
+    }  # fmt: skip
+    others = [p for p in f["at"] if p not in changed]
+    reasons = f.get("left", {})
+    if not changed or not others or not all(reasons.get(p) for p in others):
+        return ""
+    why = " ".join(dict.fromkeys(f"{label(doc, p)}: {reasons[p]}" for p in others))
+    return (
+        f"The writer changed {len(changed)} of the {len(f['at'])} places and kept the rest: {why}"
+    )
+
+
+def settle_explained(
+    findings: list[Finding],
+    doc: dict[str, Any],
+    fields: dict[str, str],
+    touched: set[str],
+    audits: int,
+) -> None:
+    """Make a warning of each open finding that is ``explained``, once an audit has read the
+    changed week and not raised it again."""
+    for f in findings:
+        if is_open(f) and max(r["audit"] for r in f["said"]) < audits:
+            why = explained(f, doc, fields, touched)
+            if why:
+                f["outcome"], f["note"] = "warning", why
 
 
 # ── one finding from several reports ──
@@ -225,6 +271,8 @@ def merge(
             f["said"], f["outcome"] = [r], "open"  # new words: the verdict on the old is past
         else:
             f["said"].append(r)
+        if r["quoted"] and not r["statement"]:
+            f["short"] = list(dict.fromkeys([*f.get("short", []), r["quote"]]))
         refresh(f, doc)
         if not f["needs_fix"]:
             f["outcome"] = "warning"

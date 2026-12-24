@@ -165,7 +165,11 @@ finding counts as fixed only when the wrong words are gone from every place that
 next audit didn't raise it. Whatever is unclear stays open. Changing the sentence beside it
 doesn't count, nor does new punctuation, nor a longer sentence with the same words still in it.
 Short answers such as "7" are the exception, since the same answer can be right on the next page:
-those have to change where the auditor pointed. When the auditor describes a sentence instead of
+those have to change only where the auditor pointed ("Thursday, answer key, question 2"). When it
+is unclear which of several places it meant, the writer can change the wrong one and give a reason
+for each it leaves. If the next audit then has nothing to add, that is a warning and not a hold.
+Either way the writer is shown every other field with the same words, and a copy that still stands
+on the same day is named in a warning for the admin to check. When the auditor describes a sentence instead of
 quoting it, the field it named has to change. A guide note that names a wrong idea so the parent
 can watch for it may stay.
 
