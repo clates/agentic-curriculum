@@ -24,6 +24,9 @@ async function open(page: Page, id: string) {
 }
 
 test.describe('Loop console', () => {
+  // The console refreshes itself every few seconds, so a test can end with a canned reply under way.
+  test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
+
   test('a week waiting on its check-in can be skipped past, and the outlines are queued', async ({
     page,
     request,
