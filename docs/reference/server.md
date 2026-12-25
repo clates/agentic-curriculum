@@ -6,7 +6,7 @@
 |---|---|
 | `app` | Next.js and API. Host binding `127.0.0.1:3000`. Health check at `/api/health` |
 | `worker` | Same image, scheduler and queue, user 1000, no published ports |
-| `curriculum_default` | Compose network for the app and worker |
+| `curriculum_default` | Compose network for the app and worker. The app retains the `curriculum-app` alias for proxy rollback |
 | `curriculum-edge` | External Docker network dedicated to the reverse proxy and app. App alias `curriculum-app:3000` |
 | HTTPS | Managed separately, including certificates, access logs and redirects. The proxy preserves Host and sets X-Forwarded-For and X-Forwarded-Proto |
 | Container logs | Docker json-file, three files of 10 MB each per service |

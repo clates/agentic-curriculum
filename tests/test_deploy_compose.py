@@ -22,7 +22,7 @@ def test_only_app_joins_the_external_proxy_network():
     assert set(config["services"]) == {"app", "worker"}
     assert config["networks"] == {"curriculum-edge": {"external": True}}
     assert config["services"]["app"]["networks"] == {
-        "default": None,
+        "default": {"aliases": ["curriculum-app"]},
         "curriculum-edge": {"aliases": ["curriculum-app"]},
     }
     assert "networks" not in config["services"]["worker"]
@@ -116,6 +116,8 @@ def test_compose_renders_from_installed_manifest(tmp_path):
     assert json.loads(operator.stdout)["services"]["app"]["environment"]["EXAMPLE"] == "present"
     rendered = json.loads(result.stdout)
     assert rendered["networks"]["curriculum-edge"]["external"] is True
+    for network in ("default", "curriculum-edge"):
+        assert "curriculum-app" in rendered["services"]["app"]["networks"][network]["aliases"]
     for service in rendered["services"].values():
         assert service["environment"]["EXAMPLE"] == "present"
         assert service["image"] == "example/app:test"

@@ -23,7 +23,10 @@ services:
       - /srv/curriculum/artifacts:/app/artifacts # generated worksheets and packets
       - /srv/curriculum/logs:/app/logs
     networks:
+      # Keep the original proxy route available after app recreation for rollback.
       default:
+        aliases:
+          - curriculum-app
       curriculum-edge:
         aliases:
           - curriculum-app
