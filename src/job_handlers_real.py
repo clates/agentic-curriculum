@@ -1,8 +1,8 @@
-"""The real ``outline`` and ``author`` handlers. Load with WORKER_HANDLER_MODULES=job_handlers_real.
+"""The real ``outline``, ``author`` and ``send_notice`` handlers. Load with WORKER_HANDLER_MODULES=job_handlers_real.
 
-Both are idempotent, because a job can run twice (a retry, a reclaimed lease, a second scheduler):
+The first two are idempotent, because a job can run twice (a retry, a reclaimed lease, a second scheduler):
 a plan that has moved on makes the job a no-op, and the week's packet id is fixed per plan so a
-re-run replaces the saved week instead of adding a second one.
+re-run replaces the saved week instead of adding a second one. A notice is sent at least once.
 """
 
 from __future__ import annotations
@@ -10,12 +10,14 @@ from __future__ import annotations
 import logging
 
 try:
-    from . import loop_state, packet_store, pick_service, week_plan as wp, week_store  # type: ignore
+    from . import loop_state, notice_mail, packet_store, pick_service  # type: ignore
+    from . import week_plan as wp, week_store  # type: ignore
     from .authoring import Tenant, author_week  # type: ignore
     from .job_registry import JobContext, handler  # type: ignore
     from .model_context import build_model_context  # type: ignore
 except ImportError:
     import loop_state  # type: ignore
+    import notice_mail  # type: ignore
     import packet_store  # type: ignore
     import pick_service  # type: ignore
     import week_plan as wp  # type: ignore
@@ -122,5 +124,15 @@ def author(ctx: JobContext) -> None:
             ),
         )
         logger.info("author job %s: plan is now %s", ctx.job.id, res.plan.status)
+    finally:
+        conn.close()
+
+
+@handler("send_notice")
+def send_notice(ctx: JobContext) -> None:
+    """Email the family's parent, if the notice still applies and their address is on the list."""
+    conn = ctx.connect()
+    try:
+        logger.info("notice job %s: %s", ctx.job.id, notice_mail.send(conn, ctx.job))
     finally:
         conn.close()

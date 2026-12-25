@@ -49,9 +49,10 @@ The scheduler is a tick every few minutes, not a precise alarm. A tick can arriv
 after the server restarts. Each action therefore compares against the start of its window and
 carries a key such as `author:{plan}:{option}`, so repeating it changes nothing. The same is true
 for jobs: a worker can die halfway through one, and the job runs again from the start. Handlers
-are written so that running twice is safe.
+are written so that running twice is safe. The one exception is an email: a worker that dies just
+after sending one sends it again, because a repeat is better than a parent never hearing.
 
-That choice is why a slower tick only delays a notice. It never doubles one, and it never skips a
+That choice is why a slower tick only delays a notice. It never queues one twice, and it never skips a
 week.
 
 ## Why jobs are queued rather than run inline
@@ -97,8 +98,9 @@ and the spending record outlives a deleted child, so deleting doesn't reset it.
 
 ## What's not there yet
 
-Notices are still a stub that only logs, so no parent is emailed yet. Dead-job email is built but
-off until a mail relay is configured.
+The weekly emails go only to addresses the operator lists, because a parent has no way to turn them
+off yet. That switch has to exist before every family gets them. Dead-job email is built but off
+until a mail relay is configured.
 
 Facts and numbers: [Worker and scheduler reference](../reference/worker-and-scheduler.md).
 Turning it on: [Run the worker](../how-to/run-the-worker.md).

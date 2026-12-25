@@ -1,8 +1,6 @@
 """STUB handlers for the job kinds the loop uses. They log and succeed; they do no real work.
 
-Other streams replace them: the outline generator registers ``@handler("outline")`` and the week
-author ``@handler("author")`` (non-stub registrations win over these). ``send_notice`` is replaced
-by the email work (M8.5). Real handler modules are loaded by the worker from the
+``job_handlers_real`` replaces all three (non-stub registrations win over these). Real handler modules are loaded by the worker from the
 ``WORKER_HANDLER_MODULES`` env var (comma-separated import paths).
 """
 
