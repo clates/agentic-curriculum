@@ -11,7 +11,7 @@ set -euo pipefail
 
 APP_DIR=/srv/curriculum
 IMAGE_REPO=chrislates/agentic-curriculum
-RAW_BASE=https://raw.githubusercontent.com/clates/agentic-curriculum
+MANIFEST=/etc/curriculum/docker-compose.yml
 
 SHA="${SSH_ORIGINAL_COMMAND:-${1:-}}"
 if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
@@ -26,42 +26,52 @@ flock -n 9 || { echo "another deploy is running" >&2; exit 3; }
 PREV="$(cat current_sha 2>/dev/null || true)"
 echo "deploying $SHA (previous: ${PREV:-none})"
 
-# Compose file comes from the same commit as the image, so they cannot drift apart.
-curl -fsSL "$RAW_BASE/$SHA/deploy/docker-compose.yml" -o docker-compose.yml.new
-mv docker-compose.yml.new docker-compose.yml
-mkdir -p artifacts logs data
-chown 1000:1000 artifacts logs data 2>/dev/null || true
+# A release SHA selects an image only. Older releases included the proxy in their
+# Compose files, so even rollback must use the operator-installed app manifest.
+[[ -r "$MANIFEST" ]] || { echo "missing $MANIFEST" >&2; exit 1; }
+if [[ -n "$PREV" && ! "$PREV" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "invalid current_sha" >&2
+  exit 1
+fi
+unset IMAGE
+compose() {
+  docker compose --project-directory "$APP_DIR" -p curriculum --env-file .deploy.env -f "$MANIFEST" "$@"
+}
+select_image() {
+  printf 'IMAGE=%s:%s\n' "$IMAGE_REPO" "$1" > .deploy.env.new
+  mv .deploy.env.new .deploy.env
+}
+healthy() {
+  for _ in $(seq 1 30); do
+    if curl -fsS -o /dev/null http://127.0.0.1:3000/api/health; then return 0; fi
+    sleep 4
+  done
+  return 1
+}
 
-compose() { docker compose --env-file .deploy.env "$@"; }
-
-printf 'IMAGE=%s:%s\n' "$IMAGE_REPO" "$SHA" > .deploy.env
-compose pull
-compose up -d --remove-orphans
-
-healthy=""
-for _ in $(seq 1 30); do
-  if curl -fsS -o /dev/null http://127.0.0.1:3000/api/health; then healthy=1; break; fi
-  sleep 4
-done
-
-if [[ -n "$healthy" ]]; then
-  echo "$SHA" > current_sha
-  # Keep only the new image and the previous one (for rollback). Each image is ~3 GB, and the
-  # plain `image prune` only removes dangling layers, so old tags used to fill the disk.
-  docker images --format '{{.Repository}}:{{.Tag}}' \
-    | grep -F "$IMAGE_REPO:" \
-    | grep -v -F -e "$IMAGE_REPO:$SHA" ${PREV:+-e "$IMAGE_REPO:$PREV"} \
+select_image "$SHA"
+if ! compose pull app worker; then
+  if [[ -n "$PREV" ]]; then select_image "$PREV"; fi
+  exit 1
+fi
+if compose up -d app worker && healthy; then
+  echo "$SHA" > current_sha.new
+  mv current_sha.new current_sha
+  # Limit cleanup to this application and keep the previous release available.
+  docker images --format '{{.Repository}}:{{.Tag}}' "$IMAGE_REPO" \
+    | grep -Fxv -e "$IMAGE_REPO:$SHA" -e "$IMAGE_REPO:$PREV" \
     | xargs -r docker rmi >/dev/null 2>&1 || true
-  docker image prune -f >/dev/null
   echo "deploy ok: $SHA"
   exit 0
 fi
 
-echo "health check failed for $SHA" >&2
-compose logs --tail 50 app >&2 || true
+echo "startup or health check failed for $SHA" >&2
+echo "Review application logs on the host" >&2
 if [[ -n "$PREV" ]]; then
   echo "rolling back to $PREV" >&2
-  printf 'IMAGE=%s:%s\n' "$IMAGE_REPO" "$PREV" > .deploy.env
-  compose up -d --remove-orphans
+  select_image "$PREV"
+  if ! compose up -d app worker || ! healthy; then
+    echo "rollback failed for $PREV" >&2
+  fi
 fi
 exit 1

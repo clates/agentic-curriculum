@@ -10,8 +10,8 @@ Before you start, the site must already be served over HTTPS through a proxy tha
 
 ## If you run your own proxy
 
-Skip this section on a server built with [Set up a new server](set-up-a-server.md): its Caddy is
-already configured. For a proxy you manage yourself, forward to the app with the visitor's real address, and keep the Host header unchanged:
+Forward to the app with the visitor's real address and keep the Host header unchanged.
+For Caddy on the host, use the following configuration with your domain.
 
 ```
 your-domain.example {

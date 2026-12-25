@@ -5,8 +5,8 @@
 #   sudo deploy/bootstrap.sh --domain homeschool.example.com --ci-public-key ./ci_deploy.pub
 #
 # Flags:
-#   --domain NAME            site name; written into /srv/curriculum/caddy.env (SITE_DOMAIN) and
-#                            .env (AUTH_ALLOWED_HOSTS) when those files are created
+#   --domain NAME            site name for AUTH_ALLOWED_HOSTS in a new .env
+#                            (configure HTTPS separately)
 #   --ci-public-key FILE|KEY the CI deploy PUBLIC key (a file path or the key text itself)
 #   --dry-run                print what would be done, change nothing (works without root)
 #   -h, --help
@@ -15,8 +15,7 @@ set -euo pipefail
 APP_DIR=/srv/curriculum
 DEPLOY_USER=deploy
 DEPLOY_SCRIPT_DEST=/usr/local/sbin/curriculum-deploy.sh
-CADDY_ENV="$APP_DIR/caddy.env"
-SITES_DIR=/srv/caddy/sites
+MANIFEST=/etc/curriculum/docker-compose.yml
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 DOMAIN=""
@@ -75,12 +74,9 @@ fi
 
 [[ -f "$SCRIPT_DIR/deploy.sh" ]] || { echo "deploy.sh not found next to bootstrap.sh" >&2; exit 1; }
 
-# --- 0. warn if something already holds 80/443 (host Caddy on a box being migrated) -------------
-if [[ "$DRY_RUN" -eq 0 ]] && command -v ss >/dev/null 2>&1; then
-  if ss -ltn 2>/dev/null | grep -E ':(80|443)\b' >/dev/null; then
-    echo "WARNING: something is already listening on port 80 or 443 (host Caddy/nginx?)." >&2
-    echo "         The caddy container cannot start until it is stopped (systemctl disable --now caddy)." >&2
-  fi
+if [[ -e "$APP_DIR/docker-compose.yml" && ! "$APP_DIR/docker-compose.yml" -ef "$MANIFEST" ]]; then
+  echo "existing Compose file found. Follow the operator migration plan before bootstrap." >&2
+  exit 1
 fi
 
 # --- 1. Docker Engine + compose plugin ----------------------------------------------------
@@ -134,13 +130,13 @@ fi
 say "creating $APP_DIR/{data,artifacts,logs}"
 run mkdir -p "$APP_DIR/data" "$APP_DIR/artifacts" "$APP_DIR/logs"
 run chown "$DEPLOY_USER:$DEPLOY_USER" "$APP_DIR"
-# The container's app user is uid 1000, same as deploy.sh's chown.
+# The app and worker write their data as uid 1000.
 run chown 1000:1000 "$APP_DIR/data" "$APP_DIR/artifacts" "$APP_DIR/logs"
 
-# Site files for other apps on this server (docs/how-to/host-another-site.md). Made here because
-# Docker would otherwise create the missing mount as root, and the deploy user could not write to it.
-say "creating $SITES_DIR"
-run install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 755 "$SITES_DIR"
+# An operator installs the manifest. Image deploys never replace it.
+run install -d -o root -g root -m 755 /etc/curriculum
+run install -o root -g root -m 644 "$SCRIPT_DIR/docker-compose.yml" "$MANIFEST"
+run ln -sfn "$MANIFEST" "$APP_DIR/docker-compose.yml"
 
 # --- 4. deploy script (root-owned: the deploy user must not be able to edit it) ---------------
 say "installing $DEPLOY_SCRIPT_DEST (root:root 755)"
@@ -193,8 +189,7 @@ else
 # Model access (required for plan generation)
 #OPENROUTER_API_KEY=sk-or-...
 
-# The public host name: login/change requests must come from it. Same name as SITE_DOMAIN in
-# caddy.env (Caddy's own env file; kept separate so the web-facing process never sees this file).
+# The public host name must match the separately configured HTTPS proxy.
 $DOMAIN_LINES
 
 # Login on, cookies HTTPS-only. Make the first account after the first deploy (see docs/how-to/set-up-a-server.md).
@@ -211,45 +206,10 @@ ENVEOF
   chmod 600 "$ENV_FILE"
 fi
 
-if [[ -n "$DOMAIN" ]]; then
-  ENV_TODO="set OPENROUTER_API_KEY (AUTH_ALLOWED_HOSTS is already $DOMAIN; $CADDY_ENV holds SITE_DOMAIN)."
-else
-  ENV_TODO="set OPENROUTER_API_KEY and AUTH_ALLOWED_HOSTS, and create $CADDY_ENV with: printf 'SITE_DOMAIN=<your-domain>\\n' > $CADDY_ENV"
-fi
-
-# --- 7. caddy.env: the only thing the internet-facing container may read ---------------------
-if [[ -e "$CADDY_ENV" ]]; then
-  say "$CADDY_ENV exists; not touching it"
-elif [[ -z "$DOMAIN" ]]; then
-  say "no --domain given: not writing $CADDY_ENV (Caddy serves a localhost site until you create it)"
-elif [[ "$DRY_RUN" -eq 1 ]]; then
-  say "would write $CADDY_ENV (mode 640, owner $DEPLOY_USER) with SITE_DOMAIN=$DOMAIN"
-else
-  say "writing $CADDY_ENV (mode 640)"
-  printf 'SITE_DOMAIN=%s\n' "$DOMAIN" > "$CADDY_ENV"
-  chown "$DEPLOY_USER:$DEPLOY_USER" "$CADDY_ENV"
-  chmod 640 "$CADDY_ENV"
-fi
-
-# --- done ---------------------------------------------------------------------------------------
 cat <<DONE
 
-Bootstrap finished. What remains manual:
-  1. Edit $ENV_FILE: $ENV_TODO
-  2. DNS: add an A record  ${DOMAIN:-<your-domain>}  ->  this server's public IPv4 (and AAAA only if
-     you have enabled IPv6 for Docker; see deploy/README.md).
-  3. Firewall: allow inbound TCP 80 and 443 in the CLOUD firewall (Docker-published ports bypass
-     ufw). Do NOT open 3000 or 8181.
-  4. GitHub repo secrets: DEPLOY_HOST, DEPLOY_SSH_KEY (private half of the CI key),
-     DEPLOY_KNOWN_HOSTS (output of: ssh-keyscan -t ed25519 <server>), DOCKERHUB_USERNAME,
-     DOCKERHUB_TOKEN.
-  5. First deploy: push to main (or re-run the deploy workflow). Caddy fetches the certificate on
-     first start; it needs DNS and ports 80/443 working.
-  6. Create the first user (prompts for the password, twice):
-       cd $APP_DIR && docker compose --env-file .deploy.env exec -u appuser app python -m auth create-user <username>
-  7. Check the public URL yourself: curl -sI https://${DOMAIN:-<your-domain>}/ (deploy.sh only probes
-     127.0.0.1:3000, so a missing caddy.env or failed certificate does not fail the deploy).
-  8. One-time SSH hardening (this script does not touch sshd_config): set PasswordAuthentication no
-     and PermitRootLogin no, and reload sshd. Leave port 22 open in the cloud firewall: deploys connect
-     from GitHub's runners, whose addresses change.
+Application bootstrap finished. Before the first release:
+  1. Check AUTH_ALLOWED_HOSTS and set OPENROUTER_API_KEY in $ENV_FILE.
+  2. Provide the external curriculum-edge network and an HTTPS reverse proxy.
+  3. Follow docs/how-to/set-up-a-server.md to deploy and verify the application.
 DONE

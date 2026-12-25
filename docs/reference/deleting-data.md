@@ -73,7 +73,7 @@ child whose id starts another child's id never takes the other's files.
 | `audit_log` | Admin looks at a family's data, with the family id cleared (for `fam_local` nothing is cleared). The child's id stays in `target` |
 | `invite` | The invite the family used, with who made and used it cleared |
 | `login_attempt` rows keyed by address only | Failed sign-ins by address, shared by everyone at that address |
-| The Caddy access log | Addresses and paths, up to 30 days ([Read the access log](../how-to/read-the-access-log.md)) |
+| Proxy access logs | Addresses and paths, retention managed by the proxy operator |
 | Email already sent | Sign-up codes and notices, in the parent's inbox and the mail provider's logs |
 
 ## Not covered
