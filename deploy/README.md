@@ -169,7 +169,11 @@ container (`docker compose --env-file .deploy.env stop caddy`), then `systemctl 
 3. Update the `DEPLOY_HOST` and `DEPLOY_KNOWN_HOSTS` GitHub secrets; the CI key can stay.
 4. Lower the DNS TTL beforehand, then point the A record at the new IP. Certificates are issued
    on the new host once DNS resolves to it.
-5. Deploy (push to main or re-run the workflow), verify, then shut down the old server.
+5. Deploy (push to main or re-run the workflow) and verify.
+6. If the old server hosts other sites, move each one too: its folder, its Docker volumes, its file in
+   `/srv/caddy/sites`, its deploy key in `authorized_keys`, its GitHub secrets and its DNS. Their data isn't
+   under `/srv/curriculum`, so step 1 doesn't copy it.
+7. Shut down the old server.
 
 ## Rolling back by hand
 

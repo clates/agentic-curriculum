@@ -10,7 +10,7 @@ You also need Node.js and the project set up as in
 ## Start it
 
 ```bash
-export OPENROUTER_API_KEY="sk-or-..."   # every option is listed in .env.example
+export OPENROUTER_API_KEY="sk-or-..."   # common options are in .env.example
 
 # Terminal 1: the API
 cd src && ../venv/bin/uvicorn main:app --reload
@@ -30,7 +30,9 @@ Open <http://localhost:3000>.
    and say whether the workload was too much or too little.
 
 The next plan uses that feedback. To see where the student stands, open **Progress**. It only
-shows data; feedback in step 4 is the only place progress is recorded.
+shows data; feedback in step 4 is the only place progress is recorded. The **Plans** rating is
+saved for the week as a whole, not for each standard: see
+[Limits](../reference/plan-generation-endpoint.md#limits).
 
 ## If the student list is empty
 

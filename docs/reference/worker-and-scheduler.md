@@ -39,6 +39,8 @@ harmless, because every tick action is idempotent.
 | `WORKER_HANDLER_MODULES` | empty | comma-separated modules whose `@handler("kind")` calls register real handlers |
 | `SCHEDULER_INTERVAL_SECONDS` | 300 | tick interval |
 | `SCHEDULER_DEFAULT_TZ` | `America/New_York` | timezone for families whose `family_settings.timezone` is NULL |
+| `OUTLINE_MAX_REGENERATIONS` | 2 | how many times a family can ask for fresh ideas for one week. Read by `app` |
+| `LOG_LEVEL` | `INFO` | log level of the worker and the scheduler |
 | `AUTHOR_MAX_RUN_USD` | 1.50 | spend cap for one authoring attempt |
 | `AUTHORING_RUNS_DIR` | `authoring_runs/` beside the database | where authoring run records are written |
 | `PARENT_EMAILS_TO` | empty (off) | comma-separated addresses that may get the [weekly emails](#weekly-emails). Needs `SMTP_HOST`. The link in them uses the first host in `AUTH_ALLOWED_HOSTS` |

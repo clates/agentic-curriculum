@@ -14,20 +14,36 @@ goes to `<theme>_week_series/` at the repo root, which git ignores.
 | `generate_money_week_series.py` | K–1 | Math, social studies | Printable packet and teacher guide |
 | `generate_game_theory_week_series.py` | 1–2 | Games, logic, math | Printable packet and teacher guide. Each day is built around a family game |
 | `generate_test_taking_strategies_series.py` | K–1 | Study skills | Printable packet and teacher guide. Two days, not five |
-| `generate_math_week_series.py` | K–1 | Mathematics | None (archived) |
-| `generate_motion_week_series.py` | K–1 | Science | None (archived) |
+| `generate_arithmetic_week_series.py` | K–1 | Math: addition and subtraction strategies | Printable packet and teacher guide |
+| `generate_body_junior_week_series.py` | K, pre-reader | Science: the human body | Printable packet and teacher guide |
+| `generate_body_week_series.py` | 2–3 | Science: the human body | Printable packet and teacher guide |
+| `generate_depot_week_series.py` | 1 | Math: place value. Also prints cargo cutouts | Printable packet and teacher guide |
+| `generate_football_week_series.py` | 2–3 | Physics and measurement | Printable packet and teacher guide |
+| `generate_fractions_week_series.py` | 2–3 | Math: fractions | Printable packet and teacher guide |
+| `generate_geography_week_series.py` | K–1 | Continents, oceans and countries | Printable packet and teacher guide |
+| `generate_kitchen_science_week_series.py` | K–1 | Science experiments | Printable packet and teacher guide |
+| `generate_number_line_week_series.py` | 1 | Math: number line | Printable packet and teacher guide |
+| `generate_sports_reporter_week_series.py` | K–1 | Language arts and math | Printable packet and teacher guide |
+| `generate_theodore_geometry_week_series.py` | K | Math: shapes, patterns and logic | Printable packet and teacher guide |
+| `generate_theodore_truck_math_week_series.py` | Pre-K | Math: counting | Printable packet and teacher guide |
+| `generate_water_phases_week_series.py` | K | Science: phases of water | Printable packet and teacher guide |
 
-The first seven use the current packet format and can be read without running anything in
-[`examples/`](../../examples/). The last two were archived when the image renderer was removed: they print a notice and exit.
+The first seven can be read without running anything in [`examples/`](../../examples/).
 
-`scripts/` also holds earlier themed sets (Minecraft, Star Wars, phonics, farm animals and others)
-written before `/generate-week` existed. They run, but don't follow the current structure.
+`generate_phonics_blends_series.py` is not a week. It writes four phonics word lists to
+`output/phonics_blends/`.
 
 ## Worksheet types
 
-| Can go in a printed packet | Image output only |
+Every type renders as HTML and can go in a printed packet.
+
+| Group | Types |
 |---|---|
-| reading comprehension, feature matrix, tree map, odd-one-out, matching, cause and effect, Frayer model, word sort, writing scaffold, T-chart | handwriting, pixel art, alphabet tracing, number lines, Venn diagrams, sequencing, story maps, labeled diagrams, fill-in-the-blank, two-operand math |
+| Reading and writing | reading comprehension, writing scaffold, story map, letter, handwriting, alphabet tracing, fill-in-the-blank |
+| Sorting and comparing | feature matrix, tree map, odd-one-out, matching, word sort, T-chart, Venn diagram, Frayer model |
+| Order and cause | sequencing, picture sequence, cause and effect |
+| Math | two-operand math, number line, ten frame, read the clock, bar graph, pictograph, shape identification, error audit |
+| Visual | labeled diagram, pixel copy, mirror message |
 
 Fields and renderers for each type: [`AGENTS.md` §3](../../AGENTS.md#3-supported-worksheet-types)
 and [Worksheet types](worksheet-types.md).

@@ -26,7 +26,7 @@ that is the intended output: paper on a table in front of a kid.
 ## How these were made
 
 Each example is the output of a tracked generator script, and re-running the script reproduces the
-file byte for byte:
+same pages. The styling can be newer than in the committed copy.
 
 ```bash
 venv/bin/python scripts/generate_weather_week_series.py   # -> weather_week_series/

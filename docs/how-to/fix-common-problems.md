@@ -19,8 +19,8 @@ venv/bin/python src/ingest_standards.py
 
 ## A generator script fails with `No HTML renderer for kind=...`
 
-The week uses a worksheet type that can't go in a printed packet. Paste the error into Claude Code
-and ask it to swap the type. To see which types can be printed, check
+The week names a worksheet type that doesn't exist. Paste the error into Claude Code
+and ask it to swap the type. To see the types, check
 [Worksheet types](../reference/included-weeks.md#worksheet-types).
 
 ## The web app shows no students

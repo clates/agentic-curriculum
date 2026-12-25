@@ -1,6 +1,8 @@
 # Worksheet Request Schema
 
-This document defines the JSON contract that daily lesson plan generators use to ask the post-processing agent for printable worksheets. Each lesson day may describe zero, one, or many resource requests. When the `resources` field contains a worksheet payload, the orchestrator has enough information to call the helpers in `src/worksheets.py` followed by the renderers in `src/worksheet_html_renderer.py`.
+This document defines the JSON contract that daily lesson plan generators use to ask the post-processing agent for printable worksheets. Each lesson day may describe zero, one, or many resource requests. When the `resources` field contains a worksheet payload, the orchestrator has enough information to build the worksheet (`src/worksheet_requests.py`) and render it as HTML (`src/worksheet_html_renderer.py`).
+
+This page details the math and reading requests. `ResourceRequests` in `src/resource_models.py` defines all eleven accepted kinds and rejects unknown keys.
 
 ## Response Envelope
 
@@ -25,7 +27,7 @@ Each entry in `weekly_plan.daily_plan` augments the existing structure with a `r
 
 ## MathWorksheetRequest Schema
 
-Shape emitted when the LLM wants `generate_two_operand_math_worksheet` + `render_worksheet_to_image/pdf` to run for that day.
+Shape emitted when the LLM wants a math worksheet for that day.
 
 | Field          | Type                  | Required | Description                                                                                  |
 | -------------- | --------------------- | -------- | -------------------------------------------------------------------------------------------- |
@@ -62,7 +64,7 @@ worksheet = generate_two_operand_math_worksheet(
 
 ## ReadingWorksheetRequest Schema
 
-Shape emitted when the LLM wants `generate_reading_comprehension_worksheet` + `render_reading_worksheet_to_image/pdf` to run.
+Shape emitted when the LLM wants a reading worksheet for that day.
 
 | Field           | Type                | Required | Description                                                                           |
 | --------------- | ------------------- | -------- | ------------------------------------------------------------------------------------- |
@@ -128,12 +130,8 @@ worksheet = generate_reading_comprehension_worksheet(
       "metadata": { "artifact_label": "warmup" },
       "artifacts": [
         {
-          "type": "png",
-          "path": "artifacts/plan_student_01_2025-11-10/tuesday/repeated_addition_math.png"
-        },
-        {
-          "type": "pdf",
-          "path": "artifacts/plan_student_01_2025-11-10/tuesday/repeated_addition_math.pdf"
+          "type": "html",
+          "path": "artifacts/plan_student_01_2025-11-10/tuesday/warmup_math.html"
         }
       ]
     },
@@ -156,12 +154,8 @@ worksheet = generate_reading_comprehension_worksheet(
       ],
       "artifacts": [
         {
-          "type": "png",
-          "path": "artifacts/plan_student_01_2025-11-10/tuesday/reading_seed_story.png"
-        },
-        {
-          "type": "pdf",
-          "path": "artifacts/plan_student_01_2025-11-10/tuesday/reading_seed_story.pdf"
+          "type": "html",
+          "path": "artifacts/plan_student_01_2025-11-10/tuesday/reading_reading.html"
         }
       ]
     }
@@ -176,4 +170,4 @@ worksheet = generate_reading_comprehension_worksheet(
 3. Input validation lives in `src/resource_models.py` (Pydantic models). Use `ResourceRequests.model_validate(...)` to parse any LLM output before invoking worksheet helpers.
 4. Pass-through `metadata` fields allow the LLM to tag artifacts ("warmup", "homework", etc.) without affecting the renderers.
 5. `src/agent.py` already bakes a short worksheet primer into `create_lesson_plan_prompt`, so the LLM sees the JSON key names (`resources.mathWorksheet` / `resources.readingWorksheet`) and understands to omit the entire `resources` block when nothing is needed.
-6. Post-processing code renders every worksheet to PNG + PDF under `artifacts/{plan_id}/{day_slug}/` and appends entries like `{ "type": "png", "path": "artifacts/plan_student_01_2025-01-15/monday/warmup_math.png" }` to the corresponding worksheet definition.
+6. Post-processing code renders every worksheet to HTML under `artifacts/{plan_id}/{day_slug}/` and appends entries like `{ "type": "html", "path": "artifacts/plan_student_01_2025-01-15/monday/warmup_math.html" }` to the corresponding worksheet definition.

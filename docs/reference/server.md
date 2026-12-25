@@ -7,7 +7,7 @@ Layout, deploy steps and GitHub secrets: [`deploy/README.md`](../../deploy/READM
 
 | Port | Open to | Used by |
 |---|---|---|
-| 22 | your addresses only | SSH |
+| 22 | everyone, key login only | SSH, including deploys from GitHub's runners |
 | 80, 443 | everyone | Caddy (HTTPS, certificate challenges) |
 | 3000 | `127.0.0.1` only | the app, behind Caddy |
 
