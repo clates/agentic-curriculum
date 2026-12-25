@@ -27,12 +27,20 @@ jobs:
 
   build:
     needs: ci
+    outputs:
+      manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Record expected manifest from the release checkout
+        id: manifest
+        run: |
+          digest=$(sha256sum deploy/docker-compose.yml)
+          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -89,10 +97,20 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - name: Require operator handoff before contacting the server
+        env:
+          READY: ${{ vars.CURRICULUM_APP_ONLY_READY }}
+        run: |
+          if [[ "$READY" != true ]]; then
+            echo "::error::Deployment held. Verify application-only handoff before enabling releases."
+            exit 1
+          fi
+
       # The key is restricted on the server to a single forced command (deploy.sh),
       # so it cannot open a shell or run anything else.
       - name: Deploy to server
         env:
+          MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
@@ -102,4 +120,4 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            "deploy@${DEPLOY_HOST}" "${GITHUB_SHA}"
+            "deploy@${DEPLOY_HOST}" "${GITHUB_SHA} ${MANIFEST_SHA256}"

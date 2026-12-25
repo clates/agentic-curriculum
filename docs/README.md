@@ -26,6 +26,9 @@ Writing weeks:
 Running the hosted app:
 
 - [Set up a new server with HTTPS](how-to/set-up-a-server.md)
+- [Install an updated deployment command and manifest](how-to/upgrade-deployment.md)
+- [Rotate the CI deployment key](how-to/rotate-deploy-key.md)
+- [Verify the visitor address used for login](how-to/check-visitor-address.md)
 - [Roll back an application release](how-to/roll-back-a-release.md)
 - [Turn on the login](how-to/turn-on-login.md)
 - [Manage accounts and lockouts](how-to/manage-accounts.md)

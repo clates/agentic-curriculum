@@ -4,20 +4,27 @@
 #
 # This is the ONLY thing the CI key may run: authorized_keys pins it with
 #   command="/usr/local/sbin/curriculum-deploy.sh",restrict ssh-ed25519 AAAA... ci-deploy
-# so the SSH client's argument arrives in SSH_ORIGINAL_COMMAND and must be a 40-char
-# commit SHA. Anything else is rejected. Because this file is the security boundary,
-# changes to it are installed by hand as root (see deploy/README.md), not by CI.
+# The only accepted request is a release SHA, one space and a SHA-256 manifest digest.
+# The operator installs the command and manifest separately from application releases.
+# See docs/how-to/upgrade-deployment.md.
 set -euo pipefail
 
 APP_DIR=/srv/curriculum
 IMAGE_REPO=chrislates/agentic-curriculum
 MANIFEST=/etc/curriculum/docker-compose.yml
 
-SHA="${SSH_ORIGINAL_COMMAND:-${1:-}}"
-if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
-  echo "refusing: argument must be a 40-character commit SHA" >&2
+request=""
+if [[ -n "${SSH_ORIGINAL_COMMAND+x}" ]]; then
+  request="$SSH_ORIGINAL_COMMAND"
+elif [[ $# -eq 2 ]]; then
+  request="$1 $2"
+fi
+if [[ ! "$request" =~ ^([0-9a-f]{40})\ ([0-9a-f]{64})$ ]]; then
+  echo "refusing: expected a commit SHA and manifest SHA-256" >&2
   exit 2
 fi
+SHA="${BASH_REMATCH[1]}"
+EXPECTED="${BASH_REMATCH[2]}"
 
 cd "$APP_DIR"
 exec 9>.deploy.lock
@@ -29,6 +36,11 @@ echo "deploying $SHA (previous: ${PREV:-none})"
 # A release SHA selects an image only. Older releases included the proxy in their
 # Compose files, so even rollback must use the operator-installed app manifest.
 [[ -r "$MANIFEST" ]] || { echo "missing $MANIFEST" >&2; exit 1; }
+installed=$(sha256sum "$MANIFEST")
+if [[ "${installed%% *}" != "$EXPECTED" ]]; then
+  echo "manifest mismatch. Verify the reviewed application manifest before retrying" >&2
+  exit 1
+fi
 if [[ -n "$PREV" && ! "$PREV" =~ ^[0-9a-f]{40}$ ]]; then
   echo "invalid current_sha" >&2
   exit 1
@@ -43,7 +55,7 @@ select_image() {
 }
 healthy() {
   for _ in $(seq 1 30); do
-    if curl -fsS -o /dev/null http://127.0.0.1:3000/api/health; then return 0; fi
+    if curl -fsS --max-time 5 -o /dev/null http://127.0.0.1:3000/api/health; then return 0; fi
     sleep 4
   done
   return 1

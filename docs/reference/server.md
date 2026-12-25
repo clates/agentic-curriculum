@@ -26,8 +26,14 @@
 
 ## Release controls
 
-A merge to main or manual main release runs CI, publishes an image to Docker Hub and sends the
-40-character revision to the installed command. The command pulls the image, starts the two
+A merge to main or manual main release runs CI and publishes an image to Docker Hub.
+The deploy job fails before SSH unless the GitHub repository variable
+`CURRICULUM_APP_ONLY_READY` is exactly `true`. Earlier workflow versions lack this check.
+
+The forced command accepts a 40-character commit SHA, one space and a 64-character SHA-256
+digest of `deploy/docker-compose.yml` from the release checkout, both in lowercase hex.
+The command rejects a mismatched installed manifest before changing image selection or
+calling Docker. After a match, it pulls the image, starts the two
 services and checks local application health. A startup or health failure triggers a rollback
 attempt to the last successful image. The job reports failure even when rollback succeeds.
 Image rollback leaves database changes in place.

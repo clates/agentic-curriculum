@@ -1,5 +1,6 @@
 """App-only deployment contract for the independently managed HTTPS proxy."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -120,7 +121,9 @@ def test_compose_renders_from_installed_manifest(tmp_path):
         assert service["image"] == "example/app:test"
 
 
-@pytest.mark.parametrize("failure", ["none", "health", "startup", "pull"])
+@pytest.mark.parametrize(
+    "failure", ["none", "health", "startup", "pull", "drift", "legacy", "invalid", "operator"]
+)
 def test_deploy_and_rollback_use_only_installed_manifest(tmp_path, failure):
     """Run the forced command in a scratch directory with fake Docker and health probes."""
     old, new = "a" * 40, "b" * 40
@@ -150,22 +153,35 @@ echo "$*" >> probes
         binary = tmp_path / name
         binary.write_text("#!/bin/sh\n" + body)
         binary.chmod(0o755)
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    if failure == "drift":
+        manifest.write_text("# operator has a different manifest")
+    command = {"legacy": new, "invalid": f"{new} {digest} extra"}.get(failure, f"{new} {digest}")
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "FAIL": failure, "OLD": old}
+    args = ["bash", "-c", script, "deploy.sh"]
+    if failure == "operator":
+        env.pop("SSH_ORIGINAL_COMMAND", None)
+        args.extend([new, digest])
+    else:
+        env["SSH_ORIGINAL_COMMAND"] = command
+    (tmp_path / ".deploy.env").write_text("original")
     result = subprocess.run(
-        ["bash", "-c", script],
+        args,
         cwd=tmp_path,
         capture_output=True,
         text=True,
         timeout=20,
-        env={
-            **os.environ,
-            "PATH": f"{tmp_path}:{os.environ['PATH']}",
-            "SSH_ORIGINAL_COMMAND": new,
-            "FAIL": failure,
-            "OLD": old,
-        },
+        env=env,
     )
-    assert result.returncode == (0 if failure == "none" else 1), result.stderr
-    expected = new if failure == "none" else old
+    if failure in {"drift", "legacy", "invalid"}:
+        assert result.returncode == (1 if failure == "drift" else 2), result.stderr
+        assert not (tmp_path / "calls").exists()
+        assert (tmp_path / ".deploy.env").read_text() == "original"
+        assert (tmp_path / "current_sha").read_text().strip() == old
+        return
+    success = failure in {"none", "operator"}
+    assert result.returncode == (0 if success else 1), result.stderr
+    expected = new if success else old
     assert (tmp_path / "current_sha").read_text().strip() == expected
     assert (tmp_path / ".deploy.env").read_text().strip().endswith(expected)
     calls = (tmp_path / "calls").read_text().splitlines()
@@ -201,3 +217,33 @@ def test_bootstrap_leaves_proxy_and_network_to_operator(tmp_path):
     refused = subprocess.run(["bash", str(scratch), "--dry-run"], capture_output=True, text=True)
     assert refused.returncode == 1
     assert "existing Compose file" in refused.stderr
+
+
+@pytest.mark.parametrize("ready", ["", "false", "TRUE", "true"])
+def test_release_requires_explicit_readiness_before_ssh(ready):
+    workflow = COMPOSE.parent.parent / ".github/workflows/build-and-release.yml"
+    jobs = yaml.safe_load(workflow.read_text())["jobs"]
+    guard, publish = jobs["deploy"]["steps"]
+    assert guard["env"]["READY"] == "${{ vars.CURRICULUM_APP_ONLY_READY }}"
+    result = subprocess.run(["bash", "-ec", guard["run"]], env={"READY": ready})
+    assert result.returncode == (0 if ready == "true" else 1)
+    assert "ssh -i" in publish["run"]
+    assert publish["env"]["MANIFEST_SHA256"] == "${{ needs.build.outputs.manifest_sha256 }}"
+    assert '"${GITHUB_SHA} ${MANIFEST_SHA256}"' in publish["run"]
+
+
+def test_release_uses_digest_from_build_checkout(tmp_path):
+    workflow = COMPOSE.parent.parent / ".github/workflows/build-and-release.yml"
+    build = yaml.safe_load(workflow.read_text())["jobs"]["build"]
+    assert build["outputs"]["manifest_sha256"] == "${{ steps.manifest.outputs.sha256 }}"
+    step = next(step for step in build["steps"] if step.get("id") == "manifest")
+    output = tmp_path / "output"
+    subprocess.run(
+        ["bash", "-ec", step["run"]],
+        cwd=COMPOSE.parent.parent,
+        env={**os.environ, "GITHUB_OUTPUT": str(output)},
+        check=True,
+    )
+    assert (
+        output.read_text().strip() == "sha256=" + hashlib.sha256(COMPOSE.read_bytes()).hexdigest()
+    )
