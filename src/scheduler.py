@@ -15,6 +15,7 @@ local datetime is built first and only then converted to UTC):
     Sun M-1 12:00  pick deadline: awaiting_pick -> one of the three outlines is picked at random
                              and authored (or expired if there are no outlines)
     Sun M-1 20:00  print deadline (recorded on the plan; the author job must be done by then)
+    any time       READY     ready:{plan}            a week became ready in the last day
 
 Notices catch up to the LATEST window only: after downtime on Sunday morning, a family gets the
 last call, not Friday's reminder and Saturday's nudge as well. State-driven work (outlining ->
@@ -53,6 +54,7 @@ PICK_DEADLINE = (-1, time(12, 0))
 PRINT_DEADLINE = (-1, time(20, 0))
 WINDOWS = (CHECKIN, NUDGE, LASTCALL)
 NOTICE_KEY_PREFIX = {"checkin": "reminder", "nudge": "nudge", "lastcall": "lastcall"}
+READY_NOTICE_FOR = timedelta(hours=24)  # after longer downtime, old news is not sent
 OPEN_STATES = ("awaiting_feedback", "outlining", "awaiting_pick", "authoring")
 
 
@@ -297,6 +299,23 @@ def _family_tick(
                 {"notice": window, "week_start": week, "plan_ids": ids},
                 now,
             )
+
+    # 5. "ready to print", once per week written (an admin's release of a held week counts too)
+    for r in conn.execute(
+        "SELECT DISTINCT p.plan_id, p.week_start FROM week_plan p JOIN loop_event e "
+        "ON e.plan_id=p.plan_id WHERE p.family_id=? AND p.status='ready' "
+        "AND e.event_type='authoring_done' AND e.created_at > ? ORDER BY p.plan_id",
+        (family_id, jobs.iso(now - READY_NOTICE_FOR)),
+    ).fetchall():
+        _enqueue(
+            conn,
+            report,
+            family_id,
+            "send_notice",
+            f"ready:{r['plan_id']}",
+            {"notice": "ready", "week_start": r["week_start"], "plan_ids": [r["plan_id"]]},
+            now,
+        )
 
 
 def tick(now: datetime, conn: sqlite3.Connection) -> TickReport:

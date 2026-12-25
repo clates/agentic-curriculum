@@ -1,7 +1,7 @@
 # Worker and scheduler reference
 
 Code: `src/jobs.py` (queue), `src/worker.py`, `src/scheduler.py`, `src/job_registry.py`,
-`src/job_alerts.py`, `src/job_handlers_real.py`, `src/job_handlers_stub.py`. Schema: migration
+`src/job_alerts.py`, `src/job_handlers_real.py`, `src/notice_mail.py`, `src/job_handlers_stub.py`. Schema: migration
 `0010_jobs.sql`. Both processes use the same SQLite file as the app and apply pending migrations at
 start-up.
 
@@ -41,6 +41,7 @@ harmless, because every tick action is idempotent.
 | `SCHEDULER_DEFAULT_TZ` | `America/New_York` | timezone for families whose `family_settings.timezone` is NULL |
 | `AUTHOR_MAX_RUN_USD` | 1.50 | spend cap for one authoring attempt |
 | `AUTHORING_RUNS_DIR` | `authoring_runs/` beside the database | where authoring run records are written |
+| `PARENT_EMAILS_TO` | empty (off) | comma-separated addresses that may get the [weekly emails](#weekly-emails). Needs `SMTP_HOST`. The link in them uses the first host in `AUTH_ALLOWED_HOSTS` |
 | `ALERT_EMAIL_TO` | empty | comma-separated recipients of the dead-job email. Email is off until this and `SMTP_HOST` are set |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | none, 587 | mail relay. STARTTLS, or implicit TLS on port 465 |
 | `JOB_ALERT_SALT` | empty | salt for the family hash in alerts and `--status` |
@@ -51,13 +52,14 @@ harmless, because every tick action is idempotent.
 |---|---|---|
 | `outline` | `job_handlers_real` | logs and succeeds |
 | `author` | `job_handlers_real` | logs and succeeds |
-| `send_notice` | none yet | logs and succeeds. No parent is emailed |
+| `send_notice` | `job_handlers_real`, `notice_mail` | logs and succeeds. No parent is emailed |
 
 A real handler replaces the stub for its kind. Two real handlers for one kind is a start-up error.
 The worker logs `STUB` or `real` for each kind at start-up.
 
 Contract: a handler takes a `JobContext` (`job`, `connect()`, `heartbeat()`), returns on success
 and raises to be retried. It must be idempotent: a job can run twice.
+`send_notice` is the exception: a worker killed mid-send can send an email twice.
 
 ## Job states
 
@@ -82,7 +84,7 @@ Don't change these.
 |---|---|
 | Outlines | `outlines:{plan}`, with `:r{n}` appended after a regeneration |
 | Authoring | `author:{plan}:{option}` |
-| Notices | `reminder:{family}:{week_start}`, `nudge:…`, `lastcall:…` |
+| Notices | `reminder:{family}:{week_start}`, `nudge:…`, `lastcall:…`, `ready:{plan}` |
 
 ## Scheduler windows
 
@@ -99,6 +101,23 @@ Family-local time, for the school week starting Monday.
 
 Notices catch up to the latest window only. Each tick also re-enqueues the outline or author job
 for any plan in `outlining` or `authoring`; the shared key makes that a no-op if the job exists.
+
+## Weekly emails
+
+| Email | Queued | Sent only while |
+|---|---|---|
+| How did this week go? | Friday 15:00 | a child is waiting for its check-in |
+| Pick next week's theme | Saturday 10:00 | a child's three ideas are waiting for a pick |
+| Pick a theme by noon today | Sunday 08:00 | the same |
+| A week is ready to print | at the first tick after a week becomes ready, an admin's release included | the week is ready and not yet marked printed |
+
+- One reminder covers every child in the family who is waiting. "Ready to print" is one email per
+  child's week.
+- An email goes to each address that is in `PARENT_EMAILS_TO` and is the confirmed email of an
+  enabled account in that family. With no such address, the job succeeds and nothing is sent.
+- A reminder still unsent 12 hours after it was queued is dropped. "Ready to print" is queued only
+  for a week that became ready in the last 24 hours.
+- The body has the children's first names and a link to "This week". The subject has no name.
 
 ## Authoring
 

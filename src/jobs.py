@@ -16,7 +16,8 @@ worker every time cannot loop forever. A release on graceful shutdown refunds th
 
 Idempotency key formats (decision D6; they end up in logs, so do not change them):
 ``outlines:{plan_id}``, ``author:{plan_id}:{option_id}``, ``reminder:{family_id}:{week_start}``,
-``nudge:{family_id}:{week_start}``, ``lastcall:{family_id}:{week_start}``. After an outline
+``nudge:{family_id}:{week_start}``, ``lastcall:{family_id}:{week_start}``,
+``ready:{plan_id}``. After an outline
 regeneration the scheduler appends ``:r{n}`` (n = regenerations so far) so a new round is new work.
 
 Time is injectable (``now=``) on every function, so tests never sleep.
@@ -350,7 +351,8 @@ def status(
     mine, fam = ("AND family_id=?", (family_id,)) if family_id is not None else ("", ())
     counts = {s: 0 for s in STATES}
     for row in conn.execute(
-        f"SELECT state, COUNT(*) AS n FROM jobs WHERE 1=1 {mine} GROUP BY state", fam  # noqa: S608
+        f"SELECT state, COUNT(*) AS n FROM jobs WHERE 1=1 {mine} GROUP BY state",
+        fam,  # noqa: S608
     ):
         counts[row["state"]] = row["n"]
     ready = conn.execute(
