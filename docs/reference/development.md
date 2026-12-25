@@ -73,8 +73,8 @@ Student state: three JSON blobs on `student_profiles`, described in
 
 ## HTTP API
 
-Full spec: [`api_reference.yaml`](../../api_reference.yaml), also at
-<http://127.0.0.1:8000/docs> on a running backend.
+A running backend serves the full, generated spec at <http://127.0.0.1:8000/docs>. It is off when
+`AUTH_REQUIRED` is on. The main routes:
 
 | Area | Routes |
 |---|---|
@@ -84,11 +84,12 @@ Full spec: [`api_reference.yaml`](../../api_reference.yaml), also at
 | Feedback | `POST /students/{id}/weekly-packets/{id}/feedback` ([Friday form](friday-form.md)) |
 | Curriculum | `GET /curriculum/graph/{subject}`, `GET /students/{id}/progress-map/{subject}`, `GET /students/{id}/coverage` ([details](children.md#get-studentsstudent_idcoverage)) |
 | Account | `POST /account/delete` ([details](deleting-data.md)) |
-| System | `GET /health`, `GET /system/options` |
+| System | `GET /health`, `GET /version`, `GET /system/options` |
 
 ## Model settings
 
-Every variable is listed in `.env.example`.
+`.env.example` has the common ones. Worker, email and loop settings:
+[Worker and scheduler](worker-and-scheduler.md#settings).
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -129,3 +130,11 @@ Actions, minor and patch updates grouped, majors one per pull request. Nothing m
 `curriculum.db` exists at boot, and starts Uvicorn on port 8000. Logs go to `/app/logs`.
 `GET /health` is the healthcheck. CI builds the image on every pull request (nothing is pushed),
 starts it, and fails if pytest is installed in it.
+
+Build arguments, kept as environment variables and returned by `GET /version`:
+
+| Variable | Meaning |
+|---|---|
+| `GIT_SHA` | commit the image was built from |
+| `BUILD_TIME` | when it was built |
+| `RELEASE_TAG` | release tag, or `pr-<number>` in pull request builds |

@@ -8,7 +8,7 @@ This document summarizes the two printable worksheet helpers included in the pro
 
 ## `generate_two_operand_math_worksheet`
 
-Create a structured worksheet for early math practice (addition/subtraction). The helper normalizes input, enforces valid operators, and produces a `Worksheet` object that can be rendered to Markdown, PNG, or PDF via `render_worksheet_to_image` / `render_worksheet_to_pdf`.
+Create a structured worksheet for early math practice (addition/subtraction). The helper normalizes input, enforces valid operators, and produces a `Worksheet` object.
 
 ### Parameters
 
@@ -22,14 +22,13 @@ Create a structured worksheet for early math practice (addition/subtraction). Th
 ### Callouts
 
 - Problems render vertically with aligned ones/tens columns; no answer key is generated so adults can work through the solutions with learners.
-- Rendering helper (`render_worksheet_to_image/pdf`) automatically lays out up to five columns of problems and inserts header fields for Name/Date.
 - If you feed dictionaries, the helper casts values to integers and validates operators; invalid entries raise `ValueError`.
 
 ---
 
 ## `generate_reading_comprehension_worksheet`
 
-Builds a literacy worksheet containing a passage, free-response questions, and vocabulary prompts. Pair the result with `render_reading_worksheet_to_image/pdf` to obtain a classroom-ready handout.
+Builds a literacy worksheet containing a passage, free-response questions, and vocabulary prompts.
 
 ### Parameters
 
@@ -52,12 +51,10 @@ Builds a literacy worksheet containing a passage, free-response questions, and v
 
 ---
 
-## Rendering Helpers
+## Rendering
 
-- `render_worksheet_to_image` / `render_worksheet_to_pdf`: Accept a math `Worksheet` instance and produce PNG/PDF artifacts under `artifacts/` or any path you specify.
-- `render_reading_worksheet_to_image` / `render_reading_worksheet_to_pdf`: Do the same for `ReadingWorksheet` objects, handling name/date fields, italic instructions, multi-paragraph passages, question blocks, and vocabulary sections automatically.
-
-When generating artifacts, remember to create the `artifacts/` directory or point to another writable location. The renderers will create missing parent folders for you.
+Worksheets render only as HTML, from plain dicts rather than these objects. See
+[Rendering worksheets](worksheet-types.md#rendering-worksheets).
 
 ---
 

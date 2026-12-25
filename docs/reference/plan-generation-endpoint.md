@@ -6,8 +6,6 @@ request. The hosted weekly loop doesn't use it; that is described in
 [The weekly loop](../explanation/the-weekly-loop.md) and
 [Worker and scheduler reference](worker-and-scheduler.md).
 
-Line numbers below were correct when this page was written and may have drifted.
-
 ---
 
 ## Terms
@@ -16,7 +14,7 @@ Line numbers below were correct when this page was written and may have drifted.
 A packet is the atomic unit of a week's work. It contains:
 - A **weekly overview** describing the arc of the week
 - Five **daily lessons**, each targeting one or more curriculum standards
-- **Worksheet artifacts** (PNG and PDF) for supported worksheet types
+- **Worksheet artifacts** (HTML) for supported worksheet types
 - **Feedback** submitted by the parent after the week is complete
 
 One packet = one student × one subject × one week.
@@ -28,7 +26,7 @@ Plans are built around educational standards pulled from the database. Standards
 - **Cooldown** — recently covered standards are skipped based on feedback history:
   - Mastered standards: 2–12 week cooldown (increases with consecutive mastery)
   - Benched standards: 8-week cooldown
-  - Developing standards: 1-week cooldown
+  - Developing standards: no cooldown
   - If all standards are in cooldown, they are used anyway with a logged warning
 
 ---
@@ -37,14 +35,14 @@ Plans are built around educational standards pulled from the database. Standards
 
 Generation is triggered via `POST /generate_weekly_plan` and is **synchronous** — the HTTP request blocks for 30–60 seconds while the plan is assembled.
 
-### 1. Setup (`src/agent.py:547–645`)
-- Validates `OPENAI_API_KEY` is set
+### 1. Setup
+- Creates the model client, which needs an API key
 - Loads the student profile (rules, progress, metadata)
 - Fetches up to 10 eligible standards via `get_filtered_standards()`
 - Applies cooldown filtering via `is_standard_eligible()`
 - Calculates `activity_bias` from the student's `quantity_preferences` to adjust lesson length
 
-### 2. Weekly Scaffold — LLM Call 1 (`src/agent.py:647–705`)
+### 2. Weekly Scaffold — LLM Call 1
 A single LLM call generates the week's structure: how standards are distributed across five days and what each day's focus is.
 
 **Prompt inputs:** grade level, subject, first 5 available standards, allowed materials, parent notes, activity guidance  
@@ -60,7 +58,7 @@ A single LLM call generates the week's structure: how standards are distributed 
 ```
 If the LLM response fails to parse, a default scaffold is created by distributing available standards evenly across 5 days.
 
-### 3. Daily Lessons — LLM Calls 2–6 (`src/agent.py:728–770`)
+### 3. Daily Lessons — LLM Calls 2–6
 Five daily lesson calls run **in parallel** via a `ThreadPoolExecutor` (default: 5 workers, configurable via `MAX_DAILY_PLAN_THREADS`).
 
 Each call receives:
@@ -82,11 +80,11 @@ Each call receives:
   }
 }
 ```
-`resources` is optional. If present, worksheets are rendered to PNG and PDF and stored in `artifacts/`.
+`resources` is optional. If present, worksheets are rendered to HTML and stored in `artifacts/`.
 
 If a daily plan call fails, a fallback lesson is created from the standard's description and the student's allowed materials — generation does not abort.
 
-### 4. Assembly & Persistence (`src/agent.py:772–791`)
+### 4. Assembly & Persistence
 The scaffold and five daily plans are assembled into a single weekly plan object and saved via `save_weekly_packet()` (`src/packet_store.py`). The full plan JSON is stored in the database and the artifact files remain on disk.
 
 ---
@@ -110,22 +108,19 @@ Temperature and token limits come from `src/llm/models.json` (0.7 for the scaffo
 
 ## Worksheet Artifacts
 
-Supported worksheet types that render to files:
-- `mathWorksheet` — vertical addition or subtraction problems
-- `readingWorksheet` — reading passage with comprehension questions
+Accepted kinds, each rendered to one HTML file: `mathWorksheet`, `readingWorksheet`, `featureMatrixWorksheet`, `treeMapWorksheet`, `oddOneOutWorksheet`, `matchingWorksheet`, `causeEffectWorksheet`, `frayerModelWorksheet`, `wordSortWorksheet`, `writingScaffoldWorksheet`, `tChartWorksheet`.
 
-Types described in the prompt but **not yet rendered**: `vennDiagram`, `featureMatrix`, `oddOneOut`, `treeMap`. If the LLM requests one of these, the error is logged and the lesson continues without that worksheet.
+A worksheet that can't be built or rendered is listed in the day's `resource_errors`, and the lesson continues without it. Fields: [Worksheet request schema](worksheet-request-schema.md).
 
 ### Artifact Storage
 ```
 artifacts/
 └── plan_{student_id}_{week_of}/
     ├── monday/
-    │   ├── math.png
-    │   ├── math.pdf
-    │   └── reading_1.pdf
+    │   ├── math_math.html
+    │   └── reading_reading.html
     ├── tuesday/
-    │   └── math.png
+    │   └── warmup_math.html
     └── ...
 ```
 
@@ -134,6 +129,8 @@ Each artifact is tracked in the `worksheet_artifacts` table with its file path, 
 ---
 
 ## Database Schema
+
+Every table also has a `family_id`. `packet_feedback` has more columns for the [Friday form](friday-form.md).
 
 ### `weekly_packets`
 | Column | Type | Description |
@@ -169,8 +166,8 @@ Each artifact is tracked in the `worksheet_artifacts` table with its file path, 
 | `packet_id` | TEXT FK | References `weekly_packets` |
 | `daily_lesson_id` | INTEGER FK | References `daily_lessons` |
 | `day_label` | TEXT | e.g. `Monday` |
-| `kind` | TEXT | `mathWorksheet`, `readingWorksheet` |
-| `file_format` | TEXT | `png` or `pdf` |
+| `kind` | TEXT | e.g. `mathWorksheet` |
+| `file_format` | TEXT | `html`; older rows may be `png` or `pdf` |
 | `file_path` | TEXT | Relative path from project root |
 | `checksum` | TEXT | SHA-256 hex digest |
 | `file_size_bytes` | INTEGER | |
@@ -183,7 +180,7 @@ Each artifact is tracked in the `worksheet_artifacts` table with its file path, 
 | `packet_id` | TEXT FK | References `weekly_packets` |
 | `student_id` | TEXT | |
 | `completed_at` | TEXT | UTC timestamp |
-| `mastery_feedback_blob` | TEXT | `{"overall": "STRUGGLING"\|"DEVELOPING"\|"MASTERED"}` |
+| `mastery_feedback_blob` | TEXT | standard id to rating |
 | `quantity_feedback` | INTEGER | `-2` (too much) → `+2` (too little) |
 
 ---
@@ -198,7 +195,7 @@ Generate a new weekly plan. Blocks until complete (~30–60 seconds).
 { "student_id": "string", "grade_level": 0, "subject": "Math" }
 ```
 **Response:** Full weekly plan JSON  
-**Errors:** `400` if student not found or no standards available; `500` on LLM/other failures
+**Errors:** `404` if the student isn't in the family; `400` if no standards are available or the API key is missing; `500` on LLM/other failures
 
 ### `GET /students/{student_id}/weekly-packets`
 List all packets for a student.
@@ -216,12 +213,12 @@ List all worksheet artifacts for a packet, grouped by day and type.
 **Response:** `{ packet_id, artifact_count, items: [{ day_label, resource_kind, artifacts: [...] }] }`
 
 ### `GET /students/{student_id}/worksheet-artifacts/{artifact_id}`
-Download a worksheet file (PNG or PDF).  
-Returns binary with `Content-Disposition: attachment`, `Cache-Control`, and `ETag` headers.  
+Return a worksheet file. HTML is sent inline; an older PNG or PDF is sent as a download.  
+Sets `Cache-Control` and `ETag`. `410` if the file is gone.  
 Validates that the artifact belongs to the requested student.
 
 ### `POST /students/{student_id}/weekly-packets/{packet_id}/feedback`
-Submit feedback after completing a week's plan.
+Submit feedback after completing a week's plan. These are the older fields; the newer ones are in [Friday form](friday-form.md).
 
 **Request:**
 ```json
@@ -230,15 +227,13 @@ Submit feedback after completing a week's plan.
   "quantity_feedback": 0
 }
 ```
-`mastery_feedback` is a map of standard IDs to ratings. Valid ratings: `NOT_STARTED`, `DEVELOPING`, `MASTERED`, `BENCHED`.
+`mastery_feedback` is a map of standard IDs to ratings. Valid ratings: `NOT_STARTED`, `STRUGGLING`, `DEVELOPING`, `MASTERED`, `BENCHED`.
 
 `quantity_feedback` values: `-2` too much, `-1` slightly too much, `0` just right, `1` slightly too little, `2` too little
 
 **Side effects:**
 - Updates `student_profiles.progress_blob` — moves standards into mastered/developing lists, sets cooldowns
 - Updates `student_profiles.plan_rules_blob` — adjusts `activity_bias` (range: −1.0 to +1.0) to influence future lesson length
-
-> **Known bug:** The frontend currently sends `{"overall": "STRUGGLING"|"DEVELOPING"|"MASTERED"}` — using the literal key `"overall"` rather than a real standard ID, and `STRUGGLING` is not a valid backend rating. Submitting `STRUGGLING` feedback will fail validation on the backend.
 
 ### `GET /students/{student_id}/weekly-packets/{packet_id}/feedback`
 Retrieve previously submitted feedback for a packet.
@@ -251,8 +246,7 @@ Submitting feedback after a week closes the loop for future plans:
 
 **Mastery feedback** updates each standard's cooldown in `standard_metadata`:
 - `MASTERED` → standard moved to mastered list, cooldown increases with each consecutive mastery (2–12 weeks)
-- `DEVELOPING` → standard stays in developing list with 1-week cooldown
-- `NOT_STARTED` → no list change, cooldown reset to 0
+- `DEVELOPING`, `STRUGGLING`, `NOT_STARTED` → standard goes to the developing list with no cooldown
 - `BENCHED` → standard removed from active consideration, 8-week cooldown
 
 **Quantity feedback** adjusts `activity_bias` in the student's plan rules:
@@ -264,7 +258,7 @@ Submitting feedback after a week closes the loop for future plans:
 | Slightly too little | +1 | +0.15 |
 | Too little | +2 | +0.30 |
 
-`activity_bias` controls how many activities are generated per day. At 0.0, the default is 3 activities. Bias adjusts this between 1 and 6 activities per day.
+`activity_bias` controls how many activities are generated per day. At 0.0, the default is 3 activities. Bias adjusts this between 1 and 4 activities per day.
 
 ---
 
@@ -285,11 +279,9 @@ Every generation run writes structured logs to `logs/generate-weekly/{run_id}/`:
 
 ---
 
-## Known Limitations
+## Limits
 
-- **Grade level hardcoded in frontend** (`frontend/app/plans/page.tsx:161`): the student list passed to the Generate Plan modal always sets `grade: 0`. The user must manually select the correct grade level in the modal dropdown each time.
-- **Feedback broken for `STRUGGLING`** (`frontend/app/plans/page.tsx:542`): the UI offers "Struggling" as a mastery option but the backend rejects it — `STRUGGLING` is not a valid rating. Valid backend ratings are `NOT_STARTED`, `DEVELOPING`, `MASTERED`, `BENCHED`.
-- **Feedback key mismatch**: the frontend sends `mastery_feedback: { "overall": "<rating>" }` but the backend expects `{ "<standard_id>": "<rating>" }`. Feedback submitted through the UI does not update per-standard progress correctly.
-- **Generation is synchronous**: the HTTP request blocks for the full generation duration. There is no progress indicator and no cancellation mechanism.
-- **Unimplemented worksheet types**: `vennDiagram`, `featureMatrix`, `oddOneOut`, and `treeMap` are described in the LLM prompt but have no rendering code. Requests for these types fail silently.
-- **One packet per student/week**: `packet_id` is `plan_{student_id}_{week_of}`. Regenerating a plan for the same student and week overwrites the previous packet and its artifacts.
+- **Overall rating only.** The **Plans** page sends `{"overall": "<rating>"}`, not real standard ids. The rating is saved under a standard called `overall`, so it doesn't move any real standard. Its workload rating does take effect.
+- **Grade.** The **Plans** page doesn't read the student's grade. It is chosen in the dialog for each plan.
+- **Synchronous.** The request blocks until the plan is finished and can't be cancelled.
+- **One packet per student per week.** `packet_id` has no subject in it, so a second plan for the same student and week replaces the first, whatever its subject.

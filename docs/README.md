@@ -58,7 +58,9 @@ Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [Worksheet utilities](reference/worksheet-utilities.md)
 - [Student data blobs](reference/data-schemas.md)
 - [Single-request plan endpoint](reference/plan-generation-endpoint.md)
-- HTTP API: [`api_reference.yaml`](../api_reference.yaml), also served at `/docs` by a running backend
+- [HTTP API](reference/development.md#http-api)
+- [Server: ports, services, networks, site files, logs](reference/server.md)
+- [Brand: the mark and the colours](brand/README.md)
 - Worksheet internals for agents: [`AGENTS.md`](../AGENTS.md)
 
 ## Explanation
@@ -71,15 +73,6 @@ Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [Dependencies and test isolation](explanation/dependencies-and-test-isolation.md)
 - [Worksheet pedagogy: what each type is good and bad at](explanation/worksheet-pedagogy.md)
 - [Plain copy: what the parent reads and why](explanation/plain-copy.md)
-
-## Not documentation
-
-These are project records. They are kept for history and are not maintained.
-
-- [`archive/`](archive/): old milestone and code-review reports, and a dated flow check
-- [`superpowers/`](superpowers/): design specs and implementation plans
-- [`user_stories/`](user_stories/): feature stories
-- [`previews/`](previews/): rendered worksheet samples
 
 ## Writing a new page
 

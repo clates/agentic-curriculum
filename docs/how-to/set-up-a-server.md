@@ -64,8 +64,9 @@ install are covered in [`deploy/README.md`](../../deploy/README.md).
     ```
 
     From a second terminal, check that `ssh <you>@<host>` and `sudo -v` both work. Only then set
-    `PasswordAuthentication no` and `PermitRootLogin no`, reload sshd, and limit port 22 in the
-    cloud firewall to your own addresses. Keep the first session open until you've logged in again.
+    `PasswordAuthentication no` and `PermitRootLogin no`, and reload sshd. Keep the first session
+    open until you've logged in again. Leave port 22 open in the cloud firewall: deploys connect
+    from GitHub's runners, whose addresses change.
 
 Never run `docker compose down -v` on the server. It deletes the `caddy_data` volume with the
 certificates, and issuing them again runs into Let's Encrypt rate limits.

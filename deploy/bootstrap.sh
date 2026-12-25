@@ -250,5 +250,6 @@ Bootstrap finished. What remains manual:
   7. Check the public URL yourself: curl -sI https://${DOMAIN:-<your-domain>}/ (deploy.sh only probes
      127.0.0.1:3000, so a missing caddy.env or failed certificate does not fail the deploy).
   8. One-time SSH hardening (this script does not touch sshd_config): set PasswordAuthentication no
-     and PermitRootLogin no, reload sshd, and restrict port 22 in the cloud firewall to your own IPs.
+     and PermitRootLogin no, and reload sshd. Leave port 22 open in the cloud firewall: deploys connect
+     from GitHub's runners, whose addresses change.
 DONE
