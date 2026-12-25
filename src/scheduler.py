@@ -54,6 +54,7 @@ PICK_DEADLINE = (-1, time(12, 0))
 PRINT_DEADLINE = (-1, time(20, 0))
 WINDOWS = (CHECKIN, NUDGE, LASTCALL)
 NOTICE_KEY_PREFIX = {"checkin": "reminder", "nudge": "nudge", "lastcall": "lastcall"}
+NOTICE_MAX_ATTEMPTS = 10  # about three hours of tries, to outlast a mail outage
 READY_NOTICE_FOR = timedelta(hours=24)  # after longer downtime, old news is not sent
 OPEN_STATES = ("awaiting_feedback", "outlining", "awaiting_pick", "authoring")
 
@@ -298,6 +299,7 @@ def _family_tick(
                 f"{NOTICE_KEY_PREFIX[window]}:{family_id}:{week}",
                 {"notice": window, "week_start": week, "plan_ids": ids},
                 now,
+                max_attempts=NOTICE_MAX_ATTEMPTS,
             )
 
     # 5. "ready to print", once per week written (an admin's release of a held week counts too)
@@ -313,8 +315,9 @@ def _family_tick(
             family_id,
             "send_notice",
             f"ready:{r['plan_id']}",
-            {"notice": "ready", "week_start": r["week_start"], "plan_ids": [r["plan_id"]]},
+            {"notice": "ready", "week_start": r["week_start"], "plan_id": r["plan_id"]},
             now,
+            max_attempts=NOTICE_MAX_ATTEMPTS,
         )
 
 

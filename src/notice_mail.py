@@ -20,10 +20,13 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 try:
-    from . import jobs, mailer  # type: ignore
+    from . import jobs, mailer, scheduler  # type: ignore
+    from .this_week import feedback_packet_id  # type: ignore
 except ImportError:
     import jobs  # type: ignore
     import mailer  # type: ignore
+    import scheduler  # type: ignore
+    from this_week import feedback_packet_id  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -91,33 +94,41 @@ def _link() -> str:
     return f"\nOpen This week: https://{host}/week\n" if host else ""
 
 
-def send(conn: sqlite3.Connection, job: jobs.Job, now: datetime | None = None) -> bool:
-    """Send this notice if it still applies. Whether an email went out. Raises MailError."""
+def send(conn: sqlite3.Connection, job: jobs.Job, now: datetime | None = None) -> str:
+    """Send this notice if it still applies. Returns "sent", or why there was nothing to send.
+    Raises MailError."""
+    now = now or jobs.utcnow()
     notice = job.payload["notice"]
     status, subject, body = NOTICES[notice]
     to = recipients(conn, job.family_id)
     if not to:
-        return False
-    if notice != "ready" and (now or jobs.utcnow()) - jobs.parse_iso(job.created_at) > STALE_AFTER:
-        return False
+        return "no listed address"
+    if notice != "ready" and now - jobs.parse_iso(job.created_at) > STALE_AFTER:
+        return "too late"
     # A reminder covers every child of the family still waiting; "ready" is about one week.
     which, value = (
-        ("p.plan_id", job.payload["plan_ids"][0])
+        ("p.plan_id", job.payload["plan_id"])
         if notice == "ready"
         else ("p.week_start", job.payload["week_start"])
     )
     rows = conn.execute(
-        "SELECT p.week_start, s.metadata_blob FROM week_plan p JOIN student_profiles s "
+        "SELECT p.student_id, p.week_start, p.pick_deadline, s.metadata_blob "
+        "FROM week_plan p JOIN student_profiles s "
         "ON s.student_id=p.student_id AND s.family_id=p.family_id "
         f"WHERE p.family_id=? AND p.status=? AND {which}=? ORDER BY s.student_id",  # noqa: S608
         (job.family_id, status, value),
     ).fetchall()
+    if notice in ("nudge", "lastcall"):
+        rows = [r for r in rows if not r[2] or r[2] > jobs.iso(now)]
+    if notice == "checkin":  # a child with no written week has nothing to check in on
+        today = now.astimezone(scheduler.family_tz(conn, job.family_id)).date()
+        rows = [r for r in rows if feedback_packet_id(conn, job.family_id, r[0], today)]
     if not rows:
-        return False
+        return "nothing waiting"
     if missing := mailer.missing():
         raise mailer.MailError("mail is off: set " + " and ".join(missing), "setting")
-    monday = date.fromisoformat(rows[0][0])
-    text = body.format(names=_names([r[1] for r in rows]), week=f"{monday:%B} {monday.day}")
+    monday = date.fromisoformat(rows[0][1])
+    text = body.format(names=_names([r[3] for r in rows]), week=f"{monday:%B} {monday.day}")
     if refused := mailer.send(to, subject, text + _link()):
         logger.warning("%s email: %d of %d addresses refused", notice, refused, len(to))
-    return True
+    return "sent"

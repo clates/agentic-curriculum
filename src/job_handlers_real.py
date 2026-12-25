@@ -133,7 +133,6 @@ def send_notice(ctx: JobContext) -> None:
     """Email the family's parent, if the notice still applies and their address is on the list."""
     conn = ctx.connect()
     try:
-        sent = notice_mail.send(conn, ctx.job)
-        logger.info("notice job %s: %s", ctx.job.id, "sent" if sent else "nothing to send")
+        logger.info("notice job %s: %s", ctx.job.id, notice_mail.send(conn, ctx.job))
     finally:
         conn.close()

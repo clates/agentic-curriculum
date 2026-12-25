@@ -46,7 +46,7 @@ def first_name_of(metadata_blob: str | None) -> str:
     return name.split(" ")[0] if name else "Your child"
 
 
-def _feedback_packet_id(
+def feedback_packet_id(
     conn: sqlite3.Connection, family_id: str, student_id: str, today: date
 ) -> str | None:
     """The most recent finished week for this child: what the Friday check-in is about.
@@ -103,9 +103,7 @@ def this_week_cards(conn: sqlite3.Connection, family_id: str, today: date) -> di
                 "pick_deadline": plan.pick_deadline,
                 "print_deadline": plan.print_deadline,
                 "packet_id": plan.packet_id,
-                "feedback_packet_id": _feedback_packet_id(
-                    conn, family_id, kid["student_id"], today
-                ),
+                "feedback_packet_id": feedback_packet_id(conn, family_id, kid["student_id"], today),
             }
         )
     return {"children": cards}

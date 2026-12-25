@@ -67,7 +67,7 @@ and raises to be retried. It must be idempotent: a job can run twice.
 
 | Rule | Value |
 |---|---|
-| Attempts | 5 |
+| Attempts | 5; author 3; notices 10 (about 3 hours) |
 | Backoff | exponential with jitter, 30 s base, 1 h cap |
 | Crashed worker | job reclaimed after the lease expires; costs one attempt |
 | Dead job | kept, never deleted; logged at ERROR at once |
@@ -104,10 +104,10 @@ for any plan in `outlining` or `authoring`; the shared key makes that a no-op if
 
 ## Weekly emails
 
-| Email | Queued | Sent only while |
+| Email | Queued from | Sent only while |
 |---|---|---|
-| How did this week go? | Friday 15:00 | a child is waiting for its check-in |
-| Pick next week's theme | Saturday 10:00 | a child's three ideas are waiting for a pick |
+| How did this week go? | Friday 15:00 | a child is waiting for its check-in and has a written week to check in on |
+| Pick next week's theme | Saturday 10:00 | a child's three ideas are waiting for a pick and the pick deadline has not passed |
 | Pick a theme by noon today | Sunday 08:00 | the same |
 | A week is ready to print | at the first tick after a week becomes ready, an admin's release included | the week is ready and not yet marked printed |
 
