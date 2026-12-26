@@ -6,9 +6,9 @@ It gives each family its own data and a small set of permissions. These choices 
 ## HTTPS before anything else
 
 A password sent over plain `http://` can be read by anyone between the browser and the server. So
-the login is never exposed without TLS in front. The app itself listens only on `127.0.0.1:3000`,
-and something else on the machine terminates HTTPS: the Caddy container in the deploy, or
-Tailscale for a private setup.
+the login is never exposed without TLS in front. The app publishes `127.0.0.1:3000` on the host.
+A separately managed proxy terminates HTTPS and connects over loopback or the dedicated
+Docker network.
 
 ## Why the proxy has to write the visitor's address
 

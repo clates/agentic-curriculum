@@ -1,60 +1,50 @@
-# Server reference
+# Curriculum application server
 
-Layout, deploy steps and GitHub secrets: [`deploy/README.md`](../../deploy/README.md). Tasks:
-[Set up a new server](../how-to/set-up-a-server.md), [Read the access log](../how-to/read-the-access-log.md).
+## Services and networks
 
-## Ports
-
-| Port | Open to | Used by |
-|---|---|---|
-| 22 | everyone, key login only | SSH, including deploys from GitHub's runners |
-| 80, 443 | everyone | Caddy (HTTPS, certificate challenges) |
-| 3000 | `127.0.0.1` only | the app, behind Caddy |
-
-## Services
-
-`deploy/docker-compose.yml`: `app`, `worker` and `caddy`. `app` and `worker` run the same image
-as `appuser` on the same data volume. Requires Docker Compose 2.24.0 or newer.
-
-## Networks
-
-| Network | Members | Reaches |
-|---|---|---|
-| `curriculum_default` | `app` (also named `curriculum-app`), `worker`, `caddy` | each other |
-| `edge` | `caddy`, plus the web container of each other site | each other, not `app` or `worker` |
-
-The curriculum stack creates `edge`. Other compose projects join it with `external: true`.
-
-## Site files
-
-| Property | Value |
+| Component | Configuration |
 |---|---|
-| Directory | `/srv/caddy/sites`, mounted read-only at `/etc/caddy/sites` in the `caddy` container |
-| Loaded | every `*.caddy` file, at Caddy start and on `caddy reload` |
-| Permissions | readable by everyone (644): the container's root has no permission override |
-| Errors | `caddy reload` rejects an invalid file and keeps the running config |
+| `app` | Next.js and API. Host binding `127.0.0.1:3000`. Health check at `/api/health` |
+| `worker` | Same image, scheduler and queue, user 1000, no published ports |
+| `curriculum_default` | Compose network for the app and worker. The app retains the `curriculum-app` alias for proxy rollback |
+| `curriculum-edge` | External Docker network dedicated to the reverse proxy and app. App alias `curriculum-app:3000` |
+| HTTPS | Managed separately, including certificates, access logs and redirects. The proxy preserves Host and sets X-Forwarded-For and X-Forwarded-Proto |
+| Container logs | Docker json-file, three files of 10 MB each per service |
 
-An invalid file left in place stops Caddy from starting, which takes every site down.
+## Files
 
-## Access log
-
-| Property | Value |
+| Path | Contents |
 |---|---|
-| Covers | the curriculum site; other sites log only if their site file says so |
-| File | `/data/access.log` in the `caddy` container (`caddy_data` volume, survives redeploys) |
-| Format | one JSON object per request |
-| Fields | time, `request.remote_ip`, method, path, status, size, duration |
-| Removed | `Cookie`, `Authorization`, `Proxy-Authorization` request headers; `Set-Cookie` response header |
-| Rotation | 20 MiB per file, 10 files, 30 days |
-| Not included | SSH logins (host journal) and anything that never reached Caddy |
+| `/usr/local/sbin/curriculum-deploy.sh` | Root-installed copy of `deploy/deploy.sh`, invoked by the restricted CI key |
+| `/etc/curriculum/docker-compose.yml` | Root-installed copy of `deploy/docker-compose.yml`. Application releases use this manifest for every image revision |
+| `/srv/curriculum/docker-compose.yml` | Symlink to the installed manifest for operator commands |
+| `/srv/curriculum/.env` | App settings and secrets, mode 600 |
+| `/srv/curriculum/.deploy.env` | Selected application image |
+| `/srv/curriculum/current_sha` | Last successful application release |
+| `/srv/curriculum/data/` | SQLite database and authoring records |
+| `/srv/curriculum/artifacts/`, `logs/` | Generated work and application logs |
 
-## Container logs
+## Release controls
 
-Every service: at most 3 files of 10 MB.
+A merge to main or manual main release runs CI and publishes an image to Docker Hub.
+The deploy job fails before SSH unless the GitHub repository variable
+`CURRICULUM_APP_ONLY_READY` is exactly `true`. Earlier workflow versions lack this check.
 
-## Volumes
+The forced command accepts a 40-character commit SHA, one space and a 64-character SHA-256
+digest of `deploy/docker-compose.yml` from the release checkout, both in lowercase hex.
+The command rejects a mismatched installed manifest before changing image selection or
+calling Docker. After a match, it pulls the image, starts the two
+services and checks local application health. A startup or health failure triggers a rollback
+attempt to the last successful image. The job reports failure even when rollback succeeds.
+Image rollback leaves database changes in place.
 
-| Volume | Holds | Warning |
-|---|---|---|
-| `caddy_data` | certificates, ACME account, access log | `docker compose down -v` deletes it; re-issuing certificates hits Let's Encrypt rate limits |
-| `data/` bind mount | `curriculum.db`, authoring run records | |
+The CI key is restricted to the release command. The deploy account belongs to the Docker
+group and retains host-wide daemon privileges. The command's scope does not isolate that
+account from other services on the host.
+
+| GitHub secret | Purpose |
+|---|---|
+| `DEPLOY_HOST` | SSH destination |
+| `DEPLOY_SSH_KEY` | CI private key |
+| `DEPLOY_KNOWN_HOSTS` | Independently verified SSH host key record |
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | Registry publishing credentials |

@@ -1,5 +1,4 @@
-# Production compose file. Lives at /srv/curriculum/docker-compose.yml on the server.
-# deploy.sh fetches the copy for the commit being deployed and sets IMAGE.
+# Installed by the operator at /etc/curriculum/docker-compose.yml. CI selects only IMAGE.
 # Container logs are kept by Docker's json-file driver, which never rotates by default and would
 # slowly fill the disk. Cap every service at 3 files of 10 MB.
 x-logging: &default-logging
@@ -13,9 +12,7 @@ services:
     image: ${IMAGE:?IMAGE is set by deploy.sh}
     restart: unless-stopped
     logging: *default-logging
-    # Bound to localhost only: the public entrance is the caddy service below, which reaches the
-    # app as curriculum-app:3000 over the compose network. This binding stays because deploy.sh's health
-    # probe and SSH-tunnel access (ssh -L 3000:127.0.0.1:3000) use it.
+    # Host access is limited to local health checks and a host-side reverse proxy.
     ports:
       - "127.0.0.1:3000:3000"
     env_file: .env # secrets (OPENROUTER_API_KEY); never committed
@@ -26,9 +23,11 @@ services:
       - /srv/curriculum/artifacts:/app/artifacts # generated worksheets and packets
       - /srv/curriculum/logs:/app/logs
     networks:
+      # Keep the original proxy route available after app recreation for rollback.
       default:
-        # Caddy also sits on `edge` with other sites' containers, where a service called `app` would
-        # answer to that name too. A unique name keeps this site's traffic from reaching them.
+        aliases:
+          - curriculum-app
+      curriculum-edge:
         aliases:
           - curriculum-app
 
@@ -54,110 +53,6 @@ services:
       - /srv/curriculum/artifacts:/app/artifacts
       - /srv/curriculum/logs:/app/logs
 
-  # HTTPS entrance. Needs Docker Compose >= 2.24.0 (inline `configs: content:` and `required: false`).
-  # SITE_DOMAIN comes from caddy.env, NOT .env: this is the internet-facing process and must not see
-  # the app's secrets. If caddy.env is missing it serves a harmless localhost site so the stack starts.
-  caddy:
-    image: caddy:2.10
-    restart: unless-stopped
-    logging: *default-logging
-    # Floating minor tag (not a digest) so security patch releases arrive with each pull.
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    cap_add:
-      - NET_BIND_SERVICE # bind 80/443 as a non-root-capable process; nothing else
-    depends_on:
-      - app
-    ports:
-      # IPv4 only on purpose. A bare "443:443" also listens on [::], where Docker's userland proxy can
-      # replace the visitor's address with the Docker gateway and collapse every IPv6 visitor into
-      # one login-lockout bucket. To turn IPv6 on deliberately, see deploy/README.md.
-      - "0.0.0.0:80:80"
-      - "0.0.0.0:443:443"
-    env_file:
-      - path: caddy.env # only SITE_DOMAIN; written by bootstrap.sh
-        required: false
-    configs:
-      - source: caddyfile
-        target: /etc/caddy/Caddyfile
-    volumes:
-      - caddy_data:/data # certificates, ACME account and the access log: must survive redeploys
-      - caddy_config:/config
-      # Other sites on this server: one *.caddy file each, read by the `import` in the Caddyfile.
-      # See docs/how-to/host-another-site.md.
-      - /srv/caddy/sites:/etc/caddy/sites:ro
-    networks:
-      - default
-      - edge
-
-volumes:
-  caddy_data:
-  caddy_config:
-
-# Shared with other sites' compose projects, which join it as `external: true`. Only Caddy joins it
-# from this stack: app and worker stay on the default network, out of other sites' reach.
 networks:
-  edge:
-    name: edge
-
-# Inline so deploy.sh, which downloads only this file, is enough. `$$` is a literal `$` after
-# compose interpolation, so Caddy sees {$SITE_DOMAIN:localhost}.
-configs:
-  caddyfile:
-    content: |
-      {
-        servers {
-          timeouts {
-            read_header 10s
-          }
-        }
-      }
-
-      {$$SITE_DOMAIN:localhost} {
-        # Who asked for what, kept so "was this site probed or abused?" can be answered later.
-        # One JSON line per request in the persistent volume (read it with the commands in
-        # docs/how-to/set-up-a-server.md). At most 10 files of 20 MiB and 30 days, so it cannot fill the disk
-        # or keep visitor addresses indefinitely. Cookies, tokens and Set-Cookie are removed on top of
-        # Caddy's own redaction, and the login body is never logged (Caddy does not log bodies).
-        log {
-          output file /data/access.log {
-            roll_size 20MiB
-            roll_keep 10
-            roll_keep_for 720h
-          }
-          format filter {
-            wrap json
-            fields {
-              request>headers>Cookie delete
-              request>headers>Authorization delete
-              request>headers>Proxy-Authorization delete
-              resp_headers>Set-Cookie delete
-            }
-          }
-        }
-        encode zstd gzip
-        request_body {
-          max_size 10MB
-        }
-        reverse_proxy curriculum-app:3000 {
-          header_up X-Forwarded-For {remote_host}
-          header_up X-Forwarded-Proto {scheme}
-        }
-        header {
-          # HSTS is short for now: raise it (and consider includeSubDomains) after the certificate
-          # has renewed cleanly at least once.
-          Strict-Transport-Security "max-age=86400"
-          X-Frame-Options DENY
-          # frame-ancestors only: there is no script-src/default-src CSP yet.
-          Content-Security-Policy "frame-ancestors 'none'"
-          Permissions-Policy "camera=(), microphone=(), geolocation=()"
-          X-Content-Type-Options nosniff
-          Referrer-Policy strict-origin-when-cross-origin
-          -Server
-        }
-      }
-
-      # Other sites. No files is fine; an invalid one stops Caddy from starting, for every site.
-      import /etc/caddy/sites/*.caddy
+  curriculum-edge:
+    external: true

@@ -1,6 +1,8 @@
-"""Guards the HTTPS shape of deploy/docker-compose.yml (Caddy in the stack, inline config)."""
+"""App-only deployment contract for the independently managed HTTPS proxy."""
 
+import hashlib
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,21 +17,16 @@ def _compose() -> dict:
     return yaml.safe_load(COMPOSE.read_text())
 
 
-def test_caddy_service_is_pinned_and_publishes_web_ports():
-    caddy = _compose()["services"]["caddy"]
-    image = caddy["image"]
-    assert image.startswith("caddy:2.") and not image.endswith(":latest")
-    assert caddy["restart"] == "unless-stopped"
-    assert {"0.0.0.0:80:80", "0.0.0.0:443:443"} <= set(caddy["ports"])
-    assert not any(str(p).startswith(("80:", "443:")) for p in caddy["ports"])  # no dual-stack
-    assert "no-new-privileges:true" in caddy["security_opt"]
-    assert caddy["cap_drop"] == ["ALL"] and caddy["cap_add"] == ["NET_BIND_SERVICE"]
-    assert "app" in caddy["depends_on"]
-    # The internet-facing process must never get the app's secrets (.env), only caddy.env.
-    env_files = caddy["env_file"]
-    paths = [e["path"] if isinstance(e, dict) else e for e in env_files]
-    assert paths == ["caddy.env"]
-    assert env_files[0].get("required") is False
+def test_only_app_joins_the_external_proxy_network():
+    config = _compose()
+    assert set(config["services"]) == {"app", "worker"}
+    assert config["networks"] == {"curriculum-edge": {"external": True}}
+    assert config["services"]["app"]["networks"] == {
+        "default": {"aliases": ["curriculum-app"]},
+        "curriculum-edge": {"aliases": ["curriculum-app"]},
+    }
+    assert "networks" not in config["services"]["worker"]
+    assert "volumes" not in config and "configs" not in config
 
 
 def test_worker_runs_the_loop_as_appuser_on_the_apps_data_and_stays_off_the_internet():
@@ -48,61 +45,8 @@ def test_worker_runs_the_loop_as_appuser_on_the_apps_data_and_stays_off_the_inte
     assert worker["stop_grace_period"] == "45s"
 
 
-def test_caddyfile_is_inline_and_proxies_to_the_app():
-    doc = _compose()
-    caddy = doc["services"]["caddy"]
-    assert caddy["configs"][0]["target"] == "/etc/caddy/Caddyfile"
-    content = doc["configs"][caddy["configs"][0]["source"]]["content"]
-    # `$$` in the YAML source renders as one `$`; PyYAML shows the raw text, so check both.
-    assert "{$$SITE_DOMAIN:localhost}" in content
-    assert "reverse_proxy curriculum-app:3000" in content
-    assert "header_up X-Forwarded-For {remote_host}" in content
-    assert "header_up X-Forwarded-Proto {scheme}" in content
-    assert "max_size 10MB" in content
-    assert "Strict-Transport-Security" in content
-    for header in ("X-Frame-Options DENY", "frame-ancestors", "Permissions-Policy"):
-        assert header in content
-    assert "read_header 10s" in content
-
-
-def test_other_sites_plug_into_caddy_without_reaching_the_app():
-    doc = _compose()
-    services = doc["services"]
-    assert doc["networks"]["edge"]["name"] == "edge"  # fixed name: other compose projects join it
-    assert set(services["caddy"]["networks"]) == {"default", "edge"}
-    assert set(services["app"]["networks"]) == {"default"}
-    assert "networks" not in services["worker"]
-    # `app` could also resolve to another site's container on `edge`, so Caddy uses a unique name.
-    assert services["app"]["networks"]["default"]["aliases"] == ["curriculum-app"]
-    assert "/srv/caddy/sites:/etc/caddy/sites:ro" in services["caddy"]["volumes"]
-    content = doc["configs"]["caddyfile"]["content"]
-    # At the top level (outside the site block), so each file is a site of its own.
-    assert "import /etc/caddy/sites/*.caddy" in content.splitlines()
-
-
-def test_access_log_is_json_rotated_in_the_persistent_volume_and_never_holds_credentials():
-    doc = _compose()
-    caddy = doc["services"]["caddy"]
-    content = doc["configs"][caddy["configs"][0]["source"]]["content"]
-    assert "output file /data/access.log" in content
-    assert any(v.startswith("caddy_data:/data") for v in caddy["volumes"])  # survives redeploys
-    assert (
-        "roll_size 20MiB" in content
-        and "roll_keep 10" in content
-        and "roll_keep_for 720h" in content
-    )
-    assert "wrap json" in content
-    for field in (
-        "request>headers>Cookie",
-        "request>headers>Authorization",
-        "resp_headers>Set-Cookie",
-    ):
-        assert f"{field} delete" in content
-
-
 def test_every_container_log_is_size_capped():
     services = _compose()["services"]
-    assert set(services) >= {"app", "worker", "caddy"}
     for name, svc in services.items():
         opts = svc["logging"]["options"]
         assert svc["logging"]["driver"] == "json-file", name
@@ -111,13 +55,6 @@ def test_every_container_log_is_size_capped():
 
 def test_app_keeps_loopback_binding_for_deploy_probe():
     assert "127.0.0.1:3000:3000" in _compose()["services"]["app"]["ports"]
-
-
-def test_certificates_live_in_named_volumes():
-    doc = _compose()
-    mounts = doc["services"]["caddy"]["volumes"]
-    assert "caddy_data:/data" in mounts and "caddy_config:/config" in mounts
-    assert {"caddy_data", "caddy_config"} <= set(doc["volumes"])
 
 
 # --- Real validation, only where Docker works (GitHub's ubuntu runners have it) ---------------
@@ -137,42 +74,178 @@ needs_docker = pytest.mark.skipif(not _docker_ok(), reason="docker compose not a
 
 
 @needs_docker
-def test_compose_renders_and_caddyfile_validates(tmp_path):
-    # Copy the file next to an empty .env (the app's env_file is required); caddy.env stays absent
-    # on purpose, which also proves `required: false` lets the stack render without it.
-    shutil.copy(COMPOSE, tmp_path / "docker-compose.yml")
-    (tmp_path / ".env").write_text("")
-    sample = tmp_path / "deploy.env"
+def test_compose_renders_from_installed_manifest(tmp_path):
+    install = tmp_path / "etc"
+    install.mkdir()
+    manifest = install / "docker-compose.yml"
+    shutil.copy(COMPOSE, manifest)
+    (tmp_path / ".env").write_text("EXAMPLE=present\n")
+    sample = tmp_path / ".deploy.env"
     sample.write_text("IMAGE=example/app:test\n")
-    r = subprocess.run(
-        ["docker", "compose", "--env-file", str(sample), "-f", "docker-compose.yml",
-         "config", "--format", "json"],
-        cwd=tmp_path, capture_output=True, text=True, timeout=60,
-    )  # fmt: skip
-    assert r.returncode == 0, r.stderr
-    rendered = json.loads(r.stdout)
-    # `config` re-escapes `$` as `$$` in its output; undo that to get what the container reads.
-    content = rendered["configs"]["caddyfile"]["content"].replace("$$", "$")
-    # Proves the `$$` in the source survived interpolation (a bare `$` would have been emptied).
-    assert "{$SITE_DOMAIN:localhost}" in content
+    result = subprocess.run(
+        [
+            "docker",
+            "compose",
+            "--project-directory",
+            str(tmp_path),
+            "-p",
+            "curriculum",
+            "--env-file",
+            str(sample),
+            "-f",
+            str(manifest),
+            "config",
+            "--format",
+            "json",
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+    (tmp_path / "docker-compose.yml").symlink_to(manifest)
+    operator = subprocess.run(
+        ["docker", "compose", "--env-file", ".deploy.env", "config", "--format", "json"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert operator.returncode == 0, operator.stderr
+    assert json.loads(operator.stdout)["services"]["app"]["environment"]["EXAMPLE"] == "present"
+    rendered = json.loads(result.stdout)
+    assert rendered["networks"]["curriculum-edge"]["external"] is True
+    for network in ("default", "curriculum-edge"):
+        assert "curriculum-app" in rendered["services"]["app"]["networks"][network]["aliases"]
+    for service in rendered["services"].values():
+        assert service["environment"]["EXAMPLE"] == "present"
+        assert service["image"] == "example/app:test"
 
-    caddyfile = tmp_path / "Caddyfile"
-    caddyfile.write_text(content)
-    try:
-        v = subprocess.run(
-            ["docker", "run", "--rm", "-e", "SITE_DOMAIN=example.com",
-             "-v", f"{caddyfile}:/etc/caddy/Caddyfile:ro", "caddy:2.10",
-             "caddy", "validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"],
-            capture_output=True, text=True, timeout=300,
-        )  # fmt: skip
-    except subprocess.TimeoutExpired:
-        pytest.skip("caddy image could not be pulled in time")
-    pull_failed = "Unable to find image" in v.stderr and "Error response" in v.stderr
-    if v.returncode != 0 and (pull_failed or "pull access denied" in v.stderr):
-        pytest.skip(f"caddy image could not be pulled: {v.stderr[-200:]}")
-    # `docker compose config` works without a daemon; `docker run` doesn't (CI sandboxes, laptops
-    # with Docker stopped). That is an environment gap, not a broken Caddyfile.
-    err = v.stderr.lower()  # Docker prints "Cannot connect to the Docker daemon"
-    if v.returncode != 0 and ("docker daemon" in err or "docker api" in err):
-        pytest.skip("no Docker daemon to run caddy validate")
-    assert v.returncode == 0, v.stderr
+
+@pytest.mark.parametrize(
+    "failure", ["none", "health", "startup", "pull", "drift", "legacy", "invalid", "operator"]
+)
+def test_deploy_and_rollback_use_only_installed_manifest(tmp_path, failure):
+    """Run the forced command in a scratch directory with fake Docker and health probes."""
+    old, new = "a" * 40, "b" * 40
+    (tmp_path / "current_sha").write_text(old + "\n")
+    (tmp_path / "docker-compose.yml").write_text("legacy manifest")
+    manifest = tmp_path / "installed.yml"
+    shutil.copy(COMPOSE, manifest)
+    script = COMPOSE.with_name("deploy.sh").read_text()
+    script = script.replace("/srv/curriculum", str(tmp_path))
+    script = script.replace("/etc/curriculum/docker-compose.yml", str(manifest))
+    for name, body in {
+        "docker": """
+echo "$* $(cat .deploy.env)" >> calls
+case "$*" in
+  *pull*) [ "$FAIL" != pull ] ;;
+  *"up -d"*) [ "$FAIL" != startup ] || grep -q "$OLD" .deploy.env ;;
+esac
+""",
+        "curl": """
+echo "$*" >> probes
+[ "$FAIL" != health ] || grep -q "$OLD" .deploy.env
+""",
+        "sleep": "true",
+        "flock": "true",
+        "chown": "true",
+    }.items():
+        binary = tmp_path / name
+        binary.write_text("#!/bin/sh\n" + body)
+        binary.chmod(0o755)
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    if failure == "drift":
+        manifest.write_text("# operator has a different manifest")
+    command = {"legacy": new, "invalid": f"{new} {digest} extra"}.get(failure, f"{new} {digest}")
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "FAIL": failure, "OLD": old}
+    args = ["bash", "-c", script, "deploy.sh"]
+    if failure == "operator":
+        env.pop("SSH_ORIGINAL_COMMAND", None)
+        args.extend([new, digest])
+    else:
+        env["SSH_ORIGINAL_COMMAND"] = command
+    (tmp_path / ".deploy.env").write_text("original")
+    result = subprocess.run(
+        args,
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=20,
+        env=env,
+    )
+    if failure in {"drift", "legacy", "invalid"}:
+        assert result.returncode == (1 if failure == "drift" else 2), result.stderr
+        assert not (tmp_path / "calls").exists()
+        assert (tmp_path / ".deploy.env").read_text() == "original"
+        assert (tmp_path / "current_sha").read_text().strip() == old
+        return
+    success = failure in {"none", "operator"}
+    assert result.returncode == (0 if success else 1), result.stderr
+    expected = new if success else old
+    assert (tmp_path / "current_sha").read_text().strip() == expected
+    assert (tmp_path / ".deploy.env").read_text().strip().endswith(expected)
+    calls = (tmp_path / "calls").read_text().splitlines()
+    for call in calls:
+        if call.startswith("compose"):
+            assert f"-f {manifest}" in call
+        assert "--remove-orphans" not in call and "prune" not in call
+    if failure in ("startup", "health"):
+        assert any("up -d" in call and old in call for call in calls)
+    assert (tmp_path / "docker-compose.yml").read_text() == "legacy manifest"
+    if (tmp_path / "probes").exists():
+        assert all(
+            "127.0.0.1:3000/api/health" in p for p in (tmp_path / "probes").read_text().splitlines()
+        )
+
+
+def test_bootstrap_leaves_proxy_and_network_to_operator(tmp_path):
+    bootstrap = COMPOSE.with_name("bootstrap.sh")
+    scratch = tmp_path / "bootstrap.sh"
+    scratch.write_text(bootstrap.read_text().replace("/srv/curriculum", str(tmp_path)))
+    shutil.copy(COMPOSE.with_name("deploy.sh"), tmp_path)
+    result = subprocess.run(
+        ["bash", str(scratch), "--dry-run", "--domain", "school.example.com"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "/etc/curriculum/docker-compose.yml" in result.stdout
+    assert "caddy" not in result.stdout.lower()
+    assert "network create" not in result.stdout
+    (tmp_path / "docker-compose.yml").write_text("legacy")
+    refused = subprocess.run(["bash", str(scratch), "--dry-run"], capture_output=True, text=True)
+    assert refused.returncode == 1
+    assert "existing Compose file" in refused.stderr
+
+
+@pytest.mark.parametrize("ready", ["", "false", "TRUE", "true"])
+def test_release_requires_explicit_readiness_before_ssh(ready):
+    workflow = COMPOSE.parent.parent / ".github/workflows/build-and-release.yml"
+    jobs = yaml.safe_load(workflow.read_text())["jobs"]
+    guard, publish = jobs["deploy"]["steps"]
+    assert guard["env"]["READY"] == "${{ vars.CURRICULUM_APP_ONLY_READY }}"
+    result = subprocess.run(["bash", "-ec", guard["run"]], env={"READY": ready})
+    assert result.returncode == (0 if ready == "true" else 1)
+    assert "ssh -i" in publish["run"]
+    assert publish["env"]["MANIFEST_SHA256"] == "${{ needs.build.outputs.manifest_sha256 }}"
+    assert '"${GITHUB_SHA} ${MANIFEST_SHA256}"' in publish["run"]
+
+
+def test_release_uses_digest_from_build_checkout(tmp_path):
+    workflow = COMPOSE.parent.parent / ".github/workflows/build-and-release.yml"
+    build = yaml.safe_load(workflow.read_text())["jobs"]["build"]
+    assert build["outputs"]["manifest_sha256"] == "${{ steps.manifest.outputs.sha256 }}"
+    step = next(step for step in build["steps"] if step.get("id") == "manifest")
+    output = tmp_path / "output"
+    subprocess.run(
+        ["bash", "-ec", step["run"]],
+        cwd=COMPOSE.parent.parent,
+        env={**os.environ, "GITHUB_OUTPUT": str(output)},
+        check=True,
+    )
+    assert (
+        output.read_text().strip() == "sha256=" + hashlib.sha256(COMPOSE.read_bytes()).hexdigest()
+    )

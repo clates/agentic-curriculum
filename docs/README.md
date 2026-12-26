@@ -26,7 +26,10 @@ Writing weeks:
 Running the hosted app:
 
 - [Set up a new server with HTTPS](how-to/set-up-a-server.md)
-- [Host another site on the same server](how-to/host-another-site.md)
+- [Install an updated deployment command and manifest](how-to/upgrade-deployment.md)
+- [Rotate the CI deployment key](how-to/rotate-deploy-key.md)
+- [Verify the visitor address used for login](how-to/check-visitor-address.md)
+- [Roll back an application release](how-to/roll-back-a-release.md)
 - [Turn on the login](how-to/turn-on-login.md)
 - [Manage accounts and lockouts](how-to/manage-accounts.md)
 - [Invite a family](how-to/invite-a-family.md)
@@ -34,10 +37,8 @@ Running the hosted app:
 - [Print an old week](how-to/print-an-old-week.md)
 - [Run the worker and turn the weekly loop on](how-to/run-the-worker.md)
 - [Recover a dead job](how-to/recover-a-dead-job.md)
-- [Read the access log](how-to/read-the-access-log.md)
 - [Handle a request to delete a family's data](how-to/handle-a-deletion-request.md)
 - [Remake the front page's sample weeks](how-to/remake-the-sample-weeks.md)
-- Deploy, roll back, rotate the CI key, move providers: [`deploy/README.md`](../deploy/README.md)
 
 Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
@@ -59,7 +60,7 @@ Changing the code: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [Student data blobs](reference/data-schemas.md)
 - [Single-request plan endpoint](reference/plan-generation-endpoint.md)
 - [HTTP API](reference/development.md#http-api)
-- [Server: ports, services, networks, site files, logs](reference/server.md)
+- [Server: ports, services, networks, release controls](reference/server.md)
 - [Brand: the mark and the colours](brand/README.md)
 - Worksheet internals for agents: [`AGENTS.md`](../AGENTS.md)
 
