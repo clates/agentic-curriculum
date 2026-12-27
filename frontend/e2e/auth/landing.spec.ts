@@ -261,18 +261,24 @@ test.describe('The front page', () => {
     });
   }
 
-  test('the privacy and terms links open placeholders that say not yet implemented', async ({
-    page,
-  }) => {
-    for (const [link, heading] of [
-      ['Privacy policy', 'Privacy policy'],
-      ['Terms', 'Terms of use'],
-    ]) {
-      await page.goto('/');
-      await page.getByRole('contentinfo').getByRole('link', { name: link }).click();
-      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-      await expect(page.getByRole('note')).toContainText('Not yet implemented.');
+  test('the privacy link explains planned traffic reporting and its limits', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy policy' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
+    await expect(page.getByRole('note')).toContainText('full privacy policy is still in progress');
+    await expect(page.getByRole('heading', { name: 'How we plan to count visits' })).toBeVisible();
+    for (const text of ['24 hours', 'mask IP addresses', '30 days', 'existing logs']) {
+      await expect(page.getByRole('main')).toContainText(text);
     }
+    await page.getByRole('link', { name: 'Back to the front page' }).click();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('the terms link opens the terms placeholder', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Terms' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible();
+    await expect(page.getByRole('note')).toContainText('Not yet implemented.');
   });
 
   test('a bad email gets a plain message', async ({ page }) => {

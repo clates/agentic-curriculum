@@ -147,11 +147,19 @@ export const copy = {
     contact: 'Write to me at',
     contactEmail: 'homeschool@chrislates.com',
   },
+  traffic: {
+    scope:
+      'This notice covers planned website traffic reporting only. Our full privacy policy is still in progress.',
+    title: 'How we plan to count visits',
+    paragraphs: [
+      'We plan to use server logs to see how often people visit and which links bring them here. We will leave recognized bots out of visitor totals.',
+      'We will keep the original traffic data for up to 24 hours. It may include your IP address, browser details and the web address you opened, including any extra information in the link.',
+      'We will estimate your general location on our own server and mask IP addresses in reports. Only approved campaign tags from links will appear in reports.',
+      'Only authorized staff will have access to the data and reports. We will keep 30 days of report history. Separate rules apply to existing logs used to run the site.',
+    ],
+  },
   notYet: {
-    privacyTitle: 'Privacy policy',
     termsTitle: 'Terms of use',
-    privacy:
-      'Not yet implemented. This page will hold our privacy policy before we open to more families.',
     terms:
       'Not yet implemented. This page will hold our terms of use before we open to more families.',
     home: 'Back to the front page',
