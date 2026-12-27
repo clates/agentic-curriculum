@@ -149,13 +149,13 @@ export const copy = {
   },
   traffic: {
     scope:
-      'This notice covers planned website traffic reporting only. Our full privacy policy is still in progress.',
-    title: 'How we plan to count visits',
+      'This notice covers website traffic reporting only. Our full privacy policy is still in progress.',
+    title: 'How we count visits',
     paragraphs: [
-      'We plan to use server logs to see how often people visit and which links bring them here. We will leave recognized bots out of visitor totals.',
-      'We will keep the original traffic data for up to 24 hours. It may include your IP address, browser details and the web address you opened, including any extra information in the link.',
-      'We will estimate your general location on our own server and mask IP addresses in reports. Only approved campaign tags from links will appear in reports.',
-      'Only authorized staff will have access to the data and reports. We will keep 30 days of report history. Separate rules apply to existing logs used to run the site.',
+      'We count requests to understand visits to public pages and see which campaigns bring people here. We separate recognized bots, errors and redirects from visits.',
+      'Our existing logs can contain IP addresses, browser details and the full web address you opened. The traffic report leaves out IP addresses, precise locations, private page addresses and personal account details.',
+      'Authorized staff can see the last 24 hours of activity, including request times, response codes and campaign tags on public links. We do not add tracking cookies for these reports.',
+      'Operational logs are kept separately. Please keep personal information out of campaign tags.',
     ],
   },
   notYet: {
