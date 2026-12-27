@@ -261,18 +261,39 @@ test.describe('The front page', () => {
     });
   }
 
-  test('the privacy and terms links open placeholders that say not yet implemented', async ({
-    page,
-  }) => {
-    for (const [link, heading] of [
-      ['Privacy policy', 'Privacy policy'],
-      ['Terms', 'Terms of use'],
-    ]) {
-      await page.goto('/');
-      await page.getByRole('contentinfo').getByRole('link', { name: link }).click();
-      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-      await expect(page.getByRole('note')).toContainText('Not yet implemented.');
+  test('the privacy link opens the privacy page', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy policy' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Privacy', exact: true })
+    ).toBeVisible();
+    for (const name of ['Diagnostic information', 'Your information', 'Questions?']) {
+      await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
+    const main = page.getByRole('main');
+    await expect(main.getByRole('listitem')).toHaveText([
+      'Your IP address and approximate location',
+      'Your browser, device and operating system',
+      'The pages you visit and when you visit them',
+      'How you found our website',
+      'Errors and other technical information',
+    ]);
+    await expect(main).toContainText('your family\u2019s learning experience');
+    await expect(main).toContainText('We never sell your personal information');
+    await expect(main).not.toContainText('in progress');
+    await expect(main.getByRole('link', { name: 'privacy@chrislates.com' })).toHaveAttribute(
+      'href',
+      'mailto:privacy@chrislates.com'
+    );
+    await page.getByRole('link', { name: 'Back to the front page' }).click();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('the terms link opens the terms placeholder', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Terms' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible();
+    await expect(page.getByRole('note')).toContainText('Not yet implemented.');
   });
 
   test('a bad email gets a plain message', async ({ page }) => {
