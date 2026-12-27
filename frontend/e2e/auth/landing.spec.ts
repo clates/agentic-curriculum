@@ -261,15 +261,30 @@ test.describe('The front page', () => {
     });
   }
 
-  test('the privacy link explains traffic reporting and its limits', async ({ page }) => {
+  test('the privacy link opens the privacy page', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy policy' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
-    await expect(page.getByRole('note')).toContainText('full privacy policy is still in progress');
-    await expect(page.getByRole('heading', { name: 'How we count visits' })).toBeVisible();
-    for (const text of ['24 hours', 'leaves out IP addresses', 'campaign tags', 'existing logs']) {
-      await expect(page.getByRole('main')).toContainText(text);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Privacy', exact: true })
+    ).toBeVisible();
+    for (const name of ['Diagnostic information', 'Your information', 'Questions?']) {
+      await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
+    const main = page.getByRole('main');
+    await expect(main.getByRole('listitem')).toHaveText([
+      'Your IP address and approximate location',
+      'Your browser, device and operating system',
+      'The pages you visit and when you visit them',
+      'How you found our website',
+      'Errors and other technical information',
+    ]);
+    await expect(main).toContainText('your family\u2019s learning experience');
+    await expect(main).toContainText('We never sell your personal information');
+    await expect(main).not.toContainText('in progress');
+    await expect(main.getByRole('link', { name: 'privacy@chrislates.com' })).toHaveAttribute(
+      'href',
+      'mailto:privacy@chrislates.com'
+    );
     await page.getByRole('link', { name: 'Back to the front page' }).click();
     await expect(page).toHaveURL('/');
   });

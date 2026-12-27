@@ -147,16 +147,30 @@ export const copy = {
     contact: 'Write to me at',
     contactEmail: 'homeschool@chrislates.com',
   },
-  traffic: {
-    scope:
-      'This notice covers website traffic reporting only. Our full privacy policy is still in progress.',
-    title: 'How we count visits',
-    paragraphs: [
-      'We count requests to understand visits to public pages and see which campaigns bring people here. We separate recognized bots, errors and redirects from visits.',
-      'Our existing logs can contain IP addresses, browser details and the full web address you opened. The traffic report leaves out IP addresses, precise locations, private page addresses and personal account details.',
-      'Authorized staff can see the last 24 hours of activity, including request times, response codes and campaign tags on public links. We do not add tracking cookies for these reports.',
-      'Operational logs are kept separately. Please keep personal information out of campaign tags.',
+  privacy: {
+    title: 'Privacy',
+    intro:
+      'We collect limited information to keep this website running reliably, understand how people use it, and make it better.',
+    diagnosticTitle: 'Diagnostic information',
+    diagnosticIntro: 'Our diagnostic logs may contain information such as:',
+    diagnosticItems: [
+      'Your IP address and approximate location',
+      'Your browser, device and operating system',
+      'The pages you visit and when you visit them',
+      'How you found our website',
+      'Errors and other technical information',
     ],
+    diagnosticUse:
+      'We use this information to troubleshoot problems, maintain security, understand website traffic and improve your experience.',
+    informationTitle: 'Your information',
+    informationParagraphs: [
+      'Any account information or information you provide to us is used to deliver and improve our services.',
+      'Information you provide about your family and your children\u2019s education is used to provide and improve your family\u2019s learning experience.',
+      'We never sell your personal information or use it for targeted advertising. We only share information with service providers as necessary to operate our services or when required by law.',
+    ],
+    questionsTitle: 'Questions?',
+    questions: 'If you have any questions or concerns about your privacy, please contact',
+    contactEmail: 'privacy@chrislates.com',
   },
   notYet: {
     termsTitle: 'Terms of use',
