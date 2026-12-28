@@ -22,4 +22,4 @@ pip-audit>=2.10.1,<3.0.0
 # Render-and-measure check (src/authoring/page_check.py, scripts/check_pages.py). Optional: without
 # it, or without its browser (`venv/bin/playwright install chromium`), the check reports
 # "unavailable" and the tests that need a browser skip.
-playwright>=1.66.0,<2.0.0
+playwright>=1.66.1,<2.0.0
