@@ -39,3 +39,10 @@ have Claude write one for your student. About twenty minutes.
 
 All documentation: [`docs/`](docs/README.md). Changing the code:
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Hosted site
+
+The hosted site's planned campaign link integration will use its public `/sitemap.xml`
+to discover landing pages. Only the homepage is available today. Signed-in pages,
+student records and personalized lessons stay out of the sitemap. This integration
+requires no setup for local worksheet generation.
