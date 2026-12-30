@@ -93,8 +93,12 @@ COPY <<'EOF' /app/start.sh
 #!/bin/bash
 set -e
 
-# Start cron daemon (reads /etc/cron.d/curriculum, jobs run as appuser)
-cron
+# Cron only runs the legacy Saturday job. Check at startup because cron jobs
+# do not inherit the container's environment. The loop has its own scheduler.
+legacy=$(su -s /bin/bash appuser -c 'PYTHONPATH=/app/src python -c "import loop_integration; print(int(not loop_integration.enabled()))"')
+if [ "$legacy" = 1 ]; then
+  cron
+fi
 
 # Always seed/update standards on startup (idempotent — INSERT OR REPLACE).
 # Add or update JSON files in standards_data/ and redeploy to pick up changes.

@@ -888,6 +888,14 @@ def _given_to_family(student_id: str, packet_id: str, family: str) -> bool:
     return packet is not None and packet.get("status") != HELD_STATUS
 
 
+def _schedule_after_feedback(tasks: BackgroundTasks, family: str, student_id: str) -> None:
+    """The hosted loop and legacy subject generator are mutually exclusive."""
+    if loop_integration.enabled():
+        tasks.add_task(loop_integration.on_feedback, family, student_id)
+    else:
+        tasks.add_task(generate_trio_for_student, student_id, family)
+
+
 def _submit_feedback_v2(
     family: str,
     student_id: str,
@@ -914,8 +922,7 @@ def _submit_feedback_v2(
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     if outcome.changed:  # an exact repeat must not re-trigger plan generation
-        background_tasks.add_task(generate_trio_for_student, student_id, family)
-        background_tasks.add_task(loop_integration.on_feedback, family, student_id)
+        _schedule_after_feedback(background_tasks, family, student_id)
 
 
 @app.post("/students/{student_id}/weekly-packets/{packet_id}/feedback", status_code=204)
@@ -983,8 +990,7 @@ def submit_packet_feedback(
         save_packet_feedback(
             student_id, packet_id, mastery_feedback, quantity_feedback, family_id=family
         )
-        background_tasks.add_task(generate_trio_for_student, student_id, family)
-        background_tasks.add_task(loop_integration.on_feedback, family, student_id)
+        _schedule_after_feedback(background_tasks, family, student_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 

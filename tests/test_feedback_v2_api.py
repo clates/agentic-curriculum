@@ -200,3 +200,19 @@ def test_failure_mid_apply_rolls_everything_back(env, monkeypatch):
     assert _student(db) == before
     fb = client.get(f"/students/s1/weekly-packets/{PID}/feedback").json()
     assert fb["check_results"] == {"c1": "got_it", "c2": "got_it"} and fb["version"] == 1
+
+
+@pytest.mark.parametrize("body", [{"quick_rating": "mixed"}, {"quantity_feedback": 0}])
+@pytest.mark.parametrize("enabled", [True, False])
+def test_only_one_generator_runs_after_feedback(env, monkeypatch, body, enabled):
+    client, _, legacy_calls = env
+    monkeypatch.setenv("LOOP_JOBS_ENABLED", "1" if enabled else "0")
+    loop_calls = []
+    monkeypatch.setattr(
+        sys.modules["src.main"].loop_integration,
+        "on_feedback",
+        lambda family, sid: loop_calls.append((family, sid)),
+    )
+    assert _post(client, body).status_code == 204
+    assert legacy_calls == ([] if enabled else ["s1"])
+    assert loop_calls == ([("fam_local", "s1")] if enabled else [])

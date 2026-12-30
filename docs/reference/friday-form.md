@@ -38,6 +38,10 @@ Send exactly one of:
   an unknown packet or student is 404.
 - Mixing in the old `mastery_feedback` field is a 422. The old fields alone still work.
 
+With `LOOP_JOBS_ENABLED` on, changed feedback advances a waiting week to outlining.
+With it off, feedback starts the legacy subject generator. The legacy Saturday backup
+job also runs only with the loop off.
+
 ## 3. Editing
 
 Submit again for the same packet. The new submission replaces the old one in a single transaction:

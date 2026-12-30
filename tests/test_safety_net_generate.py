@@ -190,3 +190,10 @@ def test_created_family_is_matched_and_passed_through(tmp_path):
     conn.commit()
     conn.close()
     assert safety_net_generate.find_students_needing_plans(str(db)) == []
+
+
+def test_legacy_cron_skips_loop_installations(monkeypatch):
+    monkeypatch.setenv("LOOP_JOBS_ENABLED", "yes")
+    with patch.object(safety_net_generate, "find_students_needing_plans", return_value=[]) as find:
+        safety_net_generate.run()
+        find.assert_not_called()
