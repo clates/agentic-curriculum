@@ -130,8 +130,8 @@ export const test = base.extend<{ account: Account; clientIp: string }>({
     },
     { auto: true },
   ],
-  account: async ({}, use) => {
-    await use(createAccount());
+  account: async ({}, provide) => {
+    await provide(createAccount());
   },
 });
 
@@ -164,9 +164,9 @@ async function addFirstChild(account: Account, ip: string) {
  * specs that need the parent shell (This week, the Admin link) use this one.
  */
 export const familyTest = test.extend({
-  account: async ({ account, clientIp }, use) => {
+  account: async ({ account, clientIp }, provide) => {
     await addFirstChild(account, clientIp);
-    await use(account);
+    await provide(account);
   },
 });
 
@@ -179,4 +179,37 @@ export async function signIn(page: Page, who: { username: string; password: stri
 
 export async function sessionCookie(context: BrowserContext) {
   return (await context.cookies()).find((c) => c.name === COOKIE);
+}
+
+/** A separate parent with an archived packet and a completed check-in. */
+export async function familyWithFeedback() {
+  const parent = createAccount();
+  await addFirstChild(parent, uniqueIp());
+  execFileSync(
+    `${ROOT}/venv/bin/python`,
+    [
+      '-c',
+      `
+import sys
+from auth import store
+from week_store import save_week
+from packet_store import save_packet_feedback
+from tests.authoring_fixtures import good_week
+
+family, student = store.connect().execute(
+    "SELECT family_id, student_id FROM app_user JOIN student_profiles USING (family_id) WHERE username=?",
+    (sys.argv[1],),
+).fetchone()
+packet = "archive_" + student
+save_week(student, packet, good_week(), grade_level=2, week_of="2025-01-06", family_id=family)
+save_packet_feedback(student, packet, None, 0, quick_rating="mixed", family_id=family)
+`,
+      parent.username,
+    ],
+    {
+      cwd: ROOT,
+      env: { ...process.env, PYTHONPATH: `${ROOT}/src`, CURRICULUM_DB_PATH: DB_FILE },
+    }
+  );
+  return parent;
 }

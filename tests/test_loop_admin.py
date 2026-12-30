@@ -231,6 +231,9 @@ def test_a_written_week_can_be_reviewed_with_its_run_record(api, conn, db_path, 
                     "wall_s": 400, "uncovered_standards": []}, f)  # fmt: skip
 
     c = child(api)
+    history = api.get(f"{BASE}/students/kid/history").json()
+    assert len(history) == 1 and history[0]["plan_id"] == plan.plan_id
+    assert history[0]["packet_id"] == packet and history[0]["structured"]
     assert c["weeks"][0]["packet_id"] == packet and c["weeks"][0]["status"] == "ready"
     assert [s["id"] for s in c["plan"]["outlines"][0]["skills"]] == STANDARDS
     assert c["plan"]["outlines"][0]["skills"][0]["subject"] == "Science"
@@ -245,9 +248,9 @@ def test_a_written_week_can_be_reviewed_with_its_run_record(api, conn, db_path, 
     assert body["documents"][0]["url"].endswith(f"/weekly-packets/{packet}/print?doc=packet")
     assert any("1 rewrite" in f["message"] for f in body["flags"])
     assert {s["id"] for s in body["skills"]} >= set(STANDARDS)
-    # the links point at the print route the parent's print screen already uses
+    # Admin links work across families without widening parent permissions.
     assert all(
-        d["url"].startswith(f"/api/students/kid/weekly-packets/{packet}/print?doc=")
+        d["url"].startswith(f"/api/loop-admin/students/kid/weekly-packets/{packet}/print?doc=")
         for d in body["documents"]
     )
 
@@ -266,6 +269,9 @@ def test_a_held_week_is_reviewed_and_released_from_the_console(api, conn, held_p
     ]
     assert c["plan"]["held"] and c["weeks"][0]["held"]
     packet = c["weeks"][0]["packet_id"]
+    history = api.get(f"{BASE}/students/kid/history").json()
+    assert len(history) == 1 and history[0]["packet_status"] == "held"
+    assert history[0]["packet_id"] == packet and history[0]["needs_attention"]
     assert packet == f"pk_{held_plan.plan_id}" and c["plan"]["packet_id"] is None
 
     body = api.get(f"{BASE}/students/kid/weeks/{held_plan.plan_id}/review").json()
@@ -467,12 +473,12 @@ def test_console_is_404_for_non_admins_with_login_on(two_families):
     b = signed_in("parentb")
     before = rows(two_families["conn"])
     routes = console_routes()
-    assert len(routes) == 6
+    assert len(routes) == 11
     for student in ("b_kid", "kid"):  # their own child, and another family's: the same refusal
         for method, path in routes:
             url = path.format(
                 student_id=student, plan_id=two_families["plan_id"], action="new_week",
-                job_id=two_families["job_id"],
+                job_id=two_families["job_id"], packet_id="example", subject="Math",
             )  # fmt: skip
             r = b.request(method, url, json={} if method == "POST" else None)
             assert r.status_code == 404 and r.json() == {"detail": "Not Found"}, f"{method} {path}"
@@ -595,3 +601,79 @@ def test_seed_demo_lands_in_the_admins_family_and_never_collides(two_families):
     assert owners[sid] == two_families["fam_b"] and owners["demo_child"] == "fam_local"
     own = b.get(f"{BASE}/overview").json()["families"][0]
     assert own["own"] and [c["student_id"] for c in own["children"]] == sorted(["b_kid", sid])
+
+
+def test_directory_and_student_history_across_families(two_families, monkeypatch):
+    import sys
+
+    # Rebind imports that captured a previous test's database before db_path ran.
+    for module in ("main", "prep_check_cards"):
+        monkeypatch.delitem(sys.modules, module, raising=False)
+
+    import packet_store
+    import week_store
+    from auth import store
+    from tests.authoring_fixtures import good_week
+
+    conn, family = two_families["conn"], two_families["fam_a"]
+    empty = store.create_family(conn, "Empty")
+    store.create_user(conn, "inactive", PASSWORD, empty)
+    conn.execute("UPDATE app_user SET disabled=1 WHERE username='inactive'")
+    conn.commit()
+    admin = signed_in("adminb")
+    directory = admin.get(f"{BASE}/users")
+    assert "no-store" in directory.headers["cache-control"]
+    users = {u["username"]: u for u in directory.json()}
+    assert users["parenta"]["students"] == [{"id": "kid", "name": "Mira"}]
+    assert (
+        users["adminb"]["students"]
+        == users["parentb"]["students"]
+        == [{"id": "b_kid", "name": "Bea"}]
+    )
+    assert users["inactive"]["disabled"] and not users["inactive"]["students"]
+    assert "password_hash" not in str(users)
+
+    for day in range(1, 9):
+        week_store.save_week(
+            "kid",
+            f"older{day}",
+            good_week(),
+            grade_level=2,
+            week_of=f"2025-12-0{day}",
+            family_id=family,
+        )
+    check = week_store.get_week("kid", "older1", family_id=family).prep_checks[0].id
+    packet_store.save_packet_feedback(
+        "kid", "older1", None, 0, check_results={check: "shaky"}, family_id=family
+    )
+    root = f"{BASE}/students/kid"
+    history = admin.get(f"{root}/history").json()
+    assert len(history) == 9 and history[0]["status"] == "awaiting_feedback"
+    assert history[-1]["packet_id"] == "older1" and history[-1]["completed_at"]
+    graph = admin.get(f"{root}/progress-map/Science?prune=false").json()
+    assert (
+        graph["nodes"]
+        and graph
+        == signed_in("parenta").get("/students/kid/progress-map/Science?prune=false").json()
+    )
+    packet = f"{root}/weekly-packets/older1"
+    feedback = admin.get(f"{packet}/feedback").json()
+    assert feedback["quantity_feedback"] == 0 and feedback["check_results"] == {check: "shaky"}
+    assert feedback["checks"][0]["check_id"] == check
+    for doc in ("packet", "guide", "prep"):
+        response = admin.get(f"{packet}/print?doc={doc}")
+        assert (
+            response.status_code == 200 and "sandbox" in response.headers["content-security-policy"]
+        )
+    for suffix in ("print", "feedback"):
+        assert admin.get(f"{BASE}/students/b_kid/weekly-packets/older1/{suffix}").status_code == 404
+        assert admin.get(f"/students/kid/weekly-packets/older1/{suffix}").status_code == 404
+    log = audits(conn)
+    assert {r[2] for r in log} == {
+        "console.users",
+        "console.history",
+        "console.progress",
+        "console.feedback",
+        "console.preview",
+    }
+    assert "Mira" not in str(log) and "shaky" not in str(log)
