@@ -30,7 +30,7 @@ const STATE_LABELS: Record<string, string> = {
   locked: 'Not yet',
 };
 
-const StandardNode = memo(({ data }: any) => {
+const StandardNode = memo(({ data }: { data: { state: string; label: string } }) => {
   const state = COLORS[data.state] ? data.state : 'locked';
   const [background, color, borderColor] = COLORS[state];
   return (
@@ -66,13 +66,12 @@ interface SkillTreeProps {
   edges: Edge[];
 }
 
-const dagreGraph = new dagre.graphlib.Graph();
-dagreGraph.setDefaultEdgeLabel(() => ({}));
-
 const nodeWidth = 220;
 const nodeHeight = 100;
 
 const getLayoutedElements = (nodes: Node[], edges: Edge[]) => {
+  const dagreGraph = new dagre.graphlib.Graph();
+  dagreGraph.setDefaultEdgeLabel(() => ({}));
   dagreGraph.setGraph({ rankdir: 'TB' });
   nodes.forEach((node) => dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight }));
   edges.forEach((edge) => dagreGraph.setEdge(edge.source, edge.target));

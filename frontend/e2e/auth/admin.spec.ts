@@ -2,7 +2,7 @@
  * The admin panel and the Admin link: only an account with the admin permission sees them.
  * Runs in the login project (AUTH_REQUIRED=1); accounts are made and granted with the real CLI.
  */
-import { familyTest as test, expect, signIn, grant } from '../fixtures/auth';
+import { familyTest as test, expect, signIn, grant, familyWithFeedback } from '../fixtures/auth';
 import { expectNoViolations } from '../fixtures/parent';
 import { expectNoHorizontalScroll } from '../fixtures/e2e-hardening';
 
@@ -19,7 +19,7 @@ test.describe('Admin', () => {
     await expect(page.getByText('Running build')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
 
-    for (const path of ['/admin', '/loop']) {
+    for (const path of ['/admin', '/admin/users', '/loop']) {
       await page.goto(path);
       await expect(page).toHaveURL(/\/week$/); // "/" redirects there
       await expect(page.getByRole('heading', { name: 'Loop console' })).toHaveCount(0);
@@ -43,6 +43,49 @@ test.describe('Admin', () => {
     await page.getByRole('link', { name: 'Loop console' }).click();
     await expect(page).toHaveURL(/\/loop$/);
     await expect(page.getByRole('heading', { name: 'Loop console', level: 1 })).toBeVisible();
+  });
+
+  test('an admin can find a student and switch between history and progress', async ({
+    page,
+    account,
+  }) => {
+    grant(account.username);
+    await page.goto('/login');
+    await signIn(page, account);
+    await expect(page).toHaveURL(/\/week$/);
+    await page.goto('/admin');
+    await page.getByRole('link', { name: 'Browse users' }).click();
+    await page.getByRole('searchbox').fill(account.username);
+    await page.getByRole('button', { name: 'Sam', exact: true }).click();
+    await expect(page.getByText('No packet written.')).toBeVisible();
+    await page.getByRole('button', { name: 'Progress map' }).click();
+    await page.getByLabel('Subject').selectOption('Science');
+    await expect(page.getByText('No skills to display for this subject.')).toBeVisible();
+    await page.getByRole('button', { name: /All users/ }).click();
+    await expect(page.getByRole('searchbox')).toHaveValue(account.username);
+    await expectNoHorizontalScroll(page);
+  });
+
+  test('an admin can inspect another family’s check-in and preview the saved packet', async ({
+    page,
+    account,
+  }) => {
+    const parent = await familyWithFeedback();
+    grant(account.username);
+    await page.goto('/login');
+    await signIn(page, account);
+    await expect(page).toHaveURL(/\/week$/);
+    await page.goto('/admin/users');
+    await page.getByRole('searchbox').fill(parent.username);
+    await page.getByRole('button', { name: 'Sam', exact: true }).click();
+    await page.getByRole('button', { name: 'Inspect week' }).click();
+    await expect(page.getByText('Quick rating · mixed')).toBeVisible();
+    await expect(page.getByText(/Workload · 0/)).toBeVisible();
+    const popup = page.waitForEvent('popup');
+    await page.getByRole('link', { name: 'Preview student packet' }).click();
+    const preview = await popup;
+    await expect(preview).toHaveTitle('Weather Week for Sam');
+    await expect(preview.getByText('Monday reading').first()).toBeVisible();
   });
 
   test('the console API answers 404 to a non-admin', async ({ page, account }) => {

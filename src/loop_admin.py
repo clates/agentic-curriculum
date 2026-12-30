@@ -26,7 +26,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
 try:
@@ -49,8 +49,15 @@ except ImportError:
 
 from auth.web import current_family, require_permission
 
+
+def private_response(response: Response) -> None:
+    response.headers["Cache-Control"] = "private, no-store"
+
+
 router = APIRouter(
-    prefix="/loop-admin", tags=["loop-admin"], dependencies=[Depends(require_permission("admin"))]
+    prefix="/loop-admin",
+    tags=["loop-admin"],
+    dependencies=[Depends(require_permission("admin")), Depends(private_response)],
 )
 Family = Depends(current_family)
 
@@ -406,6 +413,108 @@ def _queue(conn: sqlite3.Connection, admin_family: str) -> dict[str, Any]:
     }
 
 
+@router.get("/users")
+def user_directory(request: Request, _family: str = Family):
+    """All login accounts, including disabled accounts and families with no children."""
+    conn = _open()
+    try:
+        users = {}
+        for uid, username, disabled, fid, name, sid, blob in conn.execute(
+            "SELECT u.id, u.username, u.disabled, f.family_id, f.name, s.student_id, s.metadata_blob "
+            "FROM app_user u JOIN family f ON u.family_id=f.family_id "
+            "LEFT JOIN student_profiles s ON s.family_id=f.family_id "
+            "ORDER BY lower(u.username), s.student_id"
+        ):
+            user = users.setdefault(
+                uid,
+                {
+                    "username": username,
+                    "disabled": bool(disabled),
+                    "family_id": fid,
+                    "family": name,
+                    "students": [],
+                },
+            )
+            if sid is not None:
+                user["students"].append({"id": sid, "name": _meta(blob).get("name") or sid})
+        _audit(conn, request, None, "console.users", None, {"users": len(users)})
+        return list(users.values())
+    finally:
+        conn.close()
+
+
+@router.get("/students/{student_id}/history")
+def student_history(
+    student_id: str, request: Request, family: str = Student, admin_family: str = Family
+):
+    """Keep unfinished plans and saved packets without a plan visible too."""
+    conn = _open()
+    try:
+        _look(conn, request, admin_family, family, "console.history", student_id)
+        packets = {
+            row["packet_id"]: dict(row)
+            for row in conn.execute(
+                "SELECT p.packet_id, p.week_of, p.subject, p.grade_level, p.status AS packet_status, "
+                "d.packet_id IS NOT NULL AS structured, f.completed_at "
+                "FROM weekly_packets p LEFT JOIN week_documents d USING (family_id, packet_id) "
+                "LEFT JOIN packet_feedback f USING (family_id, student_id, packet_id) "
+                "WHERE p.family_id=? AND p.student_id=? ORDER BY p.updated_at DESC",
+                (family, student_id),
+            )
+        }
+        weeks = []
+        for row in conn.execute(
+            "SELECT * FROM week_plan WHERE family_id=? AND student_id=?", (family, student_id)
+        ):
+            plan = wp.row_to_plan(row)
+            packet = packets.pop(plan.written_packet_id, None)
+            idea = _picked_idea(plan)
+            weeks.append(
+                {
+                    "week_of": plan.week_start,
+                    "plan_id": plan.plan_id,
+                    "status": plan.status,
+                    "needs_attention": plan.needs_attention,
+                    "title": idea.title if idea else None,
+                    "missing": bool(plan.written_packet_id and not packet),
+                    **(packet or {}),
+                }
+            )
+        weeks.extend(packets.values())
+        return sorted(weeks, key=lambda week: week["week_of"] or "", reverse=True)
+    finally:
+        conn.close()
+
+
+@router.get("/students/{student_id}/weekly-packets/{packet_id}/feedback")
+def parent_feedback(
+    student_id: str,
+    packet_id: str,
+    request: Request,
+    family: str = Student,
+    admin_family: str = Family,
+):
+    import packet_store
+    from prep_check_cards import check_cards
+
+    conn = _open()
+    try:
+        _look(conn, request, admin_family, family, "console.feedback", packet_id)
+        if not conn.execute(
+            "SELECT 1 FROM weekly_packets WHERE family_id=? AND student_id=? AND packet_id=?",
+            (family, student_id, packet_id),
+        ).fetchone():
+            raise _refuse(404, "No such packet.")
+        feedback = packet_store.get_packet_feedback(student_id, packet_id, family_id=family)
+        if feedback and feedback["check_results"]:
+            feedback["checks"] = check_cards(
+                student_id, packet_id, _child_name(conn, family, student_id), family
+            )
+        return feedback
+    finally:
+        conn.close()
+
+
 @router.get("/overview")
 def overview(request: Request, admin_family: str = Family):
     """Every family with children, by name, the admin's own first (and shown even when empty)."""
@@ -618,7 +727,7 @@ def review(
             planned=planned,
             run=_with_name(_run_record(packet_id), _child_name(conn, family, student_id)),
         ).to_dict()
-        base = f"/api/students/{student_id}/weekly-packets/{packet_id}/print?doc="
+        base = f"/api/loop-admin/students/{student_id}/weekly-packets/{packet_id}/print?doc="
         result.update(
             plan_id=plan.plan_id,
             week_start=plan.week_start,

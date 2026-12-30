@@ -154,7 +154,7 @@ const COLUMNS = [
   'Question level',
 ];
 
-function ReviewPanel({ review }: { review: WeekReview }) {
+function ReviewPanel({ review, showDocuments }: { review: WeekReview; showDocuments: boolean }) {
   const warns = review.flags.filter((f) => f.level === 'warn');
   const tooHard = (g: number | null, slack: number) => g != null && g > review.grade + slack;
   const hot = (on: boolean) => (on ? 'font-semibold text-primary-700' : '');
@@ -168,17 +168,18 @@ function ReviewPanel({ review }: { review: WeekReview }) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {review.documents.map((d) => (
-          <a
-            key={d.doc}
-            href={d.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-sm border-2 border-primary-500 px-3 py-1 text-sm font-medium text-primary-700 hover:bg-primary-50"
-          >
-            Open {d.label.toLowerCase()}
-          </a>
-        ))}
+        {showDocuments &&
+          review.documents.map((d) => (
+            <a
+              key={d.doc}
+              href={d.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm border-2 border-primary-500 px-3 py-1 text-sm font-medium text-primary-700 hover:bg-primary-50"
+            >
+              Open {d.label.toLowerCase()}
+            </a>
+          ))}
       </div>
 
       {review.flags.length > 0 && (
@@ -272,7 +273,15 @@ function ReviewPanel({ review }: { review: WeekReview }) {
   );
 }
 
-function WeekReviewLoader({ studentId, planId }: { studentId: string; planId: string }) {
+export function WeekReviewLoader({
+  studentId,
+  planId,
+  showDocuments = true,
+}: {
+  studentId: string;
+  planId: string;
+  showDocuments?: boolean;
+}) {
   const q = useWeekReview(studentId, planId);
   if (q.isLoading) return <p className="text-sm text-neutral-700">Checking the week…</p>;
   if (q.isError)
@@ -281,7 +290,7 @@ function WeekReviewLoader({ studentId, planId }: { studentId: string; planId: st
         {errorMessage(q.error)}
       </p>
     );
-  return q.data ? <ReviewPanel review={q.data} /> : null;
+  return q.data ? <ReviewPanel review={q.data} showDocuments={showDocuments} /> : null;
 }
 
 function RecentWeeks({ child }: { child: LoopChild }) {

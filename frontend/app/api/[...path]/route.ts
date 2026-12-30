@@ -17,6 +17,7 @@ const REQUEST_HEADERS = [
 const RESPONSE_HEADERS = [
   'Content-Type',
   'Content-Disposition',
+  'Content-Security-Policy',
   'Content-Length',
   'Cache-Control',
   'ETag',

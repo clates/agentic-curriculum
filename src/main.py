@@ -47,6 +47,7 @@ from auth.web import (
     auth_gate,
     auth_required,
     current_family,
+    require_permission,
     user_permissions,
     invalid_request_handler,
     router as auth_router,
@@ -65,7 +66,7 @@ import loop_integration
 from admin_api import router as admin_api_router
 from account_api import router as account_router
 import erasure
-from loop_admin import router as loop_admin_router
+import loop_admin
 from weekdoc.render import render_packet, render_prep_sheet, render_teacher_guide
 from worksheet_html_renderer import build_print_packet_html
 
@@ -111,7 +112,7 @@ async def _lifespan(_app: FastAPI):
 _docs_off = {"docs_url": None, "redoc_url": None, "openapi_url": None} if auth_required() else {}
 app = FastAPI(lifespan=_lifespan, dependencies=[Depends(auth_gate)], **_docs_off)
 app.include_router(auth_router)
-app.include_router(loop_admin_router)
+app.include_router(loop_admin.router)
 app.include_router(admin_api_router)
 app.include_router(account_router)
 app.add_middleware(AuthBodyLimit)
@@ -829,6 +830,36 @@ def print_weekly_packet(
     packet, the teacher guide or the parent prep sheet. Legacy packets ignore nothing: asking
     them for ``guide`` or ``prep`` is a 404.
     """
+    return _render_saved_packet(request, student_id, packet_id, family, doc)
+
+
+@app.get(
+    "/loop-admin/students/{student_id}/weekly-packets/{packet_id}/print",
+    dependencies=[Depends(require_permission("admin"))],
+    response_class=HTMLResponse,
+)
+def preview_saved_packet(
+    request: Request,
+    student_id: str,
+    packet_id: str,
+    doc: Literal["packet", "guide", "prep"] = "packet",
+    family: str = loop_admin.Student,
+    admin_family: str = Depends(current_family),
+):
+    with _local_db() as conn:
+        loop_admin._look(conn, request, admin_family, family, "console.preview", packet_id)
+    response = _render_saved_packet(request, student_id, packet_id, family, doc)
+    # Historical HTML must not run scripts (including auto-print) in an admin session.
+    response.headers["Content-Security-Policy"] = (
+        "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+def _render_saved_packet(
+    request: Request, student_id: str, packet_id: str, family: str, doc: str | None
+):
     packet = _shown_packet(request, student_id, packet_id, family)
     if packet is None:
         raise HTTPException(status_code=404, detail="Packet not found")
@@ -1016,6 +1047,27 @@ def get_student_progress_map(
     subject: str, student_id: str = Depends(owned_student_id), prune: bool = True
 ):
     """Retrieve the curriculum graph with student mastery data overlay."""
+    return _student_map(subject, student_id, prune)
+
+
+@app.get(
+    "/loop-admin/students/{student_id}/progress-map/{subject}",
+    dependencies=[Depends(require_permission("admin")), Depends(loop_admin.private_response)],
+)
+def admin_progress_map(
+    request: Request,
+    subject: str,
+    student_id: str,
+    prune: bool = True,
+    family: str = loop_admin.Student,
+    admin_family: str = Depends(current_family),
+):
+    with _local_db() as conn:
+        loop_admin._look(conn, request, admin_family, family, "console.progress", student_id)
+    return _student_map(subject, student_id, prune)
+
+
+def _student_map(subject: str, student_id: str, prune: bool):
     profile = get_student_profile(student_id)
     if not profile:
         raise HTTPException(status_code=404, detail="Student not found")
