@@ -21,6 +21,7 @@ Writing weeks:
 
 - [Get a better week from `/generate-week`](how-to/write-a-better-week.md)
 - [Track a student over time in the web app](how-to/track-a-student.md)
+- [Replay a school term as a parent](how-to/replay-parent-term.md)
 - [Fix common problems](how-to/fix-common-problems.md)
 
 Running the hosted app:
