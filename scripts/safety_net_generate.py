@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import loop_integration
 from db_utils import get_db_path
 from trio_generator import generate_trio_for_student
 
@@ -42,6 +43,8 @@ def find_students_needing_plans(db_path: str) -> list[tuple[str, str]]:
 
 
 def run(db_path: str | None = None) -> None:
+    if loop_integration.enabled():
+        return
     students = find_students_needing_plans(db_path or get_db_path())
     logger.info("safety_net: found %d student(s) needing plans", len(students))
     for family_id, student_id in students:
